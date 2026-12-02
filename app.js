@@ -37,14 +37,39 @@ function sortHead(label,table,col,type="text"){
 
 function rankClass(r){r=Number(r);return r===1?'rank1':r===2?'rank2':r===3?'rank3':r>=4&&r<=5?'rank45':r>=6&&r<=10?'rank10':''}
 function rankPill(r){return `<span class="rank-pill ${rankClass(r)}">${esc(r)}</span>`}
+
+/* Average percentage of each eligible event's minimum requirement reached.
+   Every included event has equal weight; a zero-point participation is 0%.
+   Excluded scoring-exception rows are already absent from player.events.
+   A missing/non-positive requirement is not a meaningful denominator. */
+const requirementMinimumById=new Map(D.events.map(e=>[String(e.id),Number(e.minimumPoints)]));
+const requirementMinimumByName=new Map(D.events.map(e=>[String(e.name),Number(e.minimumPoints)]));
+function playerRequirementScore(p){
+ const entries=[];
+ for(const result of (p.events||[])){
+  const minimum=requirementMinimumById.get(String(result.eventId))??requirementMinimumByName.get(String(result.event));
+  const points=Number(result.points);
+  if(!Number.isFinite(minimum)||minimum<=0||!Number.isFinite(points))continue;
+  entries.push(points/minimum*100);
+ }
+ if(!entries.length)return {percent:null,count:0,category:'unavailable',label:'No eligible events'};
+ const percent=entries.reduce((sum,value)=>sum+value,0)/entries.length;
+ const category=percent>=150?'elite':percent>=100?'consistent':'underachiever';
+ const label=category==='elite'?'Elite Contributor':category==='consistent'?'Consistent Performer':'Underachiever';
+ return {percent,count:entries.length,category,label};
+}
+const requirementPercentLabel=score=>score.percent===null?'—':score.percent.toLocaleString('en-US',{maximumFractionDigits:1})+'%';
+function requirementScoreBadge(score){
+ return `<span class="requirement-score requirement-score-${score.category}" title="${esc(score.label)}" aria-label="${esc(score.label)}: ${esc(requirementPercentLabel(score))}">${esc(requirementPercentLabel(score))}</span>`;
+}
 let playerSort={col:0,dir:'asc'};
 function sortedPlayers(query=''){
  const q=query.trim().toLowerCase();
  const list=D.players.map((p,i)=>({...p,originalPosition:i+1})).filter(p=>!q||p.currentName.toLowerCase().includes(q)||p.names.some(n=>n.toLowerCase().includes(q)));
- const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>Number(p.totalPoints),p=>Number(p.eventsParticipated),p=>Number(p.averagePoints),p=>Number(p.averagePPQ),p=>p.bestRank==null?Infinity:Number(p.bestRank)][playerSort.col];
+ const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>Number(p.totalPoints),p=>Number(p.eventsParticipated),p=>Number(p.averagePoints),p=>Number(p.averagePPQ),p=>p.bestRank==null?Infinity:Number(p.bestRank),p=>playerRequirementScore(p).percent??-Infinity][playerSort.col];
  return list.sort((a,b)=>((get(a)<get(b)?-1:get(a)>get(b)?1:0)*(playerSort.dir==='asc'?1:-1))||a.originalPosition-b.originalPosition);
 }
-function playerTableRow(p){return `<tr class="clickable" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td></tr>`;}
+function playerTableRow(p){const score=playerRequirementScore(p);return `<tr class="clickable" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??-1}">${requirementScoreBadge(score)}</td></tr>`;}
 function playerPagination(page,pages){return Array.from({length:pages},(_,i)=>`<button class="${i===page?'active':''}" onclick="sessionStorage.setItem('playerPage',${i});filterPlayersLive(document.getElementById('playerFilter').value)">${i+1}</button>`).join('')}
 function updatePlayerSortHeaders(){document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===playerSort.col)th.classList.add(playerSort.dir==='asc'?'sort-asc':'sort-desc')})}
 function sortPlayers(col){playerSort.dir=playerSort.col===col&&playerSort.dir==='asc'?'desc':'asc';playerSort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
@@ -488,8 +513,8 @@ function dashboard(){
 
   <section class="grid dashboard-main">
    <div class="card table-card"><div class="table-head"><h2>Top 25 players · total points</h2></div>
-    <div class="table-scroll"><table id="dashboardTopTable"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Points","dashboardTopTable",2,"number")}${sortHead("Events","dashboardTopTable",3,"number")}${sortHead("Avg/event","dashboardTopTable",4,"number")}${sortHead("Ø Pts/Quest","dashboardTopTable",5,"number")}</tr></thead><tbody>
-    ${top.map((p,i)=>`<tr class="clickable" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td class="rank" data-value="${i+1}">${rankPill(i+1)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td></tr>`).join("")}
+    <div class="table-scroll"><table id="dashboardTopTable"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Points","dashboardTopTable",2,"number")}${sortHead("Events","dashboardTopTable",3,"number")}${sortHead("Avg/event","dashboardTopTable",4,"number")}${sortHead("Ø Pts/Quest","dashboardTopTable",5,"number")}${sortHead("Ø Req. (%)","dashboardTopTable",6,"number")}</tr></thead><tbody>
+    ${top.map((p,i)=>`<tr class="clickable" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td class="rank" data-value="${i+1}">${rankPill(i+1)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num" data-value="${playerRequirementScore(p).percent??-1}">${requirementScoreBadge(playerRequirementScore(p))}</td></tr>`).join("")}
     </tbody></table></div>
    </div>
    <div class="dashboard-side">
@@ -528,7 +553,7 @@ function playersView(query=''){
  ${trendsCta()}
  <section class="card table-card"><div class="table-head"><h2>All governors</h2><span class="muted">click a player for the full profile</span></div>
  <div class="filter-row player-filter-row"><input id="playerFilter" value="${esc(query)}" placeholder="Filter players…" oninput="sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)"></div>
- <div class="table-scroll"><table id="playersTable"><thead><tr>${sortHead('#','playersTable',0,'number')}${sortHead('Governor','playersTable',1)}${sortHead('Total','playersTable',2,'number')}${sortHead('Events','playersTable',3,'number')}${sortHead('Avg/event','playersTable',4,'number')}${sortHead('Ø Pts/Quest','playersTable',5,'number')}${sortHead('Best rank','playersTable',6,'number')}</tr></thead><tbody id="playersTbody">${list.slice(page*size,(page+1)*size).map(playerTableRow).join('')}</tbody></table></div><div class="pagination" id="playersPagination">${playerPagination(page,pages)}</div></section>`;
+ <div class="table-scroll"><table id="playersTable"><thead><tr>${sortHead('#','playersTable',0,'number')}${sortHead('Governor','playersTable',1)}${sortHead('Total','playersTable',2,'number')}${sortHead('Events','playersTable',3,'number')}${sortHead('Avg/event','playersTable',4,'number')}${sortHead('Ø Pts/Quest','playersTable',5,'number')}${sortHead('Best rank','playersTable',6,'number')}${sortHead('Ø Req. (%)','playersTable',7,'number')}</tr></thead><tbody id="playersTbody">${list.slice(page*size,(page+1)*size).map(playerTableRow).join('')}</tbody></table></div><div class="pagination" id="playersPagination">${playerPagination(page,pages)}</div></section>`;
  updatePlayerSortHeaders();
 }
 function filterPlayersLive(query=''){
@@ -583,6 +608,7 @@ function playerView(id){
  const recentPoints=recentEvent?Number(recentEvent.points)||0:null;
  const previousEventPoints=previousEvent?Number(previousEvent.points)||0:null;
  const pointsDelta=previousEventPoints>0?100*(recentPoints-previousEventPoints)/previousEventPoints:null;
+ const requirementScore=playerRequirementScore(p);
  const placements=p.events.map(e=>Number(e.rank)).filter(Number.isFinite);
  // The same four mutually exclusive placement tiers as the Events donut.
  const top1=placements.filter(r=>r===1).length;
@@ -619,6 +645,7 @@ function playerView(id){
    <div class="card"><div class="kpi-label">Best event rank</div><div class="kpi-value">${p.bestRank??"—"}</div></div>
    <div class="card"><div class="kpi-label">Quests completed</div><div class="kpi-value">${fmt(p.questsCompleted)}</div></div>
    <div class="card"><div class="kpi-label">Ø points / quest</div><div class="kpi-value">${avg(p.averagePPQ)}</div><div class="kpi-note">average across events</div></div>
+   <div class="card requirement-score-card"><div class="kpi-label">Ø requirement reached</div><div class="kpi-value">${requirementScoreBadge(requirementScore)}</div><div class="kpi-note"><span class="requirement-score-category requirement-score-${requirementScore.category}">${esc(requirementScore.label)}</span> · ${requirementScore.count} eligible ${requirementScore.count===1?'event':'events'}</div><div class="kpi-note requirement-score-method">Average of each event's score ÷ its minimum; zero-point entries included.</div></div>
  </section>
  ${momentumPanel}
   <section class="card performance-card"><div class="table-head compact"><h2>Performance badges</h2><span class="muted">exclusive placement tiers · all events</span></div><div class="performance-badges">${performanceBadges}</div></section>
