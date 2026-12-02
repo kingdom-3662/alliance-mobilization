@@ -871,6 +871,26 @@ td.num .requirement-score{vertical-align:middle}
  font-weight:800;font-variant-numeric:tabular-nums
 }
 .watchlist-summary-card small{font-size:11px;color:var(--muted)}
+/* Distinct performance accents without colored or heavier card borders. */
+.watchlist-summary-card.elite{
+ background:linear-gradient(125deg,rgba(53,155,105,.17),transparent 75%),linear-gradient(155deg,rgba(31,34,40,.98),rgba(25,28,33,.98))
+}
+.watchlist-summary-card.consistent{
+ background:linear-gradient(125deg,rgba(155,155,155,.13),transparent 75%),linear-gradient(155deg,rgba(31,34,40,.98),rgba(25,28,33,.98))
+}
+.watchlist-summary-card.underachiever{
+ background:linear-gradient(125deg,rgba(215,92,103,.17),transparent 75%),linear-gradient(155deg,rgba(31,34,40,.98),rgba(25,28,33,.98))
+}
+.watchlist-summary-card.unavailable{
+ background:linear-gradient(125deg,rgba(110,110,110,.07),transparent 75%),linear-gradient(155deg,rgba(31,34,40,.98),rgba(25,28,33,.98))
+}
+.watchlist-summary-card.elite strong{color:#93e7bd}
+.watchlist-summary-card.consistent strong{color:#ededed}
+.watchlist-summary-card.underachiever strong{color:#f4a6a6}
+.watchlist-summary-card.unavailable strong{color:#b4b4b4}
+.watchlist-summary-card.consistent .watchlist-summary-label{color:#ededed}
+.watchlist-summary-card.unavailable .watchlist-summary-label{color:#b4b4b4}
+
 .watchlist-method{
  margin-bottom:16px;line-height:1.6;
  border-color:rgba(177,188,205,.22)
@@ -878,6 +898,10 @@ td.num .requirement-score{vertical-align:middle}
 .watchlist-method>strong{font-size:14px}
 .watchlist-method p{margin:8px 0 0;color:var(--muted);font-size:12px}
 .watchlist-method p strong{color:var(--text);font-weight:750}
+.watchlist-method p strong.watchlist-method-category.elite{color:#93e7bd}
+.watchlist-method p strong.watchlist-method-category.consistent{color:#ededed}
+.watchlist-method p strong.watchlist-method-category.underachiever{color:#f4a6a6}
+.watchlist-method p strong.watchlist-method-category.unavailable{color:#b4b4b4}
 .watchlist-table-head{align-items:center;gap:12px;flex-wrap:wrap}
 .watchlist-table-head h2{margin-bottom:3px}
 .watchlist-filters{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
