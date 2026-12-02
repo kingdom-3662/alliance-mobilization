@@ -34,9 +34,9 @@ function sortTable(tableId,col,type){
   if(active) active.classList.add(direction==="asc"?"sort-asc":"sort-desc");
 }
 function sortHead(label,table,col,type="text"){
- const alignRight=(table==="watchlistTable" && col===4) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
+ const alignRight=(table==="watchlistTable" && col===4) || (table==="dashboardTopTable" && col===5) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
  const sortIcon='<span class="sort-icon" aria-hidden="true">↕</span>';
- return `<th class="sortable${table==="playerEventsTable"&&col===0?' sort-desc':''}${alignRight?' num':''}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
+ return `<th class="sortable${(table==="playerEventsTable"&&col===0)||(table==="dashboardTopTable"&&col===4)?' sort-desc':''}${alignRight?' num':''}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
 }
 
 
@@ -630,7 +630,11 @@ function dashboard(){
  nav("dashboard");
  const totalPoints=D.events.reduce((s,e)=>s+e.alliancePoints,0);
  const latest=D.events[D.events.length-1];
- const top=D.players.slice(0,25);
+ // Rank all governors by their all-time eligible requirement attainment before taking the Top 25.
+ const top=D.players.map(p=>({p,score:playerRequirementScore(p)}))
+  .filter(({score})=>score.percent!==null&&Number.isFinite(score.percent))
+  .sort((a,b)=>b.score.percent-a.score.percent||a.p.currentName.localeCompare(b.p.currentName))
+  .slice(0,25);
  const bestEvent=D.events.reduce((best,e)=>!best || e.alliancePoints>best.alliancePoints?e:best,null);
  const history=D.events.slice(-5).reverse();
  // Leaderboards require at least three included event results, including zero-point entries.
@@ -666,9 +670,9 @@ function dashboard(){
  </div></section>
 
   <section class="grid dashboard-main">
-   <div class="card table-card"><div class="table-head"><h2>Top 25 players · total points</h2></div>
-    <div class="table-scroll"><table id="dashboardTopTable"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Points","dashboardTopTable",2,"number")}${sortHead("Events","dashboardTopTable",3,"number")}${sortHead("Avg/event","dashboardTopTable",4,"number")}${sortHead("Ø Pts/Quest","dashboardTopTable",5,"number")}${sortHead("Ø Req. (%)","dashboardTopTable",6,"number")}</tr></thead><tbody>
-    ${top.map((p,i)=>{const score=playerRequirementScore(p);return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td class="rank" data-value="${i+1}">${rankPill(i+1)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${requirementScoreBadge(score)}</td></tr>`}).join("")}
+   <div class="card table-card"><div class="table-head"><h2>Top 25 players · requirement attainment</h2><span class="muted">minimum 3 eligible events</span></div>
+    <div class="table-scroll"><table id="dashboardTopTable" data-sort-col="4" data-sort-dir="desc"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Avg/event","dashboardTopTable",2,"number")}${sortHead("Ø Pts/Quest","dashboardTopTable",3,"number")}${sortHead("Ø Req. (%)","dashboardTopTable",4,"number")}${sortHead("Classification","dashboardTopTable",5)}</tr></thead><tbody>
+    ${top.map(({p,score},i)=>`<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td class="rank" data-value="${i+1}">${rankPill(i+1)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num" data-value="${score.percent}">${esc(requirementPercentLabel(score))}</td><td class="num"><span class="watchlist-status ${score.category}">${esc(score.label)}</span></td></tr>`).join("")||'<tr><td colspan="6" class="muted">No governors with at least 3 eligible events.</td></tr>'}
     </tbody></table></div>
    </div>
    <div class="dashboard-side">
@@ -865,7 +869,13 @@ function restoreRouteState(key){
  const state=routeState.get(key);
  if(state&&key==='#players'){sessionStorage.setItem('playerPage',state.playerPage);playersView(state.playerFilter)}
  if(state?.requirementFilter==='below'&&document.getElementById('eventPlayersTable'))toggleBelowRequirement();
- for(const sort of state?.tableSorts||[]){sortTable(sort.id,sort.col,sort.type);if(sort.dir==='desc')sortTable(sort.id,sort.col,sort.type)}
+ for(const sort of state?.tableSorts||[]){
+  const table=document.getElementById(sort.id);
+  if(!table)continue;
+  // Reset the initial sort metadata so restoration is deterministic, even on pre-sorted tables.
+  delete table.dataset.sortCol;delete table.dataset.sortDir;
+  sortTable(sort.id,sort.col,sort.type);if(sort.dir==='desc')sortTable(sort.id,sort.col,sort.type)
+ }
  requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,state?.scrollY||0)));
 }
 function goBack(fallback){
