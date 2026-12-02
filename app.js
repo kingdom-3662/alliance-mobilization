@@ -555,9 +555,23 @@ function setWatchlistFilter(next){
   button.classList.toggle('active',selected);
   button.setAttribute('aria-pressed',String(selected));
  });
+ document.querySelectorAll('.watchlist-summary-card').forEach(button=>{
+  button.setAttribute('aria-pressed',String(button.dataset.filter===next));
+ });
  const table=document.getElementById('watchlistTable');
  if(table){table.removeAttribute('data-sort-col');table.removeAttribute('data-sort-dir')}
  document.querySelectorAll('#watchlistTable th.sortable').forEach(th=>th.classList.remove('sort-asc','sort-desc'));
+}
+
+/* Summary cards filter the table using the same routine as the listing controls.
+   Scroll to the updated results so the selection has immediate visible feedback. */
+function selectWatchlistSummary(category){
+ setWatchlistFilter(category);
+ const target=document.getElementById('watchlistListing');
+ if(target)target.scrollIntoView({
+  behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
+  block:'start'
+ });
 }
 
 /* Each event is evaluated on its own. Include every eligible participant,
@@ -599,15 +613,15 @@ function watchlistView(){
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('players')">← Back</button>
  <div><div class="eyebrow">Player intelligence</div><h1>Watchlist</h1><p class="sub">Requirement attainment in the three latest alliance events: ${windowNames}.</p></div></section>
  <section class="grid watchlist-summary" aria-label="Recent player performance categories">
-  <div class="card watchlist-summary-card elite"><span class="watchlist-summary-label">Elite Contributor</span><strong>${categories.elite}</strong><small>150% or higher</small></div>
-  <div class="card watchlist-summary-card consistent"><span class="watchlist-summary-label">Consistent Performer</span><strong>${categories.consistent}</strong><small>100% to below 150%</small></div>
-  <div class="card watchlist-summary-card underachiever"><span class="watchlist-summary-label">Underachiever</span><strong>${categories.underachiever}</strong><small>Below 100%</small></div>
-  <div class="card watchlist-summary-card unavailable"><span class="watchlist-summary-label">Not rated</span><strong>${categories.unavailable}</strong><small>Only 1–2 of the latest 3 events</small></div>
+  <button type="button" class="card watchlist-summary-card elite" data-filter="elite" aria-controls="watchlistTbody" aria-pressed="${watchlistFilter==='elite'}" onclick="selectWatchlistSummary('elite')"><span class="watchlist-summary-label">Elite Contributor</span><strong>${categories.elite}</strong><small>150% or higher</small></button>
+  <button type="button" class="card watchlist-summary-card consistent" data-filter="consistent" aria-controls="watchlistTbody" aria-pressed="${watchlistFilter==='consistent'}" onclick="selectWatchlistSummary('consistent')"><span class="watchlist-summary-label">Consistent Performer</span><strong>${categories.consistent}</strong><small>100% to below 150%</small></button>
+  <button type="button" class="card watchlist-summary-card underachiever" data-filter="underachiever" aria-controls="watchlistTbody" aria-pressed="${watchlistFilter==='underachiever'}" onclick="selectWatchlistSummary('underachiever')"><span class="watchlist-summary-label">Underachiever</span><strong>${categories.underachiever}</strong><small>Below 100%</small></button>
+  <button type="button" class="card watchlist-summary-card unavailable" data-filter="unavailable" aria-controls="watchlistTbody" aria-pressed="${watchlistFilter==='unavailable'}" onclick="selectWatchlistSummary('unavailable')"><span class="watchlist-summary-label">Not rated</span><strong>${categories.unavailable}</strong><small>Only 1–2 of the latest 3 events</small></button>
  </section>
  ${watchlistEventMix(entries)}
   <section class="section-heading trend-section-title"><h2>How the Watchlist works</h2></section>
   <p class="muted trend-method watchlist-method">The Watchlist uses the same <strong>last three recorded alliance events</strong> for everyone: ${windowNames}. For each participation, divide points earned by that event's minimum requirement, then average all three percentages. Earlier events never count toward this score. <strong class="watchlist-method-category elite">Elite Contributor:</strong> 150% and higher; <strong class="watchlist-method-category consistent">Consistent Performer:</strong> 100% to below 150%; <strong class="watchlist-method-category underachiever">Underachiever:</strong> below 100%. Zero-point results count as participation. Governors who missed all three events are excluded; those with results in only one or two remain <strong class="watchlist-method-category unavailable">Not rated</strong>.</p>
- <section class="card table-card watchlist-table-card">
+ <section class="card table-card watchlist-table-card" id="watchlistListing">
   <div class="table-head watchlist-table-head"><div><h2>Governor Watchlist</h2><span class="muted" id="watchlistShown">${filtered.length} ${filtered.length===1?'player':'players'} shown</span></div>
    <div class="watchlist-filters" role="group" aria-label="Filter by performance classification">
     ${['all','elite','consistent','underachiever','unavailable'].map(key=>`<button type="button" class="watchlist-filter ${watchlistFilter===key?'active':''}" data-filter="${key}" aria-pressed="${watchlistFilter===key}" onclick="setWatchlistFilter('${key}')">${key==='all'?'All':watchlistLabels[key]}</button>`).join('')}
