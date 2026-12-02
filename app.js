@@ -41,7 +41,8 @@ function sortHead(label,table,col,type="text"){
 
 
 function rankClass(r){r=Number(r);return r===1?'rank1':r===2?'rank2':r===3?'rank3':r>=4&&r<=5?'rank45':r>=6&&r<=10?'rank10':''}
-function rankPill(r){return `<span class="rank-pill ${rankClass(r)}">${esc(r)}</span>`}
+// Placement colors are opt-in, reserved for the player profile event history.
+function rankPill(r,colored=false){const tier=colored?rankClass(r):"";return `<span class="rank-pill${tier?" "+tier:""}">${esc(r)}</span>`}
 
 /* Average percentage of each eligible event's minimum requirement reached.
    Every included event has equal weight; a zero-point participation is 0%.
@@ -96,7 +97,7 @@ function sortedPlayers(query=''){
   return ((av<bv?-1:av>bv?1:0)*(playerSort.dir==='asc'?1:-1))||a.originalPosition-b.originalPosition;
  });
 }
-function playerTableRow(p){const score=playerRequirementScore(p);return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}"><span class="rank-pill">${p.originalPosition}</span></td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num" data-sort-missing="${score.percent===null}"><span class="watchlist-status ${score.category}">${esc(score.percent===null?'Not rated':score.label)}</span></td></tr>`;}
+function playerTableRow(p){const score=playerRequirementScore(p);return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num" data-sort-missing="${score.percent===null}"><span class="watchlist-status ${score.category}">${esc(score.percent===null?'Not rated':score.label)}</span></td></tr>`;}
 function playerPagination(page,pages){return Array.from({length:pages},(_,i)=>`<button class="${i===page?'active':''}" onclick="sessionStorage.setItem('playerPage',${i});filterPlayersLive(document.getElementById('playerFilter').value)">${i+1}</button>`).join('')}
 function updatePlayerSortHeaders(){document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===playerSort.col)th.classList.add(playerSort.dir==='asc'?'sort-asc':'sort-desc')})}
 function sortPlayers(col){playerSort.dir=playerSort.col===col&&playerSort.dir==='asc'?'desc':'asc';playerSort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
@@ -104,7 +105,7 @@ function sortPlayers(col){playerSort.dir=playerSort.col===col&&playerSort.dir===
 function nav(view){ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===view)); }
 function playerById(id){return D.players.find(p=>p.id===decodeURIComponent(id));}
 function eventById(id){return D.events.find(e=>e.id===id);}
-function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));return p.events.slice().sort((a,b)=>(order.get(b.event)??-1)-(order.get(a.event)??-1)).map(x=>`<tr><td data-value="${order.get(x.event)??-1}">${esc(x.event)}</td><td class="num" data-value="${x.rank}">${rankPill(x.rank)}</td><td class="num">${fmt(x.points)}</td><td class="num">${x.started}</td><td class="num">${x.completed}</td><td class="num">${avg(x.ppq)}</td></tr>`).join("")}
+function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));return p.events.slice().sort((a,b)=>(order.get(b.event)??-1)-(order.get(a.event)??-1)).map(x=>`<tr><td data-value="${order.get(x.event)??-1}">${esc(x.event)}</td><td class="num" data-value="${x.rank}">${rankPill(x.rank,true)}</td><td class="num">${fmt(x.points)}</td><td class="num">${x.started}</td><td class="num">${x.completed}</td><td class="num">${avg(x.ppq)}</td></tr>`).join("")}
 
 /* One delegated tooltip layer works across views replaced by app.innerHTML.
    Native textContent prevents event/player names from becoming HTML. */
