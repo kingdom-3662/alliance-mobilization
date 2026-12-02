@@ -566,7 +566,7 @@ function setWatchlistFilter(next){
 function watchlistEventMix(entries){
   const order=['underachiever','consistent','elite'];
   const legend=order.map(category=>
-    `<span class="watchlist-mix-legend-item"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(watchlistLabels[category])}</span>`
+    `<span class="watchlist-mix-legend-item ${category}"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(watchlistLabels[category])}</span>`
   ).join('');
   const rows=watchlistEventWindow.map((event,index)=>{
     const values=entries.map(entry=>entry.recent[index]?.percentage).filter(value=>value!==null&&Number.isFinite(value));
