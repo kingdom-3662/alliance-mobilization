@@ -34,7 +34,7 @@ function sortTable(tableId,col,type){
   if(active) active.classList.add(direction==="asc"?"sort-asc":"sort-desc");
 }
 function sortHead(label,table,col,type="text"){
- const alignRight=type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable");
+ const alignRight=(table==="watchlistTable" && col===4) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
  const sortIcon='<span class="sort-icon" aria-hidden="true">↕</span>';
  return `<th class="sortable${table==="playerEventsTable"&&col===0?' sort-desc':''}${alignRight?' num':''}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
 }
@@ -537,7 +537,7 @@ function watchlistRow(entry){
    <td class="num" data-value="${entry.count}">${entry.count}</td>
    <td><div class="watchlist-recent-results">${recentItems}</div>${recentDescription}</td>
    <td class="num" data-value="${entry.percent??''}" data-sort-missing="${entry.percent===null}">${entry.percent===null?'—':watchlistPercent(entry.percent)}</td>
-   <td><span class="watchlist-status ${entry.category}">${esc(watchlistLabels[entry.category])}</span></td>
+   <td class="num"><span class="watchlist-status ${entry.category}">${esc(watchlistLabels[entry.category])}</span></td>
  </tr>`;
 }
 function setWatchlistFilter(next){
@@ -550,7 +550,7 @@ function setWatchlistFilter(next){
  tbody.innerHTML=list.map(watchlistRow).join('')||'<tr><td colspan="5" class="muted">No players in this category.</td></tr>';
  const counter=document.getElementById('watchlistShown');
  if(counter)counter.textContent=`${list.length} ${list.length===1?'player':'players'} shown`;
- document.querySelectorAll('.watchlist-filter').forEach(button=>{
+ document.querySelectorAll('.watchlist-filter, .watchlist-summary-card[data-filter]').forEach(button=>{
   const selected=button.dataset.filter===next;
   button.classList.toggle('active',selected);
   button.setAttribute('aria-pressed',String(selected));
@@ -563,7 +563,7 @@ function setWatchlistFilter(next){
 /* Each event is evaluated on its own. Include every eligible participant,
    including zero-point results and governors who are Not rated overall. */
 function watchlistEventMix(entries){
-  const order=['underachiever','consistent','elite'];
+  const order=['elite','consistent','underachiever'];
   const legend=order.map(category=>
     `<span class="watchlist-mix-legend-item ${category}"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(watchlistLabels[category])}</span>`
   ).join('');
@@ -599,10 +599,10 @@ function watchlistView(){
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('players')">← Back</button>
  <div><div class="eyebrow">Player intelligence</div><h1>Watchlist</h1><p class="sub">Requirement attainment in the three latest alliance events: ${windowNames}.</p></div></section>
  <section class="grid watchlist-summary" aria-label="Recent player performance categories">
-  <div class="card watchlist-summary-card elite"><span class="watchlist-summary-label">Elite Contributor</span><strong>${categories.elite}</strong><small>150% or higher</small></div>
-  <div class="card watchlist-summary-card consistent"><span class="watchlist-summary-label">Consistent Performer</span><strong>${categories.consistent}</strong><small>100% to below 150%</small></div>
-  <div class="card watchlist-summary-card underachiever"><span class="watchlist-summary-label">Underachiever</span><strong>${categories.underachiever}</strong><small>Below 100%</small></div>
-  <div class="card watchlist-summary-card unavailable"><span class="watchlist-summary-label">Not rated</span><strong>${categories.unavailable}</strong><small>Only 1–2 of the latest 3 events</small></div>
+  <button type="button" class="card watchlist-summary-card elite${watchlistFilter==='elite'?' active':''}" data-filter="elite" aria-controls="watchlistTable" aria-pressed="${watchlistFilter==='elite'}" onclick="setWatchlistFilter('elite')"><span class="watchlist-summary-label">Elite Contributor</span><strong>${categories.elite}</strong><small>150% or higher</small></button>
+  <button type="button" class="card watchlist-summary-card consistent${watchlistFilter==='consistent'?' active':''}" data-filter="consistent" aria-controls="watchlistTable" aria-pressed="${watchlistFilter==='consistent'}" onclick="setWatchlistFilter('consistent')"><span class="watchlist-summary-label">Consistent Performer</span><strong>${categories.consistent}</strong><small>100% to below 150%</small></button>
+  <button type="button" class="card watchlist-summary-card underachiever${watchlistFilter==='underachiever'?' active':''}" data-filter="underachiever" aria-controls="watchlistTable" aria-pressed="${watchlistFilter==='underachiever'}" onclick="setWatchlistFilter('underachiever')"><span class="watchlist-summary-label">Underachiever</span><strong>${categories.underachiever}</strong><small>Below 100%</small></button>
+  <button type="button" class="card watchlist-summary-card unavailable${watchlistFilter==='unavailable'?' active':''}" data-filter="unavailable" aria-controls="watchlistTable" aria-pressed="${watchlistFilter==='unavailable'}" onclick="setWatchlistFilter('unavailable')"><span class="watchlist-summary-label">Not rated</span><strong>${categories.unavailable}</strong><small>Only 1–2 of the latest 3 events</small></button>
  </section>
  ${watchlistEventMix(entries)}
   <section class="section-heading trend-section-title"><h2>How the Watchlist works</h2></section>
