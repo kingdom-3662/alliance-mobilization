@@ -566,7 +566,7 @@ function setWatchlistFilter(next){
 function watchlistEventMix(entries){
   const order=['underachiever','consistent','elite'];
   const legend=order.map(category=>
-    `<span class="watchlist-mix-legend-item"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(watchlistLabels[category])}</span>`
+    `<span class="watchlist-mix-legend-item ${category}"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(watchlistLabels[category])}</span>`
   ).join('');
   const rows=watchlistEventWindow.map((event,index)=>{
     const values=entries.map(entry=>entry.recent[index]?.percentage).filter(value=>value!==null&&Number.isFinite(value));
@@ -608,7 +608,7 @@ function watchlistView(){
  ${watchlistEventMix(entries)}
   <div class="watchlist-method card"><strong>How the Watchlist works</strong>
   <p>The Watchlist uses the same <strong>last three recorded alliance events</strong> for everyone: ${windowNames}. For each participation, divide points earned by that event's minimum requirement, then average all three percentages. Earlier events never count toward this score.</p>
-  <p><strong>Elite Contributor:</strong> 150% and higher; <strong>Consistent Performer:</strong> 100% to below 150%; <strong>Underachiever:</strong> below 100%. Zero-point results count as participation. Governors who missed all three events are excluded; those with results in only one or two remain <strong>Not rated</strong>.</p>
+  <p><strong class="watchlist-method-category elite">Elite Contributor:</strong> 150% and higher; <strong class="watchlist-method-category consistent">Consistent Performer:</strong> 100% to below 150%; <strong class="watchlist-method-category underachiever">Underachiever:</strong> below 100%. Zero-point results count as participation. Governors who missed all three events are excluded; those with results in only one or two remain <strong class="watchlist-method-category unavailable">Not rated</strong>.</p>
  </div>
  <section class="card table-card watchlist-table-card">
   <div class="table-head watchlist-table-head"><div><h2>Governor Watchlist</h2><span class="muted" id="watchlistShown">${filtered.length} ${filtered.length===1?'player':'players'} shown</span></div>
