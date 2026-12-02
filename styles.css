@@ -1016,3 +1016,21 @@ td.num .requirement-score{vertical-align:middle}
   .watchlist-mix-rows{gap:18px}
 }
 @media(prefers-reduced-motion:reduce){.watchlist-mix-segment{transition:none}}
+
+/* Player profile: unboxed all-time performance title beneath the governor name. */
+.profile-classification{
+ display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;
+ margin:7px 0 6px;min-width:0
+}
+.profile-classification-title{
+ display:inline-flex;align-items:center;gap:6px;min-width:0;
+ font-size:14px;font-weight:700;line-height:1.4
+}
+.profile-classification .profile-classification-title{background:none;border:0}
+.profile-classification-title svg{
+ display:block;width:18px;height:18px;flex:0 0 18px;
+ fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round
+}
+.profile-classification-context{
+ color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;min-width:0
+}
