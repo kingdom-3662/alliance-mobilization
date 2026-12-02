@@ -539,13 +539,13 @@ function watchlistRow(entry){
  </tr>`;
 }
 function setWatchlistFilter(next){
- if(!['all','rising','steady','fading'].includes(next))return;
+ if(!['all','elite','consistent','underachiever','unavailable'].includes(next))return;
  watchlistFilter=next;
- const all=watchlistPlayers();
- const list=next==='all'?all:all.filter(item=>item.status===next);
+ const entries=watchlistPlayers();
+ const list=next==='all'?entries:entries.filter(item=>item.category===next);
  const tbody=document.getElementById('watchlistTbody');
  if(!tbody)return watchlistView();
- tbody.innerHTML=list.map(watchlistRow).join('')||'<tr><td colspan="7" class="muted">No players in this category.</td></tr>';
+ tbody.innerHTML=list.map(watchlistRow).join('')||'<tr><td colspan="5" class="muted">No players in this category.</td></tr>';
  const counter=document.getElementById('watchlistShown');
  if(counter)counter.textContent=`${list.length} ${list.length===1?'player':'players'} shown`;
  document.querySelectorAll('.watchlist-filter').forEach(button=>{
@@ -559,36 +559,39 @@ function setWatchlistFilter(next){
 }
 function watchlistView(){
  nav('watchlist');
- const eligible=watchlistPlayers();
- const categories={rising:eligible.filter(x=>x.status==='rising').length,
-  steady:eligible.filter(x=>x.status==='steady').length,
-  fading:eligible.filter(x=>x.status==='fading').length};
- const unseen=D.players.length-eligible.length;
- const filtered=watchlistFilter==='all'?eligible:eligible.filter(x=>x.status===watchlistFilter);
+ const entries=watchlistPlayers();
+ const categories={
+  elite:entries.filter(x=>x.category==='elite').length,
+  consistent:entries.filter(x=>x.category==='consistent').length,
+  underachiever:entries.filter(x=>x.category==='underachiever').length,
+  unavailable:entries.filter(x=>x.category==='unavailable').length
+ };
+ const filtered=watchlistFilter==='all'?entries:entries.filter(x=>x.category===watchlistFilter);
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('players')">← Back</button>
- <div><div class="eyebrow">Player intelligence</div><h1>Watchlist</h1><p class="sub">Compare each governor's last three event results with their earlier performance.</p></div></section>
- <section class="grid watchlist-summary" aria-label="Player momentum summary">
-  <div class="card watchlist-summary-card rising"><span class="watchlist-summary-label">↗ Rising</span><strong>${categories.rising}</strong><small>Recent results above previous performance</small></div>
-  <div class="card watchlist-summary-card steady"><span class="watchlist-summary-label">→ Steady</span><strong>${categories.steady}</strong><small>Performance remains near its prior level</small></div>
-  <div class="card watchlist-summary-card fading"><span class="watchlist-summary-label">↘ Fading</span><strong>${categories.fading}</strong><small>Recent results below previous performance</small></div>
+ <div><div class="eyebrow">Player intelligence</div><h1>Watchlist</h1><p class="sub">Requirement attainment in each governor's last three eligible events.</p></div></section>
+ <section class="grid watchlist-summary" aria-label="Recent player performance categories">
+  <div class="card watchlist-summary-card elite"><span class="watchlist-summary-label">Elite Contributor</span><strong>${categories.elite}</strong><small>150% or higher</small></div>
+  <div class="card watchlist-summary-card consistent"><span class="watchlist-summary-label">Consistent Performer</span><strong>${categories.consistent}</strong><small>100% to below 150%</small></div>
+  <div class="card watchlist-summary-card underachiever"><span class="watchlist-summary-label">Underachiever</span><strong>${categories.underachiever}</strong><small>Below 100%</small></div>
+  <div class="card watchlist-summary-card unavailable"><span class="watchlist-summary-label">Not rated</span><strong>${categories.unavailable}</strong><small>Fewer than 3 eligible events</small></div>
  </section>
- <div class="watchlist-method card"><strong>How the Watchlist works</strong><p>Each event is measured as points earned ÷ that event's minimum requirement. We compare the average of the <strong>last 3</strong> eligible events with the average of <strong>all earlier</strong> eligible events, so the two periods never overlap. Rising is above +5% relative change; Fading is below −5%; Steady is between them (inclusive).</p>
- <p><strong>${eligible.length}</strong> players have at least 6 eligible participations (including zero-point results). ${unseen} others are not classified yet. The <em>Overall Ø</em> column shows the player's average across all eligible events, independently of the momentum category.</p></div>
+ <div class="watchlist-method card"><strong>How the Watchlist works</strong>
+  <p>For each of a player's <strong>three most recent eligible events</strong>, divide points earned by that event's minimum requirement, then average the three percentages. <strong>Elite Contributor:</strong> 150% and higher; <strong>Consistent Performer:</strong> 100% to below 150%; <strong>Underachiever:</strong> below 100%. There is no comparison with earlier results.</p>
+  <p>All included scoring results count, including zero-point participations. Players with fewer than ${watchlistMinEvents} eligible events are <strong>Not rated</strong>. The Watchlist refreshes automatically when new event data is published.</p>
+ </div>
  <section class="card table-card watchlist-table-card">
   <div class="table-head watchlist-table-head"><div><h2>Governor Watchlist</h2><span class="muted" id="watchlistShown">${filtered.length} ${filtered.length===1?'player':'players'} shown</span></div>
-   <div class="watchlist-filters" role="group" aria-label="Filter by momentum">
-    ${['all','rising','steady','fading'].map(key=>`<button type="button" class="watchlist-filter ${watchlistFilter===key?'active':''}" data-filter="${key}" aria-pressed="${watchlistFilter===key}" onclick="setWatchlistFilter('${key}')">${key==='all'?'All':watchlistLabels[key]}</button>`).join('')}
+   <div class="watchlist-filters" role="group" aria-label="Filter by performance classification">
+    ${['all','elite','consistent','underachiever','unavailable'].map(key=>`<button type="button" class="watchlist-filter ${watchlistFilter===key?'active':''}" data-filter="${key}" aria-pressed="${watchlistFilter===key}" onclick="setWatchlistFilter('${key}')">${key==='all'?'All':watchlistLabels[key]}</button>`).join('')}
    </div>
   </div>
   <div class="table-scroll"><table id="watchlistTable"><thead><tr>
    ${sortHead('Governor','watchlistTable',0)}
    ${sortHead('Events','watchlistTable',1,'number')}
-   ${sortHead('Overall Ø','watchlistTable',2,'number')}
-   ${sortHead('Earlier Ø','watchlistTable',3,'number')}
-   ${sortHead('Last 3 Ø','watchlistTable',4,'number')}
-   ${sortHead('Change','watchlistTable',5,'number')}
-   ${sortHead('Momentum','watchlistTable',6)}
-  </tr></thead><tbody id="watchlistTbody">${filtered.map(watchlistRow).join('')||'<tr><td colspan="7" class="muted">No players in this category.</td></tr>'}</tbody></table></div>
+   <th scope="col">Latest 3 results</th>
+   ${sortHead('Last 3 Ø','watchlistTable',3,'number')}
+   ${sortHead('Classification','watchlistTable',4)}
+  </tr></thead><tbody id="watchlistTbody">${filtered.map(watchlistRow).join('')||'<tr><td colspan="5" class="muted">No players in this category.</td></tr>'}</tbody></table></div>
  </section>`;
 }
 function trendsCta(){
