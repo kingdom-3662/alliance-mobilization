@@ -487,12 +487,13 @@ function trendsView(){
  <table id="trendsEventTable"><thead><tr>${sortHead('Event','trendsEventTable',0)}${sortHead('Alliance points','trendsEventTable',1,'number')}${sortHead('Points change','trendsEventTable',2,'number')}${sortHead('Alliance rank','trendsEventTable',3,'number')}${sortHead('Active entries','trendsEventTable',4,'number')}${sortHead('Met minimum','trendsEventTable',5,'number')}${sortHead('Ø Pts/Quest','trendsEventTable',6,'number')}</tr></thead><tbody>${eventRows}</tbody></table></div></section>`;
 }
 
-/* Independent, non-overlapping historical vs. last-three-event comparison.
-   Eligibility matches existing momentum analysis: at least six recorded results. */
-const watchlistMinEvents=6,watchlistRecentEvents=3,watchlistThreshold=5;
+/* Watchlist measures only the latest three eligible event results.
+   The same cutoffs as the overall requirement score apply, but the history
+   outside these last three entries does not affect Watchlist categories. */
+const watchlistMinEvents=requirementScoreMinEvents;
 const watchlistEventOrderById=new Map(D.events.map((event,i)=>[String(event.id),i]));
 const watchlistEventOrderByName=new Map(D.events.map((event,i)=>[String(event.name),i]));
-const watchlistLabels={rising:'Rising',steady:'Steady',fading:'Fading'};
+const watchlistLabels={elite:'Elite Contributor',consistent:'Consistent Performer',underachiever:'Underachiever',unavailable:'Not rated'};
 let watchlistFilter='all';
 function watchlistPlayerData(player){
  const entries=(player.events||[]).map((result,index)=>{
@@ -502,45 +503,39 @@ function watchlistPlayerData(player){
   const order=watchlistEventOrderById.get(String(result.eventId))??watchlistEventOrderByName.get(String(result.event))??index;
   return {order,index,percentage:100*points/minimum,event:result.event};
  }).filter(Boolean).sort((a,b)=>a.order-b.order||a.index-b.index);
- if(entries.length<watchlistMinEvents)return null;
- const mean=items=>items.reduce((sum,item)=>sum+item.percentage,0)/items.length;
- const previous=mean(entries.slice(0,-watchlistRecentEvents));
- const recent=mean(entries.slice(-watchlistRecentEvents));
- const overall=mean(entries);
- // With a 0% previous baseline, no finite relative change exists.
- const change=previous===0?null:100*(recent-previous)/previous;
- const status=previous===0?(recent>0?'rising':'steady')
-  :change>watchlistThreshold?'rising':change< -watchlistThreshold?'fading':'steady';
- return {player,overall,previous,recent,change,status,count:entries.length,newest:entries[entries.length-1].event};
+ const recent=entries.slice(-watchlistMinEvents);
+ const percent=entries.length>=watchlistMinEvents
+  ?recent.reduce((sum,item)=>sum+item.percentage,0)/watchlistMinEvents
+  :null;
+ const category=percent===null?'unavailable':percent>=150?'elite':percent>=100?'consistent':'underachiever';
+ return {player,percent,category,count:entries.length,recent};
 }
 function watchlistPlayers(){
- const order={rising:0,fading:1,steady:2};
- return D.players.map(watchlistPlayerData).filter(Boolean).sort((a,b)=>
-  order[a.status]-order[b.status]
-  ||(a.status==='fading'?(a.change??0)-(b.change??0)
-    :a.status==='steady'?b.overall-a.overall:(b.change??Infinity)-(a.change??Infinity))
+ const group={elite:0,consistent:1,underachiever:2,unavailable:3};
+ return D.players.map(watchlistPlayerData).sort((a,b)=>
+  group[a.category]-group[b.category]
+  ||(a.percent===null?b.count-a.count:b.percent-a.percent)
   ||a.player.currentName.localeCompare(b.player.currentName)
  );
 }
 function watchlistPercent(number){
  return number.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 }
-function watchlistChange(entry){
- if(entry.change===null)return '<span class="watchlist-change rising" title="Previous average was 0%; relative change cannot be calculated">From 0%</span>';
- const sign=entry.change>0?'+':'';
- return `<span class="watchlist-change ${entry.status}">${sign}${entry.change.toFixed(1)}%</span>`;
-}
 function watchlistRow(entry){
  const player=entry.player;
- const score=playerRequirementScore(player);
+ const score={percent:entry.percent,count:entry.count,category:entry.category,label:watchlistLabels[entry.category]};
+ const recentItems=entry.recent.map(item=>
+  `<span class="watchlist-result-item" title="${esc(item.event)}: ${watchlistPercent(item.percentage)} of requirement"><small>${esc(shortEventLabel(item.event))}</small><strong>${watchlistPercent(item.percentage)}</strong></span>`
+ ).join('');
+ const recentDescription=entry.percent===null
+  ?`<span class="watchlist-insufficient">${entry.count} of ${watchlistMinEvents} eligible events</span>`
+  :'';
  return `<tr class="clickable" onclick="location.hash='player/${encodeURIComponent(player.id)}'">
-   <td data-label="Governor"><button class="player-link">${esc(player.currentName)}</button><small class="watchlist-event-note">Last recorded: ${esc(entry.newest)}</small></td>
-   <td data-label="Events" class="num" data-value="${entry.count}">${entry.count}</td>
-   <td data-label="Overall Ø" class="num" data-value="${entry.overall}">${requirementScoreBadge(score)}</td>
-   <td data-label="Earlier Ø" class="num" data-value="${entry.previous}">${watchlistPercent(entry.previous)}</td>
-   <td data-label="Last 3 Ø" class="num" data-value="${entry.recent}">${watchlistPercent(entry.recent)}</td>
-   <td data-label="Change" class="num" data-value="${entry.change??''}" data-sort-missing="${entry.change===null}">${watchlistChange(entry)}</td>
-   <td data-label="Momentum"><span class="watchlist-status ${entry.status}">${watchlistLabels[entry.status]}</span></td>
+   <td><button class="player-link">${esc(player.currentName)}</button></td>
+   <td class="num" data-value="${entry.count}">${entry.count}</td>
+   <td><div class="watchlist-recent-results">${recentItems}</div>${recentDescription}</td>
+   <td class="num" data-value="${entry.percent??''}" data-sort-missing="${entry.percent===null}">${requirementScoreBadge(score)}</td>
+   <td><span class="watchlist-status ${entry.category}">${esc(watchlistLabels[entry.category])}</span></td>
  </tr>`;
 }
 function setWatchlistFilter(next){
