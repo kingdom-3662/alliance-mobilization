@@ -862,50 +862,41 @@ td.num .requirement-score{vertical-align:middle}
 .watchlist-summary-card .watchlist-summary-label{
  font-weight:750;font-size:13px
 }
-.watchlist-summary-card.elite .watchlist-summary-label{color:#93e7bd}
-.watchlist-summary-card.consistent .watchlist-summary-label{color:#d8dee8}
-.watchlist-summary-card.underachiever .watchlist-summary-label{color:#f4a6a6}
-.watchlist-summary-card.unavailable .watchlist-summary-label{color:#b7bec8}
 .watchlist-summary-card strong{
  font-size:clamp(25px,3vw,34px);line-height:1.15;
  font-weight:800;font-variant-numeric:tabular-nums
 }
-.watchlist-summary-card small{font-size:11px;color:var(--muted)}
+.watchlist-summary-card .watchlist-summary-label,.watchlist-summary-card strong,.watchlist-summary-card small{color:inherit}
+.watchlist-summary-card small{font-size:11px}
 /* Distinct performance accents without colored or heavier card borders. */
 .watchlist-summary-card.elite{
+ color:#93e7bd;
  border-color:rgba(80,176,126,.45);
  background:rgba(39,136,86,.2)
 }
 .watchlist-summary-card.consistent{
+ color:#d8dee8;
  border-color:#505964;
  background:var(--place-fill-neutral)
 }
 .watchlist-summary-card.underachiever{
+ color:#f4a6a6;
  border-color:rgba(221,99,109,.45);
  background:rgba(160,64,76,.19)
 }
 .watchlist-summary-card.unavailable{
+ color:#b7bec8;
  border-color:rgba(125,135,150,.35);
  background:rgba(125,135,150,.12)
 }
-.watchlist-summary-card.elite strong{color:#93e7bd}
-.watchlist-summary-card.consistent strong{color:#ededed}
-.watchlist-summary-card.underachiever strong{color:#f4a6a6}
-.watchlist-summary-card.unavailable strong{color:#b4b4b4}
-.watchlist-summary-card.consistent .watchlist-summary-label{color:#ededed}
-.watchlist-summary-card.unavailable .watchlist-summary-label{color:#b4b4b4}
 
-.watchlist-method{
- margin-bottom:16px;line-height:1.6;
- border-color:rgba(177,188,205,.22)
-}
-.watchlist-method>strong{font-size:14px}
-.watchlist-method p{margin:8px 0 0;color:var(--muted);font-size:12px}
-.watchlist-method p strong{color:var(--text);font-weight:750}
-.watchlist-method p strong.watchlist-method-category.elite{color:#93e7bd}
-.watchlist-method p strong.watchlist-method-category.consistent{color:#ededed}
-.watchlist-method p strong.watchlist-method-category.underachiever{color:#f4a6a6}
-.watchlist-method p strong.watchlist-method-category.unavailable{color:#b4b4b4}
+/* Same unboxed explanatory treatment as Player momentum on Trends. */
+.watchlist-method{line-height:1.6;max-width:950px}
+.watchlist-method strong{font-weight:750;color:var(--text)}
+.watchlist-method strong.watchlist-method-category.elite{color:#93e7bd}
+.watchlist-method strong.watchlist-method-category.consistent{color:#d8dee8}
+.watchlist-method strong.watchlist-method-category.underachiever{color:#f4a6a6}
+.watchlist-method strong.watchlist-method-category.unavailable{color:#b7bec8}
 .watchlist-table-head{align-items:center;gap:12px;flex-wrap:wrap}
 .watchlist-table-head h2{margin-bottom:3px}
 .watchlist-filters{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
@@ -1007,7 +998,10 @@ td.num .requirement-score{vertical-align:middle}
 .watchlist-mix-event{font-size:12px;font-weight:700;white-space:nowrap}
 .watchlist-mix-bar{display:flex;align-items:stretch;gap:3px;min-width:0;width:100%;height:34px;background:var(--panel2);border-radius:8px;overflow:hidden}
 .watchlist-mix-segment{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;height:100%;box-sizing:border-box;border:1px solid transparent;border-radius:5px;position:relative;color:#151c23;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;cursor:help;transition:filter .15s,box-shadow .15s}
-.watchlist-mix-segment:is(:hover,:focus-visible,.is-chart-hovered){filter:brightness(1.13);box-shadow:inset 0 0 0 2px rgba(255,255,255,.88);z-index:1;outline:none}
+.watchlist-mix-segment:is(:hover,:focus-visible,.is-chart-hovered){filter:brightness(1.13);box-shadow:inset 0 0 0 2px var(--watchlist-mix-hover);z-index:1;outline:none}
+.watchlist-mix-segment.underachiever{--watchlist-mix-hover:#f4a6a6}
+.watchlist-mix-segment.consistent{--watchlist-mix-hover:#d8dee8}
+.watchlist-mix-segment.elite{--watchlist-mix-hover:#93e7bd}
 .watchlist-mix-percent{white-space:nowrap;overflow:hidden;text-overflow:clip}
 /* Percentage labels inherit each segment's Watchlist indicator text color. */
 .watchlist-mix-percent{color:inherit}
