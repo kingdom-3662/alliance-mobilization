@@ -487,6 +487,115 @@ function trendsView(){
  <table id="trendsEventTable"><thead><tr>${sortHead('Event','trendsEventTable',0)}${sortHead('Alliance points','trendsEventTable',1,'number')}${sortHead('Points change','trendsEventTable',2,'number')}${sortHead('Alliance rank','trendsEventTable',3,'number')}${sortHead('Active entries','trendsEventTable',4,'number')}${sortHead('Met minimum','trendsEventTable',5,'number')}${sortHead('Ø Pts/Quest','trendsEventTable',6,'number')}</tr></thead><tbody>${eventRows}</tbody></table></div></section>`;
 }
 
+/* Independent, non-overlapping historical vs. last-three-event comparison.
+   Eligibility matches existing momentum analysis: at least six recorded results. */
+const watchlistMinEvents=6,watchlistRecentEvents=3,watchlistThreshold=5;
+const watchlistEventOrderById=new Map(D.events.map((event,i)=>[String(event.id),i]));
+const watchlistEventOrderByName=new Map(D.events.map((event,i)=>[String(event.name),i]));
+const watchlistLabels={rising:'Rising',steady:'Steady',fading:'Fading'};
+let watchlistFilter='all';
+function watchlistPlayerData(player){
+ const entries=(player.events||[]).map((result,index)=>{
+  const minimum=requirementMinimumById.get(String(result.eventId))??requirementMinimumByName.get(String(result.event));
+  const points=Number(result.points);
+  if(!Number.isFinite(minimum)||minimum<=0||!Number.isFinite(points))return null;
+  const order=watchlistEventOrderById.get(String(result.eventId))??watchlistEventOrderByName.get(String(result.event))??index;
+  return {order,index,percentage:100*points/minimum,event:result.event};
+ }).filter(Boolean).sort((a,b)=>a.order-b.order||a.index-b.index);
+ if(entries.length<watchlistMinEvents)return null;
+ const mean=items=>items.reduce((sum,item)=>sum+item.percentage,0)/items.length;
+ const previous=mean(entries.slice(0,-watchlistRecentEvents));
+ const recent=mean(entries.slice(-watchlistRecentEvents));
+ const overall=mean(entries);
+ // With a 0% previous baseline, no finite relative change exists.
+ const change=previous===0?null:100*(recent-previous)/previous;
+ const status=previous===0?(recent>0?'rising':'steady')
+  :change>watchlistThreshold?'rising':change< -watchlistThreshold?'fading':'steady';
+ return {player,overall,previous,recent,change,status,count:entries.length,newest:entries[entries.length-1].event};
+}
+function watchlistPlayers(){
+ const order={rising:0,fading:1,steady:2};
+ return D.players.map(watchlistPlayerData).filter(Boolean).sort((a,b)=>
+  order[a.status]-order[b.status]
+  ||(a.status==='fading'?(a.change??0)-(b.change??0)
+    :a.status==='steady'?b.overall-a.overall:(b.change??Infinity)-(a.change??Infinity))
+  ||a.player.currentName.localeCompare(b.player.currentName)
+ );
+}
+function watchlistPercent(number){
+ return number.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+}
+function watchlistChange(entry){
+ if(entry.change===null)return '<span class="watchlist-change rising" title="Previous average was 0%; relative change cannot be calculated">From 0%</span>';
+ const sign=entry.change>0?'+':'';
+ return `<span class="watchlist-change ${entry.status}">${sign}${entry.change.toFixed(1)}%</span>`;
+}
+function watchlistRow(entry){
+ const player=entry.player;
+ const score=playerRequirementScore(player);
+ return `<tr class="clickable" onclick="location.hash='player/${encodeURIComponent(player.id)}'">
+   <td data-label="Governor"><button class="player-link">${esc(player.currentName)}</button><small class="watchlist-event-note">Last recorded: ${esc(entry.newest)}</small></td>
+   <td data-label="Events" class="num" data-value="${entry.count}">${entry.count}</td>
+   <td data-label="Overall Ø" class="num" data-value="${entry.overall}">${requirementScoreBadge(score)}</td>
+   <td data-label="Earlier Ø" class="num" data-value="${entry.previous}">${watchlistPercent(entry.previous)}</td>
+   <td data-label="Last 3 Ø" class="num" data-value="${entry.recent}">${watchlistPercent(entry.recent)}</td>
+   <td data-label="Change" class="num" data-value="${entry.change??''}" data-sort-missing="${entry.change===null}">${watchlistChange(entry)}</td>
+   <td data-label="Momentum"><span class="watchlist-status ${entry.status}">${watchlistLabels[entry.status]}</span></td>
+ </tr>`;
+}
+function setWatchlistFilter(next){
+ if(!['all','rising','steady','fading'].includes(next))return;
+ watchlistFilter=next;
+ const all=watchlistPlayers();
+ const list=next==='all'?all:all.filter(item=>item.status===next);
+ const tbody=document.getElementById('watchlistTbody');
+ if(!tbody)return watchlistView();
+ tbody.innerHTML=list.map(watchlistRow).join('')||'<tr><td colspan="7" class="muted">No players in this category.</td></tr>';
+ const counter=document.getElementById('watchlistShown');
+ if(counter)counter.textContent=`${list.length} ${list.length===1?'player':'players'} shown`;
+ document.querySelectorAll('.watchlist-filter').forEach(button=>{
+  const selected=button.dataset.filter===next;
+  button.classList.toggle('active',selected);
+  button.setAttribute('aria-pressed',String(selected));
+ });
+ const table=document.getElementById('watchlistTable');
+ if(table){table.removeAttribute('data-sort-col');table.removeAttribute('data-sort-dir')}
+ document.querySelectorAll('#watchlistTable th.sortable').forEach(th=>th.classList.remove('sort-asc','sort-desc'));
+}
+function watchlistView(){
+ nav('watchlist');
+ const eligible=watchlistPlayers();
+ const categories={rising:eligible.filter(x=>x.status==='rising').length,
+  steady:eligible.filter(x=>x.status==='steady').length,
+  fading:eligible.filter(x=>x.status==='fading').length};
+ const unseen=D.players.length-eligible.length;
+ const filtered=watchlistFilter==='all'?eligible:eligible.filter(x=>x.status===watchlistFilter);
+ app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('players')">← Back</button>
+ <div><div class="eyebrow">Player intelligence</div><h1>Watchlist</h1><p class="sub">Compare each governor's last three event results with their earlier performance.</p></div></section>
+ <section class="grid watchlist-summary" aria-label="Player momentum summary">
+  <div class="card watchlist-summary-card rising"><span class="watchlist-summary-label">↗ Rising</span><strong>${categories.rising}</strong><small>Recent results above previous performance</small></div>
+  <div class="card watchlist-summary-card steady"><span class="watchlist-summary-label">→ Steady</span><strong>${categories.steady}</strong><small>Performance remains near its prior level</small></div>
+  <div class="card watchlist-summary-card fading"><span class="watchlist-summary-label">↘ Fading</span><strong>${categories.fading}</strong><small>Recent results below previous performance</small></div>
+ </section>
+ <div class="watchlist-method card"><strong>How the Watchlist works</strong><p>Each event is measured as points earned ÷ that event's minimum requirement. We compare the average of the <strong>last 3</strong> eligible events with the average of <strong>all earlier</strong> eligible events, so the two periods never overlap. Rising is above +5% relative change; Fading is below −5%; Steady is between them (inclusive).</p>
+ <p><strong>${eligible.length}</strong> players have at least 6 eligible participations (including zero-point results). ${unseen} others are not classified yet. The <em>Overall Ø</em> column shows the player's average across all eligible events, independently of the momentum category.</p></div>
+ <section class="card table-card watchlist-table-card">
+  <div class="table-head watchlist-table-head"><div><h2>Governor Watchlist</h2><span class="muted" id="watchlistShown">${filtered.length} ${filtered.length===1?'player':'players'} shown</span></div>
+   <div class="watchlist-filters" role="group" aria-label="Filter by momentum">
+    ${['all','rising','steady','fading'].map(key=>`<button type="button" class="watchlist-filter ${watchlistFilter===key?'active':''}" data-filter="${key}" aria-pressed="${watchlistFilter===key}" onclick="setWatchlistFilter('${key}')">${key==='all'?'All':watchlistLabels[key]}</button>`).join('')}
+   </div>
+  </div>
+  <div class="table-scroll"><table id="watchlistTable"><thead><tr>
+   ${sortHead('Governor','watchlistTable',0)}
+   ${sortHead('Events','watchlistTable',1,'number')}
+   ${sortHead('Overall Ø','watchlistTable',2,'number')}
+   ${sortHead('Earlier Ø','watchlistTable',3,'number')}
+   ${sortHead('Last 3 Ø','watchlistTable',4,'number')}
+   ${sortHead('Change','watchlistTable',5,'number')}
+   ${sortHead('Momentum','watchlistTable',6)}
+  </tr></thead><tbody id="watchlistTbody">${filtered.map(watchlistRow).join('')||'<tr><td colspan="7" class="muted">No players in this category.</td></tr>'}</tbody></table></div>
+ </section>`;
+}
 function trendsCta(){
  return '<a href="#trends" class="trend-promo interactive-card card"><span><strong class="trend-promo-title"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg><span>Trends & momentum</span></strong><span class="muted">Explore player momentum, alliance efficiency and event progression</span></span><span class="trend-promo-action">Explore trends →</span></a>';
 }
@@ -753,6 +862,7 @@ function route(){
  }else if(h==='players'){playersView();setPageTitle('Players');}
  else if(h==='events'){eventsView();setPageTitle('Events');}
  else if(h==='trends'){trendsView();setPageTitle('Trends');}
+ else if(h==='watchlist'){watchlistView();setPageTitle('Watchlist');}
  else{dashboard();setPageTitle('Dashboard');}
  closeMobileMenu();
  // Chart nodes were just replaced by view rendering; observe the fresh SVGs.
