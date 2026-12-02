@@ -829,8 +829,9 @@ svg[data-chart-pixel-markers] .chart-marker-halo{
  border-color:rgba(221,99,109,.25)
 }
 .requirement-score-unavailable{
- color:var(--muted);background:rgba(125,135,150,.08);
- border-color:var(--line)
+ color:#b7bec8;background:rgba(125,135,150,.12);
+ border-color:rgba(125,135,150,.25);
+ font-weight:650
 }
 td.num .requirement-score{vertical-align:middle}
 .requirement-score-card .kpi-value{display:flex;align-items:center;min-height:39px}
@@ -840,3 +841,10 @@ td.num .requirement-score{vertical-align:middle}
 }
 .requirement-score-category{font-weight:700}
 .requirement-score-card .kpi-note{overflow-wrap:anywhere;line-height:1.45}
+
+/* Missing requirement score is an informational state, never red or 0%.
+   Keep the larger player-profile label readable on narrow screens. */
+.requirement-score-card .kpi-value .requirement-score-unavailable{
+ font-size:clamp(14px,1.5vw,19px);
+ white-space:normal;text-align:center
+}
