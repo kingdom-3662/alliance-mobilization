@@ -526,7 +526,6 @@ function watchlistPercent(number){
 }
 function watchlistRow(entry){
  const player=entry.player;
- const score={percent:entry.percent,count:entry.count,category:entry.category,label:watchlistLabels[entry.category]};
  const recentItems=entry.recent.map(item=>
   `<span class="watchlist-result-item${item.percentage===null?' watchlist-result-missing':''}" title="${esc(item.event)}: ${item.percentage===null?'No eligible participation':watchlistPercent(item.percentage)+' of requirement'}"><small>${esc(shortEventLabel(item.event))}</small><strong>${item.percentage===null?'—':watchlistPercent(item.percentage)}</strong></span>`
  ).join('');
@@ -537,7 +536,7 @@ function watchlistRow(entry){
    <td><button class="player-link">${esc(player.currentName)}</button></td>
    <td class="num" data-value="${entry.count}">${entry.count}</td>
    <td><div class="watchlist-recent-results">${recentItems}</div>${recentDescription}</td>
-   <td class="num" data-value="${entry.percent??''}" data-sort-missing="${entry.percent===null}">${requirementScoreBadge(score)}</td>
+   <td class="num" data-value="${entry.percent??''}" data-sort-missing="${entry.percent===null}">${entry.percent===null?'—':watchlistPercent(entry.percent)}</td>
    <td><span class="watchlist-status ${entry.category}">${esc(watchlistLabels[entry.category])}</span></td>
  </tr>`;
 }
@@ -606,10 +605,8 @@ function watchlistView(){
   <div class="card watchlist-summary-card unavailable"><span class="watchlist-summary-label">Not rated</span><strong>${categories.unavailable}</strong><small>Only 1–2 of the latest 3 events</small></div>
  </section>
  ${watchlistEventMix(entries)}
-  <div class="watchlist-method card"><strong>How the Watchlist works</strong>
-  <p>The Watchlist uses the same <strong>last three recorded alliance events</strong> for everyone: ${windowNames}. For each participation, divide points earned by that event's minimum requirement, then average all three percentages. Earlier events never count toward this score.</p>
-  <p><strong class="watchlist-method-category elite">Elite Contributor:</strong> 150% and higher; <strong class="watchlist-method-category consistent">Consistent Performer:</strong> 100% to below 150%; <strong class="watchlist-method-category underachiever">Underachiever:</strong> below 100%. Zero-point results count as participation. Governors who missed all three events are excluded; those with results in only one or two remain <strong class="watchlist-method-category unavailable">Not rated</strong>.</p>
- </div>
+  <section class="section-heading trend-section-title"><h2>How the Watchlist works</h2></section>
+  <p class="muted trend-method watchlist-method">The Watchlist uses the same <strong>last three recorded alliance events</strong> for everyone: ${windowNames}. For each participation, divide points earned by that event's minimum requirement, then average all three percentages. Earlier events never count toward this score. <strong class="watchlist-method-category elite">Elite Contributor:</strong> 150% and higher; <strong class="watchlist-method-category consistent">Consistent Performer:</strong> 100% to below 150%; <strong class="watchlist-method-category underachiever">Underachiever:</strong> below 100%. Zero-point results count as participation. Governors who missed all three events are excluded; those with results in only one or two remain <strong class="watchlist-method-category unavailable">Not rated</strong>.</p>
  <section class="card table-card watchlist-table-card">
   <div class="table-head watchlist-table-head"><div><h2>Governor Watchlist</h2><span class="muted" id="watchlistShown">${filtered.length} ${filtered.length===1?'player':'players'} shown</span></div>
    <div class="watchlist-filters" role="group" aria-label="Filter by performance classification">
