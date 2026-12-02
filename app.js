@@ -630,8 +630,10 @@ function dashboard(){
  nav("dashboard");
  const totalPoints=D.events.reduce((s,e)=>s+e.alliancePoints,0);
  const latest=D.events[D.events.length-1];
- // Rank all governors by their all-time eligible requirement attainment before taking the Top 25.
- const top=D.players.map(p=>({p,score:playerRequirementScore(p)}))
+ // Only governors with at least one eligible result in the latest three alliance events.
+ // Rank by all-time requirement attainment, not the recent Watchlist score.
+ const top=D.players.filter(p=>watchlistPlayerData(p)!==null)
+  .map(p=>({p,score:playerRequirementScore(p)}))
   .filter(({score})=>score.percent!==null&&Number.isFinite(score.percent))
   .sort((a,b)=>b.score.percent-a.score.percent||a.p.currentName.localeCompare(b.p.currentName))
   .slice(0,25);
@@ -670,9 +672,9 @@ function dashboard(){
  </div></section>
 
   <section class="grid dashboard-main">
-   <div class="card table-card"><div class="table-head"><h2>Top 25 players · requirement attainment</h2><span class="muted">minimum 3 eligible events</span></div>
+   <div class="card table-card"><div class="table-head"><h2>Top 25 players · requirement attainment</h2><span class="muted">minimum 3 eligible events · participated in at least 1 of the last 3</span></div>
     <div class="table-scroll"><table id="dashboardTopTable" data-sort-col="4" data-sort-dir="desc"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Avg/event","dashboardTopTable",2,"number")}${sortHead("Ø Pts/Quest","dashboardTopTable",3,"number")}${sortHead("Ø Req. (%)","dashboardTopTable",4,"number")}${sortHead("Classification","dashboardTopTable",5)}</tr></thead><tbody>
-    ${top.map(({p,score},i)=>`<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td class="rank" data-value="${i+1}">${rankPill(i+1)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num" data-value="${score.percent}">${esc(requirementPercentLabel(score))}</td><td class="num"><span class="watchlist-status ${score.category}">${esc(score.label)}</span></td></tr>`).join("")||'<tr><td colspan="6" class="muted">No governors with at least 3 eligible events.</td></tr>'}
+    ${top.map(({p,score},i)=>`<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td class="rank" data-value="${i+1}">${rankPill(i+1)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num" data-value="${score.percent}">${esc(requirementPercentLabel(score))}</td><td class="num"><span class="watchlist-status ${score.category}">${esc(score.label)}</span></td></tr>`).join("")||'<tr><td colspan="6" class="muted">No governors meeting the minimum event and recent participation requirements.</td></tr>'}
     </tbody></table></div>
    </div>
    <div class="dashboard-side">
