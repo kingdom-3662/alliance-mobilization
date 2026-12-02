@@ -74,7 +74,7 @@ function requirementScoreBadge(score){
   :score.label;
  return `<span class="requirement-score requirement-score-${score.category}" title="${esc(explanation)}" aria-label="${esc(explanation)}">${esc(requirementPercentLabel(score))}</span>`;
 }
-let playerSort={col:0,dir:'asc'};
+let playerSort={col:7,dir:'desc'};
 function sortedPlayers(query=''){
  const q=query.trim().toLowerCase();
  const list=D.players.map((p,i)=>({...p,originalPosition:i+1})).filter(p=>!q||p.currentName.toLowerCase().includes(q)||p.names.some(n=>n.toLowerCase().includes(q)));
