@@ -1,5 +1,6 @@
 
 :root{
+  --indicator-radius:6px;
   --bg:#090d14; --panel:#141923; --panel2:#1a202d; --line:#303746;
   --text:#f7f8fb; --muted:#a1a8b7; --accent:#e21d2f; --accent2:#ffdc32;
   --gold:#ffdc32; --danger:#ff6b78; --shadow:0 18px 45px rgba(0,0,0,.28);
@@ -42,7 +43,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover{background:rgba(226,29,47,.08)}
 .rank{font-weight:800;color:var(--gold)}
 .player-link{color:var(--text);font-weight:700;border:0;background:none;padding:0}
 .muted{color:var(--muted)}
-.badge{display:inline-flex;padding:4px 8px;border-radius:999px;background:rgba(226,29,47,.14);color:#ffb8bf;font-size:11px}.accent-kpi{border-color:rgba(255,220,50,.38);background:linear-gradient(145deg,rgba(73,25,29,.98),rgba(25,23,26,.98))} .accent-kpi .kpi-value{color:var(--gold)}
+.badge{display:inline-flex;padding:4px 8px;border-radius:var(--indicator-radius);background:rgba(226,29,47,.14);color:#ffb8bf;font-size:11px}.accent-kpi{border-color:rgba(255,220,50,.38);background:linear-gradient(145deg,rgba(73,25,29,.98),rgba(25,23,26,.98))} .accent-kpi .kpi-value{color:var(--gold)}
 .badge.good{background:rgba(255,220,50,.13);color:#ffe777}
 .event-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .event-card{cursor:pointer}.event-card:hover{border-color:#3b587c;transform:translateY(-1px);transition:.15s}
@@ -181,8 +182,8 @@ body{background:linear-gradient(180deg,#11151a 0%,#0c0f13 48%,#0a0d11 100%);back
  border:1px solid #505964;
  font-weight:700
 }
-.current-name-note{display:inline-flex;align-items:center;margin-left:5px;padding:2px 7px;border:1px solid rgba(232,198,109,.2);border-radius:6px;background:rgba(232,198,109,.07);color:#d9c18b;font-size:10px;font-weight:600;vertical-align:middle}
-.mini-rank-badge{display:inline-flex;align-items:center;gap:4px;margin-left:5px;padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.09);font-size:10px;font-weight:750;line-height:1.4;vertical-align:middle}
+.current-name-note{display:inline-flex;align-items:center;margin-left:5px;padding:2px 7px;border:1px solid rgba(232,198,109,.2);border-radius:var(--indicator-radius);background:rgba(232,198,109,.07);color:#d9c18b;font-size:10px;font-weight:600;vertical-align:middle}
+.mini-rank-badge{display:inline-flex;align-items:center;gap:4px;margin-left:5px;padding:2px 7px;border-radius:var(--indicator-radius);border:1px solid rgba(255,255,255,.09);font-size:10px;font-weight:750;line-height:1.4;vertical-align:middle}
 .mini-rank-badge.rank1{color:var(--text);background:var(--place-fill-gold);border-color:var(--place-gold)}
 .mini-rank-badge.rank2,.mini-rank-badge.rank3{color:var(--text);background:var(--place-fill-copper);border-color:var(--place-copper)}
 .mini-rank-badge.rank45{color:var(--text);background:var(--place-fill-purple);border-color:var(--place-purple-border)}
@@ -416,7 +417,7 @@ th.sortable.num button{justify-content:flex-end;text-align:right}
 .trend-metric-value small{font-size:12px;letter-spacing:0;color:var(--muted);font-weight:500}
 .trend-metric-caption{font-size:12px;color:var(--muted);margin:5px 0 8px}
 .trend-metric-foot{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}
-.trend-metric-badge{display:inline-flex;align-items:center;justify-content:center;white-space:normal;text-align:center;font-size:12px;line-height:1.4;font-weight:800;border-radius:999px;padding:3px 9px;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.trend-metric-badge{display:inline-flex;align-items:center;justify-content:center;white-space:normal;text-align:center;font-size:12px;line-height:1.4;font-weight:800;border-radius:var(--indicator-radius);padding:3px 9px;border:1px solid transparent;font-variant-numeric:tabular-nums}
 .trend-metric-badge.positive{color:#93e7bd;background:rgba(39,136,86,.2);border-color:rgba(80,176,126,.18)}
 .trend-metric-badge.negative{color:#f4a6a6;background:rgba(160,64,76,.19);border-color:rgba(221,99,109,.17)}
 .trend-metric-badge.neutral{color:#b7bec8;background:rgba(125,135,150,.12);border-color:rgba(125,135,150,.12)}
@@ -430,7 +431,7 @@ th.sortable.num button{justify-content:flex-end;text-align:right}
 .trend-bar-scroll{width:100%;max-width:100%;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
 .trend-metric-card .trend-bar-chart{min-width:600px;height:199px;gap:clamp(12px,1.8vw,22px);padding-top:8px}
 .trend-metric-card .trend-bar-item{color:var(--muted);font-size:10px;gap:7px}
-.trend-metric-card .trend-bar-percent{font-size:12px;line-height:1.5;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:none;background:rgba(18,21,28,.55);padding:1px 4px;border-radius:4px}
+.trend-metric-card .trend-bar-percent{font-size:12px;line-height:1.5;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:none;background:rgba(18,21,28,.55);padding:1px 4px;border-radius:var(--indicator-radius)}
 .trend-metric-card .trend-bar-track{height:165px;border-radius:6px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.045)}
 .trend-metric-card .trend-bar-fill{min-height:0;display:flex;align-items:flex-start;justify-content:center;padding-top:9px;background:linear-gradient(180deg,rgba(193,169,112,.72),rgba(125,105,64,.58));box-shadow:none;transition:filter .2s}
 .trend-metric-card .trend-bar-item:hover .trend-bar-fill{filter:brightness(1.12)}
@@ -812,7 +813,7 @@ svg[data-chart-pixel-markers] .chart-marker-halo{
 .requirement-score{
  display:inline-flex;align-items:center;justify-content:center;
  min-width:66px;max-width:100%;
- padding:3px 8px;border:1px solid transparent;border-radius:7px;
+ padding:3px 8px;border:1px solid transparent;border-radius:var(--indicator-radius);
  font-size:12px;font-weight:750;line-height:1.45;
  white-space:nowrap;font-variant-numeric:tabular-nums
 }
@@ -837,7 +838,7 @@ td.num .requirement-score{vertical-align:middle}
 .requirement-score-card .kpi-value{display:flex;align-items:center;min-height:39px}
 .requirement-score-card .kpi-value .requirement-score{
  font-size:clamp(20px,2.1vw,27px);line-height:1.2;
- padding:5px 11px;border-radius:9px
+ padding:5px 11px;border-radius:var(--indicator-radius)
 }
 .requirement-score-category{font-weight:700}
 .requirement-score-card .kpi-note{overflow-wrap:anywhere;line-height:1.45}
@@ -926,7 +927,7 @@ td.num .requirement-score{vertical-align:middle}
 }
 .watchlist-result-item{
  display:inline-flex;flex-direction:column;align-items:flex-start;
- min-width:75px;padding:4px 7px;border-radius:6px;
+ min-width:75px;padding:4px 7px;border-radius:var(--indicator-radius);
  border:1px solid rgba(177,188,205,.16);background:rgba(255,255,255,.025);
  font-variant-numeric:tabular-nums;line-height:1.35
 }
@@ -940,7 +941,7 @@ td.num .requirement-score{vertical-align:middle}
 .watchlist-insufficient{display:block;color:var(--muted);font-size:11px;margin-top:5px}
 .watchlist-status{
  display:inline-flex;align-items:center;justify-content:center;
- border:1px solid transparent;border-radius:999px;
+ border:1px solid transparent;border-radius:var(--indicator-radius);
  padding:3px 9px;font-size:12px;font-weight:750;
  line-height:1.4;white-space:nowrap
 }
