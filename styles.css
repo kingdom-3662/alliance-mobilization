@@ -857,12 +857,8 @@ td.num .requirement-score{vertical-align:middle}
 }
 .watchlist-summary-card{
  display:flex;flex-direction:column;align-items:flex-start;gap:4px;
- border-top:3px solid var(--line);min-height:133px
+ min-height:133px
 }
-.watchlist-summary-card.elite{border-top-color:#79d3a6}
-.watchlist-summary-card.consistent{border-top-color:#9ba6b7}
-.watchlist-summary-card.underachiever{border-top-color:#ee9298}
-.watchlist-summary-card.unavailable{border-top-color:#687280}
 .watchlist-summary-card .watchlist-summary-label{
  font-weight:750;font-size:13px
 }
