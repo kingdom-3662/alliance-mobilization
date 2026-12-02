@@ -917,6 +917,11 @@ td.num .requirement-score{vertical-align:middle}
 }
 .watchlist-result-item small{font-size:10px;color:var(--muted)}
 .watchlist-result-item strong{font-size:12px;color:var(--text);font-weight:750}
+.watchlist-result-item.watchlist-result-missing{
+ border-color:rgba(125,135,150,.12);
+ background:rgba(125,135,150,.045)
+}
+.watchlist-result-missing strong{color:var(--muted)}
 .watchlist-insufficient{display:block;color:var(--muted);font-size:11px;margin-top:5px}
 .watchlist-status{
  display:inline-flex;align-items:center;justify-content:center;
