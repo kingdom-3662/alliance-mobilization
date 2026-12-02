@@ -805,3 +805,38 @@ svg[data-chart-pixel-markers] .chart-marker-halo{
 .chart-hover-tooltip .chart-tip-detail{display:block;font-size:11px;color:var(--muted);white-space:normal}
 .chart-hover-tooltip .chart-tip-detail[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.rank-donut-segment{transition:none}}
+
+
+/* Player requirement attainment is informational performance classification.
+   Use color only for the defined categories, with neutral unavailable state. */
+.requirement-score{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-width:66px;max-width:100%;
+ padding:3px 8px;border:1px solid transparent;border-radius:7px;
+ font-size:12px;font-weight:750;line-height:1.45;
+ white-space:nowrap;font-variant-numeric:tabular-nums
+}
+.requirement-score-elite{
+ color:#93e7bd;background:rgba(39,136,86,.2);
+ border-color:rgba(80,176,126,.25)
+}
+.requirement-score-consistent{
+ color:#d8dee8;background:var(--place-fill-neutral);
+ border-color:#505964
+}
+.requirement-score-underachiever{
+ color:#f4a6a6;background:rgba(160,64,76,.19);
+ border-color:rgba(221,99,109,.25)
+}
+.requirement-score-unavailable{
+ color:var(--muted);background:rgba(125,135,150,.08);
+ border-color:var(--line)
+}
+td.num .requirement-score{vertical-align:middle}
+.requirement-score-card .kpi-value{display:flex;align-items:center;min-height:39px}
+.requirement-score-card .kpi-value .requirement-score{
+ font-size:clamp(20px,2.1vw,27px);line-height:1.2;
+ padding:5px 11px;border-radius:9px
+}
+.requirement-score-category{font-weight:700}
+.requirement-score-card .kpi-note{overflow-wrap:anywhere;line-height:1.45}
