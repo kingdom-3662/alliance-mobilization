@@ -34,7 +34,7 @@ function sortTable(tableId,col,type){
   if(active) active.classList.add(direction==="asc"?"sort-asc":"sort-desc");
 }
 function sortHead(label,table,col,type="text"){
- const alignRight=type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable");
+ const alignRight=(table==="watchlistTable" && col===4) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
  const sortIcon='<span class="sort-icon" aria-hidden="true">↕</span>';
  return `<th class="sortable${table==="playerEventsTable"&&col===0?' sort-desc':''}${alignRight?' num':''}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
 }
@@ -537,7 +537,7 @@ function watchlistRow(entry){
    <td class="num" data-value="${entry.count}">${entry.count}</td>
    <td><div class="watchlist-recent-results">${recentItems}</div>${recentDescription}</td>
    <td class="num" data-value="${entry.percent??''}" data-sort-missing="${entry.percent===null}">${entry.percent===null?'—':watchlistPercent(entry.percent)}</td>
-   <td><span class="watchlist-status ${entry.category}">${esc(watchlistLabels[entry.category])}</span></td>
+   <td class="num"><span class="watchlist-status ${entry.category}">${esc(watchlistLabels[entry.category])}</span></td>
  </tr>`;
 }
 function setWatchlistFilter(next){
@@ -563,7 +563,7 @@ function setWatchlistFilter(next){
 /* Each event is evaluated on its own. Include every eligible participant,
    including zero-point results and governors who are Not rated overall. */
 function watchlistEventMix(entries){
-  const order=['underachiever','consistent','elite'];
+  const order=['elite','consistent','underachiever'];
   const legend=order.map(category=>
     `<span class="watchlist-mix-legend-item ${category}"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(watchlistLabels[category])}</span>`
   ).join('');
