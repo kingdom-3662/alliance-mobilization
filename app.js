@@ -560,6 +560,32 @@ function setWatchlistFilter(next){
  if(table){table.removeAttribute('data-sort-col');table.removeAttribute('data-sort-dir')}
  document.querySelectorAll('#watchlistTable th.sortable').forEach(th=>th.classList.remove('sort-asc','sort-desc'));
 }
+
+/* Each event is evaluated on its own. Include every eligible participant,
+   including zero-point results and governors who are Not rated overall. */
+function watchlistEventMix(entries){
+  const order=['underachiever','consistent','elite'];
+  const legend=order.map(category=>
+    `<span class="watchlist-mix-legend-item"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(watchlistLabels[category])}</span>`
+  ).join('');
+  const rows=watchlistEventWindow.map((event,index)=>{
+    const values=entries.map(entry=>entry.recent[index]?.percentage).filter(value=>value!==null&&Number.isFinite(value));
+    const counts={underachiever:0,consistent:0,elite:0};
+    for(const value of values)counts[value>=150?'elite':value>=100?'consistent':'underachiever']++;
+    const total=values.length;
+    const segments=total?order.filter(category=>counts[category]>0).map(category=>{
+      const count=counts[category],share=100*count/total,shareLabel=watchlistPercent(share);
+      return `<span class="watchlist-mix-segment ${category} chart-tooltip-target" style="width:${share.toFixed(5)}%" role="img" tabindex="0" data-chart-tip data-tip-title="${esc(event.name)}" data-tip-value="${esc(watchlistLabels[category])} · ${fmt(count)} ${count===1?'player':'players'}" data-tip-detail="${shareLabel} of ${fmt(total)} participants" aria-label="${esc(event.name)}: ${esc(watchlistLabels[category])}, ${fmt(count)} ${count===1?'player':'players'}, ${shareLabel}">${share>=18?`<span class="watchlist-mix-percent">${shareLabel}</span>`:''}</span>`;
+    }).join(''):'';
+    return `<div class="watchlist-mix-row"><strong class="watchlist-mix-event">${esc(event.name)}</strong><div class="watchlist-mix-bar" role="group" aria-label="Performance distribution for ${esc(event.name)}">${segments||'<span class="watchlist-mix-empty">No eligible participants</span>'}</div><span class="watchlist-mix-total">${fmt(total)} ${total===1?'participant':'participants'}</span></div>`;
+  }).join('');
+  return `<section class="card watchlist-mix-card" aria-labelledby="watchlistMixHeading">
+    <div class="watchlist-mix-header"><div><h2 id="watchlistMixHeading">Performance mix across the last 3 alliance events</h2><p class="muted">Share of participating governors by event-level requirement attainment</p></div><div class="watchlist-mix-legend" aria-label="Performance categories">${legend}</div></div>
+    <div class="watchlist-mix-rows">${rows}</div>
+    <p class="watchlist-mix-note muted">Each event is evaluated separately using its own minimum requirement. Players who are Not rated in the Watchlist can still contribute to these event-level results.</p>
+  </section>`;
+}
+
 function watchlistView(){
  nav('watchlist');
  const entries=watchlistPlayers();
@@ -579,7 +605,8 @@ function watchlistView(){
   <div class="card watchlist-summary-card underachiever"><span class="watchlist-summary-label">Underachiever</span><strong>${categories.underachiever}</strong><small>Below 100%</small></div>
   <div class="card watchlist-summary-card unavailable"><span class="watchlist-summary-label">Not rated</span><strong>${categories.unavailable}</strong><small>Only 1–2 of the latest 3 events</small></div>
  </section>
- <div class="watchlist-method card"><strong>How the Watchlist works</strong>
+ ${watchlistEventMix(entries)}
+  <div class="watchlist-method card"><strong>How the Watchlist works</strong>
   <p>The Watchlist uses the same <strong>last three recorded alliance events</strong> for everyone: ${windowNames}. For each participation, divide points earned by that event's minimum requirement, then average all three percentages. Earlier events never count toward this score.</p>
   <p><strong>Elite Contributor:</strong> 150% and higher; <strong>Consistent Performer:</strong> 100% to below 150%; <strong>Underachiever:</strong> below 100%. Zero-point results count as participation. Governors who missed all three events are excluded; those with results in only one or two remain <strong>Not rated</strong>.</p>
  </div>
