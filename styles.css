@@ -873,16 +873,16 @@ td.num .requirement-score{vertical-align:middle}
 .watchlist-summary-card small{font-size:11px;color:var(--muted)}
 /* Distinct performance accents without colored or heavier card borders. */
 .watchlist-summary-card.elite{
- background:linear-gradient(125deg,rgba(53,155,105,.17),transparent 75%),linear-gradient(155deg,rgba(31,34,40,.98),rgba(25,28,33,.98))
+ background:rgba(39,136,86,.2)
 }
 .watchlist-summary-card.consistent{
- background:linear-gradient(125deg,rgba(155,155,155,.13),transparent 75%),linear-gradient(155deg,rgba(31,34,40,.98),rgba(25,28,33,.98))
+ background:var(--place-fill-neutral)
 }
 .watchlist-summary-card.underachiever{
- background:linear-gradient(125deg,rgba(215,92,103,.17),transparent 75%),linear-gradient(155deg,rgba(31,34,40,.98),rgba(25,28,33,.98))
+ background:rgba(160,64,76,.19)
 }
 .watchlist-summary-card.unavailable{
- background:linear-gradient(125deg,rgba(110,110,110,.07),transparent 75%),linear-gradient(155deg,rgba(31,34,40,.98),rgba(25,28,33,.98))
+ background:rgba(125,135,150,.12)
 }
 .watchlist-summary-card.elite strong{color:#93e7bd}
 .watchlist-summary-card.consistent strong{color:#ededed}
