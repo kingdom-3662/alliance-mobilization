@@ -34,7 +34,7 @@ function sortTable(tableId,col,type){
   if(active) active.classList.add(direction==="asc"?"sort-asc":"sort-desc");
 }
 function sortHead(label,table,col,type="text"){
- const alignRight=(table==="watchlistTable" && col===4) || (table==="dashboardTopTable" && col===5) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
+ const alignRight=(table==="watchlistTable" && col===4) || (table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===8) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
  const sortIcon='<span class="sort-icon" aria-hidden="true">↕</span>';
  return `<th class="sortable${(table==="playerEventsTable"&&col===0)||(table==="dashboardTopTable"&&col===4)?' sort-desc':''}${alignRight?' num':''}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
 }
@@ -78,17 +78,17 @@ let playerSort={col:0,dir:'asc'};
 function sortedPlayers(query=''){
  const q=query.trim().toLowerCase();
  const list=D.players.map((p,i)=>({...p,originalPosition:i+1})).filter(p=>!q||p.currentName.toLowerCase().includes(q)||p.names.some(n=>n.toLowerCase().includes(q)));
- const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>Number(p.totalPoints),p=>Number(p.eventsParticipated),p=>Number(p.averagePoints),p=>Number(p.averagePPQ),p=>p.bestRank==null?Infinity:Number(p.bestRank),p=>playerRequirementScore(p).percent][playerSort.col];
+ const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>Number(p.totalPoints),p=>Number(p.eventsParticipated),p=>Number(p.averagePoints),p=>Number(p.averagePPQ),p=>p.bestRank==null?Infinity:Number(p.bestRank),p=>playerRequirementScore(p).percent,p=>{const score=playerRequirementScore(p);return score.percent===null?null:score.label.toLocaleLowerCase()}][playerSort.col];
  return list.sort((a,b)=>{
   const av=get(a),bv=get(b);
-  if(playerSort.col===7){
+  if(playerSort.col===7||playerSort.col===8){
    // No score is neither 0% nor a poor performance: put unrated last.
    if((av===null)!==(bv===null))return av===null?1:-1;
   }
   return ((av<bv?-1:av>bv?1:0)*(playerSort.dir==='asc'?1:-1))||a.originalPosition-b.originalPosition;
  });
 }
-function playerTableRow(p){const score=playerRequirementScore(p);return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${requirementScoreBadge(score)}</td></tr>`;}
+function playerTableRow(p){const score=playerRequirementScore(p);return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num" data-sort-missing="${score.percent===null}"><span class="watchlist-status ${score.category}">${esc(score.percent===null?'Not rated':score.label)}</span></td></tr>`;}
 function playerPagination(page,pages){return Array.from({length:pages},(_,i)=>`<button class="${i===page?'active':''}" onclick="sessionStorage.setItem('playerPage',${i});filterPlayersLive(document.getElementById('playerFilter').value)">${i+1}</button>`).join('')}
 function updatePlayerSortHeaders(){document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===playerSort.col)th.classList.add(playerSort.dir==='asc'?'sort-asc':'sort-desc')})}
 function sortPlayers(col){playerSort.dir=playerSort.col===col&&playerSort.dir==='asc'?'desc':'asc';playerSort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
@@ -713,7 +713,7 @@ function playersView(query=''){
  ${trendsCta()}
  <section class="card table-card"><div class="table-head"><h2>All governors</h2><span class="muted">click a player for the full profile</span></div>
  <div class="filter-row player-filter-row"><input id="playerFilter" value="${esc(query)}" placeholder="Filter players…" oninput="sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)"></div>
- <div class="table-scroll"><table id="playersTable"><thead><tr>${sortHead('#','playersTable',0,'number')}${sortHead('Governor','playersTable',1)}${sortHead('Total','playersTable',2,'number')}${sortHead('Events','playersTable',3,'number')}${sortHead('Avg/event','playersTable',4,'number')}${sortHead('Ø Pts/Quest','playersTable',5,'number')}${sortHead('Best rank','playersTable',6,'number')}${sortHead('Ø Req. (%)','playersTable',7,'number')}</tr></thead><tbody id="playersTbody">${list.slice(page*size,(page+1)*size).map(playerTableRow).join('')}</tbody></table></div><div class="pagination" id="playersPagination">${playerPagination(page,pages)}</div></section>`;
+ <div class="table-scroll"><table id="playersTable"><thead><tr>${sortHead('#','playersTable',0,'number')}${sortHead('Governor','playersTable',1)}${sortHead('Total','playersTable',2,'number')}${sortHead('Events','playersTable',3,'number')}${sortHead('Avg/event','playersTable',4,'number')}${sortHead('Ø Pts/Quest','playersTable',5,'number')}${sortHead('Best rank','playersTable',6,'number')}${sortHead('Ø Req. (%)','playersTable',7,'number')}${sortHead('Classification','playersTable',8)}</tr></thead><tbody id="playersTbody">${list.slice(page*size,(page+1)*size).map(playerTableRow).join('')}</tbody></table></div><div class="pagination" id="playersPagination">${playerPagination(page,pages)}</div></section>`;
  updatePlayerSortHeaders();
 }
 function filterPlayersLive(query=''){
