@@ -849,25 +849,27 @@ td.num .requirement-score{vertical-align:middle}
  white-space:normal;text-align:center
 }
 
-/* Watchlist: requirement-adjusted governor momentum.
-   Separate recent direction from the established overall performance tier. */
+/* Watchlist: latest-three-event requirement attainment, using the existing
+   green / graphite / red classification palette. Unrated remains neutral. */
 .watchlist-summary{
- grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-columns:repeat(4,minmax(0,1fr));
  margin-bottom:16px
 }
 .watchlist-summary-card{
  display:flex;flex-direction:column;align-items:flex-start;gap:4px;
  border-top:3px solid var(--line);min-height:133px
 }
-.watchlist-summary-card.rising{border-top-color:#79d3a6}
-.watchlist-summary-card.steady{border-top-color:#9ba6b7}
-.watchlist-summary-card.fading{border-top-color:#ee9298}
+.watchlist-summary-card.elite{border-top-color:#79d3a6}
+.watchlist-summary-card.consistent{border-top-color:#9ba6b7}
+.watchlist-summary-card.underachiever{border-top-color:#ee9298}
+.watchlist-summary-card.unavailable{border-top-color:#687280}
 .watchlist-summary-card .watchlist-summary-label{
  font-weight:750;font-size:13px
 }
-.watchlist-summary-card.rising .watchlist-summary-label{color:#93e7bd}
-.watchlist-summary-card.steady .watchlist-summary-label{color:#c6cfdb}
-.watchlist-summary-card.fading .watchlist-summary-label{color:#f4a6a6}
+.watchlist-summary-card.elite .watchlist-summary-label{color:#93e7bd}
+.watchlist-summary-card.consistent .watchlist-summary-label{color:#d8dee8}
+.watchlist-summary-card.underachiever .watchlist-summary-label{color:#f4a6a6}
+.watchlist-summary-card.unavailable .watchlist-summary-label{color:#b7bec8}
 .watchlist-summary-card strong{
  font-size:clamp(25px,3vw,34px);line-height:1.15;
  font-weight:800;font-variant-numeric:tabular-nums
@@ -898,39 +900,51 @@ td.num .requirement-score{vertical-align:middle}
 }
 .watchlist-filter:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .watchlist-table-card .table-scroll{overflow-x:auto}
-.watchlist-table-card table{min-width:770px}
+.watchlist-table-card table{min-width:765px}
 .watchlist-table-card th,.watchlist-table-card td{padding:10px 12px}
 .watchlist-table-card th:first-child,.watchlist-table-card td:first-child{
  min-width:150px;max-width:230px;white-space:normal;overflow-wrap:anywhere
 }
-.watchlist-event-note{
- display:block;color:var(--muted);font-size:10px;margin-top:3px;font-weight:500
+.watchlist-recent-results{
+ display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+ min-width:0
 }
-.watchlist-status,.watchlist-change{
- font-size:12px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums
+.watchlist-result-item{
+ display:inline-flex;flex-direction:column;align-items:flex-start;
+ min-width:75px;padding:4px 7px;border-radius:6px;
+ border:1px solid rgba(177,188,205,.16);background:rgba(255,255,255,.025);
+ font-variant-numeric:tabular-nums;line-height:1.35
 }
+.watchlist-result-item small{font-size:10px;color:var(--muted)}
+.watchlist-result-item strong{font-size:12px;color:var(--text);font-weight:750}
+.watchlist-insufficient{display:block;color:var(--muted);font-size:11px;margin-top:5px}
 .watchlist-status{
  display:inline-flex;align-items:center;justify-content:center;
  border:1px solid transparent;border-radius:999px;
- padding:3px 9px
+ padding:3px 9px;font-size:12px;font-weight:750;
+ line-height:1.4;white-space:nowrap
 }
-.watchlist-status.rising{
+.watchlist-status.elite{
  color:#93e7bd;background:rgba(39,136,86,.2);
  border-color:rgba(80,176,126,.25)
 }
-.watchlist-status.steady{
+.watchlist-status.consistent{
  color:#d8dee8;background:var(--place-fill-neutral);
  border-color:#505964
 }
-.watchlist-status.fading{
+.watchlist-status.underachiever{
  color:#f4a6a6;background:rgba(160,64,76,.19);
  border-color:rgba(221,99,109,.25)
 }
-.watchlist-change.rising{color:#93e7bd}
-.watchlist-change.steady{color:#c6cfdb}
-.watchlist-change.fading{color:#f4a6a6}
+.watchlist-status.unavailable{
+ color:#b7bec8;background:rgba(125,135,150,.12);
+ border-color:rgba(125,135,150,.25)
+}
+@media(max-width:1050px){
+ .watchlist-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:680px){
- .watchlist-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .watchlist-summary{gap:8px}
  .watchlist-summary-card{min-height:122px;padding:12px 9px}
  .watchlist-summary-card .watchlist-summary-label{font-size:12px}
  .watchlist-summary-card small{font-size:10px;line-height:1.35}
