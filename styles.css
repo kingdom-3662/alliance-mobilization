@@ -849,21 +849,6 @@ svg[data-chart-pixel-markers] .chart-marker-halo{
  font-weight:650
 }
 td.num .requirement-score{vertical-align:middle}
-.requirement-score-card .kpi-value{display:flex;align-items:center;min-height:39px}
-.requirement-score-card .kpi-value .requirement-score{
- font-size:clamp(20px,2.1vw,27px);line-height:1.2;
- padding:5px 11px;border-radius:var(--indicator-radius)
-}
-.requirement-score-category{font-weight:700}
-.requirement-score-card .kpi-note{overflow-wrap:anywhere;line-height:1.45}
-
-/* Missing requirement score is an informational state, never red or 0%.
-   Keep the larger player-profile label readable on narrow screens. */
-.requirement-score-card .kpi-value .requirement-score-unavailable{
- font-size:clamp(14px,1.5vw,19px);
- white-space:normal;text-align:center
-}
-
 /* Watchlist: latest-three-event requirement attainment, using the existing
    green / graphite / red classification palette. Unrated remains neutral. */
 .watchlist-summary{
@@ -1020,13 +1005,20 @@ td.num .requirement-score{vertical-align:middle}
 /* Player profile: unboxed all-time performance title beneath the governor name. */
 .profile-classification{
  display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;
- margin:7px 0 6px;min-width:0
+ margin:14px 0 6px;min-width:0
 }
 .profile-classification-title{
  display:inline-flex;align-items:center;gap:6px;min-width:0;
  font-size:14px;font-weight:700;line-height:1.4
 }
-.profile-classification .profile-classification-title{background:none;border:0}
+.profile-classification .profile-classification-title{
+ background:none;border:0;padding:0;cursor:help;text-align:left;border-radius:var(--indicator-radius)
+}
+.profile-classification-title:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.profile-classification-title .profile-classification-info{
+ width:14px;height:14px;flex:0 0 14px;opacity:.8
+}
+.profile-classification-title:is(:hover,:focus-visible,.is-chart-hovered) .profile-classification-info{opacity:1}
 .profile-classification-title svg{
  display:block;width:18px;height:18px;flex:0 0 18px;
  fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round
