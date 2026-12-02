@@ -968,7 +968,7 @@ td.num .requirement-score{vertical-align:middle}
 .watchlist-mix-legend-item{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;white-space:nowrap}
 .watchlist-mix-swatch{display:inline-block;width:10px;height:10px;flex:none;border-radius:3px}
 .watchlist-mix-swatch.underachiever,.watchlist-mix-segment.underachiever{background:#d9858d}
-.watchlist-mix-swatch.consistent,.watchlist-mix-segment.consistent{background:#fff}
+.watchlist-mix-swatch.consistent,.watchlist-mix-segment.consistent{background:#505050}
 .watchlist-mix-swatch.elite,.watchlist-mix-segment.elite{background:#72c49b}
 .watchlist-mix-rows{display:grid;gap:15px}
 .watchlist-mix-row{display:grid;grid-template-columns:minmax(105px,155px) minmax(0,1fr) minmax(82px,110px);align-items:center;gap:13px;min-width:0}
@@ -981,7 +981,7 @@ td.num .requirement-score{vertical-align:middle}
    dark tints against the lighter red/green fills and charcoal on white. */
 .watchlist-mix-segment.underachiever .watchlist-mix-percent{color:#59202a}
 .watchlist-mix-segment.elite .watchlist-mix-percent{color:#17442f}
-.watchlist-mix-segment.consistent .watchlist-mix-percent{color:#262d35}
+.watchlist-mix-segment.consistent .watchlist-mix-percent{color:#f3f3f3}
 .watchlist-mix-total{color:var(--muted);font-size:11px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .watchlist-mix-empty{display:flex;align-items:center;padding:0 11px;color:var(--muted);font-size:11px}
 .watchlist-mix-note{margin:16px 0 0;font-size:11px;line-height:1.55}
