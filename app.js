@@ -577,7 +577,7 @@ function selectWatchlistSummary(category){
 /* Each event is evaluated on its own. Include every eligible participant,
    including zero-point results and governors who are Not rated overall. */
 function watchlistEventMix(entries){
-  const order=['underachiever','consistent','elite'];
+  const order=['elite','consistent','underachiever'];
   const legend=order.map(category=>
     `<span class="watchlist-mix-legend-item ${category}"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(watchlistLabels[category])}</span>`
   ).join('');
