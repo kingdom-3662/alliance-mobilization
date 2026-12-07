@@ -849,7 +849,7 @@ svg[data-chart-pixel-markers] .chart-marker-halo{
  font-weight:650
 }
 td.num .requirement-score{vertical-align:middle}
-/* Watchlist: latest-three-event requirement attainment, using the existing
+/* Player performance: requirement attainment, using the existing
    green / graphite / red classification palette. Unrated remains neutral. */
 .watchlist-summary{
  grid-template-columns:repeat(4,minmax(0,1fr));
@@ -874,12 +874,6 @@ td.num .requirement-score{vertical-align:middle}
 .watchlist-summary-card small{font-size:11px;color:var(--muted)}
 
 /* Same unboxed explanatory treatment as Player momentum on Trends. */
-.watchlist-method{line-height:1.6;max-width:950px}
-.watchlist-method strong{font-weight:750;color:var(--text)}
-.watchlist-method strong.watchlist-method-category.elite{color:#93e7bd}
-.watchlist-method strong.watchlist-method-category.consistent{color:#d8dee8}
-.watchlist-method strong.watchlist-method-category.underachiever{color:#f4a6a6}
-.watchlist-method strong.watchlist-method-category.unavailable{color:#b7bec8}
 .watchlist-table-head{align-items:center;gap:12px;flex-wrap:wrap}
 .watchlist-table-head h2{margin-bottom:3px}
 .watchlist-filters{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
@@ -961,7 +955,7 @@ td.num .requirement-score{vertical-align:middle}
 @media(prefers-reduced-motion:reduce){.watchlist-filter{transition:none}}
 
 
-/* Three-event Watchlist performance mix: accessible, full-width stacked bars. */
+/* Player performance mix: accessible, full-width stacked bars. */
 .watchlist-mix-card{margin-bottom:16px}
 .watchlist-mix-header{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:19px}
 .watchlist-mix-header h2{margin:0 0 3px;font-size:17px}
@@ -969,7 +963,7 @@ td.num .requirement-score{vertical-align:middle}
 .watchlist-mix-legend{display:flex;flex-wrap:wrap;gap:7px 17px;align-items:center}
 .watchlist-mix-legend-item{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;white-space:nowrap}
 .watchlist-mix-swatch{display:inline-block;width:10px;height:10px;flex:none;border:1px solid transparent;border-radius:3px;box-sizing:border-box}
-/* The event-chart segments and legend use the same fill/ink as Watchlist table indicators. */
+/* The event-chart segments and legend use the same fill/ink as performance table indicators. */
 .watchlist-mix-swatch.underachiever,.watchlist-mix-segment.underachiever{border-color:rgba(221,99,109,.45);background:rgba(160,64,76,.19);color:#f4a6a6}
 .watchlist-mix-swatch.consistent,.watchlist-mix-segment.consistent{border-color:#505964;background:var(--place-fill-neutral);color:#d8dee8}
 .watchlist-mix-swatch.elite,.watchlist-mix-segment.elite{border-color:rgba(80,176,126,.45);background:rgba(39,136,86,.2);color:#93e7bd}
@@ -986,7 +980,7 @@ td.num .requirement-score{vertical-align:middle}
 .watchlist-mix-segment.consistent{--watchlist-mix-hover:#d8dee8}
 .watchlist-mix-segment.elite{--watchlist-mix-hover:#93e7bd}
 .watchlist-mix-percent{white-space:nowrap;overflow:hidden;text-overflow:clip}
-/* Percentage labels inherit each segment's Watchlist indicator text color. */
+/* Percentage labels inherit each segment's performance indicator text color. */
 .watchlist-mix-percent{color:inherit}
 .watchlist-mix-total{color:var(--muted);font-size:11px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .watchlist-mix-empty{display:flex;align-items:center;padding:0 11px;color:var(--muted);font-size:11px}
