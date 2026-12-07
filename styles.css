@@ -1046,3 +1046,32 @@ td.num .requirement-score{vertical-align:middle}
  .event-overview-charts>.event-overview-chart{padding:14px}
  .event-overview-charts .comparison-metric-header h2{font-size:16px}
 }
+
+/* Independent player performance signals: existing card, metric and badge styles. */
+.signal-summary{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 16px}
+.signal-summary>.card{min-width:0}
+.signal-matrix{margin-bottom:18px}
+.signal-matrix .table-head h2{font-size:17px}
+.signal-matrix .table-scroll{overflow-x:auto}
+.signal-matrix table{min-width:850px}
+.signal-matrix th:not(:first-child):not(:last-child),.signal-cell{text-align:center}
+.signal-matrix td{vertical-align:middle}
+.signal-matrix .player-link{color:var(--text);font-weight:650;text-decoration:none}
+.signal-matrix .player-link:hover{color:var(--gold)}
+.signal-controls{display:flex;gap:12px;flex-wrap:wrap;padding:0 18px 12px}
+.signal-controls label{display:flex;flex-direction:column;gap:5px;flex:1 1 140px;min-width:0;font-size:12px;color:var(--muted)}
+.signal-controls :is(select,input){width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:13px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:var(--indicator-radius);padding:8px 10px}
+.signal-controls :is(select,input):focus-visible,.signal-marker:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.signal-legend{display:flex;gap:8px 14px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.signal-legend span:nth-child(1){color:#93e7bd}
+.signal-legend span:nth-child(2){color:#f4a6a6}
+.signal-note{font-size:12px;padding:0 18px 12px;margin:0}
+.signal-marker{width:28px;height:28px;padding:4px;cursor:help;vertical-align:middle}
+.signal-marker svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.signal-marker.signal-unavailable{opacity:.55}
+.signal-marker:is(:hover,.is-chart-hovered){filter:brightness(1.2)}
+.signal-alerts{display:flex;flex-wrap:wrap;gap:5px;max-width:250px}
+.signal-alerts .trend-metric-badge{font-size:11px;font-weight:650;white-space:nowrap}
+.signal-matrix .pagination:empty{display:none}
+@media(max-width:680px){.signal-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.signal-controls,.signal-note{padding-left:14px;padding-right:14px}.signal-matrix .table-head h2{font-size:16px}}
+@media(max-width:380px){.signal-summary{grid-template-columns:minmax(0,1fr)}}
