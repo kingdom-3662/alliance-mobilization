@@ -1026,3 +1026,6 @@ td.num .requirement-score{vertical-align:middle}
 .profile-classification-context{
  color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;min-width:0
 }
+
+/* Clarify the recent filter scope in the consolidated Players listing. */
+.players-recent-filter-note{margin:0;padding:0 18px 12px;font-size:12px;line-height:1.5}
