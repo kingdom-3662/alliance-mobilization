@@ -777,7 +777,7 @@ function signalIcon(direction){
  const path=direction==='up'?'M12 19V5m-6 6 6-6 6 6':direction==='down'?'M12 5v14m-6-6 6 6 6-6':direction==='stable'?'M5 9h14M5 15h14':'M5 12h14';
  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+path+'"/></svg>';
 }
-function signalCell(entry,metric){
+function signalPresentation(entry,metric){
  const m=entry.metrics[metric.key]||{direction:'unavailable',baseline:null,latest:null,delta:null,relative:null};
  const direction=m.direction,style=direction==='up'?'positive':direction==='down'?'negative':'neutral';
  const threshold=metric.absolute+(metric.deltaUnit||metric.unit)+(metric.relative===null?'':' and '+metric.relative+'% relative change');
@@ -785,6 +785,10 @@ function signalCell(entry,metric){
  const extra=metric.key==='efficiency'?' · Minimum 15 baseline completed quests and 5 latest completed quests.':metric.key==='completion'?' · Minimum 15 baseline started quests and 5 latest started quests.':'';
  const detail='Previous 3: '+signalValue(m.baseline,metric)+' · Latest: '+signalValue(m.latest,metric)+' · Threshold: '+threshold+extra;
  const label=direction==='up'?'Improved':direction==='down'?'Declined':direction==='stable'?'No significant change':'Unavailable';
+ return {m,direction,style,change,detail,label};
+}
+function signalCell(entry,metric){
+ const {direction,style,change,detail,label}=signalPresentation(entry,metric);
  return '<td class="signal-cell"><button type="button" class="trend-metric-badge '+style+' signal-marker signal-'+direction+'" '+chartTooltipAttributes(entry.player.currentName+' · '+metric.label,label+(direction==='unavailable'?'':' · '+change),detail)+'>'+signalIcon(direction)+'</button></td>';
 }
 function signalAlertCell(entry){
@@ -915,6 +919,45 @@ function playerPointsChart(p){
  </svg></div>`;
 }
 
+
+/* Profile diagnostics use the same report, thresholds and tooltip copy as the matrix. */
+function profilePerformanceSignals(player,report=buildPerformanceSignals(D)){
+ const entry=report.entries.find(e=>e.player.id===player.id);
+ const period=report.events.length===4?report.events[3].name+' vs. '+report.events.slice(0,3).map(e=>e.name).join(' · '):'Latest event vs. previous 3';
+ const help=chartTooltipAttributes('Recent performance signals','Latest alliance event vs. previous three','Each metric is assessed independently using the Players matrix thresholds. Efficiency and completion rate require minimum quest samples. Missing results are not zero-point scores.');
+ const header='<div class="table-head compact profile-signals-header"><div><h2>Recent performance signals</h2><span class="muted">'+esc(period)+'</span></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div>';
+ const wrap=body=>'<section class="card profile-signals-card" aria-label="Recent performance signals">'+header+body+'</section>';
+ if(!entry)return wrap('<p class="muted profile-signals-message">Assessment unavailable. Four eligible results in the latest four alliance events are required for metric comparisons.</p>');
+ const alerts=entry.alerts.length?'<div class="profile-signals-alerts">'+entry.alerts.map(a=>'<span class="trend-metric-badge '+(a.direction==='up'?'positive':a.direction==='down'?'negative':'neutral')+'">'+esc(a.label)+'</span>').join('')+'</div>':'';
+ if(entry.missing)return wrap(alerts+'<p class="muted profile-signals-message">No recorded result in the latest event after participating in the previous three. Metric comparisons are unavailable.</p>');
+ const metrics=signalMetrics.map(metric=>({metric,...signalPresentation(entry,metric)}));
+ const counts={up:0,down:0,stable:0,unavailable:0};
+ for(const item of metrics)counts[item.direction]++;
+ const summary=[['Positive',counts.up,'positive'],['Within threshold',counts.stable,'stable'],['Negative',counts.down,'negative']];
+ if(counts.unavailable)summary.push(['Unavailable',counts.unavailable,'unavailable']);
+ const stats='<div class="profile-signals-summary">'+summary.map(([label,count,tone])=>'<div class="profile-signal-count '+tone+'"><div class="kpi-label">'+label+'</div><div class="kpi-value'+(count>0&&(tone==='positive'||tone==='negative')?' signal-count-accent':'')+'">'+count+'</div></div>').join('')+'</div>';
+ const significant=item=>item.direction==='up'||item.direction==='down';
+ const rows=metrics.slice().sort((a,b)=>Number(significant(b))-Number(significant(a))).map(item=>{
+  const {metric,m,direction,style,change,detail,label}=item,flagged=significant(item);
+  const marker='<button type="button" class="trend-metric-badge '+style+' profile-signal-change signal-'+direction+'" '+chartTooltipAttributes(metric.label,label+(direction==='unavailable'?'':' · '+change),detail)+'>'+signalIcon(direction)+'<span>'+esc(direction==='unavailable'?'—':change)+'</span></button>';
+  return '<tr'+(flagged?'':' data-profile-signal-extra hidden')+'><th scope="row">'+esc(metric.label)+'</th><td class="num muted">'+esc(signalValue(m.baseline,metric))+'</td><td class="num">'+esc(signalValue(m.latest,metric))+'</td><td class="num">'+marker+'</td></tr>';
+ }).join('');
+ const noSignal=counts.up+counts.down===0?'<p class="muted profile-signals-message" id="profileSignalsNoChange">'+(counts.stable?'No significant changes across the assessed metrics.':'No metrics have sufficient data for comparison.')+'</p>':'';
+ const table='<div class="table-scroll profile-signals-table"'+(counts.up+counts.down===0?' hidden':'')+' id="profileSignalsTable"><table><thead><tr><th scope="col">Metric</th><th scope="col" class="num">Previous 3</th><th scope="col" class="num">Latest</th><th scope="col" class="num">Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ const toggle=counts.up+counts.down<metrics.length?'<button type="button" class="profile-signals-toggle" aria-expanded="false" aria-controls="profileSignalsTable" onclick="toggleProfileSignals(this)"><span>Show all 6 performance metrics</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>':'';
+ return wrap(stats+alerts+noSignal+table+toggle);
+}
+function toggleProfileSignals(button){
+ const expanded=button.getAttribute('aria-expanded')!=='true';
+ button.setAttribute('aria-expanded',String(expanded));
+ button.querySelector('span').textContent=expanded?'Show significant signals only':'Show all 6 performance metrics';
+ document.querySelectorAll('#profileSignalsTable [data-profile-signal-extra]').forEach(row=>row.hidden=!expanded);
+ const table=document.getElementById('profileSignalsTable'),empty=document.getElementById('profileSignalsNoChange');
+ if(table)table.hidden=!expanded&&!!empty;
+ if(empty)empty.hidden=expanded;
+ hideChartTooltip();
+}
+
 function playerView(id){
  const p=playerById(id); if(!p){dashboard();return}
  nav("");
@@ -948,9 +991,6 @@ function playerView(id){
   ['rank45',top45,'4th–5th place',2],
   ['rank10',top10,'6th–10th place',1]
  ].map(([tier,count,label,level])=>`<div class="performance-badge ${tier}"><div class="tier-emblem">${medalSvg(level)}<strong class="tier-count ${String(count).length>=4?'tier-count-compact':String(count).length===3?'tier-count-triple':''}">${fmt(count)}</strong></div><span class="tier-caption">${esc(label)}</span></div>`).join('');
- const momentum=playerMomentum(p);
- const momentumPanel=momentum?`<a href="#trends" class="card profile-trend-card interactive-card"><div><span class="kpi-label">Recent momentum · last 3 events vs prior 3</span><div class="trend-profile-value">${trendChange(momentum.pct)} <span class="muted">average points / event</span></div><span class="kpi-note">${fmt(momentum.prior)} → ${fmt(momentum.recent)} points · average rank ${avg(momentum.priorRank)} → ${avg(momentum.recentRank)} (lower is better)</span></div><span class="trend-promo-action">Explore all trends →</span></a>`:
- `<a href="#trends" class="card profile-trend-card interactive-card"><div><span class="kpi-label">Recent momentum</span><p class="muted">Available after 6 recorded event results. No trend classification yet.</p></div><span class="trend-promo-action">Trends overview →</span></a>`;
  app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('players')">← Back</button><div><div class="eyebrow">Player profile</div><h1>${esc(p.currentName)}</h1>
  <div class="profile-classification"><button type="button" class="profile-classification-title requirement-score-${requirementScore.category}" ${chartTooltipAttributes('All-time performance classification',requirementScore.percent===null?'Not rated':requirementScore.label,'Average of points earned as a percentage of each eligible event’s minimum requirement. Elite: ≥150%; Consistent: 100% to below 150%; Underachiever: below 100%. At least 3 eligible events required; zero-point results count. '+requirementScore.count+' eligible events recorded.')}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg><span>${esc(requirementScore.percent===null?'Not rated':requirementScore.label)}</span><svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg></button><span class="profile-classification-context">· ${requirementScore.percent===null?'Insufficient event participation':esc(requirementPercentLabel(requirementScore))+' Ø requirement reached'}</span></div>
  <p class="sub">${p.names.length>1?"Former names: "+esc(p.names.slice(0,-1).join(" → ")):"No recorded name changes"}</p></div></section>
@@ -962,7 +1002,7 @@ function playerView(id){
    <div class="card"><div class="kpi-label">Quests completed</div><div class="kpi-value">${fmt(p.questsCompleted)}</div></div>
    <div class="card"><div class="kpi-label">Ø points / quest</div><div class="kpi-value">${avg(p.averagePPQ)}</div><div class="kpi-note">average across events</div></div>
  </section>
- ${momentumPanel}
+ ${profilePerformanceSignals(p)}
   <section class="card performance-card"><div class="table-head compact"><h2>Performance badges</h2><span class="muted">exclusive placement tiers · all events</span></div><div class="performance-badges">${performanceBadges}</div></section>
  <section class="grid two profile-content">
   <div class="card points-card"><div class="chart-metric-head"><h2>Points over time</h2>${trendMetricBadge(pointsDelta)}</div>
