@@ -287,22 +287,6 @@ function unifiedLineChart(values,options={}){
  ${xLabels}
  </svg>`;
 }
-function alliancePlacementDelta(){
- if(D.events.length<2)return null;
- const parseRank=e=>{
-  const n=Number.parseInt(String(e?.allianceRank??''),10);
-  return Number.isFinite(n)&&n>0?n:null;
- };
- const current=parseRank(D.events[D.events.length-1]);
- const previous=parseRank(D.events[D.events.length-2]);
- return current===null||previous===null?null:previous-current;
-}
-function alliancePlacementBadge(){
- const change=alliancePlacementDelta();
- const state=change===null||change===0?'neutral':change>0?'positive':'negative';
- const detail=change===null?'No comparison':change===0?'unchanged':`${change>0?'↑':'↓'}${Math.abs(change)} ${Math.abs(change)===1?'place':'places'}`;
- return `<span class="trend-metric-badge ${state}"><span class="trend-metric-prefix">last:</span> ${detail}</span>`;
-}
 function alliancePointsChange(){
  const values=D.events.map(e=>Number(e.alliancePoints)||0);
  const previous=values[values.length-2],last=values[values.length-1];
@@ -315,61 +299,6 @@ function allianceChart(showBadge=true){
  const last=values[values.length-1];
  return `<div class="chart-metric-head"><div class="chart-summary"><strong>${fmt(last)}</strong><span class="muted">alliance points · ${esc(latest.name)}</span></div>${showBadge?trendMetricBadge(alliancePointsChange()):''}</div>
  ${unifiedLineChart(values,{tone:'gold',unit:'points',label:'Alliance points by event'})}`;
-}
-
-function allianceRankingChart(){
- const rankNumber=rank=>{
-  const n=Number.parseInt(String(rank??''),10);
-  return Number.isFinite(n)&&n>0?n:null;
- };
- const rankTier=rank=>{
-  const n=rankNumber(rank);
-  return n===1?'first':n===2||n===3?'podium':n===4||n===5?'high':n>=6&&n<=10?'top10':'other';
- };
- const categories=[
-  {id:'first',label:'1st place',color:'var(--place-mid-gold)'},
-  {id:'podium',label:'2nd–3rd place',color:'var(--place-mid-copper)'},
-  {id:'high',label:'4th–5th place',color:'var(--place-mid-purple)'},
-  {id:'top10',label:'6th–10th place',color:'var(--place-mid-steel-blue)'},
-  {id:'other',label:'Other / unranked',color:'var(--place-mid-neutral)'}
- ];
- const counts=new Map(categories.map(c=>[c.id,0]));
- D.events.forEach(e=>{
-  const tier=rankTier(e.allianceRank);
-  counts.set(tier,counts.get(tier)+1);
- });
- const distribution=categories.filter(c=>counts.get(c.id)>0);
- if(!distribution.length)return '<div class="empty">No ranking data</div>';
- const total=D.events.length,circumference=2*Math.PI*68;
- let offset=0;
- const segments=distribution.map(category=>{
-  const count=counts.get(category.id),length=circumference*count/total;
-  const percentage=(100*count/total).toFixed(1);
-  const tip=chartTooltipAttributes(category.label,`${count} ${count===1?'event':'events'} · ${percentage}%`,'Share of all recorded events');
-  const segment=`<circle class="chart-tooltip-target rank-donut-segment" style="--chart-hover-accent:${category.color}" tabindex="0" focusable="true" role="img" ${tip} cx="100" cy="100" r="68" fill="none" stroke="${category.color}" stroke-width="24" stroke-dasharray="${length} ${circumference-length}" stroke-dashoffset="${-offset}" transform="rotate(-90 100 100)"/>`;
-  offset+=length;
-  return segment;
- }).join('');
- const legend=distribution.map(category=>{
-  const count=counts.get(category.id),percent=(100*count/total).toFixed(1);
-  return `<li class="rank-donut-legend-item chart-tooltip-target" style="--chart-hover-accent:${category.color}" tabindex="0" ${chartTooltipAttributes(category.label,`${count} ${count===1?'event':'events'} · ${percent}%`,'Share of all recorded events')}><span class="rank-donut-legend-dot" style="background:${category.color}" aria-hidden="true"></span><span class="rank-donut-legend-content"><span class="rank-donut-legend-label">${esc(category.label)}</span><span class="rank-donut-legend-detail">${count} ${count===1?'event':'events'} · ${percent}%</span></span></li>`;
- }).join('');
- const summary=distribution.map(category=>`${category.label}: ${counts.get(category.id)} ${counts.get(category.id)===1?'event':'events'}`).join(', ');
- const latestRank=D.events[D.events.length-1]?.allianceRank;
- const currentPlace=rankNumber(latestRank);
- const ordinal=n=>{
-  if(n===null)return '—';
-  const suffix=n%100>=11&&n%100<=13?'th':n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th';
-  return `${n}${suffix}`;
- };
- return `<div class="chart-metric-head rank-placement-summary"><div class="chart-summary"><strong>${esc(ordinal(currentPlace))}</strong><span class="muted">latest placement</span></div></div>
- <div class="rank-donut-layout">
-  <div class="rank-donut-graphic"><svg viewBox="0 0 200 200" role="img" aria-label="Alliance ranking distribution: ${esc(summary)}">
-    <circle cx="100" cy="100" r="68" fill="none" stroke="#343941" stroke-width="24"/>
-    ${segments}
-   </svg><div class="rank-donut-center" aria-hidden="true"><strong>${fmt(total)}</strong><span>events</span></div></div>
-  <ul class="rank-donut-legend" aria-label="Alliance ranking legend">${legend}</ul>
- </div>`;
 }
 
 /* Trends are derived from the deployed event and player data, never a separate data source. */
@@ -430,30 +359,8 @@ function trendsView(){
  const emptyPlayers='<p class="muted trend-empty">No players currently meet these criteria.</p>';
  const rate=latest?.requirementRate;
  const rateText=rate===null||rate===undefined?'—':rate.toFixed(1)+'%';
- const latestEfficiency=latest?.ppq;
- const efficiencyChange=prior?.ppq?100*(latestEfficiency-prior.ppq)/prior.ppq:null;
  const activeChange=prior?.active?100*(latest.active-prior.active)/prior.active:null;
  const participationRate=latest?.total?100*latest.active/latest.total:null;
- const previousRate=prior?.requirementRate;
- const completionRateChange=rate!=null&&previousRate!=null?rate-previousRate:null;
- const rateBars=eventStats.map((st,i)=>{
-  const value=st.requirementRate,pct=value===null?'—':value.toFixed(1)+'%';
-  const shortName=st.event.name.replace(/^([A-Za-z]{3})[A-Za-z]* (\d{4})$/,(_whole,month,year)=>month+" '"+year.slice(2));
-  const valid=value!==null&&Number.isFinite(value);
-  const position=valid?Math.max(0,Math.min(100,value)):0;
-  const marker=valid?`<span class="trend-lollipop-stem"></span>
-   <svg class="trend-lollipop-svg" data-chart-pixel-markers viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false">
-    ${chartMarkerSvg(20,20,i===eventStats.length-1,'requirement')}
-   </svg>
-   <span class="trend-lollipop-value">${pct}</span>`:'<span class="trend-lollipop-empty">—</span>';
-  const tipDetail=valid?`${fmt(st.qualifying)} of ${fmt(st.total)} entries met the minimum`:'Completion rate unavailable';
-  return `<a href="#event/${encodeURIComponent(st.event.id)}" class="trend-lollipop-item chart-tooltip-target" ${chartTooltipAttributes(st.event.name,valid?'Requirement completion: '+pct:'No rate recorded',tipDetail)}>
-   <span class="trend-lollipop-track" style="--lollipop-position:${position}%">
-     <span class="trend-lollipop-plot">${marker}</span>
-   </span>
-   <span class="trend-lollipop-label">${esc(shortName)}</span>
-  </a>`;
- }).join('');
  const eventRows=eventStats.slice().reverse().map(st=>`<tr class="clickable" onclick="location.hash='event/${encodeURIComponent(st.event.id)}'">
   <td><button class="player-link">${esc(st.event.name)}</button></td>
   <td class="num">${fmt(st.points)}</td>
@@ -472,23 +379,13 @@ function trendsView(){
  </section>
  <section class="section-heading trend-section-title"><h2>Alliance trends</h2></section>
  <section class="grid trends-chart-grid">
-  <div class="card trend-metric-card"><div class="trend-metric-header"><h2>Quest efficiency</h2>${trendMetricBadge(efficiencyChange)}</div>
-   <div class="trend-metric-value">${latest?avg(latest.ppq):'—'}</div>
-   <div class="trend-metric-caption">Points per completed quest · ${esc(latest?.event.name||'latest event')}</div>
-   ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','purple')}
-   
-   </div>
   <div class="card trend-metric-card"><div class="trend-metric-header"><h2>Active participation</h2>${trendMetricBadge(activeChange)}</div>
    <div class="trend-metric-value">${fmt(latest?.active||0)} <small>active entries</small></div>
    <div class="trend-metric-caption">${participationRate===null?'—':participationRate.toFixed(1)+'%'} of ${fmt(latest?.total||0)} recorded entries · latest event</div>
    ${trendLine(eventStats.map(st=>st.active),'Active scoring entries','number','steel-blue')}
    
    </div>
-  <div class="card trends-wide trend-metric-card"><div class="trend-metric-header"><h2 class="requirement-completion-title">Requirement completion</h2>${trendMetricBadge(completionRateChange)}</div>
-   <div class="trend-metric-value">${rateText}</div>
-   <div class="trend-metric-caption">${fmt(latest?.qualifying||0)} of ${fmt(latest?.total||0)} entries met the minimum · latest event</div>
-   <div class="trend-bar-scroll"><div class="trend-lollipop-chart"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div>${rateBars}</div></div>
-   </div>
+
  </section>
  <section class="section-heading trend-section-title"><h2>Player momentum</h2><span class="muted">last 3 events vs. previous 3 events</span></section>
  <p class="muted trend-method">Requires at least 6 recorded event results per governor, including zero-point events; scoring exceptions are respected. A change greater than +5% counts as improving, below −5% as declining, and otherwise stable. The comparison measures average points per event, not calendar-time growth.</p>
@@ -720,11 +617,43 @@ function dashboard(){
 
 function eventsView(){
  nav("events");
+ const eventStats=trendEvents();
+ const latest=eventStats[eventStats.length-1],prior=eventStats[eventStats.length-2];
+ const rate=latest?.requirementRate;
+ const rateText=rate===null||rate===undefined?'—':rate.toFixed(1)+'%';
+ const efficiencyChange=prior?.ppq?100*(latest.ppq-prior.ppq)/prior.ppq:null;
+ const previousRate=prior?.requirementRate;
+ const completionRateChange=rate!=null&&previousRate!=null?rate-previousRate:null;
+ const rateBars=eventStats.map((st,i)=>{
+  const value=st.requirementRate,pct=value===null?'—':value.toFixed(1)+'%';
+  const shortName=st.event.name.replace(/^([A-Za-z]{3})[A-Za-z]* (\d{4})$/,(_whole,month,year)=>month+" '"+year.slice(2));
+  const valid=value!==null&&Number.isFinite(value);
+  const position=valid?Math.max(0,Math.min(100,value)):0;
+  const marker=valid?`<span class="trend-lollipop-stem"></span>
+   <svg class="trend-lollipop-svg" data-chart-pixel-markers viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false">
+    ${chartMarkerSvg(20,20,i===eventStats.length-1,'requirement')}
+   </svg>
+   <span class="trend-lollipop-value">${pct}</span>`:'<span class="trend-lollipop-empty">—</span>';
+  const tipDetail=valid?`${fmt(st.qualifying)} of ${fmt(st.total)} entries met the minimum`:'Completion rate unavailable';
+  return `<a href="#event/${encodeURIComponent(st.event.id)}" class="trend-lollipop-item chart-tooltip-target" ${chartTooltipAttributes(st.event.name,valid?'Requirement completion: '+pct:'No rate recorded',tipDetail)}>
+   <span class="trend-lollipop-track" style="--lollipop-position:${position}%">
+     <span class="trend-lollipop-plot">${marker}</span>
+   </span>
+   <span class="trend-lollipop-label">${esc(shortName)}</span>
+  </a>`;
+ }).join('');
  const bestEvent=D.events.reduce((best,e)=>!best || Number(e.alliancePoints)>Number(best.alliancePoints)?e:best,null);
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">History</div><h1>Events</h1><p class="sub">Every recorded Alliance Mobilization result.</p></div></section>
  <section class="event-overview-charts" aria-label="Alliance event performance charts">
    <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance points</h2>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false)}</div>
-   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance ranking distribution</h2>${alliancePlacementBadge()}</div>${allianceRankingChart()}</div>
+   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Quest efficiency</h2>${trendMetricBadge(efficiencyChange)}</div>
+   <div class="chart-metric-head"><div class="chart-summary"><strong>${latest?avg(latest.ppq):'—'}</strong><span class="muted">points per completed quest · ${esc(latest?.event.name||'latest event')}</span></div></div>
+   ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','purple')}</div>
+  <div class="card trends-wide trend-metric-card"><div class="trend-metric-header"><h2 class="requirement-completion-title">Requirement completion</h2>${trendMetricBadge(completionRateChange)}</div>
+   <div class="trend-metric-value">${rateText}</div>
+   <div class="trend-metric-caption">${fmt(latest?.qualifying||0)} of ${fmt(latest?.total||0)} entries met the minimum · latest event</div>
+   <div class="trend-bar-scroll"><div class="trend-lollipop-chart"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div>${rateBars}</div></div>
+   </div>
   </section>
  ${trendsCta()}
  <section class="event-list">${D.events.slice().reverse().map(e=>`
