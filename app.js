@@ -673,6 +673,179 @@ function eventsView(){
  </a>`).join("")}</section>`;
 }
 
+
+/* Latest-event signals are independent of the historical listing period.
+   Every metric has its own meaningful-change threshold; absence is not zero. */
+const signalMetrics=[
+ {key:'requirement',label:'Requirement attainment',short:'Req.',absolute:30,relative:25,unit:'%',deltaUnit:' pp'},
+ {key:'points',label:'Contribution',short:'Points',absolute:500,relative:25,unit:' pts'},
+ {key:'quests',label:'Quest activity',short:'Quests',absolute:3,relative:25,unit:' quests'},
+ {key:'efficiency',label:'Quest efficiency',short:'Efficiency',absolute:15,relative:10,unit:' pts/quest'},
+ {key:'completion',label:'Quest completion rate',short:'Completion',absolute:15,relative:null,unit:'%',deltaUnit:' pp'},
+ {key:'rank',label:'Relative ranking',short:'Rank',absolute:20,relative:null,unit:' percentile',deltaUnit:' pp'}
+];
+const signalState={metric:'all',direction:'all',scope:'signals',query:'',page:0};
+const signalPageSize=25;
+function signalNumber(value){
+ return value===null||value===undefined||value===''||!Number.isFinite(Number(value))?null:Number(value);
+}
+function signalMean(values){
+ return values.length&&values.every(Number.isFinite)?values.reduce((sum,v)=>sum+v,0)/values.length:null;
+}
+function signalSum(values){
+ return values.every(Number.isFinite)?values.reduce((sum,v)=>sum+v,0):null;
+}
+function signalRatio(numerator,denominator,scale=1){
+ return Number.isFinite(numerator)&&Number.isFinite(denominator)&&denominator>0?scale*numerator/denominator:null;
+}
+function signalCompare(metric,baseline,latest){
+ const valid=Number.isFinite(baseline)&&Number.isFinite(latest);
+ const delta=valid?latest-baseline:null;
+ const relative=valid&&baseline>0?100*delta/baseline:null;
+ const significant=valid&&Math.abs(delta)+1e-9>=metric.absolute
+  &&(metric.relative===null||(relative===null?delta>0:Math.abs(relative)+1e-9>=metric.relative));
+ return {baseline,latest,delta,relative,direction:!valid?'unavailable':significant?(delta>0?'up':'down'):'stable'};
+}
+function buildPerformanceSignals(data){
+ const events=data.events.slice(-4);
+ if(events.length<4)return {events,entries:[],assessed:0,metricPlayers:0,missing:0,zero:0,thresholdCrossings:0};
+ const latestEvent=events[3],recordedLatest=new Set((latestEvent.rows||[]).map(r=>String(r.playerId??'')));
+ const records=(p,e)=>(p.events||[]).find(r=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name)));
+ const entries=[];
+ for(const player of data.players){
+  const rows=events.map(e=>records(player,e));
+  if(!rows.slice(0,3).every(Boolean))continue;
+  if(!rows[3]){
+   // Excluded results may still appear in the raw event listing; do not flag those as absence.
+   if(!recordedLatest.has(String(player.id)))entries.push({player,missing:true,assessed:false,metrics:{},alerts:[{kind:'missing',direction:'neutral',label:'Missed latest event'}]});
+   continue;
+  }
+  const prior=rows.slice(0,3),last=rows[3],read=(r,key)=>signalNumber(r[key]);
+  const points=prior.map(r=>read(r,'points')),completed=prior.map(r=>read(r,'completed')),started=prior.map(r=>read(r,'started'));
+  const priorPoints=signalSum(points),priorQuests=signalSum(completed),priorStarts=signalSum(started);
+  const lastPoints=read(last,'points'),lastQuests=read(last,'completed'),lastStarts=read(last,'started');
+  const req=(r,e)=>signalRatio(read(r,'points'),signalNumber(e.minimumPoints),100);
+  const rank=(r,e)=>{
+   const n=(e.rows||[]).length,value=read(r,'rank');
+   return n>1&&value!==null&&value>=1&&value<=n?100*(n-value)/(n-1):null;
+  };
+  const pairs={
+   requirement:[signalMean(prior.map((r,i)=>req(r,events[i]))),req(last,latestEvent)],
+   points:[signalMean(points),lastPoints],
+   quests:[signalMean(completed),lastQuests],
+   efficiency:[priorQuests>=15?signalRatio(priorPoints,priorQuests):null,lastQuests>=5?signalRatio(lastPoints,lastQuests):null],
+   completion:[priorStarts>=15?signalRatio(priorQuests,priorStarts,100):null,lastStarts>=5?signalRatio(lastQuests,lastStarts,100):null],
+   rank:[signalMean(prior.map((r,i)=>rank(r,events[i]))),rank(last,latestEvent)]
+  };
+  const metrics=Object.fromEntries(signalMetrics.map(m=>[m.key,signalCompare(m,...pairs[m.key])]));
+  const alerts=[],reqMetric=metrics.requirement;
+  if(lastPoints===0)alerts.push({kind:'zero',direction:'down',label:'Zero-point result'});
+  if(Number.isFinite(reqMetric.baseline)&&Number.isFinite(reqMetric.latest)){
+   if(reqMetric.baseline>=100&&reqMetric.latest<100)alerts.push({kind:'threshold',direction:'down',label:'Below requirement'});
+   if(reqMetric.baseline<100&&reqMetric.latest>=100)alerts.push({kind:'threshold',direction:'up',label:'Recovered'});
+  }
+  entries.push({player,missing:false,assessed:true,metrics,alerts});
+ }
+ const isSignal=m=>m.direction==='up'||m.direction==='down';
+ const assessed=entries.filter(e=>e.assessed);
+ return {events,entries,assessed:assessed.length,metricPlayers:assessed.filter(e=>Object.values(e.metrics).some(isSignal)).length,
+  missing:entries.filter(e=>e.missing).length,zero:assessed.filter(e=>e.alerts.some(a=>a.kind==='zero')).length,
+  thresholdCrossings:assessed.filter(e=>e.alerts.some(a=>a.kind==='threshold')).length};
+}
+function signalMatches(entry,state){
+ const q=state.query.trim().toLowerCase();
+ if(q&&![entry.player.currentName,...(entry.player.names||[])].some(n=>n.toLowerCase().includes(q)))return false;
+ const matchesDirection=dir=>state.direction==='all'||dir===state.direction;
+ const matchesMetric=(key)=>state.metric==='all'||state.metric===key;
+ const metricHit=Object.entries(entry.metrics).some(([key,m])=>matchesMetric(key)&&matchesDirection(m.direction)&&(m.direction==='up'||m.direction==='down'));
+ const alertHit=entry.alerts.some(a=>matchesMetric(a.kind==='threshold'?'threshold':'participation')&&matchesDirection(a.direction));
+ return metricHit||alertHit||(state.scope==='assessed'&&state.metric==='all'&&state.direction==='all'&&entry.assessed);
+}
+function performanceSignalRows(report,state){
+ const count=e=>Object.values(e.metrics).filter(m=>m.direction==='up'||m.direction==='down').length+e.alerts.length;
+ // Number of flagged dimensions is for display order only, not a severity score.
+ return report.entries.filter(e=>signalMatches(e,state)).sort((a,b)=>count(b)-count(a)||a.player.currentName.localeCompare(b.player.currentName));
+}
+function signalSigned(value,suffix){
+ if(!Number.isFinite(value))return '—';
+ return (value>0?'+':value<0?'−':'')+Math.abs(value).toFixed(1)+suffix;
+}
+function signalValue(value,metric){
+ return Number.isFinite(value)?value.toLocaleString('en-US',{maximumFractionDigits:1})+metric.unit:'Unavailable';
+}
+function signalIcon(direction){
+ const path=direction==='up'?'M12 19V5m-6 6 6-6 6 6':direction==='down'?'M12 5v14m-6-6 6 6 6-6':direction==='stable'?'M5 9h14M5 15h14':'M5 12h14';
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+path+'"/></svg>';
+}
+function signalCell(entry,metric){
+ const m=entry.metrics[metric.key]||{direction:'unavailable',baseline:null,latest:null,delta:null,relative:null};
+ const direction=m.direction,style=direction==='up'?'positive':direction==='down'?'negative':'neutral';
+ const threshold=metric.absolute+(metric.deltaUnit||metric.unit)+(metric.relative===null?'':' and '+metric.relative+'% relative change');
+ const change=metric.deltaUnit?signalSigned(m.delta,metric.deltaUnit):m.relative===null?signalSigned(m.delta,metric.unit):signalSigned(m.relative,'%');
+ const extra=metric.key==='efficiency'?' · Minimum 15 baseline completed quests and 5 latest completed quests.':metric.key==='completion'?' · Minimum 15 baseline started quests and 5 latest started quests.':'';
+ const detail='Previous 3: '+signalValue(m.baseline,metric)+' · Latest: '+signalValue(m.latest,metric)+' · Threshold: '+threshold+extra;
+ const label=direction==='up'?'Improved':direction==='down'?'Declined':direction==='stable'?'No significant change':'Unavailable';
+ return '<td class="signal-cell"><button type="button" class="trend-metric-badge '+style+' signal-marker signal-'+direction+'" '+chartTooltipAttributes(entry.player.currentName+' · '+metric.label,label+(direction==='unavailable'?'':' · '+change),detail)+'>'+signalIcon(direction)+'</button></td>';
+}
+function signalAlertCell(entry){
+ if(!entry.alerts.length)return '<td><span class="muted">—</span></td>';
+ return '<td><div class="signal-alerts">'+entry.alerts.map(a=>{
+  const style=a.direction==='up'?'positive':a.direction==='down'?'negative':'neutral';
+  return '<span class="trend-metric-badge '+style+'">'+esc(a.label)+'</span>';
+ }).join('')+'</div></td>';
+}
+function signalTableRows(rows){
+ return rows.map(e=>'<tr><td><a class="player-link" href="#player/'+encodeURIComponent(e.player.id)+'">'+esc(e.player.currentName)+'</a></td>'+signalMetrics.map(m=>signalCell(e,m)).join('')+signalAlertCell(e)+'</tr>').join('')||'<tr><td colspan="8" class="muted">No matching performance signals.</td></tr>';
+}
+function signalPagination(page,pages){
+ return pages>1?Array.from({length:pages},(_,i)=>'<button type="button" class="'+(i===page?'active':'')+'" '+(i===page?'aria-current="page"':'')+' onclick="setSignalPage('+i+')">'+(i+1)+'</button>').join(''):'';
+}
+function signalTableContent(report,state){
+ const rows=performanceSignalRows(report,state),pages=Math.max(1,Math.ceil(rows.length/signalPageSize)),page=Math.min(Math.max(0,state.page),pages-1);
+ return {rows:signalTableRows(rows.slice(page*signalPageSize,(page+1)*signalPageSize)),pagination:signalPagination(page,pages),count:rows.length+' matching governors',page};
+}
+function signalControls(){
+ const options=[['all','All metrics'],...signalMetrics.map(m=>[m.key,m.label]),['threshold','Requirement crossing'],['participation','Participation']];
+ return '<div class="signal-controls"><label>Metric<select id="signalMetric" onchange="setSignalFilter(\'metric\',this.value)">'+options.map(([key,label])=>'<option value="'+key+'"'+(signalState.metric===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
+  +'<label>Direction<select id="signalDirection" onchange="setSignalFilter(\'direction\',this.value)">'+[['all','All directions'],['up','Positive'],['down','Negative'],['neutral','Missing']].map(([key,label])=>'<option value="'+key+'"'+(signalState.direction===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
+  +'<label>Show<select id="signalScope" onchange="setSignalFilter(\'scope\',this.value)"><option value="signals"'+(signalState.scope==='signals'?' selected':'')+'>Signals only</option><option value="assessed"'+(signalState.scope==='assessed'?' selected':'')+'>All assessed + missing</option></select></label>'
+  +'<label>Governor<input id="signalQuery" value="'+esc(signalState.query)+'" placeholder="Filter players…" oninput="setSignalFilter(\'query\',this.value)"></label></div>';
+}
+function performanceSignalsSection(report){
+ if(report.events.length<4)return '';
+ const content=signalTableContent(report,signalState),latest=report.events[3].name,baseline=report.events.slice(0,3).map(e=>e.name).join(' · ');
+ const summaries=[['Players assessed',report.assessed,'Latest + previous 3 recorded results'],['Players with metric signals',report.metricPlayers,'At least one significant metric change'],['Missing regular players',report.missing,'Previous 3 played; latest not recorded']];
+ return '<section class="section-heading trend-section-title"><h2>Performance signals</h2><span class="muted">Latest event vs. previous 3</span></section>'
+  +'<p class="muted trend-method">'+esc(latest)+' vs. '+esc(baseline)+'. Independent metric thresholds; positive and negative signals can coexist. This latest-event analysis is the same in both Players timeframes.</p>'
+  +'<section class="grid signal-summary">'+summaries.map(([label,value,note])=>'<div class="card"><div class="kpi-label">'+label+'</div><div class="kpi-value">'+value+'</div><div class="kpi-note">'+note+'</div></div>').join('')+'</section>'
+  +'<section class="card table-card signal-matrix"><div class="table-head watchlist-table-head"><div><h2>Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
+  +signalControls()+'<p class="muted signal-note">Select or hover a marker for values and thresholds. Participation and minimum-requirement crossings are shown separately; missing results are not zero-point scores.</p>'
+  +'<div class="table-scroll"><table id="signalTable"><thead><tr><th scope="col">Governor</th>'+signalMetrics.map(m=>'<th scope="col" title="'+esc(m.label)+'">'+esc(m.short)+'</th>').join('')+'<th scope="col">Additional signals</th></tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
+}
+function refreshPerformanceSignals(){
+ const tbody=document.getElementById('signalTbody');
+ if(!tbody)return;
+ hideChartTooltip();
+ const content=signalTableContent(buildPerformanceSignals(D),signalState);
+ signalState.page=content.page;
+ tbody.innerHTML=content.rows;
+ document.getElementById('signalCount').textContent=content.count;
+ document.getElementById('signalPagination').innerHTML=content.pagination;
+}
+function setSignalFilter(key,value){
+ const allowed={metric:['all',...signalMetrics.map(m=>m.key),'threshold','participation'],direction:['all','up','down','neutral'],scope:['signals','assessed']};
+ if(key!=='query'&&!allowed[key]?.includes(value))return;
+ signalState[key]=String(value);
+ // An explicit metric/direction selection requests signals, not every assessed row.
+ if((key==='metric'||key==='direction')&&value!=='all'){signalState.scope='signals';const scope=document.getElementById('signalScope');if(scope)scope.value='signals'}
+ if(key==='scope'&&value==='assessed'){
+  signalState.metric='all';signalState.direction='all';
+  const metric=document.getElementById('signalMetric'),direction=document.getElementById('signalDirection');if(metric)metric.value='all';if(direction)direction.value='all';
+ }
+ signalState.page=0;refreshPerformanceSignals();
+}
+function setSignalPage(page){signalState.page=page;refreshPerformanceSignals()}
+
 function playersView(query=''){
  nav('players');
  const recent=playersPeriod==='recent';
@@ -689,6 +862,7 @@ function playersView(query=''){
  <p class="muted trend-method">${recent?windowNames+' · Classifications use the average requirement attainment across these three events. Governors who missed all three are excluded; those who played only one or two are Not rated.':'Classifications use average requirement attainment across each governor’s eligible recorded events. At least three eligible results are required for a classification. All historical governors are included.'}</p>
  ${recentPerformanceCards(entries,playersCategoryFilter,'setPlayersCategoryFilter','playersTable',playersPeriod)}
  ${performanceMixChart(entries,eventWindow,playersPeriod)}
+ ${performanceSignalsSection(buildPerformanceSignals(D))}
  <section class="card table-card${recent?' watchlist-table-card':''}"><div class="table-head watchlist-table-head"><div><h2>${recent?'Recent governors':'All governors'}</h2><span class="muted">${recent?'Requirement attainment in the last three alliance events':'Ø Req. (%) and Classification reflect all-time performance'}</span></div>
  ${recentPerformanceFilters(playersCategoryFilter,'setPlayersCategoryFilter','playersTable','All',playersPeriod)}
  </div>
@@ -856,11 +1030,11 @@ const routeTrail=[currentRouteKey];
 let routeTrailPosition=0;
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 function saveRouteState(){
- routeState.set(currentRouteKey,{scrollY:window.scrollY,playerFilter:document.getElementById('playerFilter')?.value||'',playerPage:sessionStorage.getItem('playerPage')||'0',playersPeriod,playersCategoryFilter,playerSort:{...playerSort},playerRecentSort:{...playerRecentSort},requirementFilter:document.getElementById('eventPlayersTable')?.dataset.requirementFilter||'all',tableSorts:Array.from(document.querySelectorAll('table[data-sort-col]')).map(t=>({id:t.id,col:Number(t.dataset.sortCol),dir:t.dataset.sortDir,type:t.querySelector('th.sortable[data-col="'+t.dataset.sortCol+'"]')?.dataset.type||'text'}))});
+ routeState.set(currentRouteKey,{scrollY:window.scrollY,playerFilter:document.getElementById('playerFilter')?.value||'',playerPage:sessionStorage.getItem('playerPage')||'0',playersPeriod,playersCategoryFilter,signalState:{...signalState},playerSort:{...playerSort},playerRecentSort:{...playerRecentSort},requirementFilter:document.getElementById('eventPlayersTable')?.dataset.requirementFilter||'all',tableSorts:Array.from(document.querySelectorAll('table[data-sort-col]')).map(t=>({id:t.id,col:Number(t.dataset.sortCol),dir:t.dataset.sortDir,type:t.querySelector('th.sortable[data-col="'+t.dataset.sortCol+'"]')?.dataset.type||'text'}))});
 }
 function restoreRouteState(key){
  const state=routeState.get(key);
- if(state&&key==='#players'){playersPeriod=state.playersPeriod||'all';playersCategoryFilter=state.playersCategoryFilter||'all';if(state.playerSort)playerSort={...state.playerSort};if(state.playerRecentSort)playerRecentSort={...state.playerRecentSort};sessionStorage.setItem('playerPage',state.playerPage);playersView(state.playerFilter)}
+ if(state&&key==='#players'){playersPeriod=state.playersPeriod||'all';playersCategoryFilter=state.playersCategoryFilter||'all';if(state.signalState)Object.assign(signalState,state.signalState);if(state.playerSort)playerSort={...state.playerSort};if(state.playerRecentSort)playerRecentSort={...state.playerRecentSort};sessionStorage.setItem('playerPage',state.playerPage);playersView(state.playerFilter)}
  if(state?.requirementFilter==='below'&&document.getElementById('eventPlayersTable'))toggleBelowRequirement();
  for(const sort of state?.tableSorts||[]){
   const table=document.getElementById(sort.id);
