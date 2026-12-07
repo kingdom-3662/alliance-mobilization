@@ -649,9 +649,8 @@ function eventsView(){
    <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Quest efficiency</h2>${trendMetricBadge(efficiencyChange)}</div>
    <div class="chart-metric-head"><div class="chart-summary"><strong>${latest?avg(latest.ppq):'—'}</strong><span class="muted">points per completed quest · ${esc(latest?.event.name||'latest event')}</span></div></div>
    ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','purple')}</div>
-  <div class="card trends-wide trend-metric-card"><div class="trend-metric-header"><h2 class="requirement-completion-title">Requirement completion</h2>${trendMetricBadge(completionRateChange)}</div>
-   <div class="trend-metric-value">${rateText}</div>
-   <div class="trend-metric-caption">${fmt(latest?.qualifying||0)} of ${fmt(latest?.total||0)} entries met the minimum · latest event</div>
+  <div class="card chart-card event-overview-chart trends-wide trend-metric-card"><div class="table-head compact comparison-metric-header"><h2>Requirement completion</h2>${trendMetricBadge(completionRateChange)}</div>
+   <div class="chart-metric-head"><div class="chart-summary"><strong>${rateText}</strong><span class="muted">${fmt(latest?.qualifying||0)} of ${fmt(latest?.total||0)} entries met the minimum · ${esc(latest?.event.name||'latest event')}</span></div></div>
    <div class="trend-bar-scroll"><div class="trend-lollipop-chart"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div>${rateBars}</div></div>
    </div>
   </section>
