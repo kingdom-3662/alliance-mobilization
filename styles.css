@@ -1075,3 +1075,29 @@ td.num .requirement-score{vertical-align:middle}
 .signal-matrix .pagination:empty{display:none}
 @media(max-width:680px){.signal-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.signal-controls,.signal-note{padding-left:14px;padding-right:14px}.signal-matrix .table-head h2{font-size:16px}}
 @media(max-width:380px){.signal-summary{grid-template-columns:minmax(0,1fr)}}
+
+/* Profile diagnostics: shared card hierarchy, metric tokens and signal indicators. */
+.profile-signals-card{margin-bottom:16px}
+.profile-signals-header{align-items:flex-start;gap:12px}
+.profile-signals-header h2{font-size:17px;font-weight:700;margin:0 0 4px;color:var(--text)}
+.profile-signals-header .muted{font-size:12px}
+.profile-signals-info,.profile-signals-toggle{background:none;border:0;color:var(--muted);cursor:pointer}
+.profile-signals-info{padding:2px;display:inline-flex}
+.profile-signals-info svg,.profile-signals-toggle svg,.profile-signal-change svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.profile-signals-summary{display:flex;flex-wrap:wrap;gap:16px;padding:4px 0 14px;border-bottom:1px solid var(--line)}
+.profile-signal-count{flex:1 1 100px;min-width:0}
+.profile-signal-count.positive .signal-count-accent{color:#93e7bd}
+.profile-signal-count.negative .signal-count-accent{color:#f4a6a6}
+.profile-signals-alerts{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.profile-signals-message{font-size:12px;line-height:1.5;margin:12px 0}
+.profile-signals-table{margin-top:12px;max-width:100%;overflow-x:auto}
+.profile-signals-table table{min-width:510px}
+.profile-signals-table th,.profile-signals-table td{padding:9px 10px}
+.profile-signals-table tbody th{background:none;color:var(--text);font-size:13px;font-weight:600;letter-spacing:normal;text-transform:none}
+.profile-signals-table [hidden],.profile-signals-card [hidden]{display:none!important}
+.profile-signal-change{gap:5px;cursor:help;white-space:nowrap}
+.profile-signal-change svg{width:13px;height:13px}
+.profile-signals-toggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px 0 0;color:var(--gold);font-size:13px;font-weight:700}
+.profile-signals-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.profile-signals-info:focus-visible,.profile-signals-toggle:focus-visible,.profile-signal-change:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:680px){.profile-signals-header h2{font-size:16px}.profile-signals-summary{gap:12px}.profile-signal-count{flex-basis:80px}}
