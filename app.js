@@ -297,7 +297,7 @@ function eventMetricMean(values){
  const valid=values.filter(value=>Number.isFinite(value));
  return valid.length?valid.reduce((sum,value)=>sum+value,0)/valid.length:null;
 }
-function allianceChart(showBadge=true,summary='latest'){
+function allianceChart(showBadge=true,summary='latest',tone='gold'){
  const values=D.events.map(e=>Number(e.alliancePoints)||0);
  if(!values.length)return '<div class="empty">No event data</div>';
  const latest=D.events[D.events.length-1];
@@ -305,7 +305,7 @@ function allianceChart(showBadge=true,summary='latest'){
  const mean=eventMetricMean(values);
  const isAverage=summary==='average';
  return `<div class="chart-metric-head"><div class="chart-summary"><strong>${fmt(isAverage?Math.round(mean):last)}</strong><span class="muted">${isAverage?'Average alliance points per event':'alliance points · '+esc(latest.name)}</span></div>${showBadge?trendMetricBadge(alliancePointsChange()):''}</div>
- ${unifiedLineChart(values,{tone:'gold',unit:'points',label:'Alliance points by event'})}`;
+ ${unifiedLineChart(values,{tone,unit:'points',label:'Alliance points by event'})}`;
 }
 
 /* Trends are derived from the deployed event and player data, never a separate data source. */
@@ -654,10 +654,10 @@ function eventsView(){
  const bestEvent=D.events.reduce((best,e)=>!best || Number(e.alliancePoints)>Number(best.alliancePoints)?e:best,null);
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">History</div><h1>Events</h1><p class="sub">Every recorded Alliance Mobilization result.</p></div></section>
  <section class="event-overview-charts" aria-label="Alliance event performance charts">
-   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance points</h2>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false,'average')}</div>
+   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance points</h2>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false,'average','purple')}</div>
    <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Quest efficiency</h2>${trendMetricBadge(efficiencyChange)}</div>
    <div class="chart-metric-head"><div class="chart-summary"><strong>${averageEfficiency===null?'—':avg(averageEfficiency)}</strong><span class="muted">Average points per completed quest across events</span></div></div>
-   ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','purple')}</div>
+   ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','steel-blue')}</div>
   <div class="card chart-card event-overview-chart trends-wide trend-metric-card"><div class="table-head compact comparison-metric-header"><h2>Requirement completion</h2>${trendMetricBadge(completionRateChange)}</div>
    <div class="chart-metric-head"><div class="chart-summary"><strong>${rateText}</strong><span class="muted">Average share of entries meeting the minimum per event</span></div></div>
    <div class="trend-bar-scroll"><div class="trend-lollipop-chart"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div>${rateBars}</div></div>
