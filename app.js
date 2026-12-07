@@ -34,7 +34,7 @@ function sortTable(tableId,col,type){
   if(active) active.classList.add(direction==="asc"?"sort-asc":"sort-desc");
 }
 function sortHead(label,table,col,type="text"){
- const alignRight=(table==="watchlistTable" && col===4) || (table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===(playersPeriod==="recent"?4:8)) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
+ const alignRight=(table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===(playersPeriod==="recent"?4:8)) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
  const sortIcon='<span class="sort-icon" aria-hidden="true">↕</span>';
  return `<th class="sortable${(table==="playerEventsTable"&&col===0)||(table==="dashboardTopTable"&&col===4)?' sort-desc':''}${alignRight?' num':''}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
 }
@@ -501,12 +501,11 @@ function trendsView(){
  <table id="trendsEventTable"><thead><tr>${sortHead('Event','trendsEventTable',0)}${sortHead('Alliance points','trendsEventTable',1,'number')}${sortHead('Points change','trendsEventTable',2,'number')}${sortHead('Alliance rank','trendsEventTable',3,'number')}${sortHead('Active entries','trendsEventTable',4,'number')}${sortHead('Met minimum','trendsEventTable',5,'number')}${sortHead('Ø Pts/Quest','trendsEventTable',6,'number')}</tr></thead><tbody>${eventRows}</tbody></table></div></section>`;
 }
 
-/* Watchlist uses the latest three alliance-wide events, not the last
+/* Recent player performance uses the latest three alliance-wide events, not the last
    three events of each individual player. Older events cannot fill gaps. */
-const watchlistMinEvents=requirementScoreMinEvents;
-const watchlistEventWindow=D.events.slice(-watchlistMinEvents);
-const watchlistLabels={elite:'Elite Contributor',consistent:'Consistent Performer',underachiever:'Underachiever',unavailable:'Not rated'};
-let watchlistFilter='all';
+const recentPerformanceMinEvents=requirementScoreMinEvents;
+const recentPerformanceEventWindow=D.events.slice(-recentPerformanceMinEvents);
+const performanceLabels={elite:'Elite Contributor',consistent:'Consistent Performer',underachiever:'Underachiever',unavailable:'Not rated'};
 function playerEventRequirementResults(player,eventWindow){
  return eventWindow.map(event=>{
   const result=(player.events||[]).find(row=>
@@ -519,66 +518,50 @@ function playerEventRequirementResults(player,eventWindow){
   return {event:event.name,percentage};
  });
 }
-function watchlistPlayerData(player){
- const recent=playerEventRequirementResults(player,watchlistEventWindow);
+function recentPlayerPerformance(player){
+ const recent=playerEventRequirementResults(player,recentPerformanceEventWindow);
  const available=recent.filter(result=>result.percentage!==null);
  const count=available.length;
  if(count===0)return null; // No results in any of the last three alliance events.
- const percent=count===watchlistMinEvents
-  ?available.reduce((sum,result)=>sum+result.percentage,0)/watchlistMinEvents
+ const percent=count===recentPerformanceMinEvents
+  ?available.reduce((sum,result)=>sum+result.percentage,0)/recentPerformanceMinEvents
   :null;
  const category=percent===null?'unavailable':percent>=150?'elite':percent>=100?'consistent':'underachiever';
  return {player,percent,category,count,recent};
 }
-function watchlistPlayers(){
+function recentPerformancePlayers(){
  const group={elite:0,consistent:1,underachiever:2,unavailable:3};
- return D.players.map(watchlistPlayerData).filter(Boolean).sort((a,b)=>
+ return D.players.map(recentPlayerPerformance).filter(Boolean).sort((a,b)=>
   group[a.category]-group[b.category]
   ||(a.percent===null?b.count-a.count:b.percent-a.percent)
   ||a.player.currentName.localeCompare(b.player.currentName)
  );
 }
-function watchlistPercent(number){
+function performancePercent(number){
  return number.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 }
-function watchlistRow(entry){
+function recentPerformanceRow(entry){
  const player=entry.player;
  const recentItems=entry.recent.map(item=>
-  `<span class="watchlist-result-item${item.percentage===null?' watchlist-result-missing':''}" title="${esc(item.event)}: ${item.percentage===null?'No eligible participation':watchlistPercent(item.percentage)+' of requirement'}"><small>${esc(shortEventLabel(item.event))}</small><strong>${item.percentage===null?'—':watchlistPercent(item.percentage)}</strong></span>`
+  `<span class="watchlist-result-item${item.percentage===null?' watchlist-result-missing':''}" title="${esc(item.event)}: ${item.percentage===null?'No eligible participation':performancePercent(item.percentage)+' of requirement'}"><small>${esc(shortEventLabel(item.event))}</small><strong>${item.percentage===null?'—':performancePercent(item.percentage)}</strong></span>`
  ).join('');
  const recentDescription=entry.percent===null
-  ?`<span class="watchlist-insufficient">${entry.count} of ${watchlistMinEvents} most recent alliance events</span>`
+  ?`<span class="watchlist-insufficient">${entry.count} of ${recentPerformanceMinEvents} most recent alliance events</span>`
   :'';
  return `<tr class="clickable performance-row-${entry.category}" onclick="location.hash='player/${encodeURIComponent(player.id)}'">
    <td><button class="player-link">${esc(player.currentName)}</button></td>
    <td class="num" data-value="${entry.count}">${entry.count}</td>
    <td><div class="watchlist-recent-results">${recentItems}</div>${recentDescription}</td>
-   <td class="num" data-value="${entry.percent??''}" data-sort-missing="${entry.percent===null}">${entry.percent===null?'—':watchlistPercent(entry.percent)}</td>
-   <td class="num"><span class="watchlist-status ${entry.category}">${esc(watchlistLabels[entry.category])}</span></td>
+   <td class="num" data-value="${entry.percent??''}" data-sort-missing="${entry.percent===null}">${entry.percent===null?'—':performancePercent(entry.percent)}</td>
+   <td class="num"><span class="watchlist-status ${entry.category}">${esc(performanceLabels[entry.category])}</span></td>
  </tr>`;
 }
-function setWatchlistFilter(next){
- if(!['all','elite','consistent','underachiever','unavailable'].includes(next))return;
- watchlistFilter=next;
- const entries=watchlistPlayers();
- const list=next==='all'?entries:entries.filter(item=>item.category===next);
- const tbody=document.getElementById('watchlistTbody');
- if(!tbody)return watchlistView();
- tbody.innerHTML=list.map(watchlistRow).join('')||'<tr><td colspan="5" class="muted">No players in this category.</td></tr>';
- const counter=document.getElementById('watchlistShown');
- if(counter)counter.textContent=`${list.length} ${list.length===1?'player':'players'} shown`;
- syncRecentPerformanceFilters('watchlistTable',next);
- const table=document.getElementById('watchlistTable');
- if(table){table.removeAttribute('data-sort-col');table.removeAttribute('data-sort-dir')}
- document.querySelectorAll('#watchlistTable th.sortable').forEach(th=>th.classList.remove('sort-asc','sort-desc'));
-}
-
 /* Each event is evaluated on its own. Include every eligible participant,
    including zero-point results and governors who are Not rated overall. */
-function watchlistEventMix(entries,eventWindow=watchlistEventWindow,period='recent'){
+function performanceMixChart(entries,eventWindow=recentPerformanceEventWindow,period='recent'){
   const order=['elite','consistent','underachiever'];
   const legend=order.map(category=>
-    `<span class="watchlist-mix-legend-item ${category}"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(watchlistLabels[category])}</span>`
+    `<span class="watchlist-mix-legend-item ${category}"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(performanceLabels[category])}</span>`
   ).join('');
   const recent=period==='recent';
   const datasets=recent?eventWindow.map((event,index)=>({
@@ -591,13 +574,13 @@ function watchlistEventMix(entries,eventWindow=watchlistEventWindow,period='rece
     for(const value of values)counts[value>=150?'elite':value>=100?'consistent':'underachiever']++;
     const total=values.length;
     const segments=total?order.filter(category=>counts[category]>0).map(category=>{
-      const count=counts[category],share=100*count/total,shareLabel=watchlistPercent(share);
-      return `<span class="watchlist-mix-segment ${category} chart-tooltip-target" style="flex-grow:${count}" role="img" tabindex="0" data-chart-tip data-tip-title="${esc(dataset.name)}" data-tip-value="${esc(watchlistLabels[category])} · ${fmt(count)} ${count===1?'player':'players'}" data-tip-detail="${shareLabel} of ${fmt(total)} ${population}" aria-label="${esc(dataset.name)}: ${esc(watchlistLabels[category])}, ${fmt(count)} ${count===1?'player':'players'}, ${shareLabel}">${share>=18?`<span class="watchlist-mix-percent">${shareLabel}</span>`:''}</span>`;
+      const count=counts[category],share=100*count/total,shareLabel=performancePercent(share);
+      return `<span class="watchlist-mix-segment ${category} chart-tooltip-target" style="flex-grow:${count}" role="img" tabindex="0" data-chart-tip data-tip-title="${esc(dataset.name)}" data-tip-value="${esc(performanceLabels[category])} · ${fmt(count)} ${count===1?'player':'players'}" data-tip-detail="${shareLabel} of ${fmt(total)} ${population}" aria-label="${esc(dataset.name)}: ${esc(performanceLabels[category])}, ${fmt(count)} ${count===1?'player':'players'}, ${shareLabel}">${share>=18?`<span class="watchlist-mix-percent">${shareLabel}</span>`:''}</span>`;
     }).join(''):'';
     return `<div class="watchlist-mix-row"><strong class="watchlist-mix-event">${esc(dataset.name)}</strong><div class="watchlist-mix-bar" role="group" aria-label="Performance distribution for ${esc(dataset.name)}">${segments||'<span class="watchlist-mix-empty">No '+(recent?'eligible participants':'rated governors')+'</span>'}</div><span class="watchlist-mix-total">${fmt(total)} ${total===1?(recent?'participant':'rated governor'):population}</span></div>`;
   }).join('');
-  return `<section class="card watchlist-mix-card" aria-labelledby="watchlistMixHeading">
-    <div class="watchlist-mix-header"><div><h2 id="watchlistMixHeading">${period==='recent'?'Performance mix across the last 3 alliance events':'All-time performance mix'}</h2><p class="muted">${recent?'Share of participating governors by event-level requirement attainment':'Share of rated governors by all-time requirement attainment'}</p></div><div class="watchlist-mix-legend" aria-label="Performance categories">${legend}</div></div>
+  return `<section class="card watchlist-mix-card" aria-labelledby="performanceMixHeading">
+    <div class="watchlist-mix-header"><div><h2 id="performanceMixHeading">${period==='recent'?'Performance mix across the last 3 alliance events':'All-time performance mix'}</h2><p class="muted">${recent?'Share of participating governors by event-level requirement attainment':'Share of rated governors by all-time requirement attainment'}</p></div><div class="watchlist-mix-legend" aria-label="Performance categories">${legend}</div></div>
     <div class="watchlist-mix-rows">${rows}</div>
     <p class="watchlist-mix-note muted">${recent?'Each event is evaluated separately using its own minimum requirement. Players without a recent classification can still contribute to these event-level results.':'Each rated governor is counted once, using their all-time average requirement attainment. Governors with fewer than three eligible events are excluded from this bar and remain visible in the Not rated summary card.'}</p>
   </section>`;
@@ -608,12 +591,12 @@ function recentPerformanceCards(entries,activeFilter,handler,tableId,period='rec
  const categories={elite:0,consistent:0,underachiever:0,unavailable:0};
  for(const entry of entries)categories[entry.category]++;
  return `<section class="grid watchlist-summary" aria-label="${period==='recent'?'Recent':'All-time'} player performance categories">
-  ${['elite','consistent','underachiever','unavailable'].map(key=>`<button type="button" class="card interactive-card watchlist-summary-card ${key}${activeFilter===key?' active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')"><span class="watchlist-summary-label">${esc(watchlistLabels[key])}</span><strong>${categories[key]}</strong><small>${descriptions[key]}</small></button>`).join('')}
+  ${['elite','consistent','underachiever','unavailable'].map(key=>`<button type="button" class="card interactive-card watchlist-summary-card ${key}${activeFilter===key?' active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')"><span class="watchlist-summary-label">${esc(performanceLabels[key])}</span><strong>${categories[key]}</strong><small>${descriptions[key]}</small></button>`).join('')}
  </section>`;
 }
 function recentPerformanceFilters(activeFilter,handler,tableId,allLabel='All',period='recent'){
  return `<div class="watchlist-filters" role="group" aria-label="Filter by ${period==='recent'?'recent':'all-time'} performance classification">
- ${['all','elite','consistent','underachiever','unavailable'].map(key=>`<button type="button" class="watchlist-filter ${activeFilter===key?'active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')">${key==='all'?allLabel:esc(watchlistLabels[key])}</button>`).join('')}
+ ${['all','elite','consistent','underachiever','unavailable'].map(key=>`<button type="button" class="watchlist-filter ${activeFilter===key?'active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')">${key==='all'?allLabel:esc(performanceLabels[key])}</button>`).join('')}
  </div>`;
 }
 function syncRecentPerformanceFilters(tableId,next){
@@ -643,9 +626,9 @@ function setPlayersPeriod(next){
 function sortedRecentPlayers(query=''){
  const q=query.trim().toLowerCase();
  const sort=playerRecentSort;
- const list=watchlistPlayers().filter(entry=>(playersCategoryFilter==='all'||entry.category===playersCategoryFilter)
+ const list=recentPerformancePlayers().filter(entry=>(playersCategoryFilter==='all'||entry.category===playersCategoryFilter)
   &&(!q||entry.player.currentName.toLowerCase().includes(q)||entry.player.names.some(n=>n.toLowerCase().includes(q))));
- const value=[entry=>entry.player.currentName.toLocaleLowerCase(),entry=>entry.count,null,entry=>entry.percent,entry=>entry.percent===null?null:watchlistLabels[entry.category].toLocaleLowerCase()][sort.col];
+ const value=[entry=>entry.player.currentName.toLocaleLowerCase(),entry=>entry.count,null,entry=>entry.percent,entry=>entry.percent===null?null:performanceLabels[entry.category].toLocaleLowerCase()][sort.col];
  if(!value)return list;
  return list.sort((a,b)=>{
   const av=value(a),bv=value(b);
@@ -658,7 +641,7 @@ function playersList(query=''){
 }
 function playersListRows(list,page,size){
  const recent=playersPeriod==='recent';
- return list.slice(page*size,(page+1)*size).map(recent?watchlistRow:playerTableRow).join('')
+ return list.slice(page*size,(page+1)*size).map(recent?recentPerformanceRow:playerTableRow).join('')
   ||'<tr><td colspan="'+(recent?5:9)+'" class="muted">No matching governors.</td></tr>';
 }
 function playersTableHeading(){
@@ -670,30 +653,6 @@ function playersTableHeading(){
  return [sortHead('#',id,0,'number'),sortHead('Governor',id,1),sortHead('Total',id,2,'number'),sortHead('Events',id,3,'number'),sortHead('Avg/event',id,4,'number'),sortHead('Ø Pts/Quest',id,5,'number'),sortHead('Best rank',id,6,'number'),sortHead('Ø Req. (%)',id,7,'number'),sortHead('Classification',id,8)].join('');
 }
 
-function watchlistView(){
- nav('watchlist');
- const entries=watchlistPlayers();
- const filtered=watchlistFilter==='all'?entries:entries.filter(x=>x.category===watchlistFilter);
- const windowNames=watchlistEventWindow.map(event=>esc(event.name)).join(' · ');
- app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('players')">← Back</button>
- <div><div class="eyebrow">Player intelligence</div><h1>Watchlist</h1><p class="sub">Requirement attainment in the three latest alliance events: ${windowNames}.</p></div></section>
- ${recentPerformanceCards(entries,watchlistFilter,'setWatchlistFilter','watchlistTable')}
- ${watchlistEventMix(entries)}
-  <section class="section-heading trend-section-title"><h2>How the Watchlist works</h2></section>
-  <p class="muted trend-method watchlist-method">The Watchlist uses the same <strong>last three recorded alliance events</strong> for everyone: ${windowNames}. For each participation, divide points earned by that event's minimum requirement, then average all three percentages. Earlier events never count toward this score. <strong class="watchlist-method-category elite">Elite Contributor:</strong> 150% and higher; <strong class="watchlist-method-category consistent">Consistent Performer:</strong> 100% to below 150%; <strong class="watchlist-method-category underachiever">Underachiever:</strong> below 100%. Zero-point results count as participation. Governors who missed all three events are excluded; those with results in only one or two remain <strong class="watchlist-method-category unavailable">Not rated</strong>.</p>
- <section class="card table-card watchlist-table-card">
-  <div class="table-head watchlist-table-head"><div><h2>Governor Watchlist</h2><span class="muted" id="watchlistShown">${filtered.length} ${filtered.length===1?'player':'players'} shown</span></div>
-   ${recentPerformanceFilters(watchlistFilter,'setWatchlistFilter','watchlistTable')}
-  </div>
-  <div class="table-scroll"><table id="watchlistTable"><thead><tr>
-   ${sortHead('Governor','watchlistTable',0)}
-   ${sortHead('Last 3 played','watchlistTable',1,'number')}
-   <th scope="col">Latest alliance events</th>
-   ${sortHead('Last 3 Ø','watchlistTable',3,'number')}
-   ${sortHead('Classification','watchlistTable',4)}
-  </tr></thead><tbody id="watchlistTbody">${filtered.map(watchlistRow).join('')||'<tr><td colspan="5" class="muted">No players in this category.</td></tr>'}</tbody></table></div>
- </section>`;
-}
 function trendsCta(){
  return '<a href="#trends" class="trend-promo interactive-card card"><span><strong class="trend-promo-title"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg><span>Trends & momentum</span></strong><span class="muted">Explore player momentum, alliance efficiency and event progression</span></span><span class="trend-promo-action">Explore trends →</span></a>';
 }
@@ -703,8 +662,8 @@ function dashboard(){
  const totalPoints=D.events.reduce((s,e)=>s+e.alliancePoints,0);
  const latest=D.events[D.events.length-1];
  // Only governors with at least one eligible result in the latest three alliance events.
- // Rank by all-time requirement attainment, not the recent Watchlist score.
- const top=D.players.filter(p=>watchlistPlayerData(p)!==null)
+ // Rank by all-time requirement attainment, not the recent performance score.
+ const top=D.players.filter(p=>recentPlayerPerformance(p)!==null)
   .map(p=>({p,score:playerRequirementScore(p)}))
   .filter(({score})=>score.percent!==null&&Number.isFinite(score.percent))
   .sort((a,b)=>b.score.percent-a.score.percent||a.p.currentName.localeCompare(b.p.currentName))
@@ -780,9 +739,9 @@ function eventsView(){
 function playersView(query=''){
  nav('players');
  const recent=playersPeriod==='recent';
- const eventWindow=recent?watchlistEventWindow:D.events;
- const entries=recent?watchlistPlayers():D.players.map(player=>({...playerRequirementScore(player),player}));
- const windowNames=watchlistEventWindow.map(event=>esc(event.name)).join(' · ');
+ const eventWindow=recent?recentPerformanceEventWindow:D.events;
+ const entries=recent?recentPerformancePlayers():D.players.map(player=>({...playerRequirementScore(player),player}));
+ const windowNames=recentPerformanceEventWindow.map(event=>esc(event.name)).join(' · ');
  const list=playersList(query),size=25,pages=Math.max(1,Math.ceil(list.length/size));
  const page=Math.min(Math.max(0,Number(sessionStorage.getItem('playerPage')||0)),pages-1);
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">Player index</div><h1>Players</h1><p class="sub" id="playersCount">${list.length} matching unique identities</p></div></section>
@@ -792,7 +751,7 @@ function playersView(query=''){
  <section class="section-heading trend-section-title"><h2>${recent?'Recent':'All-time'} player performance</h2><span class="muted">${recent?'Last three alliance events':eventWindow.length+' recorded alliance events'}</span></section>
  <p class="muted trend-method">${recent?windowNames+' · Classifications use the average requirement attainment across these three events. Governors who missed all three are excluded; those who played only one or two are Not rated.':'Classifications use average requirement attainment across each governor’s eligible recorded events. At least three eligible results are required for a classification. All historical governors are included.'}</p>
  ${recentPerformanceCards(entries,playersCategoryFilter,'setPlayersCategoryFilter','playersTable',playersPeriod)}
- ${watchlistEventMix(entries,eventWindow,playersPeriod)}
+ ${performanceMixChart(entries,eventWindow,playersPeriod)}
  <section class="card table-card${recent?' watchlist-table-card':''}"><div class="table-head watchlist-table-head"><div><h2>${recent?'Recent governors':'All governors'}</h2><span class="muted">${recent?'Requirement attainment in the last three alliance events':'Ø Req. (%) and Classification reflect all-time performance'}</span></div>
  ${recentPerformanceFilters(playersCategoryFilter,'setPlayersCategoryFilter','playersTable','All',playersPeriod)}
  </div>
@@ -944,6 +903,16 @@ function toggleBelowRequirement(){
 }
 
 // Preserve per-route view state for in-app Back navigation.
+// Legacy Watchlist bookmarks now open the consolidated Players recent view.
+function redirectLegacyWatchlist(){
+ if(location.hash!=='#watchlist')return false;
+ history.replaceState(history.state,'','#players');
+ playersPeriod='recent';
+ playersCategoryFilter='all';
+ sessionStorage.setItem('playerPage','0');
+ return true;
+}
+redirectLegacyWatchlist();
 const routeState=new Map();
 let currentRouteKey=location.hash||'#dashboard';
 const routeTrail=[currentRouteKey];
@@ -985,7 +954,6 @@ function route(){
  }else if(h==='players'){playersView();setPageTitle('Players');}
  else if(h==='events'){eventsView();setPageTitle('Events');}
  else if(h==='trends'){trendsView();setPageTitle('Trends');}
- else if(h==='watchlist'){watchlistView();setPageTitle('Watchlist');}
  else{dashboard();setPageTitle('Dashboard');}
  closeMobileMenu();
  // Chart nodes were just replaced by view rendering; observe the fresh SVGs.
@@ -1010,10 +978,11 @@ document.addEventListener('click',e=>{
  if(link)saveRouteState();
 },true);
 window.addEventListener('hashchange',()=>{
+ const redirected=redirectLegacyWatchlist();
  const key=location.hash||'#dashboard';
  if(routeTrail[routeTrailPosition-1]===key)routeTrailPosition--;
  else if(routeTrail[routeTrailPosition+1]===key)routeTrailPosition++;
  else{routeTrail.splice(routeTrailPosition+1);routeTrail.push(key);routeTrailPosition++}
- currentRouteKey=key;route();restoreRouteState(key);
+ currentRouteKey=key;route();if(!redirected)restoreRouteState(key);else window.scrollTo(0,0);
 });
 route();
