@@ -342,10 +342,11 @@ function trendChange(pct,decimals=1,colorBySign=false){
  const state=colorBySign?(pct>0?'up':pct<0?'down':'flat'):(pct>5?'up':pct< -5?'down':'flat');
  return `<span class="trend-delta ${state}">${sign}${pct.toFixed(decimals)}%</span>`;
 }
-function trendMetricBadge(change,unit='%',decimals=1){
- if(change===null||change===undefined||!Number.isFinite(change))return '<span class="trend-metric-badge neutral"><span class="trend-metric-prefix">last:</span> No comparison</span>';
+function trendMetricBadge(change,unit='%',decimals=1,showPrefix=true){
+ const prefix=showPrefix?'<span class="trend-metric-prefix">last:</span> ':'';
+ if(change===null||change===undefined||!Number.isFinite(change))return `<span class="trend-metric-badge neutral">${prefix}No comparison</span>`;
  const rounded=Number(change.toFixed(decimals)),sign=rounded>0?'+':'',status=rounded>0?'positive':rounded<0?'negative':'neutral';
- return `<span class="trend-metric-badge ${status}"><span class="trend-metric-prefix">last:</span> ${sign}${rounded.toFixed(decimals)}${unit}</span>`;
+ return `<span class="trend-metric-badge ${status}">${prefix}${sign}${rounded.toFixed(decimals)}${unit}</span>`;
 }
 function trendLine(values,caption,format='number',tone='gold'){
  const details=caption==='Active scoring entries'?trendEvents().map(st=>st.total?`${(100*st.active/st.total).toFixed(1)}% of ${fmt(st.total)} recorded entries`:'No recorded entries'):undefined;
@@ -665,8 +666,8 @@ function eventsView(){
   </section>
  <section class="event-list">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
  <a href="#event/${e.id}" class="card event-card interactive-card ${e.id===bestEvent?.id?'best-event':''}">
-   <div class="event-title"><strong>${esc(e.name)}</strong><span class="badge ${e.id===bestEvent?.id?'gold-badge':'alliance-placement-badge'}">${e.id===bestEvent?.id?'All-time best':esc(e.allianceRank)}</span></div>
-   <div class="event-stat"><span class="muted">Alliance points</span><span><b>${fmt(e.alliancePoints)}</b>${pointsChange===null?'':` <span title="Points change vs. previous recorded event">${trendChange(pointsChange,1,true)}</span>`}</span></div>
+   <div class="event-title"><strong>${esc(e.name)}</strong>${pointsChange===null?'':`<span title="Points change vs. previous recorded event">${trendMetricBadge(pointsChange,'%',1,false)}</span>`}</div>
+   <div class="event-stat"><span class="muted">Alliance rank: ${esc(e.allianceRank??'—')}${e.id===bestEvent?.id?' <span class="badge gold-badge">All-time best</span>':''}</span><b title="Alliance points">${fmt(e.alliancePoints)}</b></div>
    <div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)}</span><span>Minimum requirement: ${fmt(e.minimumPoints)}</span><span>Levels completed: ${e.level ?? "—"}</span></div>
    <div class="event-top-player"><span class="muted">Top scorer</span><strong>${esc(e.topPlayer||"—")}</strong><span>${fmt(e.topPlayerPoints)} pts</span></div>
  </a>`).join("")}</section>`;
