@@ -580,21 +580,26 @@ function watchlistEventMix(entries,eventWindow=watchlistEventWindow,period='rece
   const legend=order.map(category=>
     `<span class="watchlist-mix-legend-item ${category}"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(watchlistLabels[category])}</span>`
   ).join('');
-  const rows=eventWindow.map((event,index)=>{
-    const values=entries.map(entry=>entry.recent[index]?.percentage).filter(value=>value!==null&&Number.isFinite(value));
+  const recent=period==='recent';
+  const datasets=recent?eventWindow.map((event,index)=>({
+    name:event.name,values:entries.map(entry=>entry.recent[index]?.percentage)
+  })):[{name:'All-time',values:entries.map(entry=>entry.percent)}];
+  const population=recent?'participants':'rated governors';
+  const rows=datasets.map(dataset=>{
+    const values=dataset.values.filter(value=>value!==null&&Number.isFinite(value));
     const counts={underachiever:0,consistent:0,elite:0};
     for(const value of values)counts[value>=150?'elite':value>=100?'consistent':'underachiever']++;
     const total=values.length;
     const segments=total?order.filter(category=>counts[category]>0).map(category=>{
       const count=counts[category],share=100*count/total,shareLabel=watchlistPercent(share);
-      return `<span class="watchlist-mix-segment ${category} chart-tooltip-target" style="flex-grow:${count}" role="img" tabindex="0" data-chart-tip data-tip-title="${esc(event.name)}" data-tip-value="${esc(watchlistLabels[category])} · ${fmt(count)} ${count===1?'player':'players'}" data-tip-detail="${shareLabel} of ${fmt(total)} participants" aria-label="${esc(event.name)}: ${esc(watchlistLabels[category])}, ${fmt(count)} ${count===1?'player':'players'}, ${shareLabel}">${share>=18?`<span class="watchlist-mix-percent">${shareLabel}</span>`:''}</span>`;
+      return `<span class="watchlist-mix-segment ${category} chart-tooltip-target" style="flex-grow:${count}" role="img" tabindex="0" data-chart-tip data-tip-title="${esc(dataset.name)}" data-tip-value="${esc(watchlistLabels[category])} · ${fmt(count)} ${count===1?'player':'players'}" data-tip-detail="${shareLabel} of ${fmt(total)} ${population}" aria-label="${esc(dataset.name)}: ${esc(watchlistLabels[category])}, ${fmt(count)} ${count===1?'player':'players'}, ${shareLabel}">${share>=18?`<span class="watchlist-mix-percent">${shareLabel}</span>`:''}</span>`;
     }).join(''):'';
-    return `<div class="watchlist-mix-row"><strong class="watchlist-mix-event">${esc(event.name)}</strong><div class="watchlist-mix-bar" role="group" aria-label="Performance distribution for ${esc(event.name)}">${segments||'<span class="watchlist-mix-empty">No eligible participants</span>'}</div><span class="watchlist-mix-total">${fmt(total)} ${total===1?'participant':'participants'}</span></div>`;
+    return `<div class="watchlist-mix-row"><strong class="watchlist-mix-event">${esc(dataset.name)}</strong><div class="watchlist-mix-bar" role="group" aria-label="Performance distribution for ${esc(dataset.name)}">${segments||'<span class="watchlist-mix-empty">No '+(recent?'eligible participants':'rated governors')+'</span>'}</div><span class="watchlist-mix-total">${fmt(total)} ${total===1?(recent?'participant':'rated governor'):population}</span></div>`;
   }).join('');
   return `<section class="card watchlist-mix-card" aria-labelledby="watchlistMixHeading">
-    <div class="watchlist-mix-header"><div><h2 id="watchlistMixHeading">${period==='recent'?'Performance mix across the last 3 alliance events':'Performance mix across all alliance events'}</h2><p class="muted">Share of participating governors by event-level requirement attainment</p></div><div class="watchlist-mix-legend" aria-label="Performance categories">${legend}</div></div>
+    <div class="watchlist-mix-header"><div><h2 id="watchlistMixHeading">${period==='recent'?'Performance mix across the last 3 alliance events':'All-time performance mix'}</h2><p class="muted">${recent?'Share of participating governors by event-level requirement attainment':'Share of rated governors by all-time requirement attainment'}</p></div><div class="watchlist-mix-legend" aria-label="Performance categories">${legend}</div></div>
     <div class="watchlist-mix-rows">${rows}</div>
-    <p class="watchlist-mix-note muted">Each event is evaluated separately using its own minimum requirement. Players without a ${period==='recent'?'recent':'historical'} classification can still contribute to these event-level results.</p>
+    <p class="watchlist-mix-note muted">${recent?'Each event is evaluated separately using its own minimum requirement. Players without a recent classification can still contribute to these event-level results.':'Each rated governor is counted once, using their all-time average requirement attainment. Governors with fewer than three eligible events are excluded from this bar and remain visible in the Not rated summary card.'}</p>
   </section>`;
 }
 
@@ -776,7 +781,7 @@ function playersView(query=''){
  nav('players');
  const recent=playersPeriod==='recent';
  const eventWindow=recent?watchlistEventWindow:D.events;
- const entries=recent?watchlistPlayers():D.players.map(player=>({...playerRequirementScore(player),player,recent:playerEventRequirementResults(player,eventWindow)}));
+ const entries=recent?watchlistPlayers():D.players.map(player=>({...playerRequirementScore(player),player}));
  const windowNames=watchlistEventWindow.map(event=>esc(event.name)).join(' · ');
  const list=playersList(query),size=25,pages=Math.max(1,Math.ceil(list.length/size));
  const page=Math.min(Math.max(0,Number(sessionStorage.getItem('playerPage')||0)),pages-1);
