@@ -198,10 +198,6 @@ body{background:linear-gradient(180deg,#11151a 0%,#0c0f13 48%,#0a0d11 100%);back
 }
 .current-name-note{display:inline-flex;align-items:center;margin-left:5px;padding:2px 7px;border:1px solid rgba(232,198,109,.2);border-radius:var(--indicator-radius);background:rgba(232,198,109,.07);color:#d9c18b;font-size:10px;font-weight:600;vertical-align:middle}
 .mini-rank-badge{display:inline-flex;align-items:center;gap:4px;margin-left:5px;padding:2px 7px;border-radius:var(--indicator-radius);border:1px solid rgba(255,255,255,.09);font-size:10px;font-weight:750;line-height:1.4;vertical-align:middle}
-.mini-rank-badge.rank1{color:var(--text);background:var(--place-fill-gold);border-color:var(--place-gold)}
-.mini-rank-badge.rank2,.mini-rank-badge.rank3{color:var(--text);background:var(--place-fill-copper);border-color:var(--place-copper)}
-.mini-rank-badge.rank45{color:var(--text);background:var(--place-fill-purple);border-color:var(--place-purple-border)}
-.mini-rank-badge.rank10{color:var(--text);background:var(--place-fill-steel-blue);border-color:var(--place-steel-blue)}
 @media(max-width:600px){.topbar nav{gap:2px;padding:3px}.nav-btn{padding:7px 9px;font-size:12px}}
 
 /* v6 refinements: consistent event modules, clear record highlight and filter placement */
@@ -241,10 +237,6 @@ main,.grid,.card,.profile-content,.profile-content>.card,.dashboard-main,.dashbo
 .leader-name{display:block;font-size:15px;margin:10px 0 3px;overflow-wrap:anywhere}
 .leader-value{font-weight:800;color:var(--gold);line-height:1.2}
 .rank-pill{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:50%;font-size:12px;font-weight:800;color:var(--text);background:#30363f;border:1px solid #454b55;font-variant-numeric:tabular-nums}
-.rank-pill.rank1{color:var(--text);background:var(--place-fill-gold);border-color:var(--place-gold)}
-.rank-pill.rank2,.rank-pill.rank3{color:var(--text);background:var(--place-fill-copper);border-color:var(--place-copper)}
-.rank-pill.rank45{color:var(--text);background:var(--place-fill-purple);border-color:var(--place-purple-border)}
-.rank-pill.rank10{color:var(--text);background:var(--place-fill-steel-blue);border-color:var(--place-steel-blue)}
 .player-filter-row{padding:0 18px 12px}
 .pagination{flex-wrap:wrap}
 .points-card{overflow:hidden}
