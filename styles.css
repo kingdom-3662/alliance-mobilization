@@ -1140,6 +1140,7 @@ td.num .requirement-score{vertical-align:middle}
 .assessment-item{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
 .assessment-item strong{font-size:13px;font-weight:650;color:var(--text)}
 .assessment-detail,.assessment-empty,.assessment-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.assessment-detail.positive{color:#93e7bd}
 .assessment-detail.negative{color:#f4a6a6}
 .assessment-empty{margin:0}
 .assessment-note{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
