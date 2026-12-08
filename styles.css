@@ -1145,3 +1145,42 @@ td.num .requirement-score{vertical-align:middle}
 .assessment-empty{margin:0}
 .assessment-note{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:680px){.assessment-columns{grid-template-columns:minmax(0,1fr);gap:14px}.assessment-columns>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
+
+/* Historical profile: radar and reliability share the existing card language. */
+.profile-overview-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.profile-overview-columns>div{min-width:0}
+.profile-overview-columns>div+div{border-left:1px solid var(--line);padding-left:24px}
+.profile-dna-chart{display:block;width:100%;max-width:480px;height:auto;margin:0 auto;overflow:visible}
+.profile-dna-grid,.profile-dna-spoke{fill:none;stroke:var(--chart-guide-color);stroke-width:1;stroke-dasharray:4 6;vector-effect:non-scaling-stroke}
+.profile-dna-mid{stroke:var(--muted);stroke-opacity:.65}
+.profile-dna-spoke{stroke-dasharray:none}
+.profile-dna-shape{fill:var(--gold);fill-opacity:.13;stroke:var(--gold);stroke-width:var(--chart-marker-stem);stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.profile-dna-segment{stroke:var(--gold);stroke-width:var(--chart-marker-stem);vector-effect:non-scaling-stroke}
+.profile-dna-target{--chart-hover-accent:var(--gold)}
+.profile-dna-label{font-size:12px;fill:var(--muted);font-family:inherit}
+.profile-dna-value{fill:var(--text);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-label,.profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--gold)}
+.profile-dna-caption,.profile-dna-unavailable{font-size:12px;line-height:1.5;margin:6px 0 0}
+.profile-reliability-list{display:grid;gap:22px;padding-top:6px}
+.profile-reliability-item{display:flex;flex-direction:column;gap:7px;min-width:0}
+.profile-reliability-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.profile-reliability-value{font-size:var(--number-secondary);font-weight:800;line-height:1.18;font-variant-numeric:tabular-nums}
+.profile-reliability-track{height:6px;background:var(--line);border-radius:8px;overflow:hidden}
+.profile-reliability-track>span{display:block;height:100%;background:var(--gold);border-radius:8px}
+.profile-reliability-item>.muted{font-size:12px;line-height:1.5}
+.profile-findings{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.profile-name-history{margin-top:10px;font-size:12px;color:var(--muted)}
+.profile-name-history summary{cursor:pointer;width:fit-content}
+.profile-name-history summary:hover,.profile-name-history summary:focus-visible{color:var(--gold)}
+.profile-name-history>div{margin-top:6px}
+.profile-name-history .name-history-row{padding:7px 0}
+.profile-name-history strong{color:var(--text)}
+.profile-requirement-history{margin-top:16px;min-width:0}
+.profile-requirement-history .player-axis-chart{max-height:340px}
+.profile-history-heading{margin-top:4px}
+@media(max-width:680px){
+ .profile-overview-columns{grid-template-columns:minmax(0,1fr);gap:16px}
+ .profile-overview-columns>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}
+ .profile-reliability-list{gap:16px}
+ .profile-findings{margin-top:16px;padding-top:16px}
+}
