@@ -1161,14 +1161,8 @@ td.num .requirement-score{vertical-align:middle}
 .profile-dna-value{fill:var(--text);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-label,.profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--gold)}
 .profile-dna-caption,.profile-dna-unavailable{font-size:12px;line-height:1.5;margin:6px 0 0}
-.profile-reliability-list{display:grid;gap:22px;padding-top:6px}
-.profile-reliability-item{display:flex;flex-direction:column;gap:7px;min-width:0}
-.profile-reliability-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
-.profile-reliability-value{font-size:var(--number-secondary);font-weight:800;line-height:1.18;font-variant-numeric:tabular-nums}
-.profile-reliability-track{height:6px;background:var(--line);border-radius:8px;overflow:hidden}
-.profile-reliability-track>span{display:block;height:100%;background:var(--gold);border-radius:8px}
-.profile-reliability-item>.muted{font-size:12px;line-height:1.5}
-.profile-findings{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.profile-findings{display:grid;gap:20px}
+.profile-findings>div+div{padding-top:16px;border-top:1px solid var(--line)}
 .profile-name-history{margin-top:10px;font-size:12px;color:var(--muted)}
 .profile-name-history summary{cursor:pointer;width:fit-content}
 .profile-name-history summary:hover,.profile-name-history summary:focus-visible{color:var(--gold)}
@@ -1181,6 +1175,31 @@ td.num .requirement-score{vertical-align:middle}
 @media(max-width:680px){
  .profile-overview-columns{grid-template-columns:minmax(0,1fr);gap:16px}
  .profile-overview-columns>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}
- .profile-reliability-list{gap:16px}
- .profile-findings{margin-top:16px;padding-top:16px}
+ .profile-findings{gap:16px}
+}
+
+/* Header achievements: retain the existing medal geometry and tier palette. */
+.player-identity-row{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.player-identity{flex:1;min-width:0}
+.profile-achievements{flex:0 0 auto;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.profile-achievements-label{font-size:12px}
+.profile-achievements.performance-card .performance-badges{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:min(100%,324px)}
+.profile-achievements.performance-card .performance-badge{border:0;background:none;box-shadow:none;padding:0;min-height:0;gap:0;cursor:help;min-width:0}
+.profile-achievements.performance-card .tier-emblem{flex:0 0 auto;width:76px;height:66.5px;max-width:100%}
+.profile-achievements.performance-card .tier-count{font-size:19px}
+.profile-achievements.performance-card .tier-count-triple{font-size:16px}
+.profile-achievements.performance-card .tier-count-compact{font-size:13px}
+.profile-achievements.performance-card .tier-caption{font-size:11px;white-space:nowrap}
+.profile-achievement:is(:hover,:focus-visible,.is-chart-hovered) .tier-caption{color:var(--text)}
+.profile-achievement:focus-visible{outline:2px solid var(--tier-color);outline-offset:3px;border-radius:6px}
+@media(max-width:800px){
+ .player-identity-row{flex-direction:column;align-items:flex-start;gap:12px}
+ .profile-achievements{align-items:flex-start;width:100%}
+ .profile-achievements.performance-card .performance-badges{width:min(100%,324px)}
+}
+@media(max-width:380px){
+ .profile-achievements.performance-card .tier-emblem{width:64px;height:56px}
+ .profile-achievements.performance-card .tier-count{font-size:16px}
+ .profile-achievements.performance-card .tier-count-triple{font-size:13px}
+ .profile-achievements.performance-card .tier-count-compact{font-size:11px}
 }
