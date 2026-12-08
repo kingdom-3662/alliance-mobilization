@@ -885,18 +885,25 @@ function filterPlayersLive(query=''){
 }
 
 /* Player results: a zero-based bar plot with named axes and event-value labels. */
-function playerPointsChart(p){
- const events=p.events||[];
- if(!events.length)return '<div class="empty">No scoring event results yet.</div>';
- const values=events.map(e=>Number(e.points)||0);
- const max=Math.max(...values,1),step=Math.max(250,Math.ceil(max/4/250)*250),ceiling=4*step;
+function playerRequirementHistory(p){
+ return (p.events||[]).flatMap(result=>{
+  const minimum=requirementMinimumById.get(String(result.eventId))??requirementMinimumByName.get(String(result.event));
+  const points=signalNumber(result.points);
+  if(!Number.isFinite(minimum)||minimum<=0||points===null)return [];
+  return [{event:result.event,points,minimum,percentage:100*points/minimum}];
+ });
+}
+function playerRequirementChart(events){
+ if(!events.length)return '<div class="empty">No eligible requirement results yet.</div>';
+ const values=events.map(e=>e.percentage);
+ const max=Math.max(...values,100),step=Math.max(50,Math.ceil(max/4/50)*50),ceiling=4*step;
  const w=620,h=242,left=65,right=18,top=25,bottom=195;
  const y=v=>bottom-(v/ceiling)*(bottom-top);
  const plotWidth=w-left-right;
  const gap=plotWidth/events.length;
  const ticks=Array.from({length:5},(_,i)=>{
   const v=i*step,yy=y(v);
-  return `<line class="metric-grid-line" x1="${left}" x2="${w-right}" y1="${yy}" y2="${yy}"/>${i%2===0?`<text class="metric-axis-tick" x="${left-9}" y="${yy+4}" text-anchor="end">${fmt(v)}</text>`:""}`;
+  return `<line class="metric-grid-line" x1="${left}" x2="${w-right}" y1="${yy}" y2="${yy}"/>${i%2===0?`<text class="metric-axis-tick" x="${left-9}" y="${yy+4}" text-anchor="end">${fmt(v)}%</text>`:""}`;
  }).join('');
  const valueLabelEvery=Math.max(1,Math.ceil(events.length/9));
  const eventLabelMiddle=Math.floor((events.length-1)/2);
@@ -905,14 +912,14 @@ function playerPointsChart(p){
   const latest=i===events.length-1;
   const showValue=latest||(i%valueLabelEvery===0&&events.length-1-i>=valueLabelEvery);
   const showEventLabel=events.length<=8||i===0||i===eventLabelMiddle||latest;
-  return `<g class="player-lollipop-point chart-tooltip-target" tabindex="0" focusable="true" role="img" ${chartTooltipAttributes(event.event,`${fmt(value)} points`,chartPercentageChange(value,i?values[i-1]:null))}>
+  return `<g class="player-lollipop-point chart-tooltip-target" tabindex="0" focusable="true" role="img" ${chartTooltipAttributes(event.event,performancePercent(value),`${fmt(event.points)} of ${fmt(event.minimum)} required points · ${i?'vs previous eligible event: '+signalSigned(value-values[i-1],' pp'):'First eligible recorded event'}`)}>
    <line class="player-lollipop-stem" x1="${x}" y1="${bottom}" x2="${x}" y2="${yy}"/>
    ${chartMarkerSvg(x,yy,latest,'player')}
-   ${showValue?`<text class="metric-data-label" x="${x}" y="${yy-12}" text-anchor="middle">${fmt(value)}</text>`:""}
+   ${showValue?`<text class="metric-data-label" x="${x}" y="${yy-12}" text-anchor="middle">${performancePercent(value)}</text>`:""}
    ${showEventLabel?`<text class="metric-axis-event" x="${x}" y="${h-17}" text-anchor="middle">${esc(shortEventLabel(event.event))}</text>`:""}
   </g>`;
  }).join('');
- return `<div class="chart-axis-scroll player-axis-scroll"><svg class="metric-axis-chart player-axis-chart" data-chart-pixel-markers viewBox="0 0 ${w} ${h}" role="img" aria-label="Player points by scoring event as lollipop markers with point values, event axis, and a zero-based numeric axis">
+ return `<div class="chart-axis-scroll player-axis-scroll"><svg class="metric-axis-chart player-axis-chart" data-chart-pixel-markers viewBox="0 0 ${w} ${h}" role="img" aria-label="Player requirement completion rate by event as lollipop markers with percentage values, event axis, and a zero-based percentage axis">
   ${ticks}
   <line class="metric-axis-line" x1="${left}" y1="${bottom}" x2="${w-right}" y2="${bottom}"/>
   ${bars}
@@ -961,10 +968,9 @@ function toggleProfileSignals(button){
 function playerView(id){
  const p=playerById(id); if(!p){dashboard();return}
  nav("");
- const recentEvent=p.events[p.events.length-1],previousEvent=p.events[p.events.length-2];
- const recentPoints=recentEvent?Number(recentEvent.points)||0:null;
- const previousEventPoints=previousEvent?Number(previousEvent.points)||0:null;
- const pointsDelta=previousEventPoints>0?100*(recentPoints-previousEventPoints)/previousEventPoints:null;
+ const requirementHistory=playerRequirementHistory(p);
+ const recentRequirement=requirementHistory[requirementHistory.length-1],previousRequirement=requirementHistory[requirementHistory.length-2];
+ const requirementDelta=recentRequirement&&previousRequirement?recentRequirement.percentage-previousRequirement.percentage:null;
  const requirementScore=playerRequirementScore(p);
  const placements=p.events.map(e=>Number(e.rank)).filter(Number.isFinite);
  // The same four mutually exclusive placement tiers as the Events donut.
@@ -1005,10 +1011,10 @@ function playerView(id){
  ${profilePerformanceSignals(p)}
   <section class="card performance-card"><div class="table-head compact"><h2>Performance badges</h2><span class="muted">exclusive placement tiers · all events</span></div><div class="performance-badges">${performanceBadges}</div></section>
  <section class="grid two profile-content">
-  <div class="card points-card"><div class="chart-metric-head"><h2>Points over time</h2>${trendMetricBadge(pointsDelta)}</div>
-    <div class="player-points-summary"><strong>${recentPoints===null?'—':fmt(recentPoints)}</strong><span class="muted">points · ${esc(recentEvent?.event||'no event')}</span></div>
-    ${playerPointsChart(p)}
-    <div class="chart-metric-foot">Points by event</div></div>
+  <div class="card points-card"><div class="chart-metric-head"><h2>Requirement completion rate</h2>${trendMetricBadge(requirementDelta,' pp')}</div>
+    <div class="player-points-summary"><strong>${recentRequirement?performancePercent(recentRequirement.percentage):'—'}</strong><span class="muted">requirement reached · ${esc(recentRequirement?.event||'no eligible event')}</span></div>
+    ${playerRequirementChart(requirementHistory)}
+    <div class="chart-metric-foot">Requirement completion rate by event · 100% = minimum requirement</div></div>
   <div class="card"><h2>Name history</h2>${p.names.slice().reverse().map((n,i)=>`<div class="name-history-row"><span class="badge ${i===0?'current-name-badge':'former-name-badge'}">${i===0?"Current":"Former"}</span> <strong>${esc(n)}</strong></div>`).join("")}</div>
  </section>
  <section class="card table-card" style="margin-top:16px"><div class="table-head"><h2>Event-by-event results</h2></div><div class="table-scroll"><table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
