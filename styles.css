@@ -45,7 +45,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover{background:rgba(226,29,47,.08)}
 .muted{color:var(--muted)}
 .badge{display:inline-flex;padding:4px 8px;border-radius:var(--indicator-radius);background:rgba(226,29,47,.14);color:#ffb8bf;font-size:11px}.accent-kpi{border-color:rgba(255,220,50,.38);background:linear-gradient(145deg,rgba(73,25,29,.98),rgba(25,23,26,.98))} .accent-kpi .kpi-value{color:var(--gold)}
 .badge.good{background:rgba(255,220,50,.13);color:#ffe777}
-.event-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.event-list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .event-card{cursor:pointer}.event-card:hover{border-color:#3b587c;transform:translateY(-1px);transition:.15s}
 .event-title{display:flex;justify-content:space-between;gap:10px}.event-title strong{font-size:16px}
 .event-meta{display:flex;gap:18px;color:var(--muted);font-size:12px;margin-top:12px}
