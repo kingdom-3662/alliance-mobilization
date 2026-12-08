@@ -352,60 +352,6 @@ function trendLine(values,caption,format='number',tone='gold'){
  const details=caption==='Active scoring entries'?trendEvents().map(st=>st.total?`${(100*st.active/st.total).toFixed(1)}% of ${fmt(st.total)} recorded entries`:'No recorded entries'):undefined;
  return unifiedLineChart(values,{format,tone,label:caption,unit:format==='decimal'?'points per quest':'entries',pointDetails:details});
 }
-function trendsView(){
- nav('trends');
- const eventStats=trendEvents();
- const latest=eventStats[eventStats.length-1];
- const prior=eventStats[eventStats.length-2];
- const eligible=D.players.map(playerMomentum).filter(Boolean);
- const improving=eligible.filter(p=>p.pct>5).sort((a,b)=>b.pct-a.pct).slice(0,8);
- const declining=eligible.filter(p=>p.pct< -5).sort((a,b)=>a.pct-b.pct).slice(0,8);
- const stable=eligible.filter(p=>Math.abs(p.pct)<=5).length;
- const improvingTotal=eligible.filter(p=>p.pct>5).length;
- const decliningTotal=eligible.filter(p=>p.pct< -5).length;
- const linkPlayer=t=>`<a href="#player/${encodeURIComponent(t.player.id)}" class="trend-player-row"><span class="trend-player-name">${esc(t.player.currentName)}</span>${trendChange(t.pct)}<small>${fmt(t.prior)} → ${fmt(t.recent)} avg points</small></a>`;
- const emptyPlayers='<p class="muted trend-empty">No players currently meet these criteria.</p>';
- const rate=latest?.requirementRate;
- const rateText=rate===null||rate===undefined?'—':rate.toFixed(1)+'%';
- const activeChange=prior?.active?100*(latest.active-prior.active)/prior.active:null;
- const participationRate=latest?.total?100*latest.active/latest.total:null;
- const eventRows=eventStats.slice().reverse().map(st=>`<tr class="clickable" onclick="location.hash='event/${encodeURIComponent(st.event.id)}'">
-  <td><button class="player-link">${esc(st.event.name)}</button></td>
-  <td class="num">${fmt(st.points)}</td>
-  <td class="num">${trendChange(st.pointsChange,1,true)}</td>
-  <td class="num">${esc(st.event.allianceRank??'—')}</td>
-  <td class="num">${fmt(st.active)}</td>
-  <td class="num">${st.requirementRate===null?'—':st.requirementRate.toFixed(1)+'%'}</td>
-  <td class="num">${avg(st.ppq)}</td></tr>`).join('');
- app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button>
- <div><div class="eyebrow">Performance intelligence</div><h1>Trends</h1><p class="sub">Player momentum, alliance activity and event progression across recorded Alliance Mobilization events.</p></div></section>
- <section class="grid trend-kpis">
-  <div class="card"><div class="kpi-label">Latest quest efficiency</div><div class="kpi-value">${latest?avg(latest.ppq):'—'}</div><div class="kpi-note">points per completed quest ${prior?'· previously '+avg(prior.ppq):''}</div></div>
-  <div class="card"><div class="kpi-label">Minimum requirement met</div><div class="kpi-value">${rateText}</div><div class="kpi-note">of ${latest?.total||0} recorded result rows · latest event</div></div>
-  <div class="card"><div class="kpi-label">Active scoring entries</div><div class="kpi-value">${fmt(latest?.active||0)}</div><div class="kpi-note">latest event · entries above zero points</div></div>
-  <div class="card"><div class="kpi-label">Players with trend data</div><div class="kpi-value">${eligible.length}</div><div class="kpi-note">eligible governors · ${improvingTotal} improving · ${decliningTotal} declining · ${stable} stable</div></div>
- </section>
- <section class="section-heading trend-section-title"><h2>Alliance trends</h2></section>
- <section class="grid trends-chart-grid">
-  <div class="card trend-metric-card"><div class="trend-metric-header"><h2>Active participation</h2>${trendMetricBadge(activeChange)}</div>
-   <div class="trend-metric-value">${fmt(latest?.active||0)} <small>active entries</small></div>
-   <div class="trend-metric-caption">${participationRate===null?'—':participationRate.toFixed(1)+'%'} of ${fmt(latest?.total||0)} recorded entries · latest event</div>
-   ${trendLine(eventStats.map(st=>st.active),'Active scoring entries','number','steel-blue')}
-   
-   </div>
-
- </section>
- <section class="section-heading trend-section-title"><h2>Player momentum</h2><span class="muted">last 3 events vs. previous 3 events</span></section>
- <p class="muted trend-method">Requires at least 6 recorded event results per governor, including zero-point events; scoring exceptions are respected. A change greater than +5% counts as improving, below −5% as declining, and otherwise stable. The comparison measures average points per event, not calendar-time growth.</p>
- <section class="grid trends-chart-grid">
-  <div class="card"><div class="table-head compact"><h2><span class="trend-up-icon">↗</span> Improving players</h2><span class="muted">top 8 gains</span></div><div class="trend-player-list">${improving.map(linkPlayer).join('')||emptyPlayers}</div></div>
-  <div class="card"><div class="table-head compact"><h2><span class="trend-down-icon">↘</span> Declining players</h2><span class="muted">top 8 declines</span></div><div class="trend-player-list">${declining.map(linkPlayer).join('')||emptyPlayers}</div></div>
- </section>
- <section class="section-heading trend-section-title"><h2>Event progression</h2><span class="muted">comparison with the previous recorded event</span></section>
- <section class="card table-card"><div class="table-head"><h2>Performance by event</h2><span class="muted">select an event to view its results</span></div><div class="table-scroll">
- <table id="trendsEventTable"><thead><tr>${sortHead('Event','trendsEventTable',0)}${sortHead('Alliance points','trendsEventTable',1,'number')}${sortHead('Points change','trendsEventTable',2,'number')}${sortHead('Alliance rank','trendsEventTable',3,'number')}${sortHead('Active entries','trendsEventTable',4,'number')}${sortHead('Met minimum','trendsEventTable',5,'number')}${sortHead('Ø Pts/Quest','trendsEventTable',6,'number')}</tr></thead><tbody>${eventRows}</tbody></table></div></section>`;
-}
-
 /* Recent player performance uses the latest three alliance-wide events, not the last
    three events of each individual player. Older events cannot fill gaps. */
 const recentPerformanceMinEvents=requirementScoreMinEvents;
@@ -558,8 +504,8 @@ function playersTableHeading(){
  return [sortHead('#',id,0,'number'),sortHead('Governor',id,1),sortHead('Total',id,2,'number'),sortHead('Events',id,3,'number'),sortHead('Avg/event',id,4,'number'),sortHead('Ø Pts/Quest',id,5,'number'),sortHead('Best rank',id,6,'number'),sortHead('Ø Req. (%)',id,7,'number'),sortHead('Classification',id,8)].join('');
 }
 
-function trendsCta(){
- return '<a href="#trends" class="trend-promo interactive-card card"><span><strong class="trend-promo-title"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg><span>Trends & momentum</span></strong><span class="muted">Explore player momentum, alliance efficiency and event progression</span></span><span class="trend-promo-action">Explore trends →</span></a>';
+function signalsCta(){
+ return '<a href="#signals" class="trend-promo interactive-card card"><span><strong class="trend-promo-title"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg><span>Performance signals</span></strong><span class="muted">Identify significant player improvements, declines and participation changes</span></span><span class="trend-promo-action">Explore signals →</span></a>';
 }
 
 function dashboard(){
@@ -600,7 +546,7 @@ function dashboard(){
    <div class="card"><div class="kpi-label">All event points</div><div class="kpi-value">${fmt(totalPoints)}</div><div class="kpi-note">sum of alliance totals</div></div>
    <div class="card"><div class="kpi-label">Ø points / quest</div><div class="kpi-value">${avg(D.averagePPQ)}</div><div class="kpi-note">average across recorded events</div></div>
  </section>
- ${trendsCta()}
+ ${signalsCta()}
  <section class="leader-section"><div class="section-heading"><h2>Player leaders</h2><span class="muted">minimum 3 events participated</span></div><div class="grid leader-grid">
  ${leaderCard('Most total points',mostPoints,fmt(mostPoints?.totalPoints),'combined points','trophy')}
  ${leaderCard('Best average ranking',bestRank,avg(bestRank?.averageRank),'average event placement · lower is better','ranking')}
@@ -843,11 +789,17 @@ function performanceSignalsSection(report){
  const content=signalTableContent(report,signalState),latest=report.events[3].name,baseline=report.events.slice(0,3).map(e=>e.name).join(' · ');
  const summaries=[['Players assessed',report.assessed,'Latest + previous 3 recorded results'],['Players with metric signals',report.metricPlayers,'At least one significant metric change'],['Missing regular players',report.missing,'Previous 3 played; latest not recorded']];
  return '<section class="section-heading trend-section-title"><h2>Performance signals</h2><span class="muted">Latest event vs. previous 3</span></section>'
-  +'<p class="muted trend-method">'+esc(latest)+' vs. '+esc(baseline)+'. Independent metric thresholds; positive and negative signals can coexist. This latest-event analysis is the same in both Players timeframes.</p>'
+  +'<p class="muted trend-method">'+esc(latest)+' vs. '+esc(baseline)+'. Independent metric thresholds; positive and negative signals can coexist. Metric comparisons require eligible results in all four events.</p>'
   +'<section class="grid signal-summary">'+summaries.map(([label,value,note])=>'<div class="card"><div class="kpi-label">'+label+'</div><div class="kpi-value">'+value+'</div><div class="kpi-note">'+note+'</div></div>').join('')+'</section>'
   +'<section class="card table-card signal-matrix"><div class="table-head watchlist-table-head"><div><h2>Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
   +signalControls()+'<p class="muted signal-note">Select or hover a marker for values and thresholds. Participation and minimum-requirement crossings are shown separately; missing results are not zero-point scores.</p>'
   +'<div class="table-scroll"><table id="signalTable"><thead><tr><th scope="col">Governor</th>'+signalMetrics.map(signalMetricHeading).join('')+'<th scope="col">Additional signals</th></tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
+}
+function signalsView(){
+ nav('signals');
+ const report=buildPerformanceSignals(D);
+ app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">Performance intelligence</div><h1>Signals</h1><p class="sub">Identify significant changes in player performance across six independent metrics and monitor recent participation.</p></div></section>
+ ${report.events.length<4?'<section class="card"><h2>Performance signals</h2><p class="muted">At least four recorded alliance events are required for performance signal analysis.</p></section>':performanceSignalsSection(report)}`;
 }
 function refreshPerformanceSignals(){
  const tbody=document.getElementById('signalTbody');
@@ -889,7 +841,6 @@ function playersView(query=''){
  <p class="muted trend-method">${recent?windowNames+' · Classifications use the average requirement attainment across these three events. Governors who missed all three are excluded; those who played only one or two are Not rated.':'Classifications use average requirement attainment across each governor’s eligible recorded events. At least three eligible results are required for a classification. All historical governors are included.'}</p>
  ${recentPerformanceCards(entries,playersCategoryFilter,'setPlayersCategoryFilter','playersTable',playersPeriod)}
  ${performanceMixChart(entries,eventWindow,playersPeriod)}
- ${performanceSignalsSection(buildPerformanceSignals(D))}
  <section class="card table-card${recent?' watchlist-table-card':''}"><div class="table-head watchlist-table-head"><div><h2>${recent?'Recent governors':'All governors'}</h2><span class="muted">${recent?'Requirement attainment in the last three alliance events':'Ø Req. (%) and Classification reflect all-time performance'}</span></div>
  ${recentPerformanceFilters(playersCategoryFilter,'setPlayersCategoryFilter','playersTable','All',playersPeriod)}
  </div>
@@ -1135,8 +1086,8 @@ function eventView(id){
  const previousPoints=Number(prev?.alliancePoints)||0;
  const pointsDelta=prev&&previousPoints?100*(Number(e.alliancePoints)-previousPoints)/previousPoints:null;
  const ppqChange=prev?Number(e.averagePPQ)-Number(prev.averagePPQ):null;
- const eventTrendPanel=prev?`<a href="#trends" class="card event-trend-card interactive-card"><div><span class="kpi-label">Change vs. previous recorded event · ${esc(prev.name)}</span><div class="event-trend-metrics"><span>Alliance points ${trendChange(pointsDelta)}</span><span>Points / quest <strong>${ppqChange>=0?'+':''}${avg(ppqChange)}</strong></span></div></div><span class="trend-promo-action">Explore event trends →</span></a>`:
- `<a href="#trends" class="card event-trend-card interactive-card"><div><span class="kpi-label">Event trends</span><span class="muted">First recorded event · no earlier event available</span></div><span class="trend-promo-action">Trends overview →</span></a>`;
+ const eventComparisonPanel=prev?`<a href="#events" class="card event-trend-card interactive-card"><div><span class="kpi-label">Change vs. previous recorded event · ${esc(prev.name)}</span><div class="event-trend-metrics"><span>Alliance points ${trendChange(pointsDelta)}</span><span>Points / quest <strong>${ppqChange>=0?'+':''}${avg(ppqChange)}</strong></span></div></div><span class="trend-promo-action">Explore event history →</span></a>`:
+ `<a href="#events" class="card event-trend-card interactive-card"><div><span class="kpi-label">Event comparison</span><span class="muted">First recorded event · no earlier event available</span></div><span class="trend-promo-action">Events overview →</span></a>`;
  app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('events')">← Back</button><div><div class="eyebrow">Event detail</div><h1>${esc(e.name)}</h1><p class="sub">${esc(e.start)} → ${esc(e.end)}</p></div></section>
  <section class="stat-grid">
   <div class="card"><div class="kpi-label">Alliance points</div><div class="kpi-value">${fmt(e.alliancePoints)}</div></div>
@@ -1146,7 +1097,7 @@ function eventView(id){
   <div class="card"><div class="kpi-label">Reward</div><div class="kpi-value" style="font-size:20px">${esc(e.reward)}</div></div>
   <div class="card"><div class="kpi-label">Ø points / quest</div><div class="kpi-value">${avg(e.averagePPQ)}</div><div class="kpi-note">all completed quests in this event</div></div>
  </section>
- ${eventTrendPanel}
+ ${eventComparisonPanel}
   <section class="card table-card"><div class="table-head event-results-head"><div><h2>Player results</h2><span class="muted">${sorted.length} players · ${sorted.filter(r=>Number(r.points)>=Number(e.minimumPoints)).length} met requirement · ${sorted.filter(r=>Number(r.points)<Number(e.minimumPoints)).length} below requirement</span></div></div><div class="requirement-legend"><span><i class="legend-dot met"></i> Requirement met</span><span><i class="legend-dot unmet"></i> Below requirement</span></div><div class="requirement-filter-row"><button type="button" class="filter-toggle" id="belowRequirementToggle" onclick="toggleBelowRequirement()">Show players below requirement</button></div><div class="table-scroll"><table id="eventPlayersTable"><thead><tr>${sortHead("Rank","eventPlayersTable",0,"number")}${sortHead("Governor","eventPlayersTable",1)}${sortHead("Points","eventPlayersTable",2,"number")}${sortHead("Started","eventPlayersTable",3,"number")}${sortHead("Completed","eventPlayersTable",4,"number")}${sortHead("Pts/quest","eventPlayersTable",5,"number")}</tr></thead><tbody>
  ${sorted.map(r=>{const below=Number(r.points)<Number(e.minimumPoints);return `<tr class="clickable ${below?'below-requirement':'met-requirement'}" data-below-requirement="${below?'true':'false'}" onclick="location.hash='player/${encodeURIComponent(r.playerId)}'"><td class="rank" data-value="${r.rank}">${rankPill(r.rank)}</td><td><button class="player-link">${esc(r.name)}</button>${(()=>{const linked=D.players.find(p=>p.id===r.playerId);return linked && linked.currentName!==r.name?` <span class="current-name-note">now: ${esc(linked.currentName)}</span>`:""})()}</td><td class="num">${fmt(r.points)}</td><td class="num">${r.started}</td><td class="num">${r.completed}</td><td class="num">${avg(r.ppq)}</td></tr>`}).join("")}
  </tbody></table></div></section>`;
@@ -1168,7 +1119,11 @@ function toggleBelowRequirement(){
 
 // Preserve per-route view state for in-app Back navigation.
 // Legacy Watchlist bookmarks now open the consolidated Players recent view.
-function redirectLegacyWatchlist(){
+function redirectLegacyRoutes(){
+ if(location.hash==='#trends'){
+  history.replaceState(history.state,'','#signals');
+  return true;
+ }
  if(location.hash!=='#watchlist')return false;
  history.replaceState(history.state,'','#players');
  playersPeriod='recent';
@@ -1176,7 +1131,7 @@ function redirectLegacyWatchlist(){
  sessionStorage.setItem('playerPage','0');
  return true;
 }
-redirectLegacyWatchlist();
+redirectLegacyRoutes();
 const routeState=new Map();
 let currentRouteKey=location.hash||'#dashboard';
 const routeTrail=[currentRouteKey];
@@ -1187,7 +1142,8 @@ function saveRouteState(){
 }
 function restoreRouteState(key){
  const state=routeState.get(key);
- if(state&&key==='#players'){playersPeriod=state.playersPeriod||'all';playersCategoryFilter=state.playersCategoryFilter||'all';if(state.signalState)Object.assign(signalState,state.signalState);if(state.playerSort)playerSort={...state.playerSort};if(state.playerRecentSort)playerRecentSort={...state.playerRecentSort};sessionStorage.setItem('playerPage',state.playerPage);playersView(state.playerFilter)}
+ if(state&&key==='#players'){playersPeriod=state.playersPeriod||'all';playersCategoryFilter=state.playersCategoryFilter||'all';if(state.playerSort)playerSort={...state.playerSort};if(state.playerRecentSort)playerRecentSort={...state.playerRecentSort};sessionStorage.setItem('playerPage',state.playerPage);playersView(state.playerFilter)}
+ if(state&&key==='#signals'&&state.signalState){Object.assign(signalState,state.signalState);signalsView()}
  if(state?.requirementFilter==='below'&&document.getElementById('eventPlayersTable'))toggleBelowRequirement();
  for(const sort of state?.tableSorts||[]){
   const table=document.getElementById(sort.id);
@@ -1217,7 +1173,7 @@ function route(){
   else{dashboard();setPageTitle('Dashboard');}
  }else if(h==='players'){playersView();setPageTitle('Players');}
  else if(h==='events'){eventsView();setPageTitle('Events');}
- else if(h==='trends'){trendsView();setPageTitle('Trends');}
+ else if(h==='signals'){signalsView();setPageTitle('Signals');}
  else{dashboard();setPageTitle('Dashboard');}
  closeMobileMenu();
  // Chart nodes were just replaced by view rendering; observe the fresh SVGs.
@@ -1242,7 +1198,7 @@ document.addEventListener('click',e=>{
  if(link)saveRouteState();
 },true);
 window.addEventListener('hashchange',()=>{
- const redirected=redirectLegacyWatchlist();
+ const redirected=redirectLegacyRoutes();
  const key=location.hash||'#dashboard';
  if(routeTrail[routeTrailPosition-1]===key)routeTrailPosition--;
  else if(routeTrail[routeTrailPosition+1]===key)routeTrailPosition++;
