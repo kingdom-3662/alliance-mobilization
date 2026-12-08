@@ -1101,3 +1101,26 @@ td.num .requirement-score{vertical-align:middle}
 .profile-signals-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
 .profile-signals-info:focus-visible,.profile-signals-toggle:focus-visible,.profile-signal-change:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(max-width:680px){.profile-signals-header h2{font-size:16px}.profile-signals-summary{gap:12px}.profile-signal-count{flex-basis:80px}}
+
+/* Shared metric identity icons, separate from semantic signal directions. */
+.signal-metric-icon{display:inline-block;width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
+.signal-metric-heading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:0 auto;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:help}
+.signal-metric-heading:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.signal-matrix table{table-layout:fixed;min-width:940px}
+.signal-matrix th:first-child{width:20%}
+.signal-matrix th.signal-metric-column{width:9.5%}
+.signal-matrix th:last-child{width:23%}
+.signal-matrix th{vertical-align:bottom}
+.signal-matrix td:first-child{white-space:normal;overflow-wrap:anywhere}
+.signal-matrix .signal-alerts{max-width:none}
+.signal-matrix .signal-alerts .trend-metric-badge{white-space:normal}
+.signal-matrix .signal-row:hover .player-link,.signal-matrix .signal-row:focus-within .player-link{color:var(--gold)}
+.signal-matrix .signal-row:focus-within{background:rgba(231,189,88,.055)}
+.profile-signal-metric{display:inline-flex;align-items:center;gap:9px}
+.signal-alert-badge{gap:5px}
+.signal-alert-badge .signal-metric-icon{width:14px;height:14px;color:inherit}
+/* Align the event metadata across full-width event cards, without touching Dashboard. */
+.events-overview-list .event-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;align-items:start}
+.events-overview-list .event-meta>span{min-width:0}
+@media(max-width:680px){.events-overview-list .event-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}}
+@media(max-width:380px){.events-overview-list .event-meta{grid-template-columns:minmax(0,1fr)}}

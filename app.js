@@ -664,7 +664,7 @@ function eventsView(){
    <div class="trend-bar-scroll"><div class="trend-lollipop-chart"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div>${rateBars}</div></div>
    </div>
   </section>
- <section class="event-list">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
+ <section class="event-list events-overview-list">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
  <a href="#event/${e.id}" class="card event-card interactive-card ${e.id===bestEvent?.id?'best-event':''}">
    <div class="event-title"><strong>${esc(e.name)}</strong>${pointsChange===null?'':`<span title="Points change vs. previous recorded event">${trendMetricBadge(pointsChange,'%',1,false)}</span>`}</div>
    <div class="event-stat"><span class="muted">Alliance rank: ${esc(e.allianceRank??'—')}${e.id===bestEvent?.id?' <span class="badge gold-badge">All-time best</span>':''}</span><b title="Alliance points">${fmt(e.alliancePoints)}</b></div>
@@ -677,13 +677,39 @@ function eventsView(){
 /* Latest-event signals are independent of the historical listing period.
    Every metric has its own meaningful-change threshold; absence is not zero. */
 const signalMetrics=[
- {key:'requirement',label:'Requirement attainment',short:'Req.',absolute:30,relative:25,unit:'%',deltaUnit:' pp'},
- {key:'points',label:'Contribution',short:'Points',absolute:500,relative:25,unit:' pts'},
- {key:'quests',label:'Quest activity',short:'Quests',absolute:3,relative:25,unit:' quests'},
- {key:'efficiency',label:'Quest efficiency',short:'Efficiency',absolute:15,relative:10,unit:' pts/quest'},
- {key:'completion',label:'Quest completion rate',short:'Completion',absolute:15,relative:null,unit:'%',deltaUnit:' pp'},
- {key:'rank',label:'Relative ranking',short:'Rank',absolute:20,relative:null,unit:' percentile',deltaUnit:' pp'}
+ {key:'requirement',icon:'target',label:'Requirement attainment',short:'Req.',absolute:30,relative:25,unit:'%',deltaUnit:' pp'},
+ {key:'points',icon:'bars',label:'Contribution',short:'Points',absolute:500,relative:25,unit:' pts'},
+ {key:'quests',icon:'quests',label:'Quest activity',short:'Quests',absolute:3,relative:25,unit:' quests'},
+ {key:'efficiency',icon:'efficiency',label:'Quest efficiency',short:'Efficiency',absolute:15,relative:10,unit:' pts/quest'},
+ {key:'completion',icon:'completion',label:'Quest completion rate',short:'Completion',absolute:15,relative:null,unit:'%',deltaUnit:' pp'},
+ {key:'rank',icon:'rank',label:'Relative ranking',short:'Rank',absolute:20,relative:null,unit:' percentile',deltaUnit:' pp'}
 ];
+
+/* Shared outline iconography for metric identity and additional signals. */
+const signalMetricIcons={
+ target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ bars:'<path d="M5 20V10m7 10V4m7 16v-7"/>',
+ quests:'<path d="m3 6 2 2 4-4M11 6h10M3 13l2 2 4-4m2 2h10M3 20l2 2 4-4m2 2h10"/>',
+ efficiency:'<path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/>',
+ completion:'<path d="m2 12 5 5L17 7m-5 10 5 0 5-5"/>',
+ rank:'<path d="M8 21h8m-4-4v4M7 4h10v6a5 5 0 0 1-10 0V4ZM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/>',
+ threshold:'<path d="M7 21V3m-4 4 4-4 4 4m6-4v18m-4-4 4 4 4-4"/>',
+ participation:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 2 2 4-4"/>',
+ missing:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m7 4 4 4m0-4-4 4"/>'
+};
+function signalMetricIcon(key){
+ const shape=signalMetricIcons[key];
+ return shape?'<svg class="signal-metric-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+shape+'</svg>':'';
+}
+function signalMetricHeading(metric){
+ return '<th scope="col" class="signal-metric-column"><button type="button" class="signal-metric-heading" '+chartTooltipAttributes(metric.label,'Performance metric')+'>'+signalMetricIcon(metric.icon)+'<span>'+esc(metric.short)+'</span></button></th>';
+}
+function signalAlertBadge(alert){
+ const style=alert.direction==='up'?'positive':alert.direction==='down'?'negative':'neutral';
+ const icon=alert.kind==='threshold'?'threshold':alert.kind==='missing'?'missing':'participation';
+ return '<span class="trend-metric-badge '+style+' signal-alert-badge">'+signalMetricIcon(icon)+esc(alert.label)+'</span>';
+}
+
 const signalState={metric:'all',direction:'all',scope:'signals',query:'',page:0};
 const signalPageSize=25;
 function signalNumber(value){
@@ -793,13 +819,10 @@ function signalCell(entry,metric){
 }
 function signalAlertCell(entry){
  if(!entry.alerts.length)return '<td><span class="muted">—</span></td>';
- return '<td><div class="signal-alerts">'+entry.alerts.map(a=>{
-  const style=a.direction==='up'?'positive':a.direction==='down'?'negative':'neutral';
-  return '<span class="trend-metric-badge '+style+'">'+esc(a.label)+'</span>';
- }).join('')+'</div></td>';
+ return '<td><div class="signal-alerts">'+entry.alerts.map(signalAlertBadge).join('')+'</div></td>';
 }
 function signalTableRows(rows){
- return rows.map(e=>'<tr><td><a class="player-link" href="#player/'+encodeURIComponent(e.player.id)+'">'+esc(e.player.currentName)+'</a></td>'+signalMetrics.map(m=>signalCell(e,m)).join('')+signalAlertCell(e)+'</tr>').join('')||'<tr><td colspan="8" class="muted">No matching performance signals.</td></tr>';
+ return rows.map(e=>'<tr class="clickable signal-row" onclick="if(!event.target.closest(\'a,button\'))location.hash=this.querySelector(\'a\').hash"><td><a class="player-link" href="#player/'+encodeURIComponent(e.player.id)+'">'+esc(e.player.currentName)+'</a></td>'+signalMetrics.map(m=>signalCell(e,m)).join('')+signalAlertCell(e)+'</tr>').join('')||'<tr><td colspan="8" class="muted">No matching performance signals.</td></tr>';
 }
 function signalPagination(page,pages){
  return pages>1?Array.from({length:pages},(_,i)=>'<button type="button" class="'+(i===page?'active':'')+'" '+(i===page?'aria-current="page"':'')+' onclick="setSignalPage('+i+')">'+(i+1)+'</button>').join(''):'';
@@ -824,7 +847,7 @@ function performanceSignalsSection(report){
   +'<section class="grid signal-summary">'+summaries.map(([label,value,note])=>'<div class="card"><div class="kpi-label">'+label+'</div><div class="kpi-value">'+value+'</div><div class="kpi-note">'+note+'</div></div>').join('')+'</section>'
   +'<section class="card table-card signal-matrix"><div class="table-head watchlist-table-head"><div><h2>Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
   +signalControls()+'<p class="muted signal-note">Select or hover a marker for values and thresholds. Participation and minimum-requirement crossings are shown separately; missing results are not zero-point scores.</p>'
-  +'<div class="table-scroll"><table id="signalTable"><thead><tr><th scope="col">Governor</th>'+signalMetrics.map(m=>'<th scope="col" title="'+esc(m.label)+'">'+esc(m.short)+'</th>').join('')+'<th scope="col">Additional signals</th></tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
+  +'<div class="table-scroll"><table id="signalTable"><thead><tr><th scope="col">Governor</th>'+signalMetrics.map(signalMetricHeading).join('')+'<th scope="col">Additional signals</th></tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
 }
 function refreshPerformanceSignals(){
  const tbody=document.getElementById('signalTbody');
@@ -935,7 +958,7 @@ function profilePerformanceSignals(player,report=buildPerformanceSignals(D)){
  const header='<div class="table-head compact profile-signals-header"><div><h2>Recent performance signals</h2><span class="muted">'+esc(period)+'</span></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div>';
  const wrap=body=>'<section class="card profile-signals-card" aria-label="Recent performance signals">'+header+body+'</section>';
  if(!entry)return wrap('<p class="muted profile-signals-message">Assessment unavailable. Four eligible results in the latest four alliance events are required for metric comparisons.</p>');
- const alerts=entry.alerts.length?'<div class="profile-signals-alerts">'+entry.alerts.map(a=>'<span class="trend-metric-badge '+(a.direction==='up'?'positive':a.direction==='down'?'negative':'neutral')+'">'+esc(a.label)+'</span>').join('')+'</div>':'';
+ const alerts=entry.alerts.length?'<div class="profile-signals-alerts">'+entry.alerts.map(signalAlertBadge).join('')+'</div>':'';
  if(entry.missing)return wrap(alerts+'<p class="muted profile-signals-message">No recorded result in the latest event after participating in the previous three. Metric comparisons are unavailable.</p>');
  const metrics=signalMetrics.map(metric=>({metric,...signalPresentation(entry,metric)}));
  const counts={up:0,down:0,stable:0,unavailable:0};
@@ -947,7 +970,7 @@ function profilePerformanceSignals(player,report=buildPerformanceSignals(D)){
  const rows=metrics.slice().sort((a,b)=>Number(significant(b))-Number(significant(a))).map(item=>{
   const {metric,m,direction,style,change,detail,label}=item,flagged=significant(item);
   const marker='<button type="button" class="trend-metric-badge '+style+' profile-signal-change signal-'+direction+'" '+chartTooltipAttributes(metric.label,label+(direction==='unavailable'?'':' · '+change),detail)+'>'+signalIcon(direction)+'<span>'+esc(direction==='unavailable'?'—':change)+'</span></button>';
-  return '<tr'+(flagged?'':' data-profile-signal-extra hidden')+'><th scope="row">'+esc(metric.label)+'</th><td class="num muted">'+esc(signalValue(m.baseline,metric))+'</td><td class="num">'+esc(signalValue(m.latest,metric))+'</td><td class="num">'+marker+'</td></tr>';
+  return '<tr'+(flagged?'':' data-profile-signal-extra hidden')+'><th scope="row"><span class="profile-signal-metric">'+signalMetricIcon(metric.icon)+'<span>'+esc(metric.label)+'</span></span></th><td class="num muted">'+esc(signalValue(m.baseline,metric))+'</td><td class="num">'+esc(signalValue(m.latest,metric))+'</td><td class="num">'+marker+'</td></tr>';
  }).join('');
  const noSignal=counts.up+counts.down===0?'<p class="muted profile-signals-message" id="profileSignalsNoChange">'+(counts.stable?'No significant changes across the assessed metrics.':'No metrics have sufficient data for comparison.')+'</p>':'';
  const table='<div class="table-scroll profile-signals-table"'+(counts.up+counts.down===0?' hidden':'')+' id="profileSignalsTable"><table><thead><tr><th scope="col">Metric</th><th scope="col" class="num">Previous 3</th><th scope="col" class="num">Latest</th><th scope="col" class="num">Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
