@@ -968,10 +968,10 @@ function buildPlayerAssessment(player,data,report,score,history){
  const recovery=entry?.alerts.some(a=>a.kind==='threshold'&&a.direction==='up');
  const below=latestRate!==null&&latestRate<100;
  const zero=lastPoints===0;
- if(score.percent!==null&&score.percent>=100)add(strengths,'target','Requirement attainment',performancePercent(score.percent)+' all-time average','positive');
- if(count>=3&&met/count>=.8)add(strengths,'completion','Requirement consistency',met+' of '+count+' eligible requirements met','positive');
- if(sinceFirst.length>=3&&allRecorded===sinceFirst.length)add(strengths,'participation','Participation',allRecorded+' of '+sinceFirst.length+' events recorded since first result','positive');
- else if(recentWindow.length===3&&recentRecorded===3)add(strengths,'participation','Recent participation','Recorded results in all three latest events','positive');
+ if(score.percent!==null&&score.percent>=100)add(strengths,'target','Requirement attainment',performancePercent(score.percent)+' all-time average','neutral');
+ if(count>=3&&met/count>=.8)add(strengths,'completion','Requirement consistency',met+' of '+count+' eligible requirements met','neutral');
+ if(sinceFirst.length>=3&&allRecorded===sinceFirst.length)add(strengths,'participation','Participation',allRecorded+' of '+sinceFirst.length+' events recorded since first result','neutral');
+ else if(recentWindow.length===3&&recentRecorded===3)add(strengths,'participation','Recent participation','Recorded results in all three latest events','neutral');
  if(recovery)add(strengths,'threshold','Requirement recovered',performancePercent(latestRate)+' of the latest minimum requirement','positive');
  // Present the leading activity/contribution change once, rather than counting
  // correlated quest, points, requirement and rank movements as separate issues.
@@ -1007,7 +1007,7 @@ function buildPlayerAssessment(player,data,report,score,history){
   const current=[...strengths.filter(x=>x.title==='Requirement recovered'),...changes];
   strengths.splice(0,strengths.length,...historical.slice(0,2),...current,...historical.slice(2));
  }
- if(!strengths.length&&latestRate!==null&&latestRate>=100)add(strengths,'target','Latest requirement met',performancePercent(latestRate)+' in '+latest.name,'positive');
+ if(!strengths.length&&latestRate!==null&&latestRate>=100)add(strengths,'target','Latest requirement met',performancePercent(latestRate)+' in '+latest.name,'neutral');
  let note='';
  if(!entry?.assessed)note='Recent metric comparisons require eligible results in the latest four alliance events.';
  else if(Object.values(entry.metrics).some(m=>m.direction==='unavailable'))note='Some recent metrics could not be assessed because of insufficient data.';
