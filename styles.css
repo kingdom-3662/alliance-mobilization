@@ -721,62 +721,6 @@ svg[data-chart-pixel-markers] .chart-marker-halo{
 
 /* Compact achievement-medal progression: gold 4, copper 3,
    purple 2, steel-blue 1. All stripes sit behind the double-ring circle. */
-.performance-card .performance-badges{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px
-}
-.performance-card .performance-badge{
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- gap:4px;min-width:0;min-height:142px;padding:9px 8px;
- text-align:center
-}
-.performance-card .performance-badge.rank23{
- --tier-color:var(--place-copper);--tier-fill:var(--place-fill-copper);
- border-color:var(--place-copper)
-}
-.performance-card .tier-emblem{
- position:relative;display:grid;place-items:center;
- flex:0 0 98px;width:112px;height:98px;max-width:100%
-}
-.performance-card .tier-medal{
- display:block;width:100%;height:100%;overflow:visible;
- color:var(--tier-color);pointer-events:none
-}
-.performance-card .tier-medal .medal-stripe{
- fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round
-}
-.performance-card .tier-medal .medal-outer{
- fill:var(--tier-fill,var(--place-fill-neutral));
- stroke:currentColor;stroke-width:3.5
-}
-.performance-card .tier-medal .medal-inner{
- fill:none;stroke:currentColor;stroke-width:1.7;opacity:.75
-}
-.performance-card .tier-count{
- position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
- display:block;z-index:1;margin:0;padding:0;
- border:none;border-radius:0;background:transparent;
- width:auto;height:auto;min-width:0;
- font-size:25px;font-weight:800;line-height:1;color:var(--text);
- letter-spacing:-.03em;font-variant-numeric:tabular-nums
-}
-.performance-card .tier-count-triple{font-size:21px;letter-spacing:-.045em}
-.performance-card .tier-count-compact{font-size:18px;letter-spacing:-.05em}
-.performance-card .tier-caption{
- display:block;width:100%;text-align:center;color:var(--muted);font-size:12px;font-weight:600;line-height:1.3
-}
-@media(max-width:1050px){
- .performance-card .performance-badges{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:480px){
- .performance-card .performance-badges{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .performance-card .performance-badge{min-height:135px;padding:9px 6px}
- .performance-card .tier-emblem{flex-basis:91px;width:104px;height:91px}
- .performance-card .tier-count{font-size:24px}
- .performance-card .tier-count-triple{font-size:20px}
- .performance-card .tier-count-compact{font-size:17px}
-}
-
-
 /* Shared hover, focus and tap-highlight styling for every chart point.
    The stroke color inherits the data series; neither geometry nor width depends
    on whether the point belongs to a line chart or one of the lollipop charts. */
@@ -1146,7 +1090,7 @@ td.num .requirement-score{vertical-align:middle}
 .assessment-note{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:680px){.assessment-columns{grid-template-columns:minmax(0,1fr);gap:14px}.assessment-columns>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
 
-/* Historical profile: radar and reliability share the existing card language. */
+/* Historical profile: radar, requirement history and findings. */
 .profile-overview-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
 .profile-overview-columns>div{min-width:0}
 .profile-overview-columns>div+div{border-left:1px solid var(--line);padding-left:24px}
@@ -1161,45 +1105,23 @@ td.num .requirement-score{vertical-align:middle}
 .profile-dna-value{fill:var(--text);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-label,.profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--gold)}
 .profile-dna-caption,.profile-dna-unavailable{font-size:12px;line-height:1.5;margin:6px 0 0}
-.profile-findings{display:grid;gap:20px}
-.profile-findings>div+div{padding-top:16px;border-top:1px solid var(--line)}
+.profile-findings{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
 .profile-name-history{margin-top:10px;font-size:12px;color:var(--muted)}
 .profile-name-history summary{cursor:pointer;width:fit-content}
 .profile-name-history summary:hover,.profile-name-history summary:focus-visible{color:var(--gold)}
 .profile-name-history>div{margin-top:6px}
 .profile-name-history .name-history-row{padding:7px 0}
 .profile-name-history strong{color:var(--text)}
-.profile-requirement-history{margin-top:16px;min-width:0}
-.profile-requirement-history .player-axis-chart{max-height:340px}
+.profile-requirement-history{min-width:0}
+.profile-requirement-history .chart-metric-head{align-items:flex-start}
+.profile-requirement-history .chart-metric-head .assessment-heading{margin:0}
+.profile-requirement-history .player-points-summary{margin-top:12px}
+.profile-requirement-history .player-axis-scroll{margin-top:10px}
+.profile-requirement-history .player-axis-chart{max-height:none}
 .profile-history-heading{margin-top:4px}
 @media(max-width:680px){
  .profile-overview-columns{grid-template-columns:minmax(0,1fr);gap:16px}
  .profile-overview-columns>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}
- .profile-findings{gap:16px}
+ .profile-findings{margin-top:16px;padding-top:16px;gap:16px}
 }
 
-/* Header achievements: retain the existing medal geometry and tier palette. */
-.player-identity-row{display:flex;align-items:center;justify-content:space-between;gap:20px}
-.player-identity{flex:1;min-width:0}
-.profile-achievements{flex:0 0 auto;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-.profile-achievements-label{font-size:12px}
-.profile-achievements.performance-card .performance-badges{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:min(100%,324px)}
-.profile-achievements.performance-card .performance-badge{border:0;background:none;box-shadow:none;padding:0;min-height:0;gap:0;cursor:help;min-width:0}
-.profile-achievements.performance-card .tier-emblem{flex:0 0 auto;width:76px;height:66.5px;max-width:100%}
-.profile-achievements.performance-card .tier-count{font-size:19px}
-.profile-achievements.performance-card .tier-count-triple{font-size:16px}
-.profile-achievements.performance-card .tier-count-compact{font-size:13px}
-.profile-achievements.performance-card .tier-caption{font-size:11px;white-space:nowrap}
-.profile-achievement:is(:hover,:focus-visible,.is-chart-hovered) .tier-caption{color:var(--text)}
-.profile-achievement:focus-visible{outline:2px solid var(--tier-color);outline-offset:3px;border-radius:6px}
-@media(max-width:800px){
- .player-identity-row{flex-direction:column;align-items:flex-start;gap:12px}
- .profile-achievements{align-items:flex-start;width:100%}
- .profile-achievements.performance-card .performance-badges{width:min(100%,324px)}
-}
-@media(max-width:380px){
- .profile-achievements.performance-card .tier-emblem{width:64px;height:56px}
- .profile-achievements.performance-card .tier-count{font-size:16px}
- .profile-achievements.performance-card .tier-count-triple{font-size:13px}
- .profile-achievements.performance-card .tier-count-compact{font-size:11px}
-}

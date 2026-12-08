@@ -1052,7 +1052,15 @@ function profileDnaChart(profile){
  }).join('');
  return '<svg class="profile-dna-chart" data-chart-pixel-markers viewBox="0 0 420 320" role="img" aria-label="Performance DNA: six historical peer percentiles">'+grid+spokes+shape+labels+'</svg>';
 }
-function profilePerformanceProfile(profile){
+function profileRequirementHistory(history){
+ const latest=history[history.length-1],previous=history[history.length-2];
+ const delta=latest&&previous?latest.percentage-previous.percentage:null;
+ return `<div class="profile-requirement-history"><div class="chart-metric-head"><h3 class="assessment-heading">Requirement completion rate</h3>${trendMetricBadge(delta,' pp')}</div>
+    <div class="player-points-summary"><strong>${latest?performancePercent(latest.percentage):'—'}</strong><span class="muted">requirement reached · ${esc(latest?.event||'no eligible event')}</span></div>
+    ${playerRequirementChart(history)}
+    <div class="chart-metric-foot">Requirement completion rate by event · 100% = minimum requirement</div></div>`;
+}
+function profilePerformanceProfile(profile,requirementHistory){
  if(!profile)return '';
  const rated=profile.count>=profileMinimumEvents;
  const findings=historicalProfileFindings(profile);
@@ -1060,8 +1068,8 @@ function profilePerformanceProfile(profile){
  const items=(entries,fallback)=>entries.length?'<ul class="assessment-list">'+entries.map(item=>'<li>'+signalMetricIcon(item.icon)+'<div class="assessment-item"><strong>'+esc(item.title)+'</strong><span class="assessment-detail">'+esc(item.detail)+'</span></div></li>').join('')+'</ul>':'<p class="muted assessment-empty">'+fallback+'</p>';
  const help=chartTooltipAttributes('Performance profile','All-time, independent of recent signals','Radar: share of historical peers at or below each metric (ties included). At least three eligible results; efficiency and completion require 15 completed or started quests, ranking requires three valid ranks. Reliability strengths: at least 90%; limitations: below 80%. Peer strengths: at least 75th percentile; efficiency/ranking limitations: bottom third. Contribution uses the existing 100% and 150% requirements plus near-minimum performance below 110% in the bottom third. Up to three findings per side; no composite score.');
  const dna=rated?profileDnaChart(profile)+'<p class="muted profile-dna-caption">0–100 peer percentiles · '+profile.cohort+' eligible governors; sample size varies by metric. Select or hover an axis for the actual value and comparison details.</p>':'<p class="muted profile-dna-unavailable">Performance DNA requires at least three eligible event results ('+profile.count+' recorded).</p>';
- const findingsMarkup=rated?'<div class="profile-findings"><div>'+heading('positive','Strengths','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+items(findings.strengths,'No substantial historical strengths identified from the available data.')+'</div><div>'+heading('negative','Areas for improvement','<path d="M12 3 2 21h20L12 3ZM12 10v4m0 3h.01"/>')+items(findings.weaknesses,'No substantial historical areas for improvement identified from the available data.')+'</div></div>':'<div class="profile-findings"><div>'+heading('positive','Strengths','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+'<p class="muted assessment-empty">Historical assessment requires at least three eligible event results.</p></div><div>'+heading('negative','Areas for improvement','<path d="M12 3 2 21h20L12 3ZM12 10v4m0 3h.01"/>')+'<p class="muted assessment-empty">Insufficient historical data for assessment.</p></div></div>';
- return '<section class="card player-assessment player-performance-profile" aria-label="Performance profile"><div class="table-head compact profile-signals-header"><div><h2>Performance profile</h2><span class="muted">All-time historical characteristics · '+profile.count+' eligible events</span></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div><div class="profile-overview-columns"><div><h3 class="assessment-heading">Performance DNA</h3>'+dna+'</div><div>'+findingsMarkup+'</div></div></section>';
+ const findingsMarkup=rated?'<div class="assessment-columns profile-findings"><div>'+heading('positive','Strengths','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+items(findings.strengths,'No substantial historical strengths identified from the available data.')+'</div><div>'+heading('negative','Areas for improvement','<path d="M12 3 2 21h20L12 3ZM12 10v4m0 3h.01"/>')+items(findings.weaknesses,'No substantial historical areas for improvement identified from the available data.')+'</div></div>':'<div class="assessment-columns profile-findings"><div>'+heading('positive','Strengths','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+'<p class="muted assessment-empty">Historical assessment requires at least three eligible event results.</p></div><div>'+heading('negative','Areas for improvement','<path d="M12 3 2 21h20L12 3ZM12 10v4m0 3h.01"/>')+'<p class="muted assessment-empty">Insufficient historical data for assessment.</p></div></div>';
+ return '<section class="card player-assessment player-performance-profile" aria-label="Performance profile"><div class="table-head compact profile-signals-header"><div><h2>Performance profile</h2><span class="muted">All-time historical characteristics · '+profile.count+' eligible events</span></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div><div class="profile-overview-columns"><div><h3 class="assessment-heading">Performance DNA</h3>'+dna+'</div><div>'+profileRequirementHistory(requirementHistory)+'</div></div>'+findingsMarkup+'</section>';
 }
 function profileNameHistory(player){
  const names=player.names||[];
@@ -1073,39 +1081,12 @@ function playerView(id){
  const p=playerById(id); if(!p){dashboard();return}
  nav("");
  const requirementHistory=playerRequirementHistory(p);
- const recentRequirement=requirementHistory[requirementHistory.length-1],previousRequirement=requirementHistory[requirementHistory.length-2];
- const requirementDelta=recentRequirement&&previousRequirement?recentRequirement.percentage-previousRequirement.percentage:null;
  const requirementScore=playerRequirementScore(p);
  const signalReport=buildPerformanceSignals(D);
- const placements=p.events.map(e=>Number(e.rank)).filter(Number.isFinite);
- // The same four mutually exclusive placement tiers as the Events donut.
- const top1=placements.filter(r=>r===1).length;
- const top23=placements.filter(r=>r===2||r===3).length;
- const top45=placements.filter(r=>r>=4&&r<=5).length;
- const top10=placements.filter(r=>r>=6&&r<=10).length;
- // Compact, flat achievement medals. Stripes run behind the two rings:
- // gold 4, copper 3, purple 2, and steel-blue 1. No decorative star.
- const medalStripeLayouts={
-  4:[[46,22,138],[62,12,148],[78,12,148],[94,22,138]],
-  3:[[54,22,138],[70,10,150],[86,22,138]],
-  2:[[62,19,141],[78,19,141]],
-  1:[[70,15,145]]
- };
- const medalSvg=level=>`<svg class="tier-medal" viewBox="0 0 160 140" aria-hidden="true" focusable="false">
-  ${medalStripeLayouts[level].map(([y,x1,x2])=>`<path class="medal-stripe" d="M${x1} ${y}H${x2}"/>`).join('')}
-  <circle class="medal-outer" cx="80" cy="70" r="45"/>
-  <circle class="medal-inner" cx="80" cy="70" r="38"/>
- </svg>`;
- const performanceBadges=[
-  ['rank1',top1,'1st place',4],
-  ['rank23',top23,'2nd–3rd place',3],
-  ['rank45',top45,'4th–5th place',2],
-  ['rank10',top10,'6th–10th place',1]
- ].map(([tier,count,label,level])=>`<button type="button" class="performance-badge ${tier} profile-achievement" ${chartTooltipAttributes(label,fmt(count)+' recorded '+(count===1?'finish':'finishes'),'All eligible recorded events · mutually exclusive placement tier')}><span class="tier-emblem">${medalSvg(level)}<strong class="tier-count ${String(count).length>=4?'tier-count-compact':String(count).length===3?'tier-count-triple':''}">${fmt(count)}</strong></span><span class="tier-caption">${esc(label.replace(' place',''))}</span></button>`).join('');
- app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('players')">← Back</button><div class="player-identity-row"><div class="player-identity"><div class="eyebrow">Player profile</div><h1>${esc(p.currentName)}</h1>
+ app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('players')">← Back</button><div><div class="eyebrow">Player profile</div><h1>${esc(p.currentName)}</h1>
  <div class="profile-classification"><button type="button" class="profile-classification-title requirement-score-${requirementScore.category}" ${chartTooltipAttributes('All-time performance classification',requirementScore.percent===null?'Not rated':requirementScore.label,'Average of points earned as a percentage of each eligible event’s minimum requirement. Elite: ≥150%; Consistent: 100% to below 150%; Underachiever: below 100%. At least 3 eligible events required; zero-point results count. '+requirementScore.count+' eligible events recorded.')}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg><span>${esc(requirementScore.percent===null?'Not rated':requirementScore.label)}</span><svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg></button><span class="profile-classification-context">· ${requirementScore.percent===null?'Insufficient event participation':esc(requirementPercentLabel(requirementScore))+' Ø requirement reached'}</span></div>
- ${profileNameHistory(p)}</div><div class="profile-achievements performance-card" role="group" aria-label="Performance badges"><span class="profile-achievements-label muted">Performance badges</span><div class="performance-badges">${performanceBadges}</div></div></div></section>
- ${profilePerformanceProfile(historicalProfileFor(p))}
+ ${profileNameHistory(p)}</div></section>
+ ${profilePerformanceProfile(historicalProfileFor(p),requirementHistory)}
  ${profilePerformanceSignals(p,signalReport)}
  <section class="section-heading trend-section-title profile-history-heading"><h2>Historical performance</h2><span class="muted">All recorded results</span></section>
  <section class="stat-grid">
@@ -1115,12 +1096,6 @@ function playerView(id){
    <div class="card"><div class="kpi-label">Best event rank</div><div class="kpi-value">${p.bestRank??"—"}</div></div>
    <div class="card"><div class="kpi-label">Quests completed</div><div class="kpi-value">${fmt(p.questsCompleted)}</div></div>
    <div class="card"><div class="kpi-label">Ø points / quest</div><div class="kpi-value">${avg(p.averagePPQ)}</div><div class="kpi-note">average across events</div></div>
- </section>
- <section class="profile-requirement-history">
-  <div class="card points-card"><div class="chart-metric-head"><h2>Requirement completion rate</h2>${trendMetricBadge(requirementDelta,' pp')}</div>
-    <div class="player-points-summary"><strong>${recentRequirement?performancePercent(recentRequirement.percentage):'—'}</strong><span class="muted">requirement reached · ${esc(recentRequirement?.event||'no eligible event')}</span></div>
-    ${playerRequirementChart(requirementHistory)}
-    <div class="chart-metric-foot">Requirement completion rate by event · 100% = minimum requirement</div></div>
  </section>
  <section class="card table-card" style="margin-top:16px"><div class="table-head"><h2>Event-by-event results</h2></div><div class="table-scroll"><table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
 }
