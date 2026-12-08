@@ -1125,3 +1125,13 @@ td.num .requirement-score{vertical-align:middle}
  .profile-findings{margin-top:16px;padding-top:16px;gap:16px}
 }
 
+
+/* DNA metric icons and equally weighted summary, using existing typography. */
+.profile-dna-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.profile-dna-heading .assessment-heading{margin:0}
+.profile-dna-score{display:inline-flex;align-items:baseline;gap:5px;border:0;background:transparent;padding:0;color:var(--text);cursor:help;min-width:0}
+.profile-dna-score .muted{font-size:11px}
+.profile-dna-score strong{font-size:var(--number-secondary);font-weight:800;line-height:1.2;color:var(--gold);font-variant-numeric:tabular-nums}
+.profile-dna-score:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.profile-dna-icon{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--gold)}
