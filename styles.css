@@ -1124,3 +1124,23 @@ td.num .requirement-score{vertical-align:middle}
 .events-overview-list .event-meta>span{min-width:0}
 @media(max-width:680px){.events-overview-list .event-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}}
 @media(max-width:380px){.events-overview-list .event-meta{grid-template-columns:minmax(0,1fr)}}
+
+/* Player assessment: compact factual summary, shared card and outline icons. */
+.player-assessment{margin-bottom:18px}
+.assessment-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.assessment-columns>div{min-width:0}
+.assessment-columns>div+div{border-left:1px solid var(--line);padding-left:20px}
+.assessment-heading{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--text);margin:0 0 12px}
+.assessment-heading svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.assessment-heading.positive svg{color:#93e7bd}
+.assessment-heading.negative svg{color:#f4a6a6}
+.assessment-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.assessment-list li{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.assessment-list .signal-metric-icon{margin-top:2px}
+.assessment-item{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+.assessment-item strong{font-size:13px;font-weight:650;color:var(--text)}
+.assessment-detail,.assessment-empty,.assessment-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.assessment-detail.negative{color:#f4a6a6}
+.assessment-empty{margin:0}
+.assessment-note{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:680px){.assessment-columns{grid-template-columns:minmax(0,1fr);gap:14px}.assessment-columns>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
