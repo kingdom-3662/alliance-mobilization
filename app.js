@@ -632,20 +632,24 @@ function dashboard(){
    <div class="card"><div class="kpi-label">Ø points / quest</div><div class="kpi-value">${avg(D.averagePPQ)}</div><div class="kpi-note">average across recorded events</div></div>
  </section>
  ${signalsCta()}
- <div class="dashboard-period-heading"><div class="section-heading"><h2>Player performance</h2><span class="muted">${pool.length} eligible governors</span></div><div class="watchlist-filters" role="group" aria-label="Dashboard assessment period">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
- <section class="leader-section"><div class="section-heading"><h2>Player leaders</h2><span class="muted">${dashboardPeriod==='recent'?'Last 3 events':'All-time'} · qualified governors</span></div><div class="grid leader-grid">
+ <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading"><div class="dashboard-period-heading"><div class="section-heading"><h2 id="dashboardPlayerHeading">Player performance</h2><span class="muted">${pool.length} eligible governors</span></div><div class="watchlist-filters" role="group" aria-label="Dashboard assessment period">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
+ <div class="leader-section"><div class="grid leader-grid" aria-label="Player leaders">
  ${leaderCard('Highest Performance DNA',dnaLeader,'dnaScore','Overall performance','trophy','dna')}
  ${leaderCard('Highest Reliability',reliabilityLeader,'reliabilityScore','Dependability','gauge','reliability')}
  ${leaderCard('Highest Contribution',contributionLeader,'contributionScore','Relative alliance value','ranking','contribution')}
- </div></section>
- <section class="grid dashboard-main">
-   <div class="card table-card dashboard-top-card"><div class="table-head"><div><h2>Top 25 performers</h2><span class="muted">${dashboardPeriod==='recent'?'Recent DNA · recent Reliable or better':'Historical DNA · historical and recent Reliable or better'} · minimum 3 historical eligible events</span></div></div>
+ </div></div>
+ <div class="dashboard-ranking">
+   <div class="card table-card dashboard-top-card"><div class="table-head"><div><h3>Top 25 performers</h3><span class="muted">${dashboardPeriod==='recent'?'Ranked by recent DNA · recent Reliable or better':'Ranked by historical DNA · historical and recent Reliable or better'} · minimum 3 historical eligible events</span></div></div>
     <div class="table-scroll"><table id="dashboardTopTable" data-sort-col="2" data-sort-dir="desc"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("DNA","dashboardTopTable",2,"number")}${sortHead("Rel.","dashboardTopTable",3,"number")}${sortHead("Con.","dashboardTopTable",4,"number")}${sortHead("Class.","dashboardTopTable",5,"number")}${sortHead("Signal","dashboardTopTable",6,"number")}</tr></thead><tbody>${dashboardTopRows(pool)}</tbody></table></div>
     <div class="dashboard-top-footer"><span class="muted">Class.: all-time → recent · Signal: latest vs. previous 3 · pp</span>${pool.length>10?`<button id="dashboardTopToggle" type="button" class="watchlist-filter" aria-expanded="${dashboardExpanded}" onclick="toggleDashboardTop()">${dashboardExpanded?'Show first 10':'Show all '+Math.min(25,pool.length)+' performers'}</button>`:''}</div>
    </div>
-   <div class="dashboard-side">
-    <div class="card chart-card"><div class="table-head compact comparison-metric-header"><h2>Alliance performance</h2>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false)}</div>
-    <div class="card"><div class="table-head compact"><h2>Event history</h2><span class="muted">last 5 events</span></div><div class="event-list" style="grid-template-columns:1fr">
+
+ </div></section>
+ <section class="dashboard-section dashboard-alliance-section" aria-labelledby="dashboardAllianceHeading">
+ <div class="section-heading"><h2 id="dashboardAllianceHeading">Alliance performance</h2><span class="muted">All recorded events</span></div>
+ <div class="dashboard-alliance-grid">
+    <div class="card chart-card"><div class="table-head compact comparison-metric-header"><h3>Alliance points</h3>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false)}</div>
+    <div class="card"><div class="table-head compact"><h3>Event history</h3><span class="muted">last 5 events</span></div><div class="event-list dashboard-event-list">
     ${!history.some(e=>e.id===bestEvent?.id)?`<a class="event-card best-event record-card interactive-card" href="#event/${bestEvent.id}"><div class="event-title"><strong>${esc(bestEvent.name)}</strong><span class="badge gold-badge">All-time best</span></div><div class="event-stat"><span class="muted">Alliance points</span><b>${fmt(bestEvent.alliancePoints)}</b></div><div class="event-meta"><span>Top player: <strong>${esc(bestEvent.topPlayer||'—')}</strong></span></div><div class="event-meta"><span>${esc(bestEvent.start)} → ${esc(bestEvent.end)} · Reward: ${esc(bestEvent.reward||'—')}</span></div></a>`:''}
     ${history.map(e=>`<a class="event-card interactive-card ${e.id===bestEvent?.id?'best-event':''}" href="#event/${e.id}"><div class="event-title"><strong>${esc(e.name)}</strong><span class="badge ${e.id===bestEvent?.id?'gold-badge':'alliance-placement-badge'}">${e.id===bestEvent?.id?'All-time best':esc(e.allianceRank)}</span></div><div class="event-stat"><span class="muted">Alliance points</span><b>${fmt(e.alliancePoints)}</b></div><div class="event-meta"><span>Top player: <strong>${esc(e.topPlayer||'—')}</strong></span></div><div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)} · Reward: ${esc(e.reward||'—')}</span></div></a>`).join("")}
     </div></div>
