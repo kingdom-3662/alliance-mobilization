@@ -1250,3 +1250,29 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
  .transition-axis-label .classification-icon{width:17px;height:19px;flex-basis:auto}
  .classification-distribution-row .classification-label>span{min-width:0;overflow-wrap:anywhere}
 }
+
+/* Dashboard performance leaderboard: shared metric and direction tokens. */
+.dashboard-period-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.dashboard-period-heading .section-heading{margin:0}
+.dashboard-period-heading .section-heading h2{margin:0}
+.dashboard-metric-leader.dna{--leader-metric:var(--text)}
+.dashboard-metric-leader.reliability{--leader-metric:var(--performance-reliability)}
+.dashboard-metric-leader.contribution{--leader-metric:var(--performance-contribution)}
+.dashboard-metric-leader .leader-value,.dashboard-metric-leader .leader-icon{color:var(--leader-metric)}
+.dashboard-top-card .table-head{align-items:flex-start}
+.dashboard-top-card .table-head .muted{display:block;font-size:11px;line-height:1.45;margin-top:4px}
+#dashboardTopTable .dashboard-dna{color:var(--text);font-weight:750}
+#dashboardTopTable .dashboard-reliability,#dashboardTopTable th:nth-child(4){color:var(--performance-reliability)}
+#dashboardTopTable .dashboard-contribution,#dashboardTopTable th:nth-child(5){color:var(--performance-contribution)}
+#dashboardTopTable .dashboard-signal.positive{color:var(--positive)}
+#dashboardTopTable .dashboard-signal.negative{color:var(--negative)}
+#dashboardTopTable .dashboard-signal.neutral{color:var(--muted)}
+#dashboardTopTable th:nth-child(6),#dashboardTopTable td:nth-child(6){text-align:center}
+#dashboardTopTable th:nth-child(6) button{justify-content:center}
+.dashboard-classification-pair{display:inline-flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;vertical-align:middle;cursor:help}
+.dashboard-classification-pair .classification-icon{width:16px;height:18px;flex:0 0 16px}
+.dashboard-classification-pair .classification-direction{font-size:11px}
+.dashboard-top-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line);font-size:11px}
+@media(min-width:1051px){.dashboard-main{grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr)}}
+@media(min-width:681px){.dashboard-main #dashboardTopTable{min-width:0;table-layout:auto}.dashboard-main #dashboardTopTable th,.dashboard-main #dashboardTopTable td{padding:9px clamp(4px,.6vw,9px)}.dashboard-main #dashboardTopTable td:nth-child(2){white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:680px){.dashboard-main #dashboardTopTable{min-width:530px}.dashboard-main .dashboard-top-card .table-scroll{overflow-x:auto}.dashboard-period-heading .watchlist-filters{width:auto}.dashboard-top-footer .watchlist-filter{width:100%}}
