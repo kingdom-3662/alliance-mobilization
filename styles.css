@@ -522,6 +522,7 @@ th.sortable.num button{justify-content:flex-end;text-align:right}
 .unified-line-chart.tone-gold{--chart-line-color:var(--gold)}
 .unified-line-chart.tone-purple{--chart-line-color:var(--place-purple)}
 .unified-line-chart.tone-steel-blue{--chart-line-color:var(--place-steel-blue)}
+.unified-line-chart.tone-white{--chart-line-color:var(--text)}
 .unified-chart-x-axis{stroke:rgba(177,188,205,.45);stroke-width:1.2;stroke-dasharray:none}
 .unified-chart-y,.unified-chart-x{font-family:inherit;font-size:11px;fill:#aeb7c5;font-variant-numeric:tabular-nums}
 .unified-chart-point{fill:var(--chart-line-color);stroke:var(--panel);stroke-width:var(--chart-marker-edge)}
@@ -1084,6 +1085,7 @@ td.num .requirement-score{vertical-align:middle}
 .profile-requirement-history .chart-metric-head{align-items:flex-start}
 .profile-requirement-history .chart-metric-head .assessment-heading{margin:0}
 .profile-requirement-history .player-points-summary{margin-top:12px}
+.profile-requirement-history .player-points-summary strong{color:var(--text)}
 .profile-requirement-history .player-axis-scroll{margin-top:10px}
 .profile-requirement-history .player-axis-chart{max-height:none}
 .profile-history-heading{margin-top:4px}
@@ -1172,8 +1174,8 @@ td.num .requirement-score{vertical-align:middle}
 .profile-dna-segment{stroke:var(--performance-series)}
 .profile-dna-target.reliability{--chart-hover-accent:var(--performance-series-primary)}
 .profile-dna-target.contribution{--chart-hover-accent:var(--performance-series-primary)}
-.profile-dna-target.reliability .profile-dna-label,.profile-dna-target.reliability:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--performance-reliability)}
-.profile-dna-target.contribution .profile-dna-label,.profile-dna-target.contribution:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--performance-contribution)}
+.profile-dna-target.reliability .profile-dna-label,.profile-dna-target.reliability .profile-dna-value,.profile-dna-target.reliability:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--performance-reliability)}
+.profile-dna-target.contribution .profile-dna-label,.profile-dna-target.contribution .profile-dna-value,.profile-dna-target.contribution:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--performance-contribution)}
 .profile-dna-target.reliability:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--performance-reliability)}
 .profile-dna-target.contribution:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--performance-contribution)}
 .profile-requirement-history .player-axis-chart .chart-tooltip-target{--chart-hover-accent:var(--performance-series-primary)}
@@ -1305,5 +1307,5 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .dashboard-ranking #dashboardTopTable th:nth-child(3){min-width:110px}
 .dashboard-ranking #dashboardTopTable .dashboard-classification-cell .watchlist-status{max-width:100%}
 
-/* Alliance points belong to the contribution color family on all pages. */
-.alliance-points-summary .chart-summary strong,.event-overview-charts .alliance-points-summary .chart-summary strong{color:var(--performance-contribution)}
+/* Collective alliance statistics use the neutral series, not player metric colors. */
+.alliance-points-summary .chart-summary strong,.event-overview-charts .alliance-points-summary .chart-summary strong{color:var(--text)}
