@@ -51,21 +51,19 @@ function rankPill(r){return `<span class="rank-pill">${esc(r)}</span>`}
 const requirementScoreMinEvents=3;
 const requirementMinimumById=new Map(D.events.map(e=>[String(e.id),Number(e.minimumPoints)]));
 const requirementMinimumByName=new Map(D.events.map(e=>[String(e.name),Number(e.minimumPoints)]));
+/* Classification measures absolute expectations first, relative excellence second. */
+const classificationRules={minimumReliability:80,minimumAttainment:100,minimumMetRate:200/3,eliteReliability:90,eliteContribution:80};
+const classificationMethod='Consistent: Reliability ≥80, average requirement attainment ≥100%, and minimum met in at least two-thirds of eligible results. Elite additionally requires Reliability ≥90 and Contribution ≥80. Relative contribution alone never causes Underperformer. All six DNA metrics required.';
+function classifyPerformance(profile,eligible=true){
+ const {minimumReliability,minimumAttainment,minimumMetRate,eliteReliability,eliteContribution}=classificationRules;
+ if(!eligible||!profile||![profile.reliabilityScore,profile.contributionScore,profile.attainment,profile.raw?.reliability].every(Number.isFinite))return 'unavailable';
+ if(profile.reliabilityScore<minimumReliability||profile.attainment<minimumAttainment||profile.raw.reliability+1e-9<minimumMetRate)return 'underachiever';
+ return profile.reliabilityScore>=eliteReliability&&profile.contributionScore>=eliteContribution?'elite':'consistent';
+}
 function playerRequirementScore(p){
- const entries=[];
- for(const result of (p.events||[])){
-  const minimum=requirementMinimumById.get(String(result.eventId))??requirementMinimumByName.get(String(result.event));
-  const points=Number(result.points);
-  if(!Number.isFinite(minimum)||minimum<=0||!Number.isFinite(points))continue;
-  entries.push(points/minimum*100);
- }
- if(entries.length<requirementScoreMinEvents){
-  return {percent:null,count:entries.length,category:'unavailable',label:'Insufficient data'};
- }
- const percent=entries.reduce((sum,value)=>sum+value,0)/entries.length;
- const category=percent>=150?'elite':percent>=100?'consistent':'underachiever';
- const label=category==='elite'?'Elite Contributor':category==='consistent'?'Consistent Performer':'Underachiever';
- return {percent,count:entries.length,category,label};
+ const profile=historicalProfileFor(p);
+ const category=classifyPerformance(profile,profile.count>=profileMinimumEvents);
+ return {percent:profile.count>=profileMinimumEvents?profile.attainment:null,count:profile.count,category,label:performanceLabels[category],dna:profile.dnaScore};
 }
 const requirementPercentLabel=score=>score.percent===null?'Not rated':score.percent.toLocaleString('en-US',{maximumFractionDigits:1})+'%';
 function requirementScoreBadge(score){
@@ -91,7 +89,7 @@ function sortedPlayers(query=''){
   .map((p,i)=>({...p,originalPosition:i+1}));
  const list=ranked.filter(p=>(!q||p.currentName.toLowerCase().includes(q)||p.names.some(n=>n.toLowerCase().includes(q)))
   &&(playersCategoryFilter==='all'||p.requirementScore.category===playersCategoryFilter));
- const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>Number(p.totalPoints),p=>Number(p.eventsParticipated),p=>Number(p.averagePoints),p=>Number(p.averagePPQ),p=>p.bestRank==null?Infinity:Number(p.bestRank),p=>p.requirementScore.percent,p=>p.requirementScore.percent===null?null:p.requirementScore.label.toLocaleLowerCase()][playerSort.col];
+ const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>Number(p.totalPoints),p=>Number(p.eventsParticipated),p=>Number(p.averagePoints),p=>Number(p.averagePPQ),p=>p.bestRank==null?Infinity:Number(p.bestRank),p=>p.requirementScore.percent,p=>p.requirementScore.category==='unavailable'?null:p.requirementScore.label.toLocaleLowerCase()][playerSort.col];
  return list.sort((a,b)=>{
   const av=get(a),bv=get(b);
   if(playerSort.col===7||playerSort.col===8){
@@ -101,7 +99,7 @@ function sortedPlayers(query=''){
   return ((av<bv?-1:av>bv?1:0)*(playerSort.dir==='asc'?1:-1))||a.originalPosition-b.originalPosition;
  });
 }
-function playerTableRow(p){const score=playerRequirementScore(p);return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num" data-sort-missing="${score.percent===null}"><span class="watchlist-status ${score.category}">${esc(score.percent===null?'Not rated':score.label)}</span></td></tr>`;}
+function playerTableRow(p){const score=playerRequirementScore(p);return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num" data-sort-missing="${score.category==='unavailable'}"><span class="watchlist-status ${score.category}">${esc(score.label)}</span></td></tr>`;}
 function playerPagination(page,pages){return Array.from({length:pages},(_,i)=>`<button class="${i===page?'active':''}" onclick="sessionStorage.setItem('playerPage',${i});filterPlayersLive(document.getElementById('playerFilter').value)">${i+1}</button>`).join('')}
 function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===sort.col)th.classList.add(sort.dir==='asc'?'sort-asc':'sort-desc')})}
 function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===col&&sort.dir==='asc'?'desc':'asc';sort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
@@ -355,7 +353,7 @@ function trendLine(values,caption,format='number',tone='gold'){
    three events of each individual player. Older events cannot fill gaps. */
 const recentPerformanceMinEvents=requirementScoreMinEvents;
 const recentPerformanceEventWindow=D.events.slice(-recentPerformanceMinEvents);
-const performanceLabels={elite:'Elite Contributor',consistent:'Consistent Performer',underachiever:'Underachiever',unavailable:'Not rated'};
+const performanceLabels={elite:'Elite Performer',consistent:'Consistent Performer',underachiever:'Underperformer',unavailable:'Not rated'};
 function playerEventRequirementResults(player,eventWindow){
  return eventWindow.map(event=>{
   const result=(player.events||[]).find(row=>
@@ -368,16 +366,22 @@ function playerEventRequirementResults(player,eventWindow){
   return {event:event.name,percentage};
  });
 }
+let recentClassificationCache=null;
 function recentPlayerPerformance(player){
- const recent=playerEventRequirementResults(player,recentPerformanceEventWindow);
- const available=recent.filter(result=>result.percentage!==null);
- const count=available.length;
- if(count===0)return null; // No results in any of the last three alliance events.
- const percent=count===recentPerformanceMinEvents
-  ?available.reduce((sum,result)=>sum+result.percentage,0)/recentPerformanceMinEvents
-  :null;
- const category=percent===null?'unavailable':percent>=150?'elite':percent>=100?'consistent':'underachiever';
- return {player,percent,category,count,recent};
+ if(!recentClassificationCache){
+  const benchmarks=profileEventBenchmarks(D);
+  recentClassificationCache=new Map(D.players.map(p=>{
+   const recent=playerEventRequirementResults(p,recentPerformanceEventWindow);
+   const h=historicalProfileMetrics(p,{events:recentPerformanceEventWindow},benchmarks,{fixedWindow:true});
+   const axes=profileAxes.map(a=>({...a,score:profileMetricScore(a,h.comparable[a.key])}));
+   const score=group=>signalMean(axes.filter(a=>a.group===group).map(a=>a.score));
+   const profile={...h,reliabilityScore:score('reliability'),contributionScore:score('contribution')};
+   const eligible=historicalProfileFor(p).count>=profileMinimumEvents&&h.count>=2;
+   const category=classifyPerformance(profile,eligible);
+   return [String(p.id),h.count?{player:p,percent:h.attainment,category,count:h.count,recent,dna:eligible?signalMean(axes.map(a=>a.score)):null}:null];
+  }));
+ }
+ return recentClassificationCache.get(String(player.id))||null;
 }
 function recentPerformancePlayers(){
  const group={elite:0,consistent:1,underachiever:2,unavailable:3};
@@ -395,7 +399,7 @@ function recentPerformanceRow(entry){
  const recentItems=entry.recent.map(item=>
   `<span class="watchlist-result-item${item.percentage===null?' watchlist-result-missing':''}" title="${esc(item.event)}: ${item.percentage===null?'No eligible participation':performancePercent(item.percentage)+' of requirement'}"><small>${esc(shortEventLabel(item.event))}</small><strong>${item.percentage===null?'—':performancePercent(item.percentage)}</strong></span>`
  ).join('');
- const recentDescription=entry.percent===null
+ const recentDescription=entry.category==='unavailable'
   ?`<span class="watchlist-insufficient">${entry.count} of ${recentPerformanceMinEvents} most recent alliance events</span>`
   :'';
  return `<tr class="clickable performance-row-${entry.category}" onclick="location.hash='player/${encodeURIComponent(player.id)}'">
@@ -406,38 +410,22 @@ function recentPerformanceRow(entry){
    <td class="num"><span class="watchlist-status ${entry.category}">${esc(performanceLabels[entry.category])}</span></td>
  </tr>`;
 }
-/* Each event is evaluated on its own. Include every eligible participant,
-   including zero-point results and governors who are Not rated overall. */
+/* One classification distribution per selected assessment period. */
 function performanceMixChart(entries,eventWindow=recentPerformanceEventWindow,period='recent'){
-  const order=['elite','consistent','underachiever'];
-  const legend=order.map(category=>
-    `<span class="watchlist-mix-legend-item ${category}"><i class="watchlist-mix-swatch ${category}" aria-hidden="true"></i>${esc(performanceLabels[category])}</span>`
-  ).join('');
-  const recent=period==='recent';
-  const datasets=recent?eventWindow.map((event,index)=>({
-    name:event.name,values:entries.map(entry=>entry.recent[index]?.percentage)
-  })):[{name:'All-time',values:entries.map(entry=>entry.percent)}];
-  const population=recent?'participants':'rated governors';
-  const rows=datasets.map(dataset=>{
-    const values=dataset.values.filter(value=>value!==null&&Number.isFinite(value));
-    const counts={underachiever:0,consistent:0,elite:0};
-    for(const value of values)counts[value>=150?'elite':value>=100?'consistent':'underachiever']++;
-    const total=values.length;
-    const segments=total?order.filter(category=>counts[category]>0).map(category=>{
-      const count=counts[category],share=100*count/total,shareLabel=performancePercent(share);
-      return `<span class="watchlist-mix-segment ${category} chart-tooltip-target" style="flex-grow:${count}" role="img" tabindex="0" data-chart-tip data-tip-title="${esc(dataset.name)}" data-tip-value="${esc(performanceLabels[category])} · ${fmt(count)} ${count===1?'player':'players'}" data-tip-detail="${shareLabel} of ${fmt(total)} ${population}" aria-label="${esc(dataset.name)}: ${esc(performanceLabels[category])}, ${fmt(count)} ${count===1?'player':'players'}, ${shareLabel}">${share>=18?`<span class="watchlist-mix-percent">${shareLabel}</span>`:''}</span>`;
-    }).join(''):'';
-    return `<div class="watchlist-mix-row"><strong class="watchlist-mix-event">${esc(dataset.name)}</strong><div class="watchlist-mix-bar" role="group" aria-label="Performance distribution for ${esc(dataset.name)}">${segments||'<span class="watchlist-mix-empty">No '+(recent?'eligible participants':'rated governors')+'</span>'}</div><span class="watchlist-mix-total">${fmt(total)} ${total===1?(recent?'participant':'rated governor'):population}</span></div>`;
-  }).join('');
-  return `<section class="card watchlist-mix-card" aria-labelledby="performanceMixHeading">
-    <div class="watchlist-mix-header"><div><h2 id="performanceMixHeading">${period==='recent'?'Performance mix across the last 3 alliance events':'All-time performance mix'}</h2><p class="muted">${recent?'Share of participating governors by event-level requirement attainment':'Share of rated governors by all-time requirement attainment'}</p></div><div class="watchlist-mix-legend" aria-label="Performance categories">${legend}</div></div>
-    <div class="watchlist-mix-rows">${rows}</div>
-    <p class="watchlist-mix-note muted">${recent?'Each event is evaluated separately using its own minimum requirement. Players without a recent classification can still contribute to these event-level results.':'Each rated governor is counted once, using their all-time average requirement attainment. Governors with fewer than three eligible events are excluded from this bar and remain visible in the Not rated summary card.'}</p>
-  </section>`;
+ const order=['elite','consistent','underachiever','unavailable'];
+ const counts=Object.fromEntries(order.map(k=>[k,0]));
+ for(const entry of entries)counts[entry.category]++;
+ const total=entries.length;
+ const legend=order.map(category=>'<span class="watchlist-mix-legend-item '+category+'"><i class="watchlist-mix-swatch '+category+'" aria-hidden="true"></i>'+esc(performanceLabels[category])+'</span>').join('');
+ const segments=total?order.filter(k=>counts[k]).map(k=>{
+  const share=100*counts[k]/total;
+  return '<span class="watchlist-mix-segment '+k+' chart-tooltip-target" style="flex-grow:'+counts[k]+'" role="img" tabindex="0" '+chartTooltipAttributes(performanceLabels[k],fmt(counts[k])+' governors',performancePercent(share)+' of '+fmt(total)+' governors')+'>'+(share>=18?'<span class="watchlist-mix-percent">'+performancePercent(share)+'</span>':'')+'</span>';
+ }).join(''):'';
+ return '<section class="card watchlist-mix-card" aria-labelledby="performanceMixHeading"><div class="watchlist-mix-header"><div><h2 id="performanceMixHeading">'+(period==='recent'?'Recent performance mix':'All-time performance mix')+'</h2><p class="muted">Share of governors by performance classification</p></div><div class="watchlist-mix-legend">'+legend+'</div></div><div class="watchlist-mix-row"><strong class="watchlist-mix-event">'+(period==='recent'?'Last 3 events':'All-time')+'</strong><div class="watchlist-mix-bar">'+(segments||'<span class="watchlist-mix-empty">No eligible governors</span>')+'</div><span class="watchlist-mix-total">'+fmt(total)+' governors</span></div><p class="watchlist-mix-note muted">Each governor is counted once; incomplete assessments are shown as Not rated.</p></section>';
 }
 
 function recentPerformanceCards(entries,activeFilter,handler,tableId,period='recent'){
- const descriptions={elite:'150% or higher',consistent:'100% to below 150%',underachiever:'Below 100%',unavailable:period==='recent'?'Only 1–2 of the latest 3 events':'Fewer than 3 eligible events'};
+ const descriptions={elite:'Reliability ≥90 · Contribution ≥80',consistent:'Meets absolute expectations',underachiever:'Below absolute expectations',unavailable:'Insufficient comparable data'};
  const categories={elite:0,consistent:0,underachiever:0,unavailable:0};
  for(const entry of entries)categories[entry.category]++;
  return `<section class="grid watchlist-summary" aria-label="${period==='recent'?'Recent':'All-time'} player performance categories">
@@ -478,7 +466,7 @@ function sortedRecentPlayers(query=''){
  const sort=playerRecentSort;
  const list=recentPerformancePlayers().filter(entry=>(playersCategoryFilter==='all'||entry.category===playersCategoryFilter)
   &&(!q||entry.player.currentName.toLowerCase().includes(q)||entry.player.names.some(n=>n.toLowerCase().includes(q))));
- const value=[entry=>entry.player.currentName.toLocaleLowerCase(),entry=>entry.count,null,entry=>entry.percent,entry=>entry.percent===null?null:performanceLabels[entry.category].toLocaleLowerCase()][sort.col];
+ const value=[entry=>entry.player.currentName.toLocaleLowerCase(),entry=>entry.count,null,entry=>entry.percent,entry=>entry.category==='unavailable'?null:performanceLabels[entry.category].toLocaleLowerCase()][sort.col];
  if(!value)return list;
  return list.sort((a,b)=>{
   const av=value(a),bv=value(b);
@@ -839,7 +827,7 @@ function playersView(query=''){
   ${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button type="button" class="watchlist-filter${playersPeriod===key?' active':''}" data-period="${key}" aria-pressed="${playersPeriod===key}" onclick="setPlayersPeriod('${key}')">${label}</button>`).join('')}
  </div>
  <section class="section-heading trend-section-title"><h2>${recent?'Recent':'All-time'} player performance</h2><span class="muted">${recent?'Last three alliance events':eventWindow.length+' recorded alliance events'}</span></section>
- <p class="muted trend-method">${recent?windowNames+' · Classifications use the average requirement attainment across these three events. Governors who missed all three are excluded; those who played only one or two are Not rated.':'Classifications use average requirement attainment across each governor’s eligible recorded events. At least three eligible results are required for a classification. All historical governors are included.'}</p>
+ <p class="muted trend-method">${recent?windowNames+' · Classifications use the same DNA-based expectations in the latest three alliance events. Established governors need at least two eligible results and all six comparable metrics; missed events reduce participation. Governors who missed all three are excluded.':'Classifications combine absolute expectations and DNA-based excellence. At least three eligible results and all six comparable metrics are required. All historical governors are included.'} ${esc(classificationMethod)}</p>
  ${recentPerformanceCards(entries,playersCategoryFilter,'setPlayersCategoryFilter','playersTable',playersPeriod)}
  ${performanceMixChart(entries,eventWindow,playersPeriod)}
  <section class="card table-card${recent?' watchlist-table-card':''}"><div class="table-head watchlist-table-head"><div><h2>${recent?'Recent governors':'All governors'}</h2><span class="muted">${recent?'Requirement attainment in the last three alliance events':'Ø Req. (%) and Classification reflect all-time performance'}</span></div>
@@ -1102,11 +1090,11 @@ function performanceMatrix(report){
  const points=rated.map(p=>{
   const momentum=performanceMomentum(entries.get(String(p.player.id)));
   const tone=!momentum?'unavailable':momentum.value>=5?'positive':momentum.value<=-5?'negative':'stable';
-  const label=p.player.currentName,detail='Reliability '+p.reliabilityScore.toFixed(1)+' · Contribution '+p.contributionScore.toFixed(1)+' · Performance signal '+(momentum?signalSigned(momentum.value,' pp'):'unavailable');
+  const label=p.player.currentName,detail=performanceLabels[classifyPerformance(p,p.count>=profileMinimumEvents)]+' · Reliability '+p.reliabilityScore.toFixed(1)+' · Contribution '+p.contributionScore.toFixed(1)+' · Performance signal '+(momentum?signalSigned(momentum.value,' pp'):'unavailable');
   return '<a href="#player/'+encodeURIComponent(p.player.id)+'" class="performance-matrix-point '+tone+'" data-matrix-name="'+esc([label,...(p.player.names||[])].join(' ').toLowerCase())+'" '+chartTooltipAttributes(label,'DNA '+p.dnaScore.toFixed(1),detail)+'><circle cx="'+x(p.reliabilityScore)+'" cy="'+y(p.contributionScore)+'" r="4.5"/><title>'+esc(label+' · '+detail)+'</title></a>';
  }).join('');
  const options=rated.slice().sort((a,b)=>a.player.currentName.localeCompare(b.player.currentName)).map(p=>'<option value="'+esc(encodeURIComponent(p.player.id))+'">'+esc(p.player.currentName)+' · '+p.reliabilityScore.toFixed(1)+' / '+p.contributionScore.toFixed(1)+'</option>').join('');
- return '<section class="card performance-matrix" aria-label="Performance matrix"><div class="table-head compact"><div><h2>Performance matrix</h2><span class="muted">'+rated.length+' rated historical profiles · '+(D.players.length-rated.length)+' incomplete</span></div></div><p class="muted">Reliability vs. Contribution (all-time). Marker color represents the recent performance signal. Reference lines: 90 reliability and 66.7 contribution (100% of the alliance benchmark); not classifications.</p><div class="performance-matrix-controls"><label>Highlight governor <input type="search" placeholder="Search name…" oninput="filterPerformanceMatrix(this.value)"></label><label>Open profile <select onchange="if(this.value)location.hash=\'player/\'+this.value"><option value="">Choose governor…</option>'+options+'</select></label></div><div class="performance-matrix-chart"><svg viewBox="0 0 540 365" role="group" aria-label="Interactive scatter plot of historical reliability and contribution">'+ticks+'<line class="performance-matrix-reference" x1="'+x(90)+'" x2="'+x(90)+'" y1="'+top+'" y2="'+bottom+'"/><line class="performance-matrix-reference" x1="'+left+'" x2="'+(left+width)+'" y1="'+y(100/1.5)+'" y2="'+y(100/1.5)+'"/>'+points+'<text class="performance-matrix-axis reliability" x="'+(left+width/2)+'" y="354" text-anchor="middle">Reliability score</text><text class="performance-matrix-axis contribution" transform="translate(13 '+(top+height/2)+') rotate(-90)" text-anchor="middle">Contribution score</text></svg></div><div class="performance-matrix-legend"><span class="positive">Improving</span><span class="negative">Declining</span><span class="stable">Stable</span><span class="unavailable">Unavailable</span></div><p class="muted" id="performanceMatrixMatches" aria-live="polite">'+rated.length+' visible governors</p></section>';
+ return '<section class="card performance-matrix" aria-label="Performance matrix"><div class="table-head compact"><div><h2>Performance matrix</h2><span class="muted">'+rated.length+' rated historical profiles · '+(D.players.length-rated.length)+' incomplete</span></div></div><p class="muted">Reliability vs. Contribution (all-time). Marker color represents the recent performance signal. Reference lines: 90 reliability and 66.7 contribution (100% of the alliance benchmark); classification also depends on absolute requirement attainment and requirement-met rate.</p><div class="performance-matrix-controls"><label>Highlight governor <input type="search" placeholder="Search name…" oninput="filterPerformanceMatrix(this.value)"></label><label>Open profile <select onchange="if(this.value)location.hash=\'player/\'+this.value"><option value="">Choose governor…</option>'+options+'</select></label></div><div class="performance-matrix-chart"><svg viewBox="0 0 540 365" role="group" aria-label="Interactive scatter plot of historical reliability and contribution">'+ticks+'<line class="performance-matrix-reference" x1="'+x(90)+'" x2="'+x(90)+'" y1="'+top+'" y2="'+bottom+'"/><line class="performance-matrix-reference" x1="'+left+'" x2="'+(left+width)+'" y1="'+y(100/1.5)+'" y2="'+y(100/1.5)+'"/>'+points+'<text class="performance-matrix-axis reliability" x="'+(left+width/2)+'" y="354" text-anchor="middle">Reliability score</text><text class="performance-matrix-axis contribution" transform="translate(13 '+(top+height/2)+') rotate(-90)" text-anchor="middle">Contribution score</text></svg></div><div class="performance-matrix-legend"><span class="positive">Improving</span><span class="negative">Declining</span><span class="stable">Stable</span><span class="unavailable">Unavailable</span></div><p class="muted" id="performanceMatrixMatches" aria-live="polite">'+rated.length+' visible governors</p></section>';
 }
 function filterPerformanceMatrix(value){
  const q=value.trim().toLowerCase();
@@ -1135,7 +1123,7 @@ function playerView(id){
  const requirementScore=playerRequirementScore(p);
  const signalReport=buildPerformanceSignals(D);
  app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('players')">← Back</button><div><div class="eyebrow">Player profile</div><h1>${esc(p.currentName)}</h1>
- <div class="profile-classification"><button type="button" class="profile-classification-title requirement-score-${requirementScore.category}" ${chartTooltipAttributes('All-time performance classification',requirementScore.percent===null?'Not rated':requirementScore.label,'Average of points earned as a percentage of each eligible event’s minimum requirement. Elite: ≥150%; Consistent: 100% to below 150%; Underachiever: below 100%. At least 3 eligible events required; zero-point results count. '+requirementScore.count+' eligible events recorded.')}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg><span>${esc(requirementScore.percent===null?'Not rated':requirementScore.label)}</span><svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg></button><span class="profile-classification-context">· ${requirementScore.percent===null?'Insufficient event participation':esc(requirementPercentLabel(requirementScore))+' Ø requirement reached'}</span></div>
+ <div class="profile-classification"><button type="button" class="profile-classification-title requirement-score-${requirementScore.category}" ${chartTooltipAttributes('All-time performance classification',requirementScore.label,classificationMethod+' '+requirementScore.count+' eligible events recorded.')}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg><span>${esc(requirementScore.label)}</span><svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg></button><span class="profile-classification-context">· ${requirementScore.category==='unavailable'?'Insufficient comparable data':esc(requirementPercentLabel(requirementScore))+' Ø requirement reached'}</span></div>
  ${profileNameHistory(p)}</div></section>
  ${performanceScoreCards(historicalProfileFor(p),signalReport.entries.find(e=>String(e.player.id)===String(p.id)))}
  ${profilePerformanceProfile(historicalProfileFor(p),requirementHistory)}
