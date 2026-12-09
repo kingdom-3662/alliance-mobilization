@@ -52,13 +52,17 @@ const requirementScoreMinEvents=3;
 const requirementMinimumById=new Map(D.events.map(e=>[String(e.id),Number(e.minimumPoints)]));
 const requirementMinimumByName=new Map(D.events.map(e=>[String(e.name),Number(e.minimumPoints)]));
 /* Classification measures absolute expectations first, relative excellence second. */
-const classificationRules={minimumReliability:80,minimumAttainment:100,minimumMetRate:200/3,eliteReliability:90,eliteContribution:80};
-const classificationMethod='Consistent: Reliability ≥80, average requirement attainment ≥100%, and minimum met in at least two-thirds of eligible results. Elite additionally requires Reliability ≥90 and Contribution ≥80. Relative contribution alone never causes Underperformer. All six DNA metrics required.';
+const classificationRules={minimumReliability:80,minimumAttainment:100,minimumMetRate:200/3,eliteReliability:95,eliteContribution:90,eliteMetRate:90,strongReliability:90,strongContribution:75,strongMetRate:80,severeReliability:60,severeAttainment:60,severeMetRate:100/3};
+const classificationMethod='Reliable: Reliability ≥80, average requirement attainment ≥100%, and minimum met in at least two-thirds of eligible results. Strong additionally requires Reliability ≥90, Contribution ≥75 and requirements met ≥80%; Elite requires ≥95, ≥90 and ≥90%, respectively. Below Reliable: Underperformer if Reliability <60, average attainment <60%, or requirements met <one-third; otherwise Developing. Relative contribution alone never causes a below-expectations classification. All six DNA metrics required.';
 function classifyPerformance(profile,eligible=true){
- const {minimumReliability,minimumAttainment,minimumMetRate,eliteReliability,eliteContribution}=classificationRules;
  if(!eligible||!profile||![profile.reliabilityScore,profile.contributionScore,profile.attainment,profile.raw?.reliability].every(Number.isFinite))return 'unavailable';
- if(profile.reliabilityScore<minimumReliability||profile.attainment<minimumAttainment||profile.raw.reliability+1e-9<minimumMetRate)return 'underachiever';
- return profile.reliabilityScore>=eliteReliability&&profile.contributionScore>=eliteContribution?'elite':'consistent';
+ const r=profile.reliabilityScore,c=profile.contributionScore,a=profile.attainment,m=profile.raw.reliability,t=classificationRules;
+ if(r>=t.minimumReliability&&a>=t.minimumAttainment&&m+1e-9>=t.minimumMetRate){
+  if(r>=t.eliteReliability&&c>=t.eliteContribution&&m>=t.eliteMetRate)return 'elite';
+  if(r>=t.strongReliability&&c>=t.strongContribution&&m>=t.strongMetRate)return 'strong';
+  return 'reliable';
+ }
+ return r<t.severeReliability||a<t.severeAttainment||m+1e-9<t.severeMetRate?'underperformer':'developing';
 }
 function playerRequirementScore(p){
  const profile=historicalProfileFor(p);
@@ -353,7 +357,9 @@ function trendLine(values,caption,format='number',tone='gold'){
    three events of each individual player. Older events cannot fill gaps. */
 const recentPerformanceMinEvents=requirementScoreMinEvents;
 const recentPerformanceEventWindow=D.events.slice(-recentPerformanceMinEvents);
-const performanceLabels={elite:'Elite Performer',consistent:'Consistent Performer',underachiever:'Underperformer',unavailable:'Not rated'};
+const performanceLabels={elite:'Elite Performer',strong:'Strong Performer',reliable:'Reliable Performer',developing:'Developing Performer',underperformer:'Underperformer',unavailable:'Not rated'};
+const performanceCategories=Object.keys(performanceLabels);
+const performanceShortLabels={elite:'Elite',strong:'Strong',reliable:'Reliable',developing:'Developing',underperformer:'Underperformer',unavailable:'Not rated'};
 function playerEventRequirementResults(player,eventWindow){
  return eventWindow.map(event=>{
   const result=(player.events||[]).find(row=>
@@ -384,7 +390,7 @@ function recentPlayerPerformance(player){
  return recentClassificationCache.get(String(player.id))||null;
 }
 function recentPerformancePlayers(){
- const group={elite:0,consistent:1,underachiever:2,unavailable:3};
+ const group=Object.fromEntries(performanceCategories.map((k,i)=>[k,i]));
  return D.players.map(recentPlayerPerformance).filter(Boolean).sort((a,b)=>
   group[a.category]-group[b.category]
   ||(a.percent===null?b.count-a.count:b.percent-a.percent)
@@ -392,7 +398,7 @@ function recentPerformancePlayers(){
  );
 }
 
-const transitionRanks={underachiever:0,consistent:1,elite:2};
+const transitionRanks={underperformer:0,developing:1,reliable:2,strong:3,elite:4};
 const transitionLabels={up:'Improved',same:'Unchanged',down:'Declined',unavailable:'Not comparable'};
 function classificationTransition(player){
  const historical=playerRequirementScore(player),recent=recentPlayerPerformance(player);
@@ -401,7 +407,7 @@ function classificationTransition(player){
  return {player,historical,recent,from,to,direction:delta===null?'unavailable':delta>0?'up':delta<0?'down':'same'};
 }
 function transitionBadge(category,short=false){
- const label=short?({elite:'Elite',consistent:'Consistent',underachiever:'Underperformer',unavailable:'Not rated'})[category]:performanceLabels[category];
+ const label=short?performanceShortLabels[category]:performanceLabels[category];
  return '<span class="watchlist-status '+category+'">'+esc(label)+'</span>';
 }
 function transitionPair(t,short=false){
@@ -421,8 +427,8 @@ function transitionListing(entries){
  return '<div class="muted transition-count">'+rows.length+' of '+entries.length+' governors</div><div class="table-scroll"><table><thead><tr><th>Governor</th><th>All-time → Last 3 events</th><th>Direction</th></tr></thead><tbody>'+rows.map(t=>'<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(t.player.id)+'\'"><td><button class="player-link">'+esc(t.player.currentName)+'</button></td><td>'+transitionPair(t,true)+'</td><td class="classification-direction '+t.direction+'">'+transitionLabels[t.direction]+'</td></tr>').join('')+(rows.length?'':'<tr><td colspan="3" class="muted">No matching governors.</td></tr>')+'</tbody></table></div>';
 }
 function classificationTransitionsSection(){
- const entries=transitionEntries(),cats=['elite','consistent','underachiever'];
- const short={elite:'Elite',consistent:'Consistent',underachiever:'Underperformer'};
+ const entries=transitionEntries(),cats=performanceCategories.filter(k=>k!=='unavailable');
+ const short=performanceShortLabels;
  const counts=Object.fromEntries(Object.keys(transitionLabels).map(k=>[k,entries.filter(t=>t.direction===k).length]));
  const button=(key,label,count,cls)=>'<button type="button" class="transition-filter '+cls+(transitionFilter===key?' active':'')+'" data-transition-filter="'+key+'" aria-pressed="'+(transitionFilter===key)+'" onclick="setTransitionFilter(\''+key+'\')"><span>'+label+'</span><strong>'+count+'</strong></button>';
  const cells=cats.map(from=>'<div class="transition-axis-label">'+short[from]+'</div>'+cats.map(to=>{const key=from+':'+to,dir=transitionRanks[to]>transitionRanks[from]?'up':transitionRanks[to]<transitionRanks[from]?'down':'same';return button(key,short[from]+' → '+short[to],entries.filter(t=>t.from===from&&t.to===to).length,dir)}).join('')).join('');
@@ -456,7 +462,7 @@ function recentPerformanceRow(entry){
 }
 /* One classification distribution per selected assessment period. */
 function performanceMixChart(entries,eventWindow=recentPerformanceEventWindow,period='recent'){
- const order=['elite','consistent','underachiever','unavailable'];
+ const order=performanceCategories;
  const counts=Object.fromEntries(order.map(k=>[k,0]));
  for(const entry of entries)counts[entry.category]++;
  const total=entries.length;
@@ -469,16 +475,16 @@ function performanceMixChart(entries,eventWindow=recentPerformanceEventWindow,pe
 }
 
 function recentPerformanceCards(entries,activeFilter,handler,tableId,period='recent'){
- const descriptions={elite:'Reliability ≥90 · Contribution ≥80',consistent:'Meets absolute expectations',underachiever:'Below absolute expectations',unavailable:'Insufficient comparable data'};
- const categories={elite:0,consistent:0,underachiever:0,unavailable:0};
+ const descriptions={elite:'Exceptional reliability and contribution',strong:'Above-average contribution',reliable:'Meets absolute expectations',developing:'Below absolute expectations',underperformer:'Substantially below expectations',unavailable:'Insufficient comparable data'};
+ const categories=Object.fromEntries(performanceCategories.map(k=>[k,0]));
  for(const entry of entries)categories[entry.category]++;
  return `<section class="grid watchlist-summary" aria-label="${period==='recent'?'Recent':'All-time'} player performance categories">
-  ${['elite','consistent','underachiever','unavailable'].map(key=>`<button type="button" class="card interactive-card watchlist-summary-card ${key}${activeFilter===key?' active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')"><span class="watchlist-summary-label">${esc(performanceLabels[key])}</span><strong>${categories[key]}</strong><small>${descriptions[key]}</small></button>`).join('')}
+  ${performanceCategories.map(key=>`<button type="button" class="card interactive-card watchlist-summary-card ${key}${activeFilter===key?' active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')"><span class="watchlist-summary-label">${esc(performanceLabels[key])}</span><strong>${categories[key]}</strong><small>${descriptions[key]}</small></button>`).join('')}
  </section>`;
 }
 function recentPerformanceFilters(activeFilter,handler,tableId,allLabel='All',period='recent'){
  return `<div class="watchlist-filters" role="group" aria-label="Filter by ${period==='recent'?'recent':'all-time'} performance classification">
- ${['all','elite','consistent','underachiever','unavailable'].map(key=>`<button type="button" class="watchlist-filter ${activeFilter===key?'active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')">${key==='all'?allLabel:esc(performanceLabels[key])}</button>`).join('')}
+ ${['all',...performanceCategories].map(key=>`<button type="button" class="watchlist-filter ${activeFilter===key?'active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')">${key==='all'?allLabel:esc(performanceLabels[key])}</button>`).join('')}
  </div>`;
 }
 function syncRecentPerformanceFilters(tableId,next){
@@ -489,7 +495,7 @@ function syncRecentPerformanceFilters(tableId,next){
  });
 }
 function setPlayersCategoryFilter(next){
- if(!['all','elite','consistent','underachiever','unavailable'].includes(next))return;
+ if(!['all',...performanceCategories].includes(next))return;
  playersCategoryFilter=next;
  sessionStorage.setItem('playerPage','0');
  filterPlayersLive(document.getElementById('playerFilter')?.value||'');
@@ -1090,9 +1096,10 @@ function profilePerformanceProfile(profile,requirementHistory){
  const rated=profile.count>=profileMinimumEvents;
  const findings=historicalProfileFindings(profile);
  const transition=classificationTransition(profile.player);
+ const recentSignal=performanceMomentum(buildPerformanceSignals(D).entries.find(e=>e.player.id===profile.player.id));
  if(transition.direction==='down'){
   const recent=transition.recent;
-  findings.weaknesses=recent.percent<100?'The player should restore their historical performance by meeting the minimum requirement more consistently, as average attainment is '+performancePercent(recent.percent)+' over the latest three events.':'The player should focus on restoring their historical '+performanceLabels[transition.from]+' classification by improving the recent metrics that fall below its thresholds.';
+  findings.weaknesses=recent.percent<100?(recentSignal?.value>=5?'Despite signs of recovery, the player should restore':'The player should restore')+' their historical performance by meeting the minimum requirement more consistently, as average attainment is '+performancePercent(recent.percent)+' over the latest three events.':'The player should focus on restoring their historical '+performanceLabels[transition.from]+' classification by improving the recent metrics that fall below its thresholds.';
  }else if(transition.direction==='up'){
   findings.strengths='Recent performance reaches '+performanceLabels[transition.to]+' compared with the historical '+performanceLabels[transition.from]+' classification.';
  }
@@ -1115,8 +1122,9 @@ function performanceMomentum(entry){
  const contribution=signalMean([volume,d.efficiency]);
  return {value:signalMean([reliability,contribution]),reliability,contribution};
 }
-function performanceMomentumLabel(value){
- return !Number.isFinite(value)?'Unavailable':value>=5?'Improving':value<=-5?'Declining':'Stable';
+function performanceMomentumLabel(value,category){
+ const below=category==='developing'||category==='underperformer';
+ return !Number.isFinite(value)?'Unavailable':value>=5?(below?'Recovering':'Improving'):value<=-5?(below?'Deteriorating':'Declining'):(below?'Below expectations':'Stable');
 }
 function performanceScoreCards(profile,entry){
  const momentum=performanceMomentum(entry);
@@ -1124,7 +1132,7 @@ function performanceScoreCards(profile,entry){
   {label:'Performance DNA',value:profile?.dnaScore,tone:'dna',note:'Overall · all-time',icon:'gauge',detail:'Equal average of the six unrounded historical DNA metrics. All six required.'},
   {label:'Reliability',value:profile?.reliabilityScore,tone:'reliability',note:'Dependability · all-time',icon:'target',detail:'Equal average of requirement met, recorded participation and quest completion. All three required.'},
   {label:'Contribution',value:profile?.contributionScore,tone:'contribution',note:'Relative value · all-time',icon:'bars',detail:'Equal average of points contribution, quest efficiency and requirement attainment; each reaches 100 at 150% of the matched alliance benchmark. All three required.'},
-  {label:'Performance signal',value:momentum?.value,tone:!momentum?'':momentum.value>=5?'positive':momentum.value<=-5?'negative':'',note:performanceMomentumLabel(momentum?.value)+' · latest vs. previous 3',icon:'efficiency',detail:'Equal average of Reliability change (three metrics) and Contribution change (average of volume and efficiency; volume averages points and attainment). Uses uncapped DNA-scale changes. All six comparable metrics required. ±5 pp marks improving or declining.'+(momentum?' Reliability: '+signalSigned(momentum.reliability,' pp')+' · Contribution: '+signalSigned(momentum.contribution,' pp'):'')}
+  {label:'Performance signal',value:momentum?.value,tone:!momentum?'':momentum.value>=5?'positive':momentum.value<=-5?'negative':'',note:performanceMomentumLabel(momentum?.value,recentPlayerPerformance(profile.player)?.category)+' · latest vs. previous 3',icon:'efficiency',detail:'Equal average of Reliability change (three metrics) and Contribution change (average of volume and efficiency; volume averages points and attainment). Uses uncapped DNA-scale changes. All six comparable metrics required. ±5 pp marks improving or declining.'+(momentum?' Reliability: '+signalSigned(momentum.reliability,' pp')+' · Contribution: '+signalSigned(momentum.contribution,' pp'):'')}
  ];
  return '<section class="performance-score-grid" aria-label="Performance scores">'+items.map((item,i)=>{
   const valid=Number.isFinite(item.value),value=valid?(i===3?signalSigned(item.value,' pp'):item.value.toFixed(1)):'—';
@@ -1142,7 +1150,7 @@ function performanceMatrix(report){
  const points=rated.map(p=>{
   const momentum=performanceMomentum(entries.get(String(p.player.id)));
   const tone=!momentum?'unavailable':momentum.value>=5?'positive':momentum.value<=-5?'negative':'stable';
-  const label=p.player.currentName,detail=performanceLabels[classifyPerformance(p,p.count>=profileMinimumEvents)]+' · Reliability '+p.reliabilityScore.toFixed(1)+' · Contribution '+p.contributionScore.toFixed(1)+' · Performance signal '+(momentum?signalSigned(momentum.value,' pp'):'unavailable');
+  const label=p.player.currentName,detail=performanceLabels[classifyPerformance(p,p.count>=profileMinimumEvents)]+' · Reliability '+p.reliabilityScore.toFixed(1)+' · Contribution '+p.contributionScore.toFixed(1)+' · Performance signal '+(momentum?signalSigned(momentum.value,' pp')+' ('+performanceMomentumLabel(momentum.value,recentPlayerPerformance(p.player)?.category)+')':'unavailable');
   return '<a href="#player/'+encodeURIComponent(p.player.id)+'" class="performance-matrix-point '+tone+'" data-matrix-name="'+esc([label,...(p.player.names||[])].join(' ').toLowerCase())+'" '+chartTooltipAttributes(label,'DNA '+p.dnaScore.toFixed(1),detail)+'><circle cx="'+x(p.reliabilityScore)+'" cy="'+y(p.contributionScore)+'" r="4.5"/><title>'+esc(label+' · '+detail)+'</title></a>';
  }).join('');
  const options=rated.slice().sort((a,b)=>a.player.currentName.localeCompare(b.player.currentName)).map(p=>'<option value="'+esc(encodeURIComponent(p.player.id))+'">'+esc(p.player.currentName)+' · '+p.reliabilityScore.toFixed(1)+' / '+p.contributionScore.toFixed(1)+'</option>').join('');
