@@ -118,7 +118,7 @@ main{max-width:1480px;padding-top:28px}
 .event-card.best-event{border-color:rgba(var(--gold-rgb),.85);background:linear-gradient(110deg,rgba(104,75,30,.24),rgba(255,255,255,.025));box-shadow:inset 3px 0 0 var(--gold)}
 .gold-badge{background:rgba(var(--gold-rgb),.18);color:var(--gold)}
 .event-top-player{display:flex;gap:9px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px}
-.event-top-player strong{color:var(--gold)}
+.event-top-player strong{color:var(--text)}
 .event-top-player span:last-child{margin-left:auto;color:var(--muted)}
 .chart-summary{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.chart-summary strong{font-size:25px;color:var(--text)}
 .line-chart{width:100%;height:auto;display:block;overflow:visible}.chart-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
@@ -232,9 +232,7 @@ main,.grid,.card,.profile-content,.profile-content>.card,.dashboard-main,.dashbo
 .leader-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .leader-card{position:relative;min-width:0;padding:18px;overflow-wrap:anywhere;cursor:pointer}
 .leader-card:hover{border-color:rgba(var(--gold-rgb),.6)}
-.leader-icon{position:absolute;right:17px;top:13px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none}
-.leader-icon svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.leader-label{font-size:12px;color:var(--muted);padding-right:32px}
+.leader-label{display:flex;align-items:center;gap:7px;font-size:.85rem;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
 .leader-name{display:block;font-size:15px;margin:10px 0 3px;overflow-wrap:anywhere}
 .leader-value{font-weight:800;color:var(--gold);line-height:1.2}
 .rank-pill{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:50%;font-size:12px;font-weight:800;color:var(--text);background:#30363f;border:1px solid #454b55;font-variant-numeric:tabular-nums}
@@ -938,7 +936,7 @@ td.num .requirement-score{vertical-align:middle}
 .players-recent-filter-note{margin:0;padding:0 18px 12px;font-size:12px;line-height:1.5}
 
 /* Events overview: one shared visual hierarchy for every chart card.
-   Reuse the site's primary metric scale, gold metric color and muted captions. */
+   Reuse the site's primary metric scale, neutral collective statistics and muted captions. */
 .event-overview-charts>.event-overview-chart{padding:18px;border-color:var(--line)}
 .event-overview-charts .comparison-metric-header{
  padding:0 0 12px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap
@@ -950,7 +948,7 @@ td.num .requirement-score{vertical-align:middle}
  display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0
 }
 .event-overview-charts .chart-metric-head .chart-summary strong{
- font-size:var(--number-primary);font-weight:800;line-height:1.18;letter-spacing:-.02em;color:var(--gold);font-variant-numeric:tabular-nums
+ font-size:var(--number-primary);font-weight:800;line-height:1.18;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums
 }
 .event-overview-charts .chart-metric-head .chart-summary .muted{
  color:var(--muted);font-size:12px;line-height:1.45
@@ -1260,7 +1258,9 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .dashboard-metric-leader.dna{--leader-metric:var(--text)}
 .dashboard-metric-leader.reliability{--leader-metric:var(--performance-reliability)}
 .dashboard-metric-leader.contribution{--leader-metric:var(--performance-contribution)}
-.dashboard-metric-leader .leader-value,.dashboard-metric-leader .leader-icon,.dashboard-metric-leader .leader-label{color:var(--leader-metric)}
+.dashboard-metric-leader .leader-value,.dashboard-metric-leader .leader-label{color:var(--leader-metric)}
+.dashboard-metric-leader .leader-label .signal-metric-icon,.performance-score-label .signal-metric-icon{color:inherit;width:17px;height:17px}
+.performance-score-card.signal .performance-score-label{color:var(--text)}
 .dashboard-top-card .table-head{align-items:flex-start}
 .dashboard-top-card .table-head .muted{display:block;font-size:11px;line-height:1.45;margin-top:4px}
 #dashboardTopTable .dashboard-dna{color:var(--text);font-weight:750}
@@ -1309,3 +1309,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 
 /* Collective alliance statistics use the neutral series, not player metric colors. */
 .alliance-points-summary .chart-summary strong,.event-overview-charts .alliance-points-summary .chart-summary strong{color:var(--text)}
+
+/* Collective event requirement completion uses a neutral data series. */
+.collective-requirement-card .trend-lollipop-stem{background:var(--text)}
+.collective-requirement-card .trend-lollipop-item.chart-tooltip-target{--chart-hover-accent:var(--text)}
+@media(max-width:760px){.dashboard-metric-leader .leader-label{font-size:.78rem}}
