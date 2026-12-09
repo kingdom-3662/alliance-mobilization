@@ -53,7 +53,7 @@ const requirementMinimumById=new Map(D.events.map(e=>[String(e.id),Number(e.mini
 const requirementMinimumByName=new Map(D.events.map(e=>[String(e.name),Number(e.minimumPoints)]));
 /* Classification measures absolute expectations first, relative excellence second. */
 const classificationRules={minimumReliability:80,minimumAttainment:100,minimumMetRate:200/3,eliteReliability:95,eliteContribution:90,eliteMetRate:90,strongReliability:90,strongContribution:75,strongMetRate:80,severeReliability:60,severeAttainment:60,severeMetRate:100/3};
-const classificationMethod='Reliable: Reliability ≥80, average requirement attainment ≥100%, and minimum met in at least two-thirds of eligible results. Strong additionally requires Reliability ≥90, Contribution ≥75 and requirements met ≥80%; Elite requires ≥95, ≥90 and ≥90%, respectively. Below Reliable: Underperformer if Reliability <60, average attainment <60%, or requirements met <one-third; otherwise Developing. Relative contribution alone never causes a below-expectations classification. All six DNA metrics required.';
+const classificationMethod='Reliable: Reliability ≥80, average requirement attainment ≥100%, and minimum met in at least two-thirds of eligible results. Strong additionally requires Reliability ≥90, Contribution ≥75 and requirements met ≥80%; Elite requires ≥95, ≥90 and ≥90%, respectively. Below Reliable: Underperformer if Reliability <60, average attainment <60%, or requirements met <one-third; otherwise Inconsistent. Relative contribution alone never causes a below-expectations classification. All six DNA metrics required.';
 function classifyPerformance(profile,eligible=true){
  if(!eligible||!profile||![profile.reliabilityScore,profile.contributionScore,profile.attainment,profile.raw?.reliability].every(Number.isFinite))return 'unavailable';
  const r=profile.reliabilityScore,c=profile.contributionScore,a=profile.attainment,m=profile.raw.reliability,t=classificationRules;
@@ -357,9 +357,9 @@ function trendLine(values,caption,format='number',tone='gold'){
    three events of each individual player. Older events cannot fill gaps. */
 const recentPerformanceMinEvents=requirementScoreMinEvents;
 const recentPerformanceEventWindow=D.events.slice(-recentPerformanceMinEvents);
-const performanceLabels={elite:'Elite Performer',strong:'Strong Performer',reliable:'Reliable Performer',developing:'Developing Performer',underperformer:'Underperformer',unavailable:'Not rated'};
+const performanceLabels={elite:'Elite Performer',strong:'Strong Performer',reliable:'Reliable Performer',developing:'Inconsistent Performer',underperformer:'Underperformer',unavailable:'Not rated'};
 const performanceCategories=Object.keys(performanceLabels);
-const performanceShortLabels={elite:'Elite',strong:'Strong',reliable:'Reliable',developing:'Developing',underperformer:'Underperformer',unavailable:'Not rated'};
+const performanceShortLabels={elite:'Elite',strong:'Strong',reliable:'Reliable',developing:'Inconsistent',underperformer:'Underperformer',unavailable:'Not rated'};
 
 // One monochrome, scalable icon family for the five classification levels.
 function classificationIcon(category){
