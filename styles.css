@@ -1127,3 +1127,14 @@ td.num .requirement-score{vertical-align:middle}
 .profile-dna-score:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
 .profile-dna-icon{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--gold)}
+
+/* Reliability and Contribution categories share the existing gold/steel-blue palette. */
+.profile-dna-label.reliability{fill:var(--gold)}
+.profile-dna-label.contribution{fill:var(--place-steel-blue)}
+.profile-dna-icon.reliability{stroke:var(--gold)}
+.profile-dna-icon.contribution{stroke:var(--place-steel-blue)}
+.profile-dna-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
+.profile-dna-category{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;border-top:1px solid var(--line);padding-top:8px;color:var(--muted)}
+.profile-dna-category strong{font-variant-numeric:tabular-nums;font-weight:700}
+.profile-dna-category.reliability strong{color:var(--gold)}
+.profile-dna-category.contribution strong{color:var(--place-steel-blue)}
