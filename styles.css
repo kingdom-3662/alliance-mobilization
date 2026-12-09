@@ -1330,7 +1330,6 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .dashboard-metric-leader{display:flex;flex-direction:column;gap:14px;min-width:0}
 .dashboard-metric-leader .leader-label{min-height:20px;align-items:center}
 .dashboard-metric-leader .leader-identity{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
-.leader-identity-kicker{font-size:10px;font-weight:600;letter-spacing:.065em;text-transform:uppercase;color:var(--muted)}
 .dashboard-metric-leader .leader-name{font-size:clamp(16px,1.65vw,22px);line-height:1.25;color:var(--text);margin:0;font-weight:750}
 .leader-achievement-score{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
 .leader-score-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
