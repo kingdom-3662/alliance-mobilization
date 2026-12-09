@@ -1206,3 +1206,8 @@ td.num .requirement-score{vertical-align:middle}
 .performance-matrix-point.unavailable,.performance-matrix-legend .unavailable{color:var(--performance-stable)}
 .performance-matrix-point.unavailable circle{fill:none;stroke-width:1.2}
 .performance-matrix-legend .unavailable:before{background:transparent;border:1px solid currentColor}
+
+/* Explicit neutral treatment for incomplete classification data. */
+.watchlist-mix-swatch.unavailable,.watchlist-mix-segment.unavailable{border-color:var(--muted);background:repeating-linear-gradient(135deg,rgba(161,168,183,.13) 0 4px,rgba(161,168,183,.04) 4px 8px);color:var(--muted)}
+.watchlist-mix-legend-item.unavailable{color:var(--muted)}
+.watchlist-mix-segment.unavailable{--watchlist-mix-hover:var(--muted)}
