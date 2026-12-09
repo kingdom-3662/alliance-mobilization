@@ -391,6 +391,50 @@ function recentPerformancePlayers(){
   ||a.player.currentName.localeCompare(b.player.currentName)
  );
 }
+
+const transitionRanks={underachiever:0,consistent:1,elite:2};
+const transitionLabels={up:'Improved',same:'Unchanged',down:'Declined',unavailable:'Not comparable'};
+function classificationTransition(player){
+ const historical=playerRequirementScore(player),recent=recentPlayerPerformance(player);
+ const from=historical.category,to=recent?.category||'unavailable';
+ const delta=Number.isFinite(transitionRanks[from])&&Number.isFinite(transitionRanks[to])?transitionRanks[to]-transitionRanks[from]:null;
+ return {player,historical,recent,from,to,direction:delta===null?'unavailable':delta>0?'up':delta<0?'down':'same'};
+}
+function transitionBadge(category,short=false){
+ const label=short?({elite:'Elite',consistent:'Consistent',underachiever:'Underperformer',unavailable:'Not rated'})[category]:performanceLabels[category];
+ return '<span class="watchlist-status '+category+'">'+esc(label)+'</span>';
+}
+function transitionPair(t,short=false){
+ return '<span class="classification-pair">'+transitionBadge(t.from,short)+'<span class="classification-direction '+t.direction+'" aria-label="'+transitionLabels[t.direction]+'" title="'+transitionLabels[t.direction]+'">'+(t.direction==='up'?'↑':t.direction==='down'?'↓':t.direction==='same'?'=':'—')+'</span>'+transitionBadge(t.to,short)+'</span>';
+}
+function profileClassificationTransition(player){
+ const t=classificationTransition(player);
+ const part=(title,category,score)=>'<div class="profile-transition-period"><span class="muted">'+title+'</span><button type="button" class="profile-classification-title requirement-score-'+category+'" '+chartTooltipAttributes(title+' classification',performanceLabels[category],classificationMethod+' · Average requirement attainment: '+(Number.isFinite(score?.percent)?performancePercent(score.percent):'Unavailable')+' · '+(score?.count||0)+' eligible results. All-time includes recent events.')+'>'+esc(performanceLabels[category])+'<svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div>';
+ return '<div class="profile-classification profile-transition">'+part('All-time',t.from,t.historical)+'<span class="classification-direction '+t.direction+'" title="'+transitionLabels[t.direction]+'" aria-label="'+transitionLabels[t.direction]+'">'+(t.direction==='up'?'↑':t.direction==='down'?'↓':t.direction==='same'?'=':'—')+'</span>'+part('Last 3 events',t.to,t.recent)+'</div>';
+}
+let transitionFilter='all',transitionQuery='';
+function transitionEntries(){return D.players.filter(p=>recentPlayerPerformance(p)!==null).map(classificationTransition)}
+function transitionMatches(t,filter){return filter==='all'||filter===t.direction||filter===t.from+':'+t.to}
+function transitionListing(entries){
+ const q=transitionQuery.trim().toLowerCase();
+ const rows=entries.filter(t=>transitionMatches(t,transitionFilter)&&(!q||[t.player.currentName,...(t.player.names||[])].some(n=>n.toLowerCase().includes(q))));
+ return '<div class="muted transition-count">'+rows.length+' of '+entries.length+' governors</div><div class="table-scroll"><table><thead><tr><th>Governor</th><th>All-time → Last 3 events</th><th>Direction</th></tr></thead><tbody>'+rows.map(t=>'<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(t.player.id)+'\'"><td><button class="player-link">'+esc(t.player.currentName)+'</button></td><td>'+transitionPair(t,true)+'</td><td class="classification-direction '+t.direction+'">'+transitionLabels[t.direction]+'</td></tr>').join('')+(rows.length?'':'<tr><td colspan="3" class="muted">No matching governors.</td></tr>')+'</tbody></table></div>';
+}
+function classificationTransitionsSection(){
+ const entries=transitionEntries(),cats=['elite','consistent','underachiever'];
+ const short={elite:'Elite',consistent:'Consistent',underachiever:'Underperformer'};
+ const counts=Object.fromEntries(Object.keys(transitionLabels).map(k=>[k,entries.filter(t=>t.direction===k).length]));
+ const button=(key,label,count,cls)=>'<button type="button" class="transition-filter '+cls+(transitionFilter===key?' active':'')+'" data-transition-filter="'+key+'" aria-pressed="'+(transitionFilter===key)+'" onclick="setTransitionFilter(\''+key+'\')"><span>'+label+'</span><strong>'+count+'</strong></button>';
+ const cells=cats.map(from=>'<div class="transition-axis-label">'+short[from]+'</div>'+cats.map(to=>{const key=from+':'+to,dir=transitionRanks[to]>transitionRanks[from]?'up':transitionRanks[to]<transitionRanks[from]?'down':'same';return button(key,short[from]+' → '+short[to],entries.filter(t=>t.from===from&&t.to===to).length,dir)}).join('')).join('');
+ return '<section class="section-heading trend-section-title"><h2>Classification transitions</h2><span class="muted">All-time vs. last 3 events</span></section><p class="muted trend-method">Long-term vs. recent performance, not a before-and-after measurement: all-time includes the latest three events. Governors with no recent eligible results are excluded; incomplete ratings are not comparable.</p><div class="transition-summary">'+Object.keys(transitionLabels).map(k=>button(k,transitionLabels[k],counts[k],k)).join('')+'</div><section class="card transition-matrix-card"><h2>Classification transition matrix</h2><div class="transition-matrix"><div></div>'+cats.map(k=>'<div class="transition-axis-label">'+short[k]+'</div>').join('')+cells+'</div><p class="muted">Rows: all-time · Columns: last 3 events · Select a cell to filter the listing.</p></section><section class="card table-card transition-list-card"><div class="table-head"><h2>Governor transitions</h2><button class="watchlist-filter" type="button" onclick="setTransitionFilter(\'all\')">Show all</button></div><div class="filter-row player-filter-row"><input type="search" placeholder="Filter players…" value="'+esc(transitionQuery)+'" oninput="setTransitionQuery(this.value)"></div><div id="transitionListing">'+transitionListing(entries)+'</div></section>';
+}
+function setTransitionFilter(key){
+ transitionFilter=key;
+ document.querySelectorAll('[data-transition-filter]').forEach(b=>{const active=b.dataset.transitionFilter===key;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
+ const list=document.getElementById('transitionListing');if(list)list.innerHTML=transitionListing(transitionEntries());
+}
+function setTransitionQuery(query){transitionQuery=query;setTransitionFilter(transitionFilter)}
+
 function performancePercent(number){
  return number.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 }
@@ -407,7 +451,7 @@ function recentPerformanceRow(entry){
    <td class="num" data-value="${entry.count}">${entry.count}</td>
    <td><div class="watchlist-recent-results">${recentItems}</div>${recentDescription}</td>
    <td class="num" data-value="${entry.percent??''}" data-sort-missing="${entry.percent===null}">${entry.percent===null?'—':performancePercent(entry.percent)}</td>
-   <td class="num"><span class="watchlist-status ${entry.category}">${esc(performanceLabels[entry.category])}</span></td>
+   <td class="num">${transitionPair(classificationTransition(player),true)}</td>
  </tr>`;
 }
 /* One classification distribution per selected assessment period. */
@@ -486,7 +530,7 @@ function playersTableHeading(){
  const id='playersTable';
  if(playersPeriod==='recent')return [
   sortHead('Governor',id,0),sortHead('Last 3 played',id,1,'number'),'<th scope="col">Latest alliance events</th>',
-  sortHead('Last 3 Ø',id,3,'number'),sortHead('Classification',id,4)
+  sortHead('Last 3 Ø',id,3,'number'),sortHead('All-time → Recent',id,4)
  ].join('');
  return [sortHead('#',id,0,'number'),sortHead('Governor',id,1),sortHead('Total',id,2,'number'),sortHead('Events',id,3,'number'),sortHead('Avg/event',id,4,'number'),sortHead('Ø Pts/Quest',id,5,'number'),sortHead('Best rank',id,6,'number'),sortHead('Ø Req. (%)',id,7,'number'),sortHead('Classification',id,8)].join('');
 }
@@ -787,6 +831,7 @@ function signalsView(){
  nav('signals');
  const report=buildPerformanceSignals(D);
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">Performance intelligence</div><h1>Signals</h1><p class="sub">Identify significant changes in the six Performance DNA metrics across Reliability and Contribution.</p></div></section>
+ ${classificationTransitionsSection()}
  ${report.events.length<4?'<section class="card"><h2>Performance signals</h2><p class="muted">At least four recorded alliance events are required for performance signal analysis.</p></section>':performanceSignalsSection(report)}
   ${performanceMatrix(report)}`;
 }
@@ -1044,12 +1089,19 @@ function profilePerformanceProfile(profile,requirementHistory){
  if(!profile)return '';
  const rated=profile.count>=profileMinimumEvents;
  const findings=historicalProfileFindings(profile);
+ const transition=classificationTransition(profile.player);
+ if(transition.direction==='down'){
+  const recent=transition.recent;
+  findings.weaknesses=recent.percent<100?'The player should restore their historical performance by meeting the minimum requirement more consistently, as average attainment is '+performancePercent(recent.percent)+' over the latest three events.':'The player should focus on restoring their historical '+performanceLabels[transition.from]+' classification by improving the recent metrics that fall below its thresholds.';
+ }else if(transition.direction==='up'){
+  findings.strengths='Recent performance reaches '+performanceLabels[transition.to]+' compared with the historical '+performanceLabels[transition.from]+' classification.';
+ }
  const heading=(tone,label,path)=>'<h3 class="assessment-heading '+tone+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+path+'</svg>'+label+'</h3>';
 
- const help=chartTooltipAttributes('Performance profile','All-time · Reliability and Contribution','Reliability: actual requirement fulfillment, recorded participation and quest completion. Contribution: points, quest efficiency and requirement attainment against matched event alliance averages; all three need 150% of the benchmark for a 100% DNA metric. Cap after aggregation. All six equally weighted; minimum three eligible events and 15 valid started or completed quests for the respective quest metric. Missing values are unavailable. Findings use actual reliability and alliance-relative values, not the normalized DNA scores: reliability strengths at least 90%, below 90% areas for improvement; contribution strength at least 125%, below 90% area for improvement; efficiency strength at least 100%, below 90% area for improvement. Related contribution findings combined. Each sentence highlights up to two strongest threshold findings; if no weakness is flagged, the largest remaining gap to the metric target is an optional opportunity.');
+ const help=chartTooltipAttributes('Performance profile','All-time · Reliability and Contribution','Reliability: actual requirement fulfillment, recorded participation and quest completion. Contribution: points, quest efficiency and requirement attainment against matched event alliance averages; all three need 150% of the benchmark for a 100% DNA metric. Cap after aggregation. All six equally weighted; minimum three eligible events and 15 valid started or completed quests for the respective quest metric. Missing values are unavailable. Findings use actual reliability and alliance-relative values, not the normalized DNA scores: reliability strengths at least 90%, below 90% areas for improvement; contribution strength at least 125%, below 90% area for improvement; efficiency strength at least 100%, below 90% area for improvement. Related contribution findings combined. Each sentence highlights up to two strongest threshold findings; if no weakness is flagged, the largest remaining gap to the metric target is an optional opportunity. Comparable classification changes take priority in the relevant sentence.');
  const dna=rated?profileDnaChart(profile)+'<p class="muted profile-dna-caption">0–100% · Contribution target: 150% of matched alliance benchmarks. Select or hover a metric for underlying values and calculation details.</p>':'<p class="muted profile-dna-unavailable">Performance DNA requires at least three eligible event results ('+profile.count+' recorded).</p>';
  const findingsMarkup='<div class="assessment-columns profile-findings"><div>'+heading('positive','Strengths','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+'<p class="muted profile-assessment-sentence">'+esc(findings.strengths)+'</p></div><div>'+heading('negative','Areas for improvement','<path d="M12 3 2 21h20L12 3ZM12 10v4m0 3h.01"/>')+'<p class="muted profile-assessment-sentence">'+esc(findings.weaknesses)+'</p></div></div>';
- return '<section class="card player-assessment player-performance-profile" aria-label="Performance profile"><div class="table-head compact profile-signals-header"><div><h2>Performance profile</h2><span class="muted">All-time historical characteristics · '+profile.count+' eligible events</span></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div><div class="profile-overview-columns"><div><div class="profile-dna-heading"><h3 class="assessment-heading">Performance DNA</h3></div>'+dna+'</div><div>'+profileRequirementHistory(requirementHistory)+'</div></div>'+findingsMarkup+'</section>';
+ return '<section class="card player-assessment player-performance-profile" aria-label="Performance profile"><div class="table-head compact profile-signals-header"><div><h2>Performance profile</h2><span class="muted">Historical characteristics and recent classification context · '+profile.count+' eligible events</span></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div><div class="profile-overview-columns"><div><div class="profile-dna-heading"><h3 class="assessment-heading">Performance DNA</h3></div>'+dna+'</div><div>'+profileRequirementHistory(requirementHistory)+'</div></div>'+findingsMarkup+'</section>';
 }
 
 /* Momentum is a change measure, not another historical rating. All six
@@ -1120,10 +1172,9 @@ function playerView(id){
  const p=playerById(id); if(!p){dashboard();return}
  nav("");
  const requirementHistory=playerRequirementHistory(p);
- const requirementScore=playerRequirementScore(p);
  const signalReport=buildPerformanceSignals(D);
  app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('players')">← Back</button><div><div class="eyebrow">Player profile</div><h1>${esc(p.currentName)}</h1>
- <div class="profile-classification"><button type="button" class="profile-classification-title requirement-score-${requirementScore.category}" ${chartTooltipAttributes('All-time performance classification',requirementScore.label,classificationMethod+' '+requirementScore.count+' eligible events recorded.')}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg><span>${esc(requirementScore.label)}</span><svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg></button><span class="profile-classification-context">· ${requirementScore.category==='unavailable'?'Insufficient comparable data':esc(requirementPercentLabel(requirementScore))+' Ø requirement reached'}</span></div>
+ ${profileClassificationTransition(p)}
  ${profileNameHistory(p)}</div></section>
  ${performanceScoreCards(historicalProfileFor(p),signalReport.entries.find(e=>String(e.player.id)===String(p.id)))}
  ${profilePerformanceProfile(historicalProfileFor(p),requirementHistory)}
