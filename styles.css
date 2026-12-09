@@ -1138,3 +1138,11 @@ td.num .requirement-score{vertical-align:middle}
 .profile-dna-category strong{font-variant-numeric:tabular-nums;font-weight:700}
 .profile-dna-category.reliability strong{color:var(--gold)}
 .profile-dna-category.contribution strong{color:var(--place-steel-blue)}
+
+/* Signals use the same category identity as Performance DNA. */
+.signal-group-head th.reliability,.signal-metric-heading.reliability,.profile-signal-metric.reliability{color:var(--gold)}
+.signal-group-head th.contribution,.signal-metric-heading.contribution,.profile-signal-metric.contribution{color:var(--place-steel-blue)}
+.signal-metric-heading.reliability .signal-metric-icon,.profile-signal-metric.reliability .signal-metric-icon{color:var(--gold)}
+.signal-metric-heading.contribution .signal-metric-icon,.profile-signal-metric.contribution .signal-metric-icon{color:var(--place-steel-blue)}
+.signal-matrix #signalTable .signal-group-head th[colspan]{width:auto;text-align:center;border-bottom:1px solid var(--line)}
+.signal-matrix #signalTable thead tr:nth-child(2) th{width:9.5%}

@@ -621,14 +621,19 @@ function eventsView(){
 
 /* Latest-event signals are independent of the historical listing period.
    Every metric has its own meaningful-change threshold; absence is not zero. */
-const signalMetrics=[
- {key:'requirement',icon:'target',label:'Requirement attainment',short:'Req.',absolute:30,relative:25,unit:'%',deltaUnit:' pp'},
- {key:'points',icon:'bars',label:'Contribution',short:'Points',absolute:500,relative:25,unit:' pts'},
- {key:'quests',icon:'quests',label:'Quest activity',short:'Quests',absolute:3,relative:25,unit:' quests'},
- {key:'efficiency',icon:'efficiency',label:'Quest efficiency',short:'Efficiency',absolute:15,relative:10,unit:' pts/quest'},
- {key:'completion',icon:'completion',label:'Quest completion rate',short:'Completion',absolute:15,relative:null,unit:'%',deltaUnit:' pp'},
- {key:'rank',icon:'rank',label:'Relative ranking',short:'Rank',absolute:20,relative:null,unit:' percentile',deltaUnit:' pp'}
+const profileContributionTarget=150;
+const profileAxes=[
+ {key:'reliability',icon:'target',group:'reliability',label:'Requirement met',lines:['Requirement met'],description:'Eligible recorded events meeting their minimum requirement divided by all eligible recorded events.'},
+ {key:'participation',icon:'participation',group:'reliability',label:'Event participation',lines:['Event','participation'],description:'Recorded eligible events divided by events since the first eligible recorded result, through the latest alliance event. Actual membership dates are unknown.'},
+ {key:'completion',icon:'completion',group:'reliability',label:'Quest completion',lines:['Quest','completion'],description:'Pooled completed quests divided by started quests, excluding incomplete or inconsistent quest records.'},
+ {key:'points',icon:'bars',group:'contribution',label:'Points contribution',lines:['Points contribution'],description:'Total points divided by the sum of alliance mean points per recorded governor in the same eligible events.'},
+ {key:'efficiency',icon:'efficiency',group:'contribution',label:'Quest efficiency',lines:['Quest','efficiency'],description:'Pooled player points per completed quest compared with the alliance pooled efficiency for the same events, weighted by player quest counts.'},
+ {key:'attainment',icon:'gauge',group:'contribution',label:'Requirement attainment',lines:['Requirement','attainment'],description:'Mean player requirement attainment divided by mean alliance requirement attainment over the same eligible events.'}
 ];
+const profileMinimumEvents=3,profileMinimumQuests=15;
+const signalThreshold=10,signalMinorThreshold=5;
+const signalShortLabels={reliability:'Met',participation:'Part.',completion:'Compl.',points:'Points',efficiency:'Eff.',attainment:'Attain.'};
+const signalMetrics=profileAxes.map(axis=>({...axis,short:signalShortLabels[axis.key],unit:'%',deltaUnit:' pp',binary:axis.key==='reliability'||axis.key==='participation'}));
 
 /* Shared outline iconography for metric identity and additional signals. */
 const signalMetricIcons={
@@ -648,7 +653,7 @@ function signalMetricIcon(key){
  return shape?'<svg class="signal-metric-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+shape+'</svg>':'';
 }
 function signalMetricHeading(metric){
- return '<th scope="col" class="signal-metric-column"><button type="button" class="signal-metric-heading" '+chartTooltipAttributes(metric.label,'Performance metric')+'>'+signalMetricIcon(metric.icon)+'<span>'+esc(metric.short)+'</span></button></th>';
+ return '<th scope="col" class="signal-metric-column"><button type="button" class="signal-metric-heading '+metric.group+'" '+chartTooltipAttributes(metric.label,metric.group==='reliability'?'Reliability':'Contribution',metric.description)+'>'+signalMetricIcon(metric.icon)+'<span>'+esc(metric.short)+'</span></button></th>';
 }
 function signalAlertBadge(alert){
  const style=alert.direction==='up'?'positive':alert.direction==='down'?'negative':'neutral';
@@ -670,53 +675,40 @@ function signalSum(values){
 function signalRatio(numerator,denominator,scale=1){
  return Number.isFinite(numerator)&&Number.isFinite(denominator)&&denominator>0?scale*numerator/denominator:null;
 }
-function signalCompare(metric,baseline,latest){
- const valid=Number.isFinite(baseline)&&Number.isFinite(latest);
- const delta=valid?latest-baseline:null;
- const relative=valid&&baseline>0?100*delta/baseline:null;
- const significant=valid&&Math.abs(delta)+1e-9>=metric.absolute
-  &&(metric.relative===null||(relative===null?delta>0:Math.abs(relative)+1e-9>=metric.relative));
- return {baseline,latest,delta,relative,direction:!valid?'unavailable':significant?(delta>0?'up':'down'):'stable'};
+function signalCompare(metric,baselineRaw,latestRaw){
+ const baseline=profileMetricScore(metric,baselineRaw),latest=profileMetricScore(metric,latestRaw);
+ const baseScale=profileMetricScale(metric,baselineRaw),lastScale=profileMetricScale(metric,latestRaw);
+ const valid=Number.isFinite(baseScale)&&Number.isFinite(lastScale);
+ const delta=valid?lastScale-baseScale:null,displayDelta=valid?latest-baseline:null;
+ const significant=valid&&(metric.binary?Math.abs(delta)>1e-9:Math.abs(delta)+1e-9>=signalThreshold);
+ const minor=valid&&!significant&&Math.abs(delta)+1e-9>=signalMinorThreshold;
+ return {baseline,latest,baselineRaw,latestRaw,delta,displayDelta,minor,direction:!valid?'unavailable':significant?(delta>0?'up':'down'):'stable'};
 }
 function buildPerformanceSignals(data){
  const events=data.events.slice(-4);
  if(events.length<4)return {events,entries:[],assessed:0,metricPlayers:0,missing:0,zero:0,thresholdCrossings:0};
- const latestEvent=events[3],recordedLatest=new Set((latestEvent.rows||[]).map(r=>String(r.playerId??'')));
+ const priorEvents=events.slice(0,3),latestEvent=events[3],benchmarks=profileEventBenchmarks(data);
+ const recordedLatest=new Set((latestEvent.rows||[]).map(r=>String(r.playerId??'')));
  const records=(p,e)=>(p.events||[]).find(r=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name)));
  const entries=[];
  for(const player of data.players){
-  const rows=events.map(e=>records(player,e));
-  if(!rows.slice(0,3).every(Boolean))continue;
-  if(!rows[3]){
-   // Excluded results may still appear in the raw event listing; do not flag those as absence.
-   if(!recordedLatest.has(String(player.id)))entries.push({player,missing:true,assessed:false,metrics:{},alerts:[{kind:'missing',direction:'neutral',label:'Missed latest event'}]});
-   continue;
+  const prior=historicalProfileMetrics(player,{events:priorEvents},benchmarks,{fixedWindow:true,minimumQuests:15});
+  if(prior.count!==3)continue;
+  const last=historicalProfileMetrics(player,{events:[latestEvent]},benchmarks,{fixedWindow:true,minimumQuests:5});
+  const record=records(player,latestEvent);
+  const missing=!record&&!recordedLatest.has(String(player.id));
+  if(!last.count&&!missing)continue;
+  const metrics=Object.fromEntries(signalMetrics.map(m=>[m.key,signalCompare(m,prior.comparable[m.key],missing&&m.key!=='participation'?null:last.comparable[m.key])]));
+  const alerts=[];
+  if(missing)alerts.push({kind:'missing',direction:'neutral',label:'Missed latest event'});
+  else{
+   if(signalNumber(record.points)===0)alerts.push({kind:'zero',direction:'down',label:'Zero-point result'});
+   if(Number.isFinite(prior.attainment)&&Number.isFinite(last.attainment)){
+    if(prior.attainment>=100&&last.attainment<100)alerts.push({kind:'threshold',direction:'down',label:'Below requirement'});
+    if(prior.attainment<100&&last.attainment>=100)alerts.push({kind:'threshold',direction:'up',label:'Recovered'});
+   }
   }
-  const prior=rows.slice(0,3),last=rows[3],read=(r,key)=>signalNumber(r[key]);
-  const points=prior.map(r=>read(r,'points')),completed=prior.map(r=>read(r,'completed')),started=prior.map(r=>read(r,'started'));
-  const priorPoints=signalSum(points),priorQuests=signalSum(completed),priorStarts=signalSum(started);
-  const lastPoints=read(last,'points'),lastQuests=read(last,'completed'),lastStarts=read(last,'started');
-  const req=(r,e)=>signalRatio(read(r,'points'),signalNumber(e.minimumPoints),100);
-  const rank=(r,e)=>{
-   const n=(e.rows||[]).length,value=read(r,'rank');
-   return n>1&&value!==null&&value>=1&&value<=n?100*(n-value)/(n-1):null;
-  };
-  const pairs={
-   requirement:[signalMean(prior.map((r,i)=>req(r,events[i]))),req(last,latestEvent)],
-   points:[signalMean(points),lastPoints],
-   quests:[signalMean(completed),lastQuests],
-   efficiency:[priorQuests>=15?signalRatio(priorPoints,priorQuests):null,lastQuests>=5?signalRatio(lastPoints,lastQuests):null],
-   completion:[priorStarts>=15?signalRatio(priorQuests,priorStarts,100):null,lastStarts>=5?signalRatio(lastQuests,lastStarts,100):null],
-   rank:[signalMean(prior.map((r,i)=>rank(r,events[i]))),rank(last,latestEvent)]
-  };
-  const metrics=Object.fromEntries(signalMetrics.map(m=>[m.key,signalCompare(m,...pairs[m.key])]));
-  const alerts=[],reqMetric=metrics.requirement;
-  if(lastPoints===0)alerts.push({kind:'zero',direction:'down',label:'Zero-point result'});
-  if(Number.isFinite(reqMetric.baseline)&&Number.isFinite(reqMetric.latest)){
-   if(reqMetric.baseline>=100&&reqMetric.latest<100)alerts.push({kind:'threshold',direction:'down',label:'Below requirement'});
-   if(reqMetric.baseline<100&&reqMetric.latest>=100)alerts.push({kind:'threshold',direction:'up',label:'Recovered'});
-  }
-  entries.push({player,missing:false,assessed:true,metrics,alerts});
+  entries.push({player,missing,assessed:!missing,metrics,alerts});
  }
  const isSignal=m=>m.direction==='up'||m.direction==='down';
  const assessed=entries.filter(e=>e.assessed);
@@ -724,17 +716,24 @@ function buildPerformanceSignals(data){
   missing:entries.filter(e=>e.missing).length,zero:assessed.filter(e=>e.alerts.some(a=>a.kind==='zero')).length,
   thresholdCrossings:assessed.filter(e=>e.alerts.some(a=>a.kind==='threshold')).length};
 }
+function signalDistinctCount(entry,direction){
+ const flags=new Set();
+ for(const [key,m] of Object.entries(entry.metrics)){
+  if((m.direction==='up'||m.direction==='down')&&(!direction||m.direction===direction))flags.add((key==='points'||key==='attainment'?'volume':key)+':'+m.direction);
+ }
+ return flags.size;
+}
 function signalMatches(entry,state){
  const q=state.query.trim().toLowerCase();
  if(q&&![entry.player.currentName,...(entry.player.names||[])].some(n=>n.toLowerCase().includes(q)))return false;
  const matchesDirection=dir=>state.direction==='all'||dir===state.direction;
  const matchesMetric=(key)=>state.metric==='all'||state.metric===key;
  const metricHit=Object.entries(entry.metrics).some(([key,m])=>matchesMetric(key)&&matchesDirection(m.direction)&&(m.direction==='up'||m.direction==='down'));
- const alertHit=entry.alerts.some(a=>matchesMetric(a.kind==='threshold'?'threshold':'participation')&&matchesDirection(a.direction));
+ const alertHit=entry.alerts.some(a=>matchesMetric(a.kind==='threshold'?'threshold':a.kind==='missing'?'participation':'zero')&&matchesDirection(a.direction));
  return metricHit||alertHit||(state.scope==='assessed'&&state.metric==='all'&&state.direction==='all'&&entry.assessed);
 }
 function performanceSignalRows(report,state){
- const count=e=>Object.values(e.metrics).filter(m=>m.direction==='up'||m.direction==='down').length+e.alerts.length;
+ const count=e=>signalDistinctCount(e);
  // Number of flagged dimensions is for display order only, not a severity score.
  return report.entries.filter(e=>signalMatches(e,state)).sort((a,b)=>count(b)-count(a)||a.player.currentName.localeCompare(b.player.currentName));
 }
@@ -750,13 +749,14 @@ function signalIcon(direction){
  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+path+'"/></svg>';
 }
 function signalPresentation(entry,metric){
- const m=entry.metrics[metric.key]||{direction:'unavailable',baseline:null,latest:null,delta:null,relative:null};
+ const m=entry.metrics[metric.key]||{direction:'unavailable',baseline:null,latest:null,delta:null,displayDelta:null};
  const direction=m.direction,style=direction==='up'?'positive':direction==='down'?'negative':'neutral';
- const threshold=metric.absolute+(metric.deltaUnit||metric.unit)+(metric.relative===null?'':' and '+metric.relative+'% relative change');
- const change=metric.deltaUnit?signalSigned(m.delta,metric.deltaUnit):m.relative===null?signalSigned(m.delta,metric.unit):signalSigned(m.relative,'%');
+ const change=signalSigned(m.delta,' pp');
+ const threshold=metric.binary?'Any change in recorded status':signalThreshold+' pp significant · '+signalMinorThreshold+' pp minor';
  const extra=metric.key==='efficiency'?' · Minimum 15 baseline completed quests and 5 latest completed quests.':metric.key==='completion'?' · Minimum 15 baseline started quests and 5 latest started quests.':'';
- const detail='Previous 3: '+signalValue(m.baseline,metric)+' · Latest: '+signalValue(m.latest,metric)+' · Threshold: '+threshold+extra;
- const label=direction==='up'?'Improved':direction==='down'?'Declined':direction==='stable'?'No significant change':'Unavailable';
+ const raw=metric.group==='contribution'?' · Uncapped alliance-relative values: '+signalValue(m.baselineRaw,metric)+' → '+signalValue(m.latestRaw,metric)+' · '+profileContributionTarget+'% target; change measured on uncapped DNA scale.':'';
+ const detail='Previous 3 DNA: '+signalValue(m.baseline,metric)+' · Latest DNA: '+signalValue(m.latest,metric)+raw+' · Threshold: '+threshold+extra;
+ const label=direction==='up'?'Improved':direction==='down'?'Declined':direction==='unavailable'?'Unavailable':m.minor?(m.delta>0?'Minor improvement':'Minor decline'):'No significant change';
  return {m,direction,style,change,detail,label};
 }
 function signalCell(entry,metric){
@@ -778,7 +778,7 @@ function signalTableContent(report,state){
  return {rows:signalTableRows(rows.slice(page*signalPageSize,(page+1)*signalPageSize)),pagination:signalPagination(page,pages),count:rows.length+' matching governors',page};
 }
 function signalControls(){
- const options=[['all','All metrics'],...signalMetrics.map(m=>[m.key,m.label]),['threshold','Requirement crossing'],['participation','Participation']];
+ const options=[['all','All metrics'],...signalMetrics.map(m=>[m.key,m.label]),['threshold','Requirement status change'],['zero','Zero-point result']];
  return '<div class="signal-controls"><label>Metric<select id="signalMetric" onchange="setSignalFilter(\'metric\',this.value)">'+options.map(([key,label])=>'<option value="'+key+'"'+(signalState.metric===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
   +'<label>Direction<select id="signalDirection" onchange="setSignalFilter(\'direction\',this.value)">'+[['all','All directions'],['up','Positive'],['down','Negative'],['neutral','Missing']].map(([key,label])=>'<option value="'+key+'"'+(signalState.direction===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
   +'<label>Show<select id="signalScope" onchange="setSignalFilter(\'scope\',this.value)"><option value="signals"'+(signalState.scope==='signals'?' selected':'')+'>Signals only</option><option value="assessed"'+(signalState.scope==='assessed'?' selected':'')+'>All assessed + missing</option></select></label>'
@@ -789,16 +789,16 @@ function performanceSignalsSection(report){
  const content=signalTableContent(report,signalState),latest=report.events[3].name,baseline=report.events.slice(0,3).map(e=>e.name).join(' · ');
  const summaries=[['Players assessed',report.assessed,'Latest + previous 3 recorded results'],['Players with metric signals',report.metricPlayers,'At least one significant metric change'],['Missing regular players',report.missing,'Previous 3 played; latest not recorded']];
  return '<section class="section-heading trend-section-title"><h2>Performance signals</h2><span class="muted">Latest event vs. previous 3</span></section>'
-  +'<p class="muted trend-method">'+esc(latest)+' vs. '+esc(baseline)+'. Independent metric thresholds; positive and negative signals can coexist. Metric comparisons require eligible results in all four events.</p>'
+  +'<p class="muted trend-method">'+esc(latest)+' vs. '+esc(baseline)+'. Same six DNA metrics. Continuous changes of at least 10 percentage points are significant; requirement and participation status changes use any difference. Three eligible baseline results required.</p>'
   +'<section class="grid signal-summary">'+summaries.map(([label,value,note])=>'<div class="card"><div class="kpi-label">'+label+'</div><div class="kpi-value">'+value+'</div><div class="kpi-note">'+note+'</div></div>').join('')+'</section>'
   +'<section class="card table-card signal-matrix"><div class="table-head watchlist-table-head"><div><h2>Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
-  +signalControls()+'<p class="muted signal-note">Select or hover a marker for values and thresholds. Participation and minimum-requirement crossings are shown separately; missing results are not zero-point scores.</p>'
-  +'<div class="table-scroll"><table id="signalTable"><thead><tr><th scope="col">Governor</th>'+signalMetrics.map(signalMetricHeading).join('')+'<th scope="col">Additional signals</th></tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
+  +signalControls()+'<p class="muted signal-note">Select or hover a marker for values and thresholds. Contribution changes use uncapped DNA values; capped values remain visible in tooltips. Points and attainment count as one signal per direction. Additional alerts provide context, not extra counts.</p>'
+  +'<div class="table-scroll"><table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability">Reliability</th><th colspan="3" scope="colgroup" class="contribution">Contribution</th><th rowspan="2" scope="col">Additional signals</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
 }
 function signalsView(){
  nav('signals');
  const report=buildPerformanceSignals(D);
- app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">Performance intelligence</div><h1>Signals</h1><p class="sub">Identify significant changes in player performance across six independent metrics and monitor recent participation.</p></div></section>
+ app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">Performance intelligence</div><h1>Signals</h1><p class="sub">Identify significant changes in the six Performance DNA metrics across Reliability and Contribution.</p></div></section>
  ${report.events.length<4?'<section class="card"><h2>Performance signals</h2><p class="muted">At least four recorded alliance events are required for performance signal analysis.</p></section>':performanceSignalsSection(report)}`;
 }
 function refreshPerformanceSignals(){
@@ -812,7 +812,7 @@ function refreshPerformanceSignals(){
  document.getElementById('signalPagination').innerHTML=content.pagination;
 }
 function setSignalFilter(key,value){
- const allowed={metric:['all',...signalMetrics.map(m=>m.key),'threshold','participation'],direction:['all','up','down','neutral'],scope:['signals','assessed']};
+ const allowed={metric:['all',...signalMetrics.map(m=>m.key),'threshold','zero'],direction:['all','up','down','neutral'],scope:['signals','assessed']};
  if(key!=='query'&&!allowed[key]?.includes(value))return;
  signalState[key]=String(value);
  // An explicit metric/direction selection requests signals, not every assessed row.
@@ -905,23 +905,23 @@ function playerRequirementChart(events){
 function profilePerformanceSignals(player,report=buildPerformanceSignals(D)){
  const entry=report.entries.find(e=>e.player.id===player.id);
  const period=report.events.length===4?report.events[3].name+' vs. '+report.events.slice(0,3).map(e=>e.name).join(' · '):'Latest event vs. previous 3';
- const help=chartTooltipAttributes('Recent performance signals','Latest alliance event vs. previous three','Each metric is assessed independently using the Players matrix thresholds. Efficiency and completion rate require minimum quest samples. Missing results are not zero-point scores.');
+ const help=chartTooltipAttributes('Recent performance signals','Latest alliance event vs. previous three','Same six Performance DNA metrics and event-matched calculations as the Signals page. Continuous changes of 10 pp or more on the uncapped DNA scale are significant; binary status changes use any difference. Quest minimums: 15 baseline, 5 latest. Points and attainment count once per direction. Missing results are not zero-point scores.');
  const header='<div class="table-head compact profile-signals-header"><div><h2>Recent performance signals</h2><span class="muted">'+esc(period)+'</span></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div>';
  const wrap=body=>'<section class="card profile-signals-card" aria-label="Recent performance signals">'+header+body+'</section>';
- if(!entry)return wrap('<p class="muted profile-signals-message">Assessment unavailable. Four eligible results in the latest four alliance events are required for metric comparisons.</p>');
+ if(!entry)return wrap('<p class="muted profile-signals-message">Assessment unavailable. Three eligible baseline results and an eligible latest result or confirmed missing record are required.</p>');
  const alerts=entry.alerts.length?'<div class="profile-signals-alerts">'+entry.alerts.map(signalAlertBadge).join('')+'</div>':'';
- if(entry.missing)return wrap(alerts+'<p class="muted profile-signals-message">No recorded result in the latest event after participating in the previous three. Metric comparisons are unavailable.</p>');
+ // Missing latest event still has a participation signal; other metrics remain unavailable.
  const metrics=signalMetrics.map(metric=>({metric,...signalPresentation(entry,metric)}));
  const counts={up:0,down:0,stable:0,unavailable:0};
  for(const item of metrics)counts[item.direction]++;
- const summary=[['Positive',counts.up,'positive'],['Within threshold',counts.stable,'stable'],['Negative',counts.down,'negative']];
+ const summary=[['Positive signals',signalDistinctCount(entry,'up'),'positive'],['Within threshold',counts.stable,'stable'],['Negative signals',signalDistinctCount(entry,'down'),'negative']];
  if(counts.unavailable)summary.push(['Unavailable',counts.unavailable,'unavailable']);
  const stats='<div class="profile-signals-summary">'+summary.map(([label,count,tone])=>'<div class="profile-signal-count '+tone+'"><div class="kpi-label">'+label+'</div><div class="kpi-value'+(count>0&&(tone==='positive'||tone==='negative')?' signal-count-accent':'')+'">'+count+'</div></div>').join('')+'</div>';
  const significant=item=>item.direction==='up'||item.direction==='down';
- const rows=metrics.slice().sort((a,b)=>Number(significant(b))-Number(significant(a))).map(item=>{
+ const rows=metrics.map(item=>{
   const {metric,m,direction,style,change,detail,label}=item,flagged=significant(item);
   const marker='<button type="button" class="trend-metric-badge '+style+' profile-signal-change signal-'+direction+'" '+chartTooltipAttributes(metric.label,label+(direction==='unavailable'?'':' · '+change),detail)+'>'+signalIcon(direction)+'<span>'+esc(direction==='unavailable'?'—':change)+'</span></button>';
-  return '<tr'+(flagged?'':' data-profile-signal-extra hidden')+'><th scope="row"><span class="profile-signal-metric">'+signalMetricIcon(metric.icon)+'<span>'+esc(metric.label)+'</span></span></th><td class="num muted">'+esc(signalValue(m.baseline,metric))+'</td><td class="num">'+esc(signalValue(m.latest,metric))+'</td><td class="num">'+marker+'</td></tr>';
+  return '<tr'+(flagged?'':' data-profile-signal-extra hidden')+'><th scope="row"><span class="profile-signal-metric '+metric.group+'">'+signalMetricIcon(metric.icon)+'<span>'+esc(metric.label)+'</span></span></th><td class="num muted">'+esc(signalValue(m.baseline,metric))+'</td><td class="num">'+esc(signalValue(m.latest,metric))+'</td><td class="num">'+marker+'</td></tr>';
  }).join('');
  const noSignal=counts.up+counts.down===0?'<p class="muted profile-signals-message" id="profileSignalsNoChange">'+(counts.stable?'No significant changes across the assessed metrics.':'No metrics have sufficient data for comparison.')+'</p>':'';
  const table='<div class="table-scroll profile-signals-table"'+(counts.up+counts.down===0?' hidden':'')+' id="profileSignalsTable"><table><thead><tr><th scope="col">Metric</th><th scope="col" class="num">Previous 3</th><th scope="col" class="num">Latest</th><th scope="col" class="num">Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
@@ -944,16 +944,6 @@ function toggleProfileSignals(button){
 /* Historical profile: independent metrics, no composite rating. Use the same
    eligible scoring records as the other player views and explicit sample limits. */
 
-const profileContributionTarget=150;
-const profileAxes=[
- {key:'reliability',icon:'target',group:'reliability',label:'Requirement met',lines:['Requirement met'],description:'Eligible recorded events meeting their minimum requirement divided by all eligible recorded events.'},
- {key:'participation',icon:'participation',group:'reliability',label:'Event participation',lines:['Event','participation'],description:'Recorded eligible events divided by events since the first eligible recorded result, through the latest alliance event. Actual membership dates are unknown.'},
- {key:'completion',icon:'completion',group:'reliability',label:'Quest completion',lines:['Quest','completion'],description:'Pooled completed quests divided by started quests, excluding incomplete or inconsistent quest records.'},
- {key:'points',icon:'bars',group:'contribution',label:'Points contribution',lines:['Points contribution'],description:'Total points divided by the sum of alliance mean points per recorded governor in the same eligible events.'},
- {key:'efficiency',icon:'efficiency',group:'contribution',label:'Quest efficiency',lines:['Quest','efficiency'],description:'Pooled player points per completed quest compared with the alliance pooled efficiency for the same events, weighted by player quest counts.'},
- {key:'attainment',icon:'gauge',group:'contribution',label:'Requirement attainment',lines:['Requirement','attainment'],description:'Mean player requirement attainment divided by mean alliance requirement attainment over the same eligible events.'}
-];
-const profileMinimumEvents=3,profileMinimumQuests=15;
 function profileNonnegative(v){const n=signalNumber(v);return n!==null&&n>=0;}
 function profileEventBenchmarks(data){
  return new Map(data.events.map(event=>{
@@ -965,12 +955,12 @@ function profileEventBenchmarks(data){
   return [String(event.id),{points:mean,attainment:signalRatio(mean,minimum,100),ppq}];
  }));
 }
-function historicalProfileMetrics(player,data,benchmarks=profileEventBenchmarks(data)){
+function historicalProfileMetrics(player,data,benchmarks=profileEventBenchmarks(data),options={}){
  const records=player.events||[];
  const rows=data.events.map(event=>({event,result:records.find(r=>String(r.eventId)===String(event.id)||(!r.eventId&&String(r.event)===String(event.name))),bench:benchmarks.get(String(event.id))}));
  const present=rows.filter(x=>x.result);
  const eligible=present.filter(({event,result:r})=>profileNonnegative(r.points)&&signalNumber(event.minimumPoints)>0);
- const first=rows.findIndex(x=>eligible.includes(x)),window=first<0?[]:rows.slice(first);
+ const first=rows.findIndex(x=>eligible.includes(x)),window=options.fixedWindow?rows:first<0?[]:rows.slice(first);
  const played=window.filter(x=>eligible.includes(x)).length;
  const met=eligible.filter(({event,result:r})=>Number(r.points)>=Number(event.minimumPoints)).length;
  const qc=present.filter(({result:r})=>profileNonnegative(r.started)&&profileNonnegative(r.completed)&&Number(r.completed)<=Number(r.started));
@@ -985,7 +975,8 @@ function historicalProfileMetrics(player,data,benchmarks=profileEventBenchmarks(
  const expectedEfficiencyPoints=q.reduce((s,{result:r,bench})=>s+Number(r.completed)*bench.ppq,0);
  const raw={reliability:signalRatio(met,eligible.length,100),participation:signalRatio(played,window.length,100),completion:signalRatio(completed,started,100),
   points:signalRatio(points,expectedPoints,100),efficiency:signalRatio(efficiencyPoints,expectedEfficiencyPoints,100),attainment:signalRatio(attainment,expectedAttainment,100)};
- const comparable={...raw,completion:started>=profileMinimumQuests?raw.completion:null,efficiency:efficiencyQuests>=profileMinimumQuests?raw.efficiency:null};
+ const minQuests=options.minimumQuests??profileMinimumQuests;
+ const comparable={...raw,completion:started>=minQuests?raw.completion:null,efficiency:efficiencyQuests>=minQuests?raw.efficiency:null};
  const evidence={
   reliability:met+' of '+eligible.length+' eligible requirements met',
   participation:played+' of '+window.length+' events since first eligible result',
@@ -994,15 +985,17 @@ function historicalProfileMetrics(player,data,benchmarks=profileEventBenchmarks(
   efficiency:(efficiencyQuests? (efficiencyPoints/efficiencyQuests).toFixed(1):'—')+' pts/quest / '+(efficiencyQuests?(expectedEfficiencyPoints/efficiencyQuests).toFixed(1):'—')+' matched alliance pts/quest',
   attainment:(Number.isFinite(attainment)?attainment.toFixed(1):'—')+'% mean attainment / '+(Number.isFinite(expectedAttainment)?expectedAttainment.toFixed(1):'—')+'% matched alliance mean'
  };
- return {player,raw,comparable,evidence,count:eligible.length,met,played,window:window.length,started,completed,efficiencyQuests,excludedCompletionRows:present.length-qc.length};
+ return {player,raw,comparable,evidence,attainment,count:eligible.length,met,played,window:window.length,started,completed,efficiencyQuests,excludedCompletionRows:present.length-qc.length};
 }
+function profileMetricScale(axis,value){return Number.isFinite(value)?(axis.group==='contribution'?value*100/profileContributionTarget:value):null;}
+function profileMetricScore(axis,value){const scaled=profileMetricScale(axis,value);return scaled===null?null:Math.max(0,Math.min(100,scaled));}
 function buildHistoricalProfiles(data){
  const benchmarks=profileEventBenchmarks(data);
  const profiles=new Map(data.players.map(player=>{
   const profile=historicalProfileMetrics(player,data,benchmarks);
   const axes=profileAxes.map(axis=>{
    const value=profile.raw[axis.key],valid=profile.comparable[axis.key];
-   const score=profile.count>=profileMinimumEvents&&Number.isFinite(valid)?Math.max(0,Math.min(100,axis.group==='contribution'?valid*100/profileContributionTarget:valid)):null;
+   const score=profile.count>=profileMinimumEvents?profileMetricScore(axis,valid):null;
    return {...axis,value,score,evidence:profile.evidence[axis.key]};
   });
   const groupScore=group=>signalMean(axes.filter(a=>a.group===group).map(a=>a.score));
