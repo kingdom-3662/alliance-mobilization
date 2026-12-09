@@ -1150,15 +1150,14 @@ td.num .requirement-score{vertical-align:middle}
 
 /* Performance intelligence: historical scores and recent change. */
 .performance-score-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
-.performance-score-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
-.performance-score-card:hover,.performance-score-card:focus-visible{border-color:var(--gold)}
-.performance-score-card.contribution:hover,.performance-score-card.contribution:focus-visible{border-color:var(--place-steel-blue)}
+.performance-score-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;text-align:left;cursor:default;font:inherit;color:inherit}
 .performance-score-label{display:flex;gap:7px;align-items:center;font-weight:600;font-size:.85rem;overflow-wrap:anywhere}
 .performance-score-label svg{width:17px;height:17px;flex-shrink:0}
 .performance-score-value{font-size:clamp(1.45rem,3vw,2rem);font-variant-numeric:tabular-nums;line-height:1.15}
 .performance-score-value small{font-size:.75rem;font-weight:400;color:var(--muted)}
-.performance-score-card.dna .performance-score-value,.performance-score-card.reliability .performance-score-label{color:var(--gold)}
-.performance-score-card.contribution .performance-score-label,.performance-score-card.contribution .performance-score-value{color:var(--place-steel-blue)}
+.performance-score-card.dna .performance-score-value{color:var(--text)}
+.performance-score-card.reliability .performance-score-label,.performance-score-card.reliability .performance-score-value{color:var(--performance-reliability)}
+.performance-score-card.contribution .performance-score-label,.performance-score-card.contribution .performance-score-value{color:var(--performance-contribution)}
 .performance-score-card.positive .performance-score-value{color:#65b88d}
 .performance-score-card.negative .performance-score-value{color:var(--danger)}
 .performance-matrix{margin-top:16px;min-width:0}
@@ -1186,3 +1185,24 @@ td.num .requirement-score{vertical-align:middle}
 
 /* Concise historical assessment: one readable sentence per category. */
 .profile-assessment-sentence{margin:0;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+
+/* Semantic performance colors are independent of future comparison series. */
+:root{--performance-reliability:var(--gold);--performance-contribution:var(--place-steel-blue);--performance-series-primary:var(--text);--performance-series-secondary:#b59be2;--performance-positive:#65b88d;--performance-negative:var(--danger);--performance-stable:var(--muted)}
+.performance-score-card.unavailable .performance-score-value{color:var(--muted)}
+.performance-score-card.positive .performance-score-value{color:var(--performance-positive)}
+.performance-score-card.negative .performance-score-value{color:var(--performance-negative)}
+.profile-dna-chart{--performance-series:var(--performance-series-primary)}
+.profile-dna-shape{fill:var(--performance-series);stroke:var(--performance-series);fill-opacity:.09}
+.profile-dna-segment{stroke:var(--performance-series)}
+.profile-dna-target.reliability{--chart-hover-accent:var(--performance-reliability)}
+.profile-dna-target.contribution{--chart-hover-accent:var(--performance-contribution)}
+.profile-dna-target.reliability .profile-dna-label,.profile-dna-target.reliability:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--performance-reliability)}
+.profile-dna-target.contribution .profile-dna-label,.profile-dna-target.contribution:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--performance-contribution)}
+.profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--chart-hover-accent)}
+.profile-requirement-history .player-axis-chart .chart-tooltip-target{--chart-hover-accent:var(--performance-series-primary)}
+.profile-requirement-history .player-lollipop-stem{stroke:var(--performance-series-primary)}
+.profile-requirement-history .player-lollipop-dot{fill:var(--performance-series-primary)}
+.performance-matrix-point.stable,.performance-matrix-legend .stable{color:var(--performance-stable)}
+.performance-matrix-point.unavailable,.performance-matrix-legend .unavailable{color:var(--performance-stable)}
+.performance-matrix-point.unavailable circle{fill:none;stroke-width:1.2}
+.performance-matrix-legend .unavailable:before{background:transparent;border:1px solid currentColor}
