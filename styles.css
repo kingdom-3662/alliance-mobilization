@@ -1258,20 +1258,14 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .dashboard-metric-leader.dna{--leader-metric:var(--text)}
 .dashboard-metric-leader.reliability{--leader-metric:var(--performance-reliability)}
 .dashboard-metric-leader.contribution{--leader-metric:var(--performance-contribution)}
-.dashboard-metric-leader .leader-value,.dashboard-metric-leader .leader-icon{color:var(--leader-metric)}
+.dashboard-metric-leader .leader-value,.dashboard-metric-leader .leader-icon,.dashboard-metric-leader .leader-label{color:var(--leader-metric)}
 .dashboard-top-card .table-head{align-items:flex-start}
 .dashboard-top-card .table-head .muted{display:block;font-size:11px;line-height:1.45;margin-top:4px}
 #dashboardTopTable .dashboard-dna{color:var(--text);font-weight:750}
 #dashboardTopTable .dashboard-reliability,#dashboardTopTable th:nth-child(4){color:var(--performance-reliability)}
 #dashboardTopTable .dashboard-contribution,#dashboardTopTable th:nth-child(5){color:var(--performance-contribution)}
-#dashboardTopTable .dashboard-signal.positive{color:var(--positive)}
-#dashboardTopTable .dashboard-signal.negative{color:var(--negative)}
-#dashboardTopTable .dashboard-signal.neutral{color:var(--muted)}
-#dashboardTopTable th:nth-child(6),#dashboardTopTable td:nth-child(6){text-align:center}
-#dashboardTopTable th:nth-child(6) button{justify-content:center}
-.dashboard-classification-pair{display:inline-flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;vertical-align:middle;cursor:help}
-.dashboard-classification-pair .classification-icon{width:16px;height:18px;flex:0 0 16px}
-.dashboard-classification-pair .classification-direction{font-size:11px}
+#dashboardTopTable th:nth-child(6),#dashboardTopTable td:nth-child(6){text-align:right}
+#dashboardTopTable th:nth-child(6) button{justify-content:flex-end}
 .dashboard-top-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line);font-size:11px}
 
 
@@ -1292,17 +1286,24 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .dashboard-alliance-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
 .dashboard-alliance-grid>.card{min-width:0}
 .dashboard-event-list{grid-template-columns:repeat(2,minmax(0,1fr))}
-.dashboard-event-list .best-event{grid-column:1/-1}
 @media(max-width:1050px){.dashboard-alliance-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){
  .dashboard-section{margin-bottom:24px}
  .dashboard-section h2{font-size:18px}
  .dashboard-section .table-head h3{font-size:16px}
  .dashboard-player-section .leader-grid{grid-template-columns:minmax(0,1fr)}
- .dashboard-ranking #dashboardTopTable{min-width:530px}
+ .dashboard-ranking #dashboardTopTable{min-width:670px}
  .dashboard-ranking #dashboardTopTable th,.dashboard-ranking #dashboardTopTable td{padding:9px 7px}
  .dashboard-period-heading .watchlist-filters{width:auto}
  .dashboard-top-footer .watchlist-filter{width:100%}
  .dashboard-event-list{grid-template-columns:minmax(0,1fr)}
  .dashboard-alliance-section{padding-top:18px}
 }
+
+/* Use full metric names without forcing unnecessary desktop overflow. */
+.dashboard-ranking #dashboardTopTable th button{white-space:normal;line-height:1.35}
+.dashboard-ranking #dashboardTopTable th:nth-child(3){min-width:110px}
+.dashboard-ranking #dashboardTopTable .dashboard-classification-cell .watchlist-status{max-width:100%}
+
+/* Alliance points belong to the contribution color family on all pages. */
+.alliance-points-summary .chart-summary strong,.event-overview-charts .alliance-points-summary .chart-summary strong{color:var(--performance-contribution)}

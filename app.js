@@ -35,7 +35,7 @@ function sortTable(tableId,col,type){
   if(active) active.classList.add(direction==="asc"?"sort-asc":"sort-desc");
 }
 function sortHead(label,table,col,type="text"){
- const alignRight=(table==="dashboardTopTable" && col===6) || (table==="playersTable" && col===(playersPeriod==="recent"?4:8)) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
+ const alignRight=(table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===(playersPeriod==="recent"?4:8)) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
  const sortIcon='<span class="sort-icon" aria-hidden="true">↕</span>';
  return `<th class="sortable${(table==="playerEventsTable"&&col===0)||(table==="dashboardTopTable"&&col===2)?' sort-desc':''}${alignRight?' num':''}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
 }
@@ -306,7 +306,7 @@ function allianceChart(showBadge=true,summary='latest',tone='steel-blue'){
  const last=values[values.length-1];
  const mean=eventMetricMean(values);
  const isAverage=summary==='average';
- return `<div class="chart-metric-head"><div class="chart-summary"><strong>${fmt(isAverage?Math.round(mean):last)}</strong><span class="muted">${isAverage?'Average alliance points per event':'alliance points · '+esc(latest.name)}</span></div>${showBadge?trendMetricBadge(alliancePointsChange()):''}</div>
+ return `<div class="chart-metric-head alliance-points-summary"><div class="chart-summary"><strong>${fmt(isAverage?Math.round(mean):last)}</strong><span class="muted">${isAverage?'Average alliance points per event':'alliance points · '+esc(latest.name)}</span></div>${showBadge?trendMetricBadge(alliancePointsChange()):''}</div>
  ${unifiedLineChart(values,{tone,unit:'points',label:'Alliance points by event'})}`;
 }
 
@@ -575,21 +575,17 @@ function dashboardMetricLeader(pool,key){
  const first=sorted[0];
  return first?{...first,ties:sorted.filter(e=>Math.abs(e.profile[key]-first.profile[key])<1e-9).length}:null;
 }
-function dashboardClassificationPair(t){
- const tip=performanceLabels[t.from]+' → '+performanceLabels[t.to];
- return '<span class="dashboard-classification-pair" tabindex="0" role="img" aria-label="'+esc(tip)+'" '+chartTooltipAttributes('All-time → Last 3 events',performanceLabels[t.from]+' → '+performanceLabels[t.to],transitionLabels[t.direction])+'>'+classificationIcon(t.from)+'<span class="classification-direction '+t.direction+'" aria-hidden="true">'+(t.direction==='up'?'↑':t.direction==='down'?'↓':t.direction==='same'?'=':'—')+'</span>'+classificationIcon(t.to)+'</span>';
-}
 function dashboardTopRows(pool){
  const rows=pool.slice(0,25),sort=dashboardSort;
- const val=e=>[e.rank,e.p.currentName.toLocaleLowerCase(),e.profile.dnaScore,e.profile.reliabilityScore,e.profile.contributionScore,transitionRanks[dashboardPeriod==='recent'?e.transition.to:e.transition.from],e.momentum?.value][sort.col];
+ const val=e=>[e.rank,e.p.currentName.toLocaleLowerCase(),e.profile.dnaScore,e.profile.reliabilityScore,e.profile.contributionScore,transitionRanks[dashboardPeriod==='recent'?e.transition.to:e.transition.from]][sort.col];
  return rows.sort((a,b)=>{
   const x=val(a),y=val(b);
   if(x==null||y==null)return x==null?(y==null?a.rank-b.rank:1):-1;
   return (x<y?-1:x>y?1:0)*(sort.dir==='asc'?1:-1)||a.rank-b.rank;
- }).slice(0,dashboardExpanded?25:10).map(({p,profile,transition,momentum,rank})=>{
-  const signal=momentum?.value,tone=!Number.isFinite(signal)?'neutral':signal>=5?'positive':signal<=-5?'negative':'neutral';
-  return '<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(p.id)+'\'"><td data-value="'+rank+'">'+rankPill(rank)+'</td><td><button class="player-link">'+esc(p.currentName)+'</button></td><td class="num dashboard-dna">'+profile.dnaScore.toFixed(1)+'</td><td class="num dashboard-reliability">'+profile.reliabilityScore.toFixed(1)+'</td><td class="num dashboard-contribution">'+profile.contributionScore.toFixed(1)+'</td><td class="dashboard-classification-cell">'+dashboardClassificationPair(transition)+'</td><td class="num dashboard-signal '+tone+'" title="'+esc(performanceMomentumLabel(signal,transition.to))+'">'+(Number.isFinite(signal)?signalSigned(signal,' pp'):'—')+'</td></tr>';
- }).join('')||'<tr><td colspan="7" class="muted">No governors meet the selected period’s eligibility criteria.</td></tr>';
+ }).slice(0,dashboardExpanded?25:10).map(({p,profile,transition,rank})=>{
+  const category=dashboardPeriod==='recent'?transition.to:transition.from;
+  return '<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(p.id)+'\'"><td data-value="'+rank+'">'+rankPill(rank)+'</td><td><button class="player-link">'+esc(p.currentName)+'</button></td><td class="num dashboard-dna">'+profile.dnaScore.toFixed(1)+'</td><td class="num dashboard-reliability">'+profile.reliabilityScore.toFixed(1)+'</td><td class="num dashboard-contribution">'+profile.contributionScore.toFixed(1)+'</td><td class="dashboard-classification-cell">'+transitionBadge(category)+'</td></tr>';
+ }).join('')||'<tr><td colspan="6" class="muted">No governors meet the selected period’s eligibility criteria.</td></tr>';
 }
 function setDashboardPeriod(period){
  if(!['all','recent'].includes(period)||period===dashboardPeriod)return;
@@ -608,19 +604,10 @@ function dashboard(){
  const totalPoints=D.events.reduce((s,e)=>s+e.alliancePoints,0);
  const latest=D.events[D.events.length-1];
  const pool=dashboardPerformancePool(dashboardPeriod);
- const bestEvent=D.events.reduce((best,e)=>!best || e.alliancePoints>best.alliancePoints?e:best,null);
  const history=D.events.slice(-5).reverse();
  const dnaLeader=dashboardMetricLeader(pool,'dnaScore'),reliabilityLeader=dashboardMetricLeader(pool,'reliabilityScore'),contributionLeader=dashboardMetricLeader(pool,'contributionScore');
  // Decorative, consistent outline symbols: no platform-specific emoji rendering.
- const leaderIcon=key=>{
-  const paths={
-   trophy:'<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10"/><path d="M17 4v5a5 5 0 0 1-10 0V4"/><path d="M7 8H4a2 2 0 0 0 0 4h3"/><path d="M17 8h3a2 2 0 0 1 0 4h-3"/>',
-   ranking:'<path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M3 17h2a1 1 0 0 1 0 2H3v2h3"/><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/>',
-   gauge:'<path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="m12 14 4-4"/><circle cx="12" cy="14" r="1"/>'
-  };
-  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[key]||''}</svg>`;
- };
- const leaderCard=(label,entry,key,note,icon,tone)=>{const p=entry?.p,value=entry?.profile[key]?.toFixed(1);return `<${p?'a':'div'} ${p?`href="#player/${encodeURIComponent(p.id)}"`:''} class="card leader-card dashboard-metric-leader ${tone} ${p?'interactive-card':''}"><span class="leader-icon">${leaderIcon(icon)}</span><div class="leader-label">${label}</div><strong class="leader-name">${p?esc(p.currentName):'—'}</strong><div class="leader-value">${p?value:'—'}</div><span class="kpi-note">${note}${entry?.ties>1?` · ${entry.ties} tied, highest DNA shown`:p?'':''}</span></${p?'a':'div'}>`;};
+ const leaderCard=(label,entry,key,note,icon,tone)=>{const p=entry?.p,value=entry?.profile[key]?.toFixed(1);return `<${p?'a':'div'} ${p?`href="#player/${encodeURIComponent(p.id)}"`:''} class="card leader-card dashboard-metric-leader ${tone} ${p?'interactive-card':''}"><span class="leader-icon">${signalMetricIcon(icon)}</span><div class="leader-label">${label}</div><strong class="leader-name">${p?esc(p.currentName):'—'}</strong><div class="leader-value">${p?value:'—'}</div><span class="kpi-note">${note}${entry?.ties>1?` · ${entry.ties} tied, highest DNA shown`:p?'':''}</span></${p?'a':'div'}>`;};
  app.innerHTML=`
  <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
  </section>
@@ -634,14 +621,14 @@ function dashboard(){
  ${signalsCta()}
  <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading"><div class="dashboard-period-heading"><div class="section-heading"><h2 id="dashboardPlayerHeading">Player performance</h2><span class="muted">${pool.length} eligible governors</span></div><div class="watchlist-filters" role="group" aria-label="Dashboard assessment period">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
  <div class="leader-section"><div class="grid leader-grid" aria-label="Player leaders">
- ${leaderCard('Highest Performance DNA',dnaLeader,'dnaScore','Overall performance','trophy','dna')}
- ${leaderCard('Highest Reliability',reliabilityLeader,'reliabilityScore','Dependability','gauge','reliability')}
- ${leaderCard('Highest Contribution',contributionLeader,'contributionScore','Relative alliance value','ranking','contribution')}
+ ${leaderCard('Highest Performance DNA',dnaLeader,'dnaScore','Overall performance','gauge','dna')}
+ ${leaderCard('Highest Reliability',reliabilityLeader,'reliabilityScore','Dependability','target','reliability')}
+ ${leaderCard('Highest Contribution',contributionLeader,'contributionScore','Relative alliance value','bars','contribution')}
  </div></div>
  <div class="dashboard-ranking">
    <div class="card table-card dashboard-top-card"><div class="table-head"><div><h3>Top 25 performers</h3><span class="muted">${dashboardPeriod==='recent'?'Ranked by recent DNA · recent Reliable or better':'Ranked by historical DNA · historical and recent Reliable or better'} · minimum 3 historical eligible events</span></div></div>
-    <div class="table-scroll"><table id="dashboardTopTable" data-sort-col="2" data-sort-dir="desc"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("DNA","dashboardTopTable",2,"number")}${sortHead("Rel.","dashboardTopTable",3,"number")}${sortHead("Con.","dashboardTopTable",4,"number")}${sortHead("Class.","dashboardTopTable",5,"number")}${sortHead("Signal","dashboardTopTable",6,"number")}</tr></thead><tbody>${dashboardTopRows(pool)}</tbody></table></div>
-    <div class="dashboard-top-footer"><span class="muted">Class.: all-time → recent · Signal: latest vs. previous 3 · pp</span>${pool.length>10?`<button id="dashboardTopToggle" type="button" class="watchlist-filter" aria-expanded="${dashboardExpanded}" onclick="toggleDashboardTop()">${dashboardExpanded?'Show first 10':'Show all '+Math.min(25,pool.length)+' performers'}</button>`:''}</div>
+    <div class="table-scroll"><table id="dashboardTopTable" data-sort-col="2" data-sort-dir="desc"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Performance DNA","dashboardTopTable",2,"number")}${sortHead("Reliability","dashboardTopTable",3,"number")}${sortHead("Contribution","dashboardTopTable",4,"number")}${sortHead("Performance classification","dashboardTopTable",5,"number")}</tr></thead><tbody>${dashboardTopRows(pool)}</tbody></table></div>
+    <div class="dashboard-top-footer"><span class="muted">Scores and classification reflect the selected period.</span>${pool.length>10?`<button id="dashboardTopToggle" type="button" class="watchlist-filter" aria-expanded="${dashboardExpanded}" onclick="toggleDashboardTop()">${dashboardExpanded?'Show first 10':'Show all '+Math.min(25,pool.length)+' performers'}</button>`:''}</div>
    </div>
 
  </div></section>
@@ -650,8 +637,7 @@ function dashboard(){
  <div class="dashboard-alliance-grid">
     <div class="card chart-card"><div class="table-head compact comparison-metric-header"><h3>Alliance points</h3>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false)}</div>
     <div class="card"><div class="table-head compact"><h3>Event history</h3><span class="muted">last 5 events</span></div><div class="event-list dashboard-event-list">
-    ${!history.some(e=>e.id===bestEvent?.id)?`<a class="event-card best-event record-card interactive-card" href="#event/${bestEvent.id}"><div class="event-title"><strong>${esc(bestEvent.name)}</strong><span class="badge gold-badge">All-time best</span></div><div class="event-stat"><span class="muted">Alliance points</span><b>${fmt(bestEvent.alliancePoints)}</b></div><div class="event-meta"><span>Top player: <strong>${esc(bestEvent.topPlayer||'—')}</strong></span></div><div class="event-meta"><span>${esc(bestEvent.start)} → ${esc(bestEvent.end)} · Reward: ${esc(bestEvent.reward||'—')}</span></div></a>`:''}
-    ${history.map(e=>`<a class="event-card interactive-card ${e.id===bestEvent?.id?'best-event':''}" href="#event/${e.id}"><div class="event-title"><strong>${esc(e.name)}</strong><span class="badge ${e.id===bestEvent?.id?'gold-badge':'alliance-placement-badge'}">${e.id===bestEvent?.id?'All-time best':esc(e.allianceRank)}</span></div><div class="event-stat"><span class="muted">Alliance points</span><b>${fmt(e.alliancePoints)}</b></div><div class="event-meta"><span>Top player: <strong>${esc(e.topPlayer||'—')}</strong></span></div><div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)} · Reward: ${esc(e.reward||'—')}</span></div></a>`).join("")}
+    ${history.map(e=>`<a class="event-card interactive-card" href="#event/${e.id}"><div class="event-title"><strong>${esc(e.name)}</strong><span class="badge alliance-placement-badge">${esc(e.allianceRank)}</span></div><div class="event-stat"><span class="muted">Alliance points</span><b>${fmt(e.alliancePoints)}</b></div><div class="event-meta"><span>Top player: <strong>${esc(e.topPlayer||'—')}</strong></span></div><div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)} · Reward: ${esc(e.reward||'—')}</span></div></a>`).join("")}
     </div></div>
    </div>
  </section>`;
