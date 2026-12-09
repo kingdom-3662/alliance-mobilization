@@ -1181,17 +1181,18 @@ function profileSelectedPeriod(player,period){
  const recent=recentPlayerPerformance(player);
  return recent?.profile||{player,period:'recent',minimumEvents:2,eligible:false,count:0,axes:profileAxes.map(a=>({...a,value:null,score:null,evidence:'No eligible recent results'})),dnaScore:null,reliabilityScore:null,contributionScore:null};
 }
-function profileRawOverview(player,period){
- const recent=period==='recent',window=recent?D.events.slice(-3):D.events;
- const rows=(player.events||[]).filter(r=>window.some(e=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name))));
- const pts=rows.reduce((sum,r)=>sum+Number(r.points||0),0),quests=rows.reduce((sum,r)=>sum+Number(r.completed||0),0),ranks=rows.map(r=>signalNumber(r.rank)).filter(r=>r!==null&&r>0),ppq=rows.filter(r=>Number(r.completed)>0).map(r=>signalNumber(r.ppq)).filter(Number.isFinite);
- const values=recent?[fmt(pts),rows.length?fmt(pts/rows.length):'—',rows.length,ranks.length?Math.min(...ranks):'—',fmt(quests),ppq.length?avg(ppq.reduce((a,b)=>a+b,0)/ppq.length):'—']:[fmt(player.totalPoints),fmt(player.averagePoints),player.eventsParticipated,player.bestRank??'—',fmt(player.questsCompleted),avg(player.averagePPQ)];
- const labels=['Total points','Average / event','Events participated','Best event rank','Quests completed','Ø points / quest'];
- return '<section class="profile-period-statistics"><h3 class="assessment-heading">Recorded results</h3><div class="profile-stat-strip">'+labels.map((l,i)=>'<div class="profile-stat-item"><span class="kpi-label">'+l+'</span><strong class="dashboard-overview-value">'+esc(values[i])+'</strong>'+(i===5?'<span class="kpi-note">Average across events</span>':'')+'</div>').join('')+'</div></section>';
+function profileRawOverview(player){
+ const items=[
+  {label:'Average / event',value:fmt(player.averagePoints),note:'Points per recorded event'},
+  {label:'Events participated',value:player.eventsParticipated,note:'Recorded participation'},
+  {label:'Best event rank',value:player.bestRank??'—',note:'Highest placement'},
+  {label:'Ø points / quest',value:avg(player.averagePPQ),note:'Average across events'}
+ ];
+ return '<section class="profile-recorded-overview" aria-labelledby="profileRecordedHeading"><div class="section-heading dashboard-overview-heading"><h2 id="profileRecordedHeading">Recorded results</h2><span class="muted">All-time</span></div><div class="card dashboard-overview-strip profile-recorded-strip">'+items.map(item=>'<div class="dashboard-overview-item"><span class="kpi-label">'+esc(item.label)+'</span><strong class="dashboard-overview-value">'+esc(item.value)+'</strong><span class="kpi-note">'+esc(item.note)+'</span></div>').join('')+'</div></section>';
 }
 function profilePeriodContent(player,period){
  const profile=profileSelectedPeriod(player,period),title=period==='recent'?'Last 3 events':'All-time';
- return '<div class="profile-period-header"><div><h2>Performance overview</h2><span class="muted">'+profile.count+' eligible events · '+title+'</span></div><div class="watchlist-filters" role="group" aria-label="Player assessment period">'+[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>'<button type="button" class="watchlist-filter'+(period===key?' active':'')+'" data-profile-period="'+key+'" aria-pressed="'+(period===key)+'" onclick="setProfilePeriod(\''+key+'\')">'+label+'</button>').join('')+'</div></div><div class="profile-period-classification">'+profilePeriodClassification(player,period)+'</div>'+performanceScoreCards(profile,period)+profileRawOverview(player,period)+profilePerformanceProfile(profile,period);
+ return '<div class="profile-period-header"><div><h2>Performance overview</h2><span class="muted">'+profile.count+' eligible events · '+title+'</span></div><div class="watchlist-filters" role="group" aria-label="Player assessment period">'+[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>'<button type="button" class="watchlist-filter'+(period===key?' active':'')+'" data-profile-period="'+key+'" aria-pressed="'+(period===key)+'" onclick="setProfilePeriod(\''+key+'\')">'+label+'</button>').join('')+'</div></div><div class="profile-period-classification">'+profilePeriodClassification(player,period)+'</div>'+performanceScoreCards(profile,period)+profilePerformanceProfile(profile,period);
 }
 const profilePeriodByPlayer=new Map();
 let displayedProfilePlayer=null;
@@ -1250,6 +1251,7 @@ function playerView(id){
  const signalReport=buildPerformanceSignals(D);
  app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('players')">← Back</button><div><div class="eyebrow">Player profile</div><h1>${esc(p.currentName)}</h1>
  ${profileNameHistory(p)}</div></section>
+ ${profileRawOverview(p)}
  <section id="profilePeriodOverview" class="card profile-period-overview" aria-label="Player performance overview">${profilePeriodContent(p,period)}</section>
  <section class="profile-development"><div class="section-heading"><h2>Performance development</h2><span class="muted">Independent of selected assessment period</span></div><div class="profile-development-grid">${profileSignalCard(p,signalReport.entries.find(e=>String(e.player.id)===String(p.id)))}<div class="card">${profileRequirementHistory(requirementHistory)}</div></div></section>
  <section class="card table-card" style="margin-top:16px"><div class="table-head"><h2>Event-by-event results</h2><span class="muted">All recorded results</span></div><div class="table-scroll"><table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
