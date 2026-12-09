@@ -601,23 +601,28 @@ function toggleDashboardTop(){dashboardExpanded=!dashboardExpanded;refreshDashbo
 function sortDashboardTop(col){dashboardSort={col,dir:dashboardSort.col===col&&dashboardSort.dir==='desc'?'asc':'desc'};refreshDashboardTop()}
 function dashboard(){
  nav("dashboard");
- const totalPoints=D.events.reduce((s,e)=>s+e.alliancePoints,0);
  const latest=D.events[D.events.length-1];
+ const latestStats=trendEvents().at(-1);
+ const pointsChange=alliancePointsChange();
+ const overviewItems=[
+  {label:'Recorded events',value:fmt(D.events.length),note:'All-time'},
+  {label:'Active governors',value:fmt(latestStats.active),note:'Scored points in latest event'},
+  {label:'Alliance points',value:fmt(latest.alliancePoints),note:Number.isFinite(pointsChange)?(pointsChange>0?'+':'')+pointsChange.toFixed(1)+'% vs. previous event':'Latest event',tone:Number.isFinite(pointsChange)?pointsChange>0?'positive':pointsChange<0?'negative':'neutral':'neutral'},
+  {label:'Alliance placement',value:latest.allianceRank??'—',note:'Latest event'},
+  {label:'Requirement met',value:Number.isFinite(latestStats.requirementRate)?latestStats.requirementRate.toFixed(1)+'%':'—',note:Number.isFinite(latestStats.requirementRate)?fmt(latestStats.qualifying)+' of '+fmt(latestStats.total)+' recorded entries':'No eligible requirement'}
+ ];
  const pool=dashboardPerformancePool(dashboardPeriod);
  const history=D.events.slice(-5).reverse();
  const dnaLeader=dashboardMetricLeader(pool,'dnaScore'),reliabilityLeader=dashboardMetricLeader(pool,'reliabilityScore'),contributionLeader=dashboardMetricLeader(pool,'contributionScore');
  // Decorative, consistent outline symbols: no platform-specific emoji rendering.
- const leaderCard=(label,entry,key,note,icon,tone)=>{const p=entry?.p,value=entry?.profile[key]?.toFixed(1);return `<${p?'a':'div'} ${p?`href="#player/${encodeURIComponent(p.id)}"`:''} class="card leader-card dashboard-metric-leader ${tone} ${p?'interactive-card':''}"><div class="leader-label">${signalMetricIcon(icon)}<span>${label}</span></div><strong class="leader-name">${p?esc(p.currentName):'—'}</strong><div class="leader-value">${p?value:'—'}</div><span class="kpi-note">${note}${entry?.ties>1?` · ${entry.ties} tied, highest DNA shown`:p?'':''}</span></${p?'a':'div'}>`;};
+ const leaderCard=(label,entry,key,note,icon,tone)=>{
+  const p=entry?.p,score=entry?.profile[key],valid=Number.isFinite(score),value=valid?score.toFixed(1):'—';
+  return `<${p?'a':'div'} ${p?`href="#player/${encodeURIComponent(p.id)}"`:''} class="card leader-card dashboard-metric-leader ${tone} ${p?'interactive-card':''}"><div class="leader-label">${signalMetricIcon(icon)}<span>${label}</span></div><div class="leader-identity"><span class="leader-identity-kicker">Leading governor</span><strong class="leader-name">${p?esc(p.currentName):'—'}</strong></div><div class="leader-achievement-score"><div class="leader-score-row"><strong class="leader-value">${value}</strong>${valid?'<span class="muted leader-score-max">/ 100</span>':''}</div><div class="leader-progress" aria-hidden="true"><span style="width:${valid?Math.max(0,Math.min(100,score)):0}%"></span></div><span class="kpi-note">${note}${entry?.ties>1?` · ${entry.ties} tied, highest DNA shown`:''}</span></div></${p?'a':'div'}>`;
+ };
  app.innerHTML=`
  <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
  </section>
- <section class="grid kpis">
-   <div class="card"><div class="kpi-label">Events</div><div class="kpi-value">${D.events.length}</div><div class="kpi-note">recorded in the dataset</div></div>
-   <div class="card"><div class="kpi-label">Players</div><div class="kpi-value">${D.players.length}</div><div class="kpi-note">unique identities</div></div>
-   <div class="card"><div class="kpi-label">Latest alliance points</div><div class="kpi-value">${fmt(latest.alliancePoints)}</div><div class="kpi-note">Rank ${esc(latest.allianceRank)}</div></div>
-   <div class="card"><div class="kpi-label">All event points</div><div class="kpi-value">${fmt(totalPoints)}</div><div class="kpi-note">sum of alliance totals</div></div>
-   <div class="card"><div class="kpi-label">Ø points / quest</div><div class="kpi-value">${avg(D.averagePPQ)}</div><div class="kpi-note">average across recorded events</div></div>
- </section>
+ <section class="dashboard-overview" aria-labelledby="dashboardOverviewHeading"><div class="section-heading dashboard-overview-heading"><h2 id="dashboardOverviewHeading">Alliance overview</h2><span class="muted">${esc(latest.name)}</span></div><div class="card dashboard-overview-strip">${overviewItems.map(item=>`<div class="dashboard-overview-item"><div class="kpi-label">${esc(item.label)}</div><strong class="dashboard-overview-value">${esc(item.value)}</strong><span class="kpi-note ${item.tone||''}">${esc(item.note)}</span></div>`).join('')}</div></section>
  ${signalsCta()}
  <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading"><div class="dashboard-period-heading"><div class="section-heading"><h2 id="dashboardPlayerHeading">Player performance</h2><span class="muted">${pool.length} eligible governors</span></div><div class="watchlist-filters" role="group" aria-label="Dashboard assessment period">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
  <div class="leader-section"><div class="grid leader-grid" aria-label="Player leaders">
