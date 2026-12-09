@@ -607,7 +607,7 @@ function dashboard(){
  const history=D.events.slice(-5).reverse();
  const dnaLeader=dashboardMetricLeader(pool,'dnaScore'),reliabilityLeader=dashboardMetricLeader(pool,'reliabilityScore'),contributionLeader=dashboardMetricLeader(pool,'contributionScore');
  // Decorative, consistent outline symbols: no platform-specific emoji rendering.
- const leaderCard=(label,entry,key,note,icon,tone)=>{const p=entry?.p,value=entry?.profile[key]?.toFixed(1);return `<${p?'a':'div'} ${p?`href="#player/${encodeURIComponent(p.id)}"`:''} class="card leader-card dashboard-metric-leader ${tone} ${p?'interactive-card':''}"><span class="leader-icon">${signalMetricIcon(icon)}</span><div class="leader-label">${label}</div><strong class="leader-name">${p?esc(p.currentName):'—'}</strong><div class="leader-value">${p?value:'—'}</div><span class="kpi-note">${note}${entry?.ties>1?` · ${entry.ties} tied, highest DNA shown`:p?'':''}</span></${p?'a':'div'}>`;};
+ const leaderCard=(label,entry,key,note,icon,tone)=>{const p=entry?.p,value=entry?.profile[key]?.toFixed(1);return `<${p?'a':'div'} ${p?`href="#player/${encodeURIComponent(p.id)}"`:''} class="card leader-card dashboard-metric-leader ${tone} ${p?'interactive-card':''}"><div class="leader-label">${signalMetricIcon(icon)}<span>${label}</span></div><strong class="leader-name">${p?esc(p.currentName):'—'}</strong><div class="leader-value">${p?value:'—'}</div><span class="kpi-note">${note}${entry?.ties>1?` · ${entry.ties} tied, highest DNA shown`:p?'':''}</span></${p?'a':'div'}>`;};
  app.innerHTML=`
  <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
  </section>
@@ -678,8 +678,8 @@ function eventsView(){
    <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance points</h2>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false,'average','white')}</div>
    <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Quest efficiency</h2>${trendMetricBadge(efficiencyChange)}</div>
    <div class="chart-metric-head"><div class="chart-summary"><strong>${averageEfficiency===null?'—':avg(averageEfficiency)}</strong><span class="muted">Average points per completed quest across events</span></div></div>
-   ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','steel-blue')}</div>
-  <div class="card chart-card event-overview-chart trends-wide trend-metric-card"><div class="table-head compact comparison-metric-header"><h2>Requirement completion</h2>${trendMetricBadge(completionRateChange)}</div>
+   ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','white')}</div>
+  <div class="card chart-card event-overview-chart trends-wide trend-metric-card collective-requirement-card"><div class="table-head compact comparison-metric-header"><h2>Requirement completion</h2>${trendMetricBadge(completionRateChange,' pp')}</div>
    <div class="chart-metric-head"><div class="chart-summary"><strong>${rateText}</strong><span class="muted">Average share of entries meeting the minimum per event</span></div></div>
    <div class="trend-bar-scroll"><div class="trend-lollipop-chart"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div>${rateBars}</div></div>
    </div>
@@ -712,6 +712,7 @@ const signalMetrics=profileAxes.map(axis=>({...axis,short:signalShortLabels[axis
 
 /* Shared outline iconography for metric identity and additional signals. */
 const signalMetricIcons={
+ signal:'<path d="M2 12h4l3-7 5 14 3-7h5"/>',
  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
  bars:'<path d="M5 20V10m7 10V4m7 16v-7"/>',
  quests:'<path d="m3 6 2 2 4-4M11 6h10M3 13l2 2 4-4m2 2h10M3 20l2 2 4-4m2 2h10"/>',
@@ -1169,7 +1170,7 @@ function performanceScoreCards(profile,entry){
   {label:'Performance DNA',value:profile?.dnaScore,tone:'dna',note:'Overall · all-time',icon:'gauge',detail:'Equal average of the six unrounded historical DNA metrics. All six required.'},
   {label:'Reliability',value:profile?.reliabilityScore,tone:'reliability',note:'Dependability · all-time',icon:'target',detail:'Equal average of requirement met, recorded participation and quest completion. All three required.'},
   {label:'Contribution',value:profile?.contributionScore,tone:'contribution',note:'Relative value · all-time',icon:'bars',detail:'Equal average of points contribution, quest efficiency and requirement attainment; each reaches 100 at 150% of the matched alliance benchmark. All three required.'},
-  {label:'Performance signal',value:momentum?.value,tone:!momentum?'':momentum.value>=5?'positive':momentum.value<=-5?'negative':'',note:performanceMomentumLabel(momentum?.value,recentPlayerPerformance(profile.player)?.category)+' · latest vs. previous 3',icon:'efficiency',detail:'Equal average of Reliability change (three metrics) and Contribution change (average of volume and efficiency; volume averages points and attainment). Uses uncapped DNA-scale changes. All six comparable metrics required. ±5 pp marks improving or declining.'+(momentum?' Reliability: '+signalSigned(momentum.reliability,' pp')+' · Contribution: '+signalSigned(momentum.contribution,' pp'):'')}
+  {label:'Performance signal',value:momentum?.value,tone:'signal '+(!momentum?'':momentum.value>=5?'positive':momentum.value<=-5?'negative':'stable'),note:performanceMomentumLabel(momentum?.value,recentPlayerPerformance(profile.player)?.category)+' · latest vs. previous 3',icon:'signal',detail:'Equal average of Reliability change (three metrics) and Contribution change (average of volume and efficiency; volume averages points and attainment). Uses uncapped DNA-scale changes. All six comparable metrics required. ±5 pp marks improving or declining.'+(momentum?' Reliability: '+signalSigned(momentum.reliability,' pp')+' · Contribution: '+signalSigned(momentum.contribution,' pp'):'')}
  ];
  return '<section class="performance-score-grid" aria-label="Performance scores">'+items.map((item,i)=>{
   const valid=Number.isFinite(item.value),value=valid?(i===3?signalSigned(item.value,' pp'):item.value.toFixed(1)):'—';
