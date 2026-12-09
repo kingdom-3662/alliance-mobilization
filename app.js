@@ -298,7 +298,7 @@ function eventMetricMean(values){
  const valid=values.filter(value=>Number.isFinite(value));
  return valid.length?valid.reduce((sum,value)=>sum+value,0)/valid.length:null;
 }
-function allianceChart(showBadge=true,summary='latest',tone='gold'){
+function allianceChart(showBadge=true,summary='latest',tone='steel-blue'){
  const values=D.events.map(e=>Number(e.alliancePoints)||0);
  if(!values.length)return '<div class="empty">No event data</div>';
  const latest=D.events[D.events.length-1];
@@ -462,16 +462,14 @@ function recentPerformanceRow(entry){
 }
 /* One classification distribution per selected assessment period. */
 function performanceMixChart(entries,eventWindow=recentPerformanceEventWindow,period='recent'){
- const order=performanceCategories;
- const counts=Object.fromEntries(order.map(k=>[k,0]));
+ const counts=Object.fromEntries(performanceCategories.map(k=>[k,0]));
  for(const entry of entries)counts[entry.category]++;
  const total=entries.length;
- const legend=order.map(category=>'<span class="watchlist-mix-legend-item '+category+'"><i class="watchlist-mix-swatch '+category+'" aria-hidden="true"></i>'+esc(performanceLabels[category])+'</span>').join('');
- const segments=total?order.filter(k=>counts[k]).map(k=>{
-  const share=100*counts[k]/total;
-  return '<span class="watchlist-mix-segment '+k+' chart-tooltip-target" style="flex-grow:'+counts[k]+'" role="img" tabindex="0" '+chartTooltipAttributes(performanceLabels[k],fmt(counts[k])+' governors',performancePercent(share)+' of '+fmt(total)+' governors')+'>'+(share>=18?'<span class="watchlist-mix-percent">'+performancePercent(share)+'</span>':'')+'</span>';
- }).join(''):'';
- return '<section class="card watchlist-mix-card" aria-labelledby="performanceMixHeading"><div class="watchlist-mix-header"><div><h2 id="performanceMixHeading">'+(period==='recent'?'Recent performance mix':'All-time performance mix')+'</h2><p class="muted">Share of governors by performance classification</p></div><div class="watchlist-mix-legend">'+legend+'</div></div><div class="watchlist-mix-row"><strong class="watchlist-mix-event">'+(period==='recent'?'Last 3 events':'All-time')+'</strong><div class="watchlist-mix-bar">'+(segments||'<span class="watchlist-mix-empty">No eligible governors</span>')+'</div><span class="watchlist-mix-total">'+fmt(total)+' governors</span></div><p class="watchlist-mix-note muted">Each governor is counted once; incomplete assessments are shown as Not rated.</p></section>';
+ const rows=performanceCategories.map(k=>{
+  const share=total?100*counts[k]/total:0;
+  return '<div class="classification-distribution-row"><span>'+esc(performanceLabels[k])+'</span><div class="classification-distribution-track" role="img" aria-label="'+esc(performanceLabels[k]+': '+counts[k]+' governors, '+performancePercent(share))+'"><div class="classification-distribution-fill '+k+'" style="width:'+share+'%"></div></div><strong>'+fmt(counts[k])+'</strong><span class="muted">'+performancePercent(share)+'</span></div>';
+ }).join('');
+ return '<section class="card watchlist-mix-card" aria-labelledby="performanceMixHeading"><div class="watchlist-mix-header"><div><h2 id="performanceMixHeading">'+(period==='recent'?'Recent performance mix':'All-time performance mix')+'</h2><p class="muted">Share of governors by performance classification · '+fmt(total)+' governors</p></div></div><div class="classification-distribution">'+rows+'</div><p class="watchlist-mix-note muted">Each governor is counted once; incomplete assessments are shown as Not rated.</p></section>';
 }
 
 function recentPerformanceCards(entries,activeFilter,handler,tableId,period='recent'){
@@ -638,7 +636,7 @@ function eventsView(){
  const bestEvent=D.events.reduce((best,e)=>!best || Number(e.alliancePoints)>Number(best.alliancePoints)?e:best,null);
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">History</div><h1>Events</h1><p class="sub">Every recorded Alliance Mobilization result.</p></div></section>
  <section class="event-overview-charts" aria-label="Alliance event performance charts">
-   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance points</h2>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false,'average','purple')}</div>
+   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance points</h2>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false,'average','steel-blue')}</div>
    <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Quest efficiency</h2>${trendMetricBadge(efficiencyChange)}</div>
    <div class="chart-metric-head"><div class="chart-summary"><strong>${averageEfficiency===null?'—':avg(averageEfficiency)}</strong><span class="muted">Average points per completed quest across events</span></div></div>
    ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','steel-blue')}</div>
