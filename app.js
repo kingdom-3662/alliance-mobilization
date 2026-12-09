@@ -53,7 +53,7 @@ const requirementMinimumById=new Map(D.events.map(e=>[String(e.id),Number(e.mini
 const requirementMinimumByName=new Map(D.events.map(e=>[String(e.name),Number(e.minimumPoints)]));
 /* Classification measures absolute expectations first, relative excellence second. */
 const classificationRules={minimumReliability:80,minimumAttainment:100,minimumMetRate:200/3,eliteReliability:95,eliteContribution:90,eliteMetRate:90,strongReliability:90,strongContribution:75,strongMetRate:80,severeReliability:60,severeAttainment:60,severeMetRate:100/3};
-const classificationMethod='Reliable: Reliability ≥80, average requirement attainment ≥100%, and minimum met in at least two-thirds of eligible results. Strong additionally requires Reliability ≥90, Contribution ≥75 and requirements met ≥80%; Elite requires ≥95, ≥90 and ≥90%, respectively. Below Reliable: Underperformer if Reliability <60, average attainment <60%, or requirements met <one-third; otherwise Developing. Relative contribution alone never causes a below-expectations classification. All six DNA metrics required.';
+const classificationMethod='Reliable: Reliability ≥80, average requirement attainment ≥100%, and minimum met in at least two-thirds of eligible results. Strong additionally requires Reliability ≥90, Contribution ≥75 and requirements met ≥80%; Elite requires ≥95, ≥90 and ≥90%, respectively. Below Reliable: Underperformer if Reliability <60, average attainment <60%, or requirements met <one-third; otherwise Inconsistent. Relative contribution alone never causes a below-expectations classification. All six DNA metrics required.';
 function classifyPerformance(profile,eligible=true){
  if(!eligible||!profile||![profile.reliabilityScore,profile.contributionScore,profile.attainment,profile.raw?.reliability].every(Number.isFinite))return 'unavailable';
  const r=profile.reliabilityScore,c=profile.contributionScore,a=profile.attainment,m=profile.raw.reliability,t=classificationRules;
@@ -103,7 +103,7 @@ function sortedPlayers(query=''){
   return ((av<bv?-1:av>bv?1:0)*(playerSort.dir==='asc'?1:-1))||a.originalPosition-b.originalPosition;
  });
 }
-function playerTableRow(p){const score=playerRequirementScore(p);return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num" data-sort-missing="${score.category==='unavailable'}"><span class="watchlist-status ${score.category}">${esc(score.label)}</span></td></tr>`;}
+function playerTableRow(p){const score=playerRequirementScore(p);return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num" data-sort-missing="${score.category==='unavailable'}"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;}
 function playerPagination(page,pages){return Array.from({length:pages},(_,i)=>`<button class="${i===page?'active':''}" onclick="sessionStorage.setItem('playerPage',${i});filterPlayersLive(document.getElementById('playerFilter').value)">${i+1}</button>`).join('')}
 function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===sort.col)th.classList.add(sort.dir==='asc'?'sort-asc':'sort-desc')})}
 function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===col&&sort.dir==='asc'?'desc':'asc';sort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
@@ -357,9 +357,21 @@ function trendLine(values,caption,format='number',tone='gold'){
    three events of each individual player. Older events cannot fill gaps. */
 const recentPerformanceMinEvents=requirementScoreMinEvents;
 const recentPerformanceEventWindow=D.events.slice(-recentPerformanceMinEvents);
-const performanceLabels={elite:'Elite Performer',strong:'Strong Performer',reliable:'Reliable Performer',developing:'Developing Performer',underperformer:'Underperformer',unavailable:'Not rated'};
+const performanceLabels={elite:'Elite Performer',strong:'Strong Performer',reliable:'Reliable Performer',developing:'Inconsistent Performer',underperformer:'Underperformer',unavailable:'Not rated'};
 const performanceCategories=Object.keys(performanceLabels);
-const performanceShortLabels={elite:'Elite',strong:'Strong',reliable:'Reliable',developing:'Developing',underperformer:'Underperformer',unavailable:'Not rated'};
+const performanceShortLabels={elite:'Elite',strong:'Strong',reliable:'Reliable',developing:'Inconsistent',underperformer:'Underperformer',unavailable:'Not rated'};
+
+// One monochrome, scalable icon family for the five classification levels.
+function classificationIcon(category){
+ const level={elite:5,strong:4,reliable:3,developing:2,underperformer:1}[category]||0;
+ const shield='<path d="M5 5H37V28Q37 34 21 42Q5 34 5 28Z"'+(level?'':' stroke-dasharray="3 3"')+'/>';
+ const marks=level?Array.from({length:level},(_,i)=>'<path d="M13 '+(30-i*5)+'L21 '+(25-i*5)+'L29 '+(30-i*5)+'"/>').join(''):'<path d="M15 22H27"/>';
+ return '<svg class="classification-icon" viewBox="0 0 42 46" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+shield+marks+'</svg>';
+}
+function classificationLabel(category,short=false){
+ return '<span class="classification-label">'+classificationIcon(category)+'<span>'+esc((short?performanceShortLabels:performanceLabels)[category])+'</span></span>';
+}
+
 function playerEventRequirementResults(player,eventWindow){
  return eventWindow.map(event=>{
   const result=(player.events||[]).find(row=>
@@ -407,15 +419,14 @@ function classificationTransition(player){
  return {player,historical,recent,from,to,direction:delta===null?'unavailable':delta>0?'up':delta<0?'down':'same'};
 }
 function transitionBadge(category,short=false){
- const label=short?performanceShortLabels[category]:performanceLabels[category];
- return '<span class="watchlist-status '+category+'">'+esc(label)+'</span>';
+ return '<span class="watchlist-status '+category+'">'+classificationLabel(category,short)+'</span>';
 }
 function transitionPair(t,short=false){
  return '<span class="classification-pair">'+transitionBadge(t.from,short)+'<span class="classification-direction '+t.direction+'" aria-label="'+transitionLabels[t.direction]+'" title="'+transitionLabels[t.direction]+'">'+(t.direction==='up'?'↑':t.direction==='down'?'↓':t.direction==='same'?'=':'—')+'</span>'+transitionBadge(t.to,short)+'</span>';
 }
 function profileClassificationTransition(player){
  const t=classificationTransition(player);
- const part=(title,category,score)=>'<div class="profile-transition-period"><span class="muted">'+title+'</span><button type="button" class="profile-classification-title requirement-score-'+category+'" '+chartTooltipAttributes(title+' classification',performanceLabels[category],classificationMethod+' · Average requirement attainment: '+(Number.isFinite(score?.percent)?performancePercent(score.percent):'Unavailable')+' · '+(score?.count||0)+' eligible results. All-time includes recent events.')+'>'+esc(performanceLabels[category])+'<svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div>';
+ const part=(title,category,score)=>'<div class="profile-transition-period"><span class="muted">'+title+'</span><button type="button" class="profile-classification-title requirement-score-'+category+'" '+chartTooltipAttributes(title+' classification',performanceLabels[category],classificationMethod+' · Average requirement attainment: '+(Number.isFinite(score?.percent)?performancePercent(score.percent):'Unavailable')+' · '+(score?.count||0)+' eligible results. All-time includes recent events.')+'>'+classificationLabel(category)+'<svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div>';
  return '<div class="profile-classification profile-transition">'+part('All-time',t.from,t.historical)+'<span class="classification-direction '+t.direction+'" title="'+transitionLabels[t.direction]+'" aria-label="'+transitionLabels[t.direction]+'">'+(t.direction==='up'?'↑':t.direction==='down'?'↓':t.direction==='same'?'=':'—')+'</span>'+part('Last 3 events',t.to,t.recent)+'</div>';
 }
 let transitionFilter='all',transitionQuery='';
@@ -431,8 +442,8 @@ function classificationTransitionsSection(){
  const short=performanceShortLabels;
  const counts=Object.fromEntries(Object.keys(transitionLabels).map(k=>[k,entries.filter(t=>t.direction===k).length]));
  const button=(key,label,count,cls)=>'<button type="button" class="transition-filter '+cls+(transitionFilter===key?' active':'')+'" data-transition-filter="'+key+'" aria-pressed="'+(transitionFilter===key)+'" onclick="setTransitionFilter(\''+key+'\')"><span>'+label+'</span><strong>'+count+'</strong></button>';
- const cells=cats.map(from=>'<div class="transition-axis-label">'+short[from]+'</div>'+cats.map(to=>{const key=from+':'+to,dir=transitionRanks[to]>transitionRanks[from]?'up':transitionRanks[to]<transitionRanks[from]?'down':'same';return button(key,short[from]+' → '+short[to],entries.filter(t=>t.from===from&&t.to===to).length,dir)}).join('')).join('');
- return '<section class="section-heading trend-section-title"><h2>Classification transitions</h2><span class="muted">All-time vs. last 3 events</span></section><p class="muted trend-method">Long-term vs. recent performance, not a before-and-after measurement: all-time includes the latest three events. Governors with no recent eligible results are excluded; incomplete ratings are not comparable.</p><div class="transition-summary">'+Object.keys(transitionLabels).map(k=>button(k,transitionLabels[k],counts[k],k)).join('')+'</div><section class="card transition-matrix-card"><h2>Classification transition matrix</h2><div class="transition-matrix"><div></div>'+cats.map(k=>'<div class="transition-axis-label">'+short[k]+'</div>').join('')+cells+'</div><p class="muted">Rows: all-time · Columns: last 3 events · Select a cell to filter the listing.</p></section><section class="card table-card transition-list-card"><div class="table-head"><h2>Governor transitions</h2><button class="watchlist-filter" type="button" onclick="setTransitionFilter(\'all\')">Show all</button></div><div class="filter-row player-filter-row"><input type="search" placeholder="Filter players…" value="'+esc(transitionQuery)+'" oninput="setTransitionQuery(this.value)"></div><div id="transitionListing">'+transitionListing(entries)+'</div></section>';
+ const cells=cats.map(from=>'<div class="transition-axis-label">'+classificationLabel(from,true)+'</div>'+cats.map(to=>{const key=from+':'+to,dir=transitionRanks[to]>transitionRanks[from]?'up':transitionRanks[to]<transitionRanks[from]?'down':'same';return button(key,short[from]+' → '+short[to],entries.filter(t=>t.from===from&&t.to===to).length,dir)}).join('')).join('');
+ return '<section class="section-heading trend-section-title"><h2>Classification transitions</h2><span class="muted">All-time vs. last 3 events</span></section><p class="muted trend-method">Long-term vs. recent performance, not a before-and-after measurement: all-time includes the latest three events. Governors with no recent eligible results are excluded; incomplete ratings are not comparable.</p><div class="transition-summary">'+Object.keys(transitionLabels).map(k=>button(k,transitionLabels[k],counts[k],k)).join('')+'</div><section class="card transition-matrix-card"><h2>Classification transition matrix</h2><div class="transition-matrix"><div></div>'+cats.map(k=>'<div class="transition-axis-label">'+classificationLabel(k,true)+'</div>').join('')+cells+'</div><p class="muted">Rows: all-time · Columns: last 3 events · Select a cell to filter the listing.</p></section><section class="card table-card transition-list-card"><div class="table-head"><h2>Governor transitions</h2><button class="watchlist-filter" type="button" onclick="setTransitionFilter(\'all\')">Show all</button></div><div class="filter-row player-filter-row"><input type="search" placeholder="Filter players…" value="'+esc(transitionQuery)+'" oninput="setTransitionQuery(this.value)"></div><div id="transitionListing">'+transitionListing(entries)+'</div></section>';
 }
 function setTransitionFilter(key){
  transitionFilter=key;
@@ -467,7 +478,7 @@ function performanceMixChart(entries,eventWindow=recentPerformanceEventWindow,pe
  const total=entries.length;
  const rows=performanceCategories.map(k=>{
   const share=total?100*counts[k]/total:0;
-  return '<div class="classification-distribution-row"><span>'+esc(performanceLabels[k])+'</span><div class="classification-distribution-track" role="img" aria-label="'+esc(performanceLabels[k]+': '+counts[k]+' governors, '+performancePercent(share))+'"><div class="classification-distribution-fill '+k+'" style="width:'+share+'%"></div></div><strong>'+fmt(counts[k])+'</strong><span class="muted">'+performancePercent(share)+'</span></div>';
+  return '<div class="classification-distribution-row">'+classificationLabel(k)+'<div class="classification-distribution-track" role="img" aria-label="'+esc(performanceLabels[k]+': '+counts[k]+' governors, '+performancePercent(share))+'"><div class="classification-distribution-fill '+k+'" style="width:'+share+'%"></div></div><strong>'+fmt(counts[k])+'</strong><span class="muted">'+performancePercent(share)+'</span></div>';
  }).join('');
  return '<section class="card watchlist-mix-card" aria-labelledby="performanceMixHeading"><div class="watchlist-mix-header"><div><h2 id="performanceMixHeading">'+(period==='recent'?'Recent performance mix':'All-time performance mix')+'</h2><p class="muted">Share of governors by performance classification · '+fmt(total)+' governors</p></div></div><div class="classification-distribution">'+rows+'</div><p class="watchlist-mix-note muted">Each governor is counted once; incomplete assessments are shown as Not rated.</p></section>';
 }
@@ -477,12 +488,12 @@ function recentPerformanceCards(entries,activeFilter,handler,tableId,period='rec
  const categories=Object.fromEntries(performanceCategories.map(k=>[k,0]));
  for(const entry of entries)categories[entry.category]++;
  return `<section class="grid watchlist-summary" aria-label="${period==='recent'?'Recent':'All-time'} player performance categories">
-  ${performanceCategories.map(key=>`<button type="button" class="card interactive-card watchlist-summary-card ${key}${activeFilter===key?' active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')"><span class="watchlist-summary-label">${esc(performanceLabels[key])}</span><strong>${categories[key]}</strong><small>${descriptions[key]}</small></button>`).join('')}
+  ${performanceCategories.map(key=>`<button type="button" class="card interactive-card watchlist-summary-card ${key}${activeFilter===key?' active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')"><span class="watchlist-summary-label">${classificationLabel(key)}</span><strong>${categories[key]}</strong><small>${descriptions[key]}</small></button>`).join('')}
  </section>`;
 }
 function recentPerformanceFilters(activeFilter,handler,tableId,allLabel='All',period='recent'){
  return `<div class="watchlist-filters" role="group" aria-label="Filter by ${period==='recent'?'recent':'all-time'} performance classification">
- ${['all',...performanceCategories].map(key=>`<button type="button" class="watchlist-filter ${activeFilter===key?'active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')">${key==='all'?allLabel:esc(performanceLabels[key])}</button>`).join('')}
+ ${['all',...performanceCategories].map(key=>`<button type="button" class="watchlist-filter ${activeFilter===key?'active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')">${key==='all'?allLabel:classificationLabel(key)}</button>`).join('')}
  </div>`;
 }
 function syncRecentPerformanceFilters(tableId,next){
@@ -591,7 +602,7 @@ function dashboard(){
   <section class="grid dashboard-main">
    <div class="card table-card"><div class="table-head"><h2>Top 25 players · requirement attainment</h2><span class="muted">minimum 3 eligible events · participated in at least 1 of the last 3</span></div>
     <div class="table-scroll"><table id="dashboardTopTable" data-sort-col="4" data-sort-dir="desc"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Avg/event","dashboardTopTable",2,"number")}${sortHead("Ø Pts/Quest","dashboardTopTable",3,"number")}${sortHead("Ø Req. (%)","dashboardTopTable",4,"number")}${sortHead("Classification","dashboardTopTable",5)}</tr></thead><tbody>
-    ${top.map(({p,score},i)=>`<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td class="rank" data-value="${i+1}">${rankPill(i+1)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num" data-value="${score.percent}">${esc(requirementPercentLabel(score))}</td><td class="num"><span class="watchlist-status ${score.category}">${esc(score.label)}</span></td></tr>`).join("")||'<tr><td colspan="6" class="muted">No governors meeting the minimum event and recent participation requirements.</td></tr>'}
+    ${top.map(({p,score},i)=>`<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td class="rank" data-value="${i+1}">${rankPill(i+1)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num" data-value="${score.percent}">${esc(requirementPercentLabel(score))}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`).join("")||'<tr><td colspan="6" class="muted">No governors meeting the minimum event and recent participation requirements.</td></tr>'}
     </tbody></table></div>
    </div>
    <div class="dashboard-side">
