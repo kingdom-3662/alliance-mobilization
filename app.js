@@ -306,7 +306,7 @@ function allianceChart(showBadge=true,summary='latest',tone='steel-blue'){
  const last=values[values.length-1];
  const mean=eventMetricMean(values);
  const isAverage=summary==='average';
- return `<div class="chart-metric-head"><div class="chart-summary"><strong>${fmt(isAverage?Math.round(mean):last)}</strong><span class="muted">${isAverage?'Average alliance points per event':'alliance points · '+esc(latest.name)}</span></div>${showBadge?trendMetricBadge(alliancePointsChange()):''}</div>
+ return `<div class="chart-metric-head alliance-points-summary"><div class="chart-summary"><strong>${fmt(isAverage?Math.round(mean):last)}</strong><span class="muted">${isAverage?'Average alliance points per event':'alliance points · '+esc(latest.name)}</span></div>${showBadge?trendMetricBadge(alliancePointsChange()):''}</div>
  ${unifiedLineChart(values,{tone,unit:'points',label:'Alliance points by event'})}`;
 }
 
@@ -607,15 +607,7 @@ function dashboard(){
  const history=D.events.slice(-5).reverse();
  const dnaLeader=dashboardMetricLeader(pool,'dnaScore'),reliabilityLeader=dashboardMetricLeader(pool,'reliabilityScore'),contributionLeader=dashboardMetricLeader(pool,'contributionScore');
  // Decorative, consistent outline symbols: no platform-specific emoji rendering.
- const leaderIcon=key=>{
-  const paths={
-   trophy:'<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10"/><path d="M17 4v5a5 5 0 0 1-10 0V4"/><path d="M7 8H4a2 2 0 0 0 0 4h3"/><path d="M17 8h3a2 2 0 0 1 0 4h-3"/>',
-   ranking:'<path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M3 17h2a1 1 0 0 1 0 2H3v2h3"/><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/>',
-   gauge:'<path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="m12 14 4-4"/><circle cx="12" cy="14" r="1"/>'
-  };
-  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[key]||''}</svg>`;
- };
- const leaderCard=(label,entry,key,note,icon,tone)=>{const p=entry?.p,value=entry?.profile[key]?.toFixed(1);return `<${p?'a':'div'} ${p?`href="#player/${encodeURIComponent(p.id)}"`:''} class="card leader-card dashboard-metric-leader ${tone} ${p?'interactive-card':''}"><span class="leader-icon">${leaderIcon(icon)}</span><div class="leader-label">${label}</div><strong class="leader-name">${p?esc(p.currentName):'—'}</strong><div class="leader-value">${p?value:'—'}</div><span class="kpi-note">${note}${entry?.ties>1?` · ${entry.ties} tied, highest DNA shown`:p?'':''}</span></${p?'a':'div'}>`;};
+ const leaderCard=(label,entry,key,note,icon,tone)=>{const p=entry?.p,value=entry?.profile[key]?.toFixed(1);return `<${p?'a':'div'} ${p?`href="#player/${encodeURIComponent(p.id)}"`:''} class="card leader-card dashboard-metric-leader ${tone} ${p?'interactive-card':''}"><span class="leader-icon">${signalMetricIcon(icon)}</span><div class="leader-label">${label}</div><strong class="leader-name">${p?esc(p.currentName):'—'}</strong><div class="leader-value">${p?value:'—'}</div><span class="kpi-note">${note}${entry?.ties>1?` · ${entry.ties} tied, highest DNA shown`:p?'':''}</span></${p?'a':'div'}>`;};
  app.innerHTML=`
  <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
  </section>
@@ -629,9 +621,9 @@ function dashboard(){
  ${signalsCta()}
  <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading"><div class="dashboard-period-heading"><div class="section-heading"><h2 id="dashboardPlayerHeading">Player performance</h2><span class="muted">${pool.length} eligible governors</span></div><div class="watchlist-filters" role="group" aria-label="Dashboard assessment period">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
  <div class="leader-section"><div class="grid leader-grid" aria-label="Player leaders">
- ${leaderCard('Highest Performance DNA',dnaLeader,'dnaScore','Overall performance','trophy','dna')}
- ${leaderCard('Highest Reliability',reliabilityLeader,'reliabilityScore','Dependability','gauge','reliability')}
- ${leaderCard('Highest Contribution',contributionLeader,'contributionScore','Relative alliance value','ranking','contribution')}
+ ${leaderCard('Highest Performance DNA',dnaLeader,'dnaScore','Overall performance','gauge','dna')}
+ ${leaderCard('Highest Reliability',reliabilityLeader,'reliabilityScore','Dependability','target','reliability')}
+ ${leaderCard('Highest Contribution',contributionLeader,'contributionScore','Relative alliance value','bars','contribution')}
  </div></div>
  <div class="dashboard-ranking">
    <div class="card table-card dashboard-top-card"><div class="table-head"><div><h3>Top 25 performers</h3><span class="muted">${dashboardPeriod==='recent'?'Ranked by recent DNA · recent Reliable or better':'Ranked by historical DNA · historical and recent Reliable or better'} · minimum 3 historical eligible events</span></div></div>
