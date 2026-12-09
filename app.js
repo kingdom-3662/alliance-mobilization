@@ -799,7 +799,8 @@ function signalsView(){
  nav('signals');
  const report=buildPerformanceSignals(D);
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">Performance intelligence</div><h1>Signals</h1><p class="sub">Identify significant changes in the six Performance DNA metrics across Reliability and Contribution.</p></div></section>
- ${report.events.length<4?'<section class="card"><h2>Performance signals</h2><p class="muted">At least four recorded alliance events are required for performance signal analysis.</p></section>':performanceSignalsSection(report)}`;
+ ${report.events.length<4?'<section class="card"><h2>Performance signals</h2><p class="muted">At least four recorded alliance events are required for performance signal analysis.</p></section>':performanceSignalsSection(report)}
+  ${performanceMatrix(report)}`;
 }
 function refreshPerformanceSignals(){
  const tbody=document.getElementById('signalTbody');
@@ -1077,13 +1078,69 @@ function profilePerformanceProfile(profile,requirementHistory){
  const heading=(tone,label,path)=>'<h3 class="assessment-heading '+tone+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+path+'</svg>'+label+'</h3>';
  const items=(entries,fallback)=>entries.length?'<ul class="assessment-list">'+entries.map(item=>'<li>'+signalMetricIcon(item.icon)+'<div class="assessment-item"><strong>'+esc(item.title)+'</strong><span class="assessment-detail">'+esc(item.detail)+'</span></div></li>').join('')+'</ul>':'<p class="muted assessment-empty">'+fallback+'</p>';
  const help=chartTooltipAttributes('Performance profile','All-time · Reliability and Contribution','Reliability: actual requirement fulfillment, recorded participation and quest completion. Contribution: points, quest efficiency and requirement attainment against matched event alliance averages; all three need 150% of the benchmark for a 100% DNA metric. Cap after aggregation. All six equally weighted; minimum three eligible events and 15 valid started or completed quests for the respective quest metric. Missing values are unavailable. Findings use actual reliability and alliance-relative values, not the normalized DNA scores: reliability strengths at least 90%, below 90% areas for improvement; contribution strength at least 125%, below 90% area for improvement; efficiency strength at least 100%, below 90% area for improvement. Related contribution findings combined.');
- const scoreHelp=chartTooltipAttributes('Performance DNA score',profile.dnaScore===null?'Not rated':profile.dnaScore.toFixed(1)+' / 100','Arithmetic mean of six unrounded 0–100 metrics, each weighted one sixth. Reliability and Contribution each account for half. All three contribution metrics use a 150% alliance-relative target. All six required; not a percentile or classification.');
- const score='<button type="button" class="profile-dna-score" '+scoreHelp+'><span class="muted">DNA score</span><strong>'+(profile.dnaScore===null?'—':profile.dnaScore.toFixed(1))+'</strong><span class="muted">/ 100</span></button>';
- const groupSummary=(label,value,group)=>'<div class="profile-dna-category '+group+'"><span>'+label+'</span><strong>'+(Number.isFinite(value)?value.toFixed(1)+'%':'—')+'</strong></div>';
- const dna=rated?profileDnaChart(profile)+'<div class="profile-dna-categories">'+groupSummary('Reliability',profile.reliabilityScore,'reliability')+groupSummary('Contribution',profile.contributionScore,'contribution')+'</div><p class="muted profile-dna-caption">0–100% · Contribution target: 150% of matched alliance benchmarks. Select or hover a metric for underlying values and calculation details.</p>':'<p class="muted profile-dna-unavailable">Performance DNA requires at least three eligible event results ('+profile.count+' recorded).</p>';
+ const dna=rated?profileDnaChart(profile)+'<p class="muted profile-dna-caption">0–100% · Contribution target: 150% of matched alliance benchmarks. Select or hover a metric for underlying values and calculation details.</p>':'<p class="muted profile-dna-unavailable">Performance DNA requires at least three eligible event results ('+profile.count+' recorded).</p>';
  const findingsMarkup=rated?'<div class="assessment-columns profile-findings"><div>'+heading('positive','Strengths','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+items(findings.strengths,'No substantial historical strengths identified from the available data.')+'</div><div>'+heading('negative','Areas for improvement','<path d="M12 3 2 21h20L12 3ZM12 10v4m0 3h.01"/>')+items(findings.weaknesses,'No substantial historical areas for improvement identified from the available data.')+'</div></div>':'<div class="assessment-columns profile-findings"><div>'+heading('positive','Strengths','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+'<p class="muted assessment-empty">Historical assessment requires at least three eligible event results.</p></div><div>'+heading('negative','Areas for improvement','<path d="M12 3 2 21h20L12 3ZM12 10v4m0 3h.01"/>')+'<p class="muted assessment-empty">Insufficient historical data for assessment.</p></div></div>';
- return '<section class="card player-assessment player-performance-profile" aria-label="Performance profile"><div class="table-head compact profile-signals-header"><div><h2>Performance profile</h2><span class="muted">All-time historical characteristics · '+profile.count+' eligible events</span></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div><div class="profile-overview-columns"><div><div class="profile-dna-heading"><h3 class="assessment-heading">Performance DNA</h3>'+score+'</div>'+dna+'</div><div>'+profileRequirementHistory(requirementHistory)+'</div></div>'+findingsMarkup+'</section>';
+ return '<section class="card player-assessment player-performance-profile" aria-label="Performance profile"><div class="table-head compact profile-signals-header"><div><h2>Performance profile</h2><span class="muted">All-time historical characteristics · '+profile.count+' eligible events</span></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div><div class="profile-overview-columns"><div><div class="profile-dna-heading"><h3 class="assessment-heading">Performance DNA</h3></div>'+dna+'</div><div>'+profileRequirementHistory(requirementHistory)+'</div></div>'+findingsMarkup+'</section>';
 }
+
+/* Momentum is a change measure, not another historical rating. All six
+   comparable metrics are required; correlated volume axes share one weight. */
+function performanceMomentum(entry){
+ if(!entry||!entry.assessed)return null;
+ const d=Object.fromEntries(signalMetrics.map(m=>[m.key,entry.metrics[m.key]?.delta]));
+ if(!signalMetrics.every(m=>Number.isFinite(d[m.key])))return null;
+ const reliability=signalMean([d.reliability,d.participation,d.completion]);
+ const volume=signalMean([d.points,d.attainment]);
+ const contribution=signalMean([volume,d.efficiency]);
+ return {value:signalMean([reliability,contribution]),reliability,contribution};
+}
+function performanceMomentumLabel(value){
+ return !Number.isFinite(value)?'Unavailable':value>=5?'Improving':value<=-5?'Declining':'Stable';
+}
+function performanceScoreCards(profile,entry){
+ const momentum=performanceMomentum(entry);
+ const items=[
+  {label:'Performance DNA',value:profile?.dnaScore,tone:'dna',note:'Overall · all-time',icon:'gauge',detail:'Equal average of the six unrounded historical DNA metrics. All six required.'},
+  {label:'Reliability',value:profile?.reliabilityScore,tone:'reliability',note:'Dependability · all-time',icon:'target',detail:'Equal average of requirement met, recorded participation and quest completion. All three required.'},
+  {label:'Contribution',value:profile?.contributionScore,tone:'contribution',note:'Relative value · all-time',icon:'bars',detail:'Equal average of points contribution, quest efficiency and requirement attainment; each reaches 100 at 150% of the matched alliance benchmark. All three required.'},
+  {label:'Performance momentum',value:momentum?.value,tone:!momentum?'':momentum.value>=5?'positive':momentum.value<=-5?'negative':'',note:performanceMomentumLabel(momentum?.value)+' · latest vs. previous 3',icon:'efficiency',detail:'Equal average of Reliability change (three metrics) and Contribution change (average of volume and efficiency; volume averages points and attainment). Uses uncapped DNA-scale changes. All six comparable metrics required. ±5 pp marks improving or declining.'+(momentum?' Reliability: '+signalSigned(momentum.reliability,' pp')+' · Contribution: '+signalSigned(momentum.contribution,' pp'):'')}
+ ];
+ return '<section class="performance-score-grid" aria-label="Performance scores">'+items.map((item,i)=>{
+  const valid=Number.isFinite(item.value),value=valid?(i===3?signalSigned(item.value,' pp'):item.value.toFixed(1)):'—';
+  return '<button type="button" class="card performance-score-card '+item.tone+'" '+chartTooltipAttributes(item.label,valid?value+(i===3?'':' / 100'):'Not rated',item.detail)+'><span class="performance-score-label">'+signalMetricIcon(item.icon)+esc(item.label)+'</span><strong class="performance-score-value">'+esc(value)+(valid&&i!==3?'<small> / 100</small>':'')+'</strong><span class="kpi-note">'+esc(item.note)+'</span></button>';
+ }).join('')+'</section>';
+}
+function performanceMatrix(report){
+ const profiles=historicalProfileCache||(historicalProfileCache=buildHistoricalProfiles(D));
+ const entries=new Map(report.entries.map(e=>[String(e.player.id),e]));
+ const rated=[...profiles.profiles.values()].filter(p=>Number.isFinite(p.reliabilityScore)&&Number.isFinite(p.contributionScore));
+ if(!rated.length)return '<section class="card performance-matrix"><h2>Performance matrix</h2><p class="muted">No complete historical profiles available.</p></section>';
+ const left=48,top=18,width=470,height=300,bottom=top+height;
+ const x=v=>left+width*v/100,y=v=>bottom-height*v/100;
+ const ticks=[0,25,50,75,100].map(v=>'<line x1="'+x(v)+'" x2="'+x(v)+'" y1="'+top+'" y2="'+bottom+'" class="performance-matrix-grid"/><line x1="'+left+'" x2="'+(left+width)+'" y1="'+y(v)+'" y2="'+y(v)+'" class="performance-matrix-grid"/><text x="'+x(v)+'" y="'+(bottom+16)+'" text-anchor="middle" class="performance-matrix-tick">'+v+'</text><text x="'+(left-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="performance-matrix-tick">'+v+'</text>').join('');
+ const points=rated.map(p=>{
+  const momentum=performanceMomentum(entries.get(String(p.player.id)));
+  const tone=!momentum?'unavailable':momentum.value>=5?'positive':momentum.value<=-5?'negative':'stable';
+  const label=p.player.currentName,detail='Reliability '+p.reliabilityScore.toFixed(1)+' · Contribution '+p.contributionScore.toFixed(1)+' · Momentum '+(momentum?signalSigned(momentum.value,' pp'):'unavailable');
+  return '<a href="#player/'+encodeURIComponent(p.player.id)+'" class="performance-matrix-point '+tone+'" data-matrix-name="'+esc([label,...(p.player.names||[])].join(' ').toLowerCase())+'" '+chartTooltipAttributes(label,'DNA '+p.dnaScore.toFixed(1),detail)+' aria-label="'+esc(label+' · '+detail)+'"><circle cx="'+x(p.reliabilityScore)+'" cy="'+y(p.contributionScore)+'" r="4.5"/><title>'+esc(label+' · '+detail)+'</title></a>';
+ }).join('');
+ const options=rated.slice().sort((a,b)=>a.player.currentName.localeCompare(b.player.currentName)).map(p=>'<option value="'+esc(encodeURIComponent(p.player.id))+'">'+esc(p.player.currentName)+' · '+p.reliabilityScore.toFixed(1)+' / '+p.contributionScore.toFixed(1)+'</option>').join('');
+ return '<section class="card performance-matrix" aria-label="Performance matrix"><div class="table-head compact"><div><h2>Performance matrix</h2><span class="muted">'+rated.length+' rated historical profiles · '+(D.players.length-rated.length)+' incomplete</span></div></div><p class="muted">Reliability vs. Contribution (all-time). Marker color represents recent momentum. Reference lines: 90 reliability and 66.7 contribution (100% of the alliance benchmark); not classifications.</p><div class="performance-matrix-controls"><label>Highlight governor <input type="search" placeholder="Search name…" oninput="filterPerformanceMatrix(this.value)"></label><label>Open profile <select onchange="if(this.value)location.hash=\'player/\'+this.value"><option value="">Choose governor…</option>'+options+'</select></label></div><div class="performance-matrix-chart"><svg viewBox="0 0 540 365" role="group" aria-label="Interactive scatter plot of historical reliability and contribution">'+ticks+'<line class="performance-matrix-reference" x1="'+x(90)+'" x2="'+x(90)+'" y1="'+top+'" y2="'+bottom+'"/><line class="performance-matrix-reference" x1="'+left+'" x2="'+(left+width)+'" y1="'+y(100/1.5)+'" y2="'+y(100/1.5)+'"/>'+points+'<text class="performance-matrix-axis reliability" x="'+(left+width/2)+'" y="354" text-anchor="middle">Reliability score</text><text class="performance-matrix-axis contribution" transform="translate(13 '+(top+height/2)+') rotate(-90)" text-anchor="middle">Contribution score</text></svg></div><div class="performance-matrix-legend"><span class="positive">Improving</span><span class="negative">Declining</span><span class="stable">Stable</span><span class="unavailable">Unavailable</span></div><p class="muted" id="performanceMatrixMatches" aria-live="polite">'+rated.length+' visible governors</p></section>';
+}
+function filterPerformanceMatrix(value){
+ const q=value.trim().toLowerCase();
+ let count=0;
+ document.querySelectorAll('.performance-matrix-point').forEach(p=>{
+  const match=!q||p.dataset.matrixName.includes(q);
+  p.classList.toggle('matrix-filtered',!match);
+  p.setAttribute('tabindex',match?'0':'-1');
+  if(match)count++;
+ });
+ const label=document.getElementById('performanceMatrixMatches');
+ if(label)label.textContent=count+' visible governors';
+ hideChartTooltip();
+}
+
 function profileNameHistory(player){
  const names=player.names||[];
  if(names.length<=1)return '<p class="sub">No recorded name changes</p>';
@@ -1099,6 +1156,7 @@ function playerView(id){
  app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('players')">← Back</button><div><div class="eyebrow">Player profile</div><h1>${esc(p.currentName)}</h1>
  <div class="profile-classification"><button type="button" class="profile-classification-title requirement-score-${requirementScore.category}" ${chartTooltipAttributes('All-time performance classification',requirementScore.percent===null?'Not rated':requirementScore.label,'Average of points earned as a percentage of each eligible event’s minimum requirement. Elite: ≥150%; Consistent: 100% to below 150%; Underachiever: below 100%. At least 3 eligible events required; zero-point results count. '+requirementScore.count+' eligible events recorded.')}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg><span>${esc(requirementScore.percent===null?'Not rated':requirementScore.label)}</span><svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg></button><span class="profile-classification-context">· ${requirementScore.percent===null?'Insufficient event participation':esc(requirementPercentLabel(requirementScore))+' Ø requirement reached'}</span></div>
  ${profileNameHistory(p)}</div></section>
+ ${performanceScoreCards(historicalProfileFor(p),signalReport.entries.find(e=>String(e.player.id)===String(p.id)))}
  ${profilePerformanceProfile(historicalProfileFor(p),requirementHistory)}
  ${profilePerformanceSignals(p,signalReport)}
  <section class="section-heading trend-section-title profile-history-heading"><h2>Historical performance</h2><span class="muted">All recorded results</span></section>
