@@ -688,7 +688,7 @@ function dashboardRecentPoints(records){
  const labels=recent.map((r,i)=>r.event.name+': '+(values[i]===null?'Unavailable':fmt(values[i])+' points'));
  return '<figure class="dashboard-recent-points"><figcaption class="dashboard-recent-heading"><span>Recent alliance points</span><span class="muted">Last '+recent.length+' recorded events</span></figcaption><div class="dashboard-mini-series" role="img" aria-label="'+esc(labels.join('; ')+'; latest event highlighted; zero baseline')+'">'+recent.map((r,i)=>{
   const v=values[i],latest=i===recent.length-1,short=r.event.name.replace(/^([A-Za-z]{3})[A-Za-z]+ (?=\d{4})/,'$1 ');
-  return '<div class="dashboard-mini-observation'+(latest?' latest':'')+(v===null?' unavailable':'')+'" aria-hidden="true" title="'+esc(labels[i])+'"><span class="dashboard-mini-value">'+(v===null?'—':compact.format(v))+'</span><span class="dashboard-mini-track"><span class="dashboard-mini-stem" style="--mini-height:'+(v===null?0:100*v/max)+'%"></span></span><span class="dashboard-mini-label">'+esc(short)+'</span></div>';
+  return '<div class="dashboard-mini-observation'+(latest?' latest':'')+(v===null?' unavailable':'')+'" aria-hidden="true" title="'+esc(labels[i])+'"><span class="dashboard-mini-track" style="--mini-height:'+(v===null?0:100*v/max)+'%"><span class="dashboard-mini-value">'+(v===null?'—':compact.format(v))+'</span><span class="dashboard-mini-stem"></span></span><span class="dashboard-mini-label">'+esc(short)+'</span></div>';
  }).join('')+'</div></figure>';
 }
 function dashboardLatestEvent(records){
