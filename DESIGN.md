@@ -16,6 +16,7 @@ Dashboard: alliance summary and entry points. Events: collective results and dev
 |---|---|---|
 | Background | --bg | #0D1014 |
 | Panel | --panel | #1D2026 |
+| Recessed analytical surface | --surface-recessed | #171A1F |
 | Border / selected | --line / --ui-selected | #353B43 |
 | Primary | --ui-primary | #F7F8FB |
 | Secondary | --ui-secondary | #A1A8B7 |
@@ -33,7 +34,7 @@ Dashboard: alliance summary and entry points. Events: collective results and dev
 Navigation and selection are neutral. Green/red indicate outcomes, never arbitrary metric identity. Use labels or shapes as well as color. Missing data must not be interpreted as zero. Check contrast on the actual surface, particularly subdued unavailable marks.
 
 ## Typography and spacing
-Target hierarchy: page title approximately 32–34px (28px on narrow screens), section heading 20px, card heading 16px, body 14px, supporting labels 12px. Use tabular numerals for comparable values; retain readable units and precision. Existing responsive numeric tokens remain in use. Shared spacing tokens: --space-xs 4px, --space-sm 8px, --space-md 12px, --space-lg 16px, --space-section 24px, --space-major 32px. Apply progressively; avoid changing unrelated layouts without visual review.
+Target hierarchy: page title approximately 32–34px (28px on narrow screens), section heading 20px, card heading 16px, body 14px, supporting labels 12px. Use tabular numerals for comparable values; retain readable units and precision. Existing responsive numeric tokens remain in use. Page titles use 34px / 28px mobile, with tighter tracking and a 1.18 line height; section headings use 20px / 18px mobile. Supporting labels and notes remain legible on narrow event metrics. Shared spacing tokens: --space-xs 4px, --space-sm 8px, --space-md 12px, --space-lg 16px, --space-section 24px, --space-major 32px. Apply progressively; avoid changing unrelated layouts without visual review.
 
 ## Icon vocabulary
 Use the shared signalMetricIcons registry and signalMetricIcon renderer in app.js, including optional contextual CSS class. Outline SVGs use a 24×24 viewBox, rounded stroke caps/joins, and inherit semantic color where appropriate. Navigation icons are 17px, section headings 18px, card headings 16px, disclosure icons 20px; target stroke is 1.75. Decorative icons are hidden from assistive technology; text or accessible names identify actions.
@@ -61,9 +62,10 @@ Use the shared signalMetricIcons registry and signalMetricIcon renderer in app.j
 Retain specialized metric and classification symbols. Do not add icons to every KPI. Use section icons to support navigation and recognition, not replace text.
 
 ## Components and interaction
-- Navigation: neutral selected surface, visible focus, icon plus text, aria-current for active section. Mobile menu retains labeled controls.
+- Navigation: neutral selected surface, visible focus, icon plus text, aria-current for active section. The hamburger menu appears at widths up to 900px, with 44px controls and sufficient space for search.
 - Section headings: reuse semantic-heading with shared icon and text; supporting descriptions remain secondary.
-- Cards: distinguish standard content, interactive links/selectors, and expandable supplementary content. Prefer understated boundaries and consistent hover/focus; avoid unnecessary nested surfaces.
+- Canvas: html and body both use the solid background token, with dark native controls. Do not use fixed background gradients; full-page screenshots must be visually checked below the fold.
+- Cards: distinguish standard content, interactive links/selectors, and expandable supplementary content. Standard cards use a solid panel surface, neutral border, 12px radius and no decorative shadow. Recessed event dimension groups use neutral borders and retain semantic color in headings, values and charts. Existing selected and record treatments remain opt-in. Shared card padding is 20px desktop / 16px mobile for migrated components; major section spacing is 32px / 24px mobile.
 - Disclosures: native details/summary, icon, title, optional description, rotating chevron and 44px minimum target (48px on mobile). Keep existing disclosure state and content.
 - Information: reuse profile-signals-info and the existing tooltip mechanism. Do not rely on hover alone; preserve focus/touch behavior.
 - Segmented controls: shared graphite track, selected segment, aria-pressed, predictable independent assessment periods.
@@ -72,4 +74,6 @@ Retain specialized metric and classification symbols. Do not add icons to every 
 - Status: real zero, stable signal (=), unavailable (—), and Not rated are distinct. Signals matrix uses neutral surfaces, colored directional symbols, and dimension-colored group headings.
 
 ## Responsive and quality requirements
+Dashboard leaders retain three equal columns above 680px and stack below that breakpoint. At widths up to 480px, event performance metrics become readable horizontal rows with a label and note on the left and the full numeric value on the right; integrated metric rows remain selectable chart controls. Player profile scores retain three columns with improved label and value sizing.
+
 Review desktop 1440×900, tablet 768×1024, mobile 390×844; verify no unintended document overflow, clear focus, meaningful labels, keyboard and touch interactions. Use Validate website CI screenshots and reports to review changes before merge. Keep analytical calculations unchanged in visual-only PRs. Record unverified behavior and update documentation with each functional or visual change.

@@ -240,11 +240,15 @@ The Events Beta overview and the Additional event analysis disclosure on Beta ev
 Before merging application changes, validate the entire script with `node --check app.js` and smoke-test the affected routes and controls. A syntax error anywhere in the shared script prevents every route from initializing.
 
 
+### Visual foundations and responsive layouts
+
+The shared page canvas is solid graphite, with an explicit dark root background instead of a fixed gradient. Standard cards use solid surfaces, neutral borders and no decorative shadow. Event performance groups have recessed neutral surfaces; dimension identity remains in headings, values and charts. Shared type and spacing refinements preserve existing analytical content. The hamburger navigation now also serves tablets up to 900px. Dashboard leaders retain three equal columns above 680px and stack on mobile. At widths up to 480px, event metrics use horizontal rows with their full explanatory notes and values; the overview rows continue to select the corresponding historical chart. See [DESIGN.md](DESIGN.md).
+
 ## Automated website validation
 
 The **Validate website** workflow runs on pull requests targeting main and can be launched manually in Actions once it is on the default branch. It checks JavaScript syntax, rebuilds the workbook data without committing it, validates basic event/governor identity integrity, and runs Chromium smoke tests with Playwright at desktop (1440×900), tablet (768×1024) and mobile (390×844) sizes.
 
-The tests cover all eight current routes (including original and Beta event details), check page headings, key content, browser errors and horizontal document overflow, and exercise navigation, independent event distribution controls and the requirement filter. Representative event and governor IDs are selected from the current dataset rather than hardcoded. Full-page screenshots are written to screenshots/<viewport>/ (up to 24 PNGs), and HTML reports and failure traces are uploaded as Actions artifacts for seven days, including on failed runs where available. These are review screenshots, not pixel-comparison baselines.
+The tests cover all eight current routes (including original and Beta event details), check page headings, key content, browser errors and horizontal document overflow, and exercise navigation, independent event distribution controls and the requirement filter. Additional responsive assertions verify the dark canvas, hamburger behavior and search width, equal-width leader cards on desktop/tablet, stacked mobile leaders and event metrics, and metric chart selection with visible notes. Full-page screenshot appearance still requires visual inspection. Representative event and governor IDs are selected from the current dataset rather than hardcoded. Full-page screenshots are written to screenshots/<viewport>/ (up to 24 PNGs), and HTML reports and failure traces are uploaded as Actions artifacts for seven days, including on failed runs where available. These are review screenshots, not pixel-comparison baselines.
 
 To run locally with Node.js 22 and Python installed:
 

@@ -82,3 +82,66 @@ test('navigation and shared event distribution controls', async ({ page }) => {
   await expect(page.locator('#eventPlayersTable tbody tr[data-below-requirement="false"]:visible')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+
+test('responsive visual foundations', async ({ page }, testInfo) => {
+  await page.goto('/');
+  await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(13, 16, 20)');
+  await expect(page.locator('body')).toHaveCSS('background-image', 'none');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(13, 16, 20)');
+
+  const compact = testInfo.project.name !== 'desktop';
+  const menu = page.locator('#mobileMenuButton');
+  const search = page.locator('#globalSearch');
+  await expect(search).toBeVisible();
+  if (compact) {
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#mainNavigation')).toBeHidden();
+    expect((await search.boundingBox()).width, 'Search remains usable').toBeGreaterThanOrEqual(140);
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#mainNavigation')).toBeVisible();
+    await menu.click();
+    await expect(page.locator('#mainNavigation')).toBeHidden();
+  } else {
+    await expect(menu).toBeHidden();
+    await expect(page.locator('#mainNavigation')).toBeVisible();
+  }
+
+  const leaders = page.locator('.dashboard-metric-leader');
+  await expect(leaders).toHaveCount(3);
+  const boxes = await leaders.evaluateAll(nodes => nodes.map(node => {
+    const rect = node.getBoundingClientRect();
+    return { top: rect.top, width: rect.width, bottom: rect.bottom };
+  }));
+  if (testInfo.project.name === 'mobile') {
+    expect(boxes[1].top).toBeGreaterThanOrEqual(boxes[0].bottom);
+    expect(boxes[2].top).toBeGreaterThanOrEqual(boxes[1].bottom);
+  } else {
+    expect(Math.max(...boxes.map(b => b.top)) - Math.min(...boxes.map(b => b.top))).toBeLessThan(2);
+    expect(Math.max(...boxes.map(b => b.width)) - Math.min(...boxes.map(b => b.width))).toBeLessThan(2);
+  }
+
+  await page.goto('/#events-beta');
+  await expect(page.locator('#app h1')).toHaveText('Events Beta');
+  const metrics = page.locator('.event-integrated-group').first().locator('.event-integrated-metric');
+  await expect(metrics).toHaveCount(3);
+  const metricBoxes = await metrics.evaluateAll(nodes => nodes.map(node => {
+    const rect = node.getBoundingClientRect();
+    return { top: rect.top, bottom: rect.bottom, height: rect.height };
+  }));
+  if (testInfo.project.name === 'mobile') {
+    expect(metricBoxes[1].top).toBeGreaterThanOrEqual(metricBoxes[0].bottom);
+    expect(metricBoxes[2].top).toBeGreaterThanOrEqual(metricBoxes[1].bottom);
+    for (const rect of metricBoxes) expect(rect.height).toBeGreaterThanOrEqual(44);
+  } else {
+    expect(Math.max(...metricBoxes.map(b => b.top)) - Math.min(...metricBoxes.map(b => b.top))).toBeLessThan(2);
+  }
+  await expect(metrics.nth(1).locator('.kpi-note')).toBeVisible();
+  await metrics.nth(1).click();
+  await expect(metrics.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(metrics.nth(1).locator('.kpi-note')).toBeVisible();
+  await expect(page.locator('.event-integrated-chart').first()).toBeVisible();
+});
