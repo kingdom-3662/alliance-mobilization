@@ -725,9 +725,22 @@ test('analytical clarity: scope, attainment reference and coverage match existin
   await expect(history.locator('.trend-metric-badge')).toHaveAttribute('data-tip-detail',new RegExp('Compared with '+data.previous));
  }
  await page.goto('/#events');
- await expect(page.locator('.best-event .record-label')).toHaveText('Highest points');
- await expect(page.locator('.analytical-scope-note')).toContainText('Change compares');
- await page.goto('/#events');
+ // The permanent Events experience exposes the record and comparison scope
+ // in Alliance development rather than the retired original event cards.
+ const records=await page.evaluate(()=>{
+  const observations=eventDeepRecords(),valid=observations.map(r=>allianceDevelopmentValue(r,'points')).filter(Number.isFinite);
+  const best=valid.length?Math.max(...valid):null;
+  const bestEvents=best===null?[]:observations.filter(r=>allianceDevelopmentValue(r,'points')===best);
+  const previous=observations.at(-2);
+  return {best:best===null?'—':fmt(best),bestNote:bestEvents.length?bestEvents.at(-1).event.name+(bestEvents.length>1?' · '+bestEvents.length+' tied events':''):'No valid record',comparison:previous?'vs. '+previous.event.name:'No preceding event'};
+ });
+ const alliance=page.locator('#allianceDevelopment-events');
+ await expect(alliance.locator('[data-development-mode="points"]')).toHaveAttribute('aria-pressed','true');
+ await expect(alliance.locator('.alliance-development-best .kpi-label')).toHaveText('All-time best');
+ await expect(alliance.locator('.alliance-development-best strong')).toHaveText(records.best);
+ await expect(alliance.locator('.alliance-development-best .kpi-note')).toHaveText(records.bestNote);
+ await expect(alliance.locator('.alliance-development-comparison .kpi-label')).toHaveText('Points change');
+ await expect(alliance.locator('.alliance-development-comparison .kpi-note')).toHaveText(records.comparison);
  await expect(page.locator('#eventProfileOverview .profile-period-header .muted').first()).toContainText('KPI values');
  await expect(page.locator('#eventProfileOverview .event-profile-note')).toContainText('Select a metric');
  await page.goto('/#event/'+encodeURIComponent(data.eventId));
@@ -743,7 +756,6 @@ test('mobile priority listings expose the essential values and retain full data 
  const cases=[
   ['/#dashboard','dashboard','tbody tr.clickable td:nth-child(2)','tbody tr.clickable td:nth-child(3)','tbody tr.clickable td:nth-child(4)'],
   ['/#players','directory','tbody tr.clickable td:nth-child(2)','tbody tr.clickable td:nth-child(3)','tbody tr.clickable td:nth-child(4)'],
-  ['/#event/'+encodeURIComponent(data.eventId),'results','tbody tr:not([hidden]) td:nth-child(2)','tbody tr:not([hidden]) td:nth-child(3)','tbody tr:not([hidden]) td:nth-child(4)'],
   ['/#event/'+encodeURIComponent(data.eventId),'results','tbody tr:not([hidden]) td:nth-child(2)','tbody tr:not([hidden]) td:nth-child(3)','tbody tr:not([hidden]) td:nth-child(4)'],
   ['/#events','events','tbody tr:first-child td:first-child','tbody tr:first-child td:nth-child(3)','tbody tr:first-child td:nth-child(4)']
  ];
@@ -792,7 +804,9 @@ test('mobile priority listings expose the essential values and retain full data 
  await page.goto('/#event/'+encodeURIComponent(data.eventId));
  await page.locator('.in-page-navigation').getByRole('button',{name:'Player results',exact:true}).click();
  await expect(page.locator('#eventResultsHeading')).toBeFocused();
- if(mobile){
+ if(testInfo.project.name!=='desktop'){
+  // Revisiting the canonical route retains the preference set above.
+  await expect(page.locator('[data-mobile-toggle="results"][data-listing-mode="compact"]')).toHaveAttribute('aria-pressed','true');
   await enableFullMobileTable(page,'results');
   await page.locator('#eventPlayersTable tbody tr:visible .player-link').first().click();
   await page.getByRole('button',{name:/^Back to /}).click();
