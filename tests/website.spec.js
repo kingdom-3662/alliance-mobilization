@@ -607,3 +607,61 @@ test('percentage point help and semantic signal dimension icons', async ({page})
  const markers=page.locator('.player-requirement-line [data-chart-tip]');
  if(await markers.count()>1)await expect(markers.nth(1)).toHaveAttribute('data-tip-detail',/percentage points/);
 });
+
+test('final review: readable radar, accessible sort state and compact table continuity', async ({page},testInfo)=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const p=D.players.find(p=>{const a=profileSelectedPeriod(p,'all');return a&&a.eligible!==false&&a.count>=(a.minimumEvents??profileMinimumEvents)});
+  return {id:p?.id,axes:p?profileSelectedPeriod(p,'all').axes.map(a=>({label:a.label,value:Number.isFinite(a.score)?a.score.toFixed(1)+'%':'not rated'})):[]};
+ });
+ const top=page.locator('#dashboardTopTable');
+ await expect(top.locator('th[data-col="2"]')).toHaveAttribute('aria-sort','descending');
+ const reliability=top.locator('th[data-col="3"] button');
+ await reliability.click();
+ await expect(top.locator('th[data-col="3"]')).toHaveAttribute('aria-sort','descending');
+ await reliability.click();
+ await expect(top.locator('th[data-col="3"]')).toHaveAttribute('aria-sort','ascending');
+ const before=await top.locator('tbody tr').allTextContents();
+ if(await top.locator('tbody .player-link').count()){
+  if(testInfo.project.name!=='desktop')await checkListingSticky(page.locator('.dashboard-history-scroll'),'thead th:nth-child(2)','tbody tr:first-child td:nth-child(2)');
+  await top.locator('tbody .player-link').first().click();
+  await page.getByRole('button',{name:'Back to Dashboard',exact:true}).click();
+  await expect(top.locator('th[data-col="3"]')).toHaveAttribute('aria-sort','ascending');
+  expect(await top.locator('tbody tr').allTextContents()).toEqual(before);
+ }
+ if(data.id){
+  await page.goto('/#player/'+encodeURIComponent(data.id));
+  const radar=page.locator('.profile-dna-chart');
+  await expect(radar.locator('.profile-dna-label')).toHaveCount(6);
+  await expect.poll(()=>radar.evaluate(svg=>{
+   const scale=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;
+   return Math.min(...[...svg.querySelectorAll('.profile-dna-label,.profile-dna-value')].map(e=>parseFloat(getComputedStyle(e).fontSize)*scale));
+  })).toBeGreaterThanOrEqual(10.5);
+  const label=await radar.getAttribute('aria-label');
+  for(const a of data.axes)expect(label).toContain(a.label+' '+a.value);
+  const boxes=await radar.evaluate(svg=>Array.from(svg.querySelectorAll('.profile-dna-label')).map(e=>{const b=e.getBBox();return {x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height}}));
+  for(const b of boxes){expect(b.x).toBeGreaterThanOrEqual(-1);expect(b.right).toBeLessThanOrEqual(421);expect(b.y).toBeGreaterThanOrEqual(-1);expect(b.bottom).toBeLessThanOrEqual(321)}
+  const history=page.locator('#playerEventsTable');
+  await expect(history.locator('th[data-col="0"]')).toHaveAttribute('aria-sort','descending');
+  await history.locator('th[data-col="2"] button').click();
+  await expect(history.locator('th[data-col="2"]')).toHaveAttribute('aria-sort','ascending');
+  await expect(history.locator('th[data-col="0"]')).toHaveAttribute('aria-sort','none');
+ }
+ await page.goto('/#events-beta');
+ const scroll=page.locator('.event-beta-history-scroll');
+ await expect(scroll).toHaveAttribute('tabindex','0');
+ await expect(scroll).toHaveAttribute('aria-label','Scrollable alliance event history');
+ const eventSort=scroll.locator('[data-event-history-sort="0"]');
+ await expect(scroll.locator('th').first()).toHaveAttribute('aria-sort','descending');
+ if(testInfo.project.name!=='desktop'){
+  await checkListingSticky(scroll,'thead th:first-child','tbody tr:first-child td:first-child');
+  const previous=await scroll.evaluate(el=>el.scrollLeft);
+  await eventSort.click();
+  await expect(scroll.locator('th').first()).toHaveAttribute('aria-sort','ascending');
+  expect(Math.abs(await scroll.evaluate(el=>el.scrollLeft)-previous)).toBeLessThan(3);
+ }else{
+  await eventSort.click();
+  await expect(scroll.locator('th').first()).toHaveAttribute('aria-sort','ascending');
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
