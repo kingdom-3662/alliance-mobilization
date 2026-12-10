@@ -932,9 +932,24 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
  await page.screenshot({path:path.join(output,'global-search-open.png'),animations:'disabled'});
+ // The profile was already visited above: a new search is not history traversal.
+ const previousScroll=await page.evaluate(()=>window.scrollY);
  await input.press('Enter');
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.playerId)+'$'));
  await expect(page.locator('#app h1')).toBeFocused();
+ await expect(page.locator('#app h1')).toHaveText(data.query);
+ await expect(page.locator('#app h1')).toHaveAttribute('tabindex','-1');
  await expect(page.locator('#app h1')).toHaveAttribute('data-route-focus','keyboard');
  await expect(page.locator('#app h1')).toHaveCSS('outline-style','solid');
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+ // Back and Forward retain the saved position and focus the main landmark.
+ await page.goBack();
+ await expect(page).toHaveURL(/#events-beta$/);
+ await expect(page.locator('#app')).toBeFocused();
+ await expect.poll(async()=>Math.abs(await page.evaluate(()=>window.scrollY)-previousScroll)).toBeLessThanOrEqual(2);
+ await page.goForward();
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.playerId)+'$'));
+ await expect(page.locator('#app')).toBeFocused();
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
