@@ -1058,11 +1058,24 @@ td.num .requirement-score{vertical-align:middle}
 .profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-label,.profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--ui-interaction)}
 .profile-dna-caption,.profile-dna-unavailable{font-size:12px;line-height:1.5;margin:6px 0 0}
 .profile-findings{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
-.profile-name-history{margin-top:10px;font-size:12px;color:var(--muted)}
-.profile-name-history summary{cursor:pointer;width:fit-content}
-.profile-name-history summary:hover,.profile-name-history summary:focus-visible{color:var(--ui-interaction)}
-.profile-name-history>div{margin-top:6px}
-.profile-name-history .name-history-row{padding:7px 0}
+/* Shared native disclosure row: generous touch target, neutral interaction states. */
+.disclosure-row{display:flex;align-items:center;gap:12px;min-height:44px;width:100%;padding:8px 0;cursor:pointer;list-style:none;border-radius:6px;color:var(--ui-primary)}
+.disclosure-row::-webkit-details-marker{display:none}
+.disclosure-row::marker{content:""}
+.disclosure-icon,.disclosure-chevron{width:20px;height:20px;flex:0 0 20px;color:var(--ui-secondary)}
+.disclosure-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px;line-height:1.35}
+.disclosure-title{font-size:14px;font-weight:650}
+.disclosure-meta{font-size:12px;color:var(--ui-secondary)}
+.disclosure-row:hover .disclosure-title,.disclosure-row:hover .disclosure-chevron{color:var(--ui-interaction)}
+.disclosure-row:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
+.disclosure-chevron{transition:transform .15s ease}
+details[open]>.disclosure-row>.disclosure-chevron{transform:rotate(180deg)}
+.disclosure-content{margin:6px 0 10px 9px;padding-left:22px;border-left:1px solid var(--line)}
+.profile-name-history{margin-top:10px;width:100%;max-width:360px;font-size:13px;color:var(--ui-secondary);border-bottom:1px solid var(--line)}
+.profile-name-history .name-history-row{padding:9px 0;min-width:0}
+.profile-name-history .name-history-row strong{overflow-wrap:anywhere;min-width:0}
+@media(max-width:680px){.profile-name-history{max-width:none}.disclosure-row{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.disclosure-chevron{transition:none}}
 .profile-name-history strong{color:var(--text)}
 .profile-requirement-history{min-width:0}
 .profile-requirement-history .chart-metric-head{align-items:flex-start}
