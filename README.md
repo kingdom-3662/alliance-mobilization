@@ -257,4 +257,4 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts a temporary local HTTP server. The first CI iteration pins Playwright to 1.56.1; a generated npm lockfile should be committed after dependency resolution is verified, then CI switched to npm ci. No test assets are published to Pages. The existing deployment workflow and branch protection are unchanged; enable required checks only after the first successful validation run and review of the generated-data bot workflow.
+Playwright starts a temporary local HTTP server. CI pins Ubuntu 24.04 LTS and Playwright 1.56.1 to avoid unsupported operating-system changes from the ubuntu-latest runner alias. Upgrade the runner and browser dependency together after verifying compatibility; a generated npm lockfile should be committed after dependency resolution is verified, then CI switched to npm ci. No test assets are published to Pages. The existing deployment workflow and branch protection are unchanged; enable required checks only after the first successful validation run and review of the generated-data bot workflow.

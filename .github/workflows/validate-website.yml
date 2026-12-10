@@ -15,7 +15,8 @@ concurrency:
 jobs:
   browser-validation:
     name: Website validation
-    runs-on: ubuntu-latest
+    # Keep the OS compatible with the pinned Playwright release.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
