@@ -137,8 +137,6 @@ tr.clickable:hover{background:rgba(var(--gold-rgb),.055)}
 /* Event requirement status and focused filtering */
 .event-results-head{align-items:center;gap:16px}
 .event-results-head h2{margin:0 0 4px}
-.filter-toggle{border:1px solid rgba(var(--gold-rgb),.55);background:rgba(var(--gold-rgb),.10);color:var(--gold);border-radius:8px;padding:9px 12px;font-weight:650;white-space:nowrap}
-.filter-toggle:hover,.filter-toggle.active{background:rgba(var(--gold-rgb),.2);border-color:var(--gold)}
 .requirement-legend{display:flex;gap:18px;padding:0 18px 12px;color:var(--muted);font-size:11px}
 .requirement-legend span{display:flex;align-items:center;gap:7px}
 .legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -173,7 +171,7 @@ tr[hidden]{display:none}
 .bar{background:linear-gradient(180deg,#e9c66b,#b88a3e);border:1px solid rgba(255,220,150,.16);border-radius:5px 5px 2px 2px;box-shadow:0 3px 12px rgba(var(--gold-rgb),.08)}
 .bar-wrap:nth-child(3n) .bar{background:linear-gradient(180deg,#d8b65e,#9f783b)}
 @media(max-width:800px){.performance-badges{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.event-results-head{align-items:flex-start;flex-direction:column}.filter-toggle{width:100%}.performance-badges{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.event-results-head{align-items:flex-start;flex-direction:column}.performance-badges{grid-template-columns:1fr 1fr}}
 
 /* Refined Spartan navigation and neutral graphite canvas */
 
@@ -207,8 +205,6 @@ body{background:linear-gradient(180deg,#11151a 0%,#0c0f13 48%,#0a0d11 100%);back
 .event-list .event-card .gold-badge{background:rgba(var(--gold-rgb),.18);color:var(--gold);border:1px solid rgba(var(--gold-rgb),.28)}
 .event-results-head{padding-bottom:10px}
 .requirement-filter-row{display:flex;justify-content:flex-start;padding:0 18px 14px}
-.requirement-filter-row .filter-toggle{width:auto}
-@media(max-width:560px){.requirement-filter-row .filter-toggle{width:100%}}
 /* v7: fluid layout, responsive navigation and consistent ranking */
 :root{--number-xl:clamp(1.35rem,2vw,1.9rem);--number-lg:clamp(1.15rem,1.6vw,1.55rem)}
 html{max-width:100%;scroll-padding-top:90px}
@@ -799,21 +795,31 @@ td.num .requirement-score{vertical-align:middle}
 /* Same unboxed explanatory treatment as Player momentum on Trends. */
 .watchlist-table-head{align-items:center;gap:12px;flex-wrap:wrap}
 .watchlist-table-head h2{margin-bottom:3px}
-.watchlist-filters{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+/* Shared segmented control: neutral graphite, no status or accent colouring. */
+.watchlist-filters{
+ display:inline-flex;align-items:stretch;flex-wrap:wrap;gap:4px;
+ max-width:100%;min-width:0;padding:4px;border:1px solid var(--line);
+ border-radius:10px;background:var(--bg);
+}
 .watchlist-filter{
- border:1px solid var(--line);border-radius:8px;
- padding:7px 11px;background:var(--panel2);
- color:var(--muted);font-size:12px;font-weight:650;
- transition:background .15s,border-color .15s,color .15s
+ border:1px solid var(--line);border-radius:6px;
+ min-height:36px;padding:7px 12px;background:var(--panel2);
+ color:var(--muted);font-size:12px;font-weight:650;line-height:1.4;
+ transition:background .15s,border-color .15s,color .15s;
 }
-.watchlist-filter:hover{
- background:rgba(255,255,255,.055);border-color:#555e6a;color:var(--text)
+.watchlist-filter:not(:disabled):hover{
+ background:rgba(255,255,255,.055);color:var(--text);
 }
-.watchlist-filter.active{
- background:linear-gradient(180deg,rgba(var(--gold-rgb),.18),rgba(var(--gold-rgb),.08));
- border-color:rgba(var(--gold-rgb),.4);color:var(--gold)
+.watchlist-filters > .watchlist-filter{
+ flex:1 1 auto;min-width:0;border-color:transparent;background:transparent;
+ text-align:center;white-space:normal;
 }
-.watchlist-filter:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.watchlist-filters > .watchlist-filter.active,
+.watchlist-filters > .watchlist-filter[aria-pressed="true"]{
+ background:var(--line);color:var(--text);border-color:transparent;
+}
+.watchlist-filter:focus-visible{outline:2px solid var(--muted);outline-offset:1px}
+.watchlist-filter:disabled{opacity:.45;cursor:default}
 .watchlist-table-card .table-scroll{overflow-x:auto}
 .watchlist-table-card table{min-width:765px}
 .watchlist-table-card th,.watchlist-table-card td{padding:10px 12px}
@@ -1295,7 +1301,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
  .dashboard-player-section .leader-grid{grid-template-columns:minmax(0,1fr)}
  .dashboard-ranking #dashboardTopTable{min-width:670px}
  .dashboard-ranking #dashboardTopTable th,.dashboard-ranking #dashboardTopTable td{padding:9px 7px}
- .dashboard-period-heading .watchlist-filters{width:auto}
+ .dashboard-period-heading .watchlist-filters{width:100%}
  .dashboard-top-footer .watchlist-filter{width:100%}
  .dashboard-event-list{grid-template-columns:minmax(0,1fr)}
  .dashboard-alliance-section{padding-top:18px}
