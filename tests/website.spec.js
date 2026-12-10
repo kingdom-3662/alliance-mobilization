@@ -1151,11 +1151,13 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
  }
  // Check the principal text palette on its intended opaque surfaces;
  // not a substitute for complete rendered WCAG contrast testing.
+ const palette=await page.evaluate(()=>{const style=getComputedStyle(document.documentElement);return Object.fromEntries(['--chart-reference','--compare-subject-a','--compare-subject-b','--compare-subject-c','--performance-reliability'].map(token=>[token,style.getPropertyValue(token).trim().toLowerCase()]));});
+ expect(palette).toEqual({'--chart-reference':'#c5b4e7','--compare-subject-a':'#f7f8fb','--compare-subject-b':'#b19cec','--compare-subject-c':'#53c8c5','--performance-reliability':'#7299d0'});
  const ratios=await page.evaluate(()=>{
   const style=getComputedStyle(document.documentElement);
   const channel=s=>{const v=parseInt(s,16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
   const luminance=token=>{const hex=style.getPropertyValue(token).trim().replace('#','');return .2126*channel(hex.slice(0,2))+.7152*channel(hex.slice(2,4))+.0722*channel(hex.slice(4,6))};
-  const pairs=[['--ui-primary','--bg'],['--ui-secondary','--panel'],['--ui-secondary','--surface-recessed'],['--performance-reliability','--surface-recessed'],['--performance-contribution','--surface-recessed'],['--outcome-positive','--panel'],['--outcome-negative','--panel'],['--outcome-unavailable','--panel']];
+  const pairs=[['--ui-primary','--bg'],['--ui-secondary','--panel'],['--ui-secondary','--surface-recessed'],['--performance-reliability','--surface-recessed'],['--performance-contribution','--surface-recessed'],['--outcome-positive','--panel'],['--outcome-negative','--panel'],['--outcome-unavailable','--panel'],['--chart-reference','--panel'],['--compare-subject-a','--panel'],['--compare-subject-b','--panel'],['--compare-subject-c','--panel']];
   return pairs.map(([foreground,background])=>{const a=luminance(foreground),b=luminance(background);return {foreground,background,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}});
  });
  for(const pair of ratios)expect(pair.ratio,pair.foreground+' on '+pair.background).toBeGreaterThanOrEqual(4.5);
@@ -1416,7 +1418,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   const logoUrl=document.querySelector('.topbar img.brand-mark').src;
   const parse=async url=>new DOMParser().parseFromString(await (await fetch(url)).text(),'image/svg+xml');
   const [vector,logo,appIcon]=await Promise.all([parse(svgUrl),parse(logoUrl),parse(new URL('icons/app-icon.svg',manifestUrl).href)]);
-  const frame=logo.querySelector('rect[stroke]'),brandColor=getComputedStyle(document.documentElement).getPropertyValue('--brand-gold').trim().toLowerCase();
+  const frame=logo.querySelector('rect[stroke]'),brandColor=getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim().toLowerCase();
   const geometry=svg=>[...svg.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('|');
   const sources=[
    [logoUrl,null,'logo'],
@@ -1694,7 +1696,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await check([a,b,c],'all');
  await expect(card.locator('path.compare-radar-dot.c').first()).toHaveCSS('stroke','rgb(83, 200, 197)');
  await expect(card.locator('.compare-radar-info')).toHaveCount(0);
- await expect(page.locator('.compare-radar-info')).toHaveAttribute('data-tip-detail',/turquoise outlined diamonds/);
+ await expect(page.locator('.compare-radar-info')).toHaveAttribute('data-tip-detail',/outlined diamonds Player C/);
  const toggle=card.locator('[data-compare-series-toggle="c"]');
  await toggle.click();
  await expect(toggle).toHaveAttribute('aria-pressed','false');
