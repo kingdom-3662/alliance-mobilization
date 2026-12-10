@@ -1412,9 +1412,6 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 
 
 
-.events-beta-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;font-size:12px;color:var(--muted)}
-.events-beta-notice a{color:var(--text);text-decoration:none;font-weight:600}
-.events-beta-notice a:hover,.events-beta-notice a:focus-visible{color:var(--ui-interaction)}
 
 /* Players scores use the same semantic colors as Dashboard and profiles. */
 #playersTable .players-overall{color:var(--text);font-weight:750}
@@ -1437,7 +1434,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .interactive-distribution .classification-filter-row.active,.attention-group.active{background:var(--ui-selected);border-color:var(--ui-hover)}
 .current-name-note,.current-name-badge{background:var(--ui-selected);color:var(--ui-primary);border-color:var(--line)}
 
-/* Event intelligence (Beta): descriptive statistics, neutral by default. */
+/* Event intelligence: descriptive statistics, neutral by default. */
 .event-intelligence{margin:24px 0}
 .event-intelligence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .event-intelligence-secondary{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
@@ -1460,7 +1457,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 @media(max-width:1000px){.event-intelligence-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.event-intelligence-grid{grid-template-columns:minmax(0,1fr);gap:10px}.event-intelligence-quality .event-intelligence-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.event-intelligence-group{padding:14px}.event-band-row{gap:5px}}
 
-/* Events Beta: collective intelligence overview. */
+/* Events: collective intelligence overview. */
 .event-section{margin:24px 0}
 .event-snapshot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .event-snapshot{display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px}
@@ -1514,7 +1511,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-deep-quality{min-width:780px}
 @media(max-width:720px){.event-deep-grid{grid-template-columns:minmax(0,1fr);gap:0}.event-deep-card{padding:14px}.event-deep-band{gap:5px}.event-deep-table th,.event-deep-table td{padding:9px 10px}}
 
-/* Events Beta: progressive disclosure and compact history. */
+/* Events: progressive disclosure and compact history. */
 .event-tabs{max-width:100%;margin-bottom:14px}
 .event-dimension .event-tabs{margin-top:0}
 .event-history{margin-top:0}
@@ -1621,12 +1618,12 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
  .event-detail-diagnostics-stack .event-intelligence-secondary{grid-template-columns:minmax(0,1fr)}
 }
 
-/* Full Beta listing labels wrap instead of forcing the entire page wider. */
+/* Full listing labels wrap instead of forcing the entire page wider. */
 .event-history th.sortable button{white-space:normal;line-height:1.35;justify-content:flex-end;text-align:right}
 .event-history th.sortable:first-child button{justify-content:flex-start;text-align:left}
 .event-history th.sortable .sort-icon{flex-shrink:0}
 
-/* Beta event detail: shared header alignment and compact reward metadata. */
+/* Event detail: shared header alignment and compact reward metadata. */
 .event-results-head{justify-content:space-between;align-items:center;flex-wrap:wrap}
 .event-results-head>.watchlist-filters{margin-left:auto;flex-shrink:0}
 .event-reward{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;margin-left:auto;text-align:left}
@@ -1644,7 +1641,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
  .event-reward-copy strong{font-size:12px}
 }
 
-/* Semantic headings and quiet, consistent Beta table interaction. */
+/* Semantic headings and quiet, consistent table interaction. */
 .semantic-heading{display:flex;align-items:center;gap:8px}
 .semantic-heading>.signal-metric-icon{width:18px;height:18px;color:inherit;stroke-width:1.75}
 .event-player-results tr:is(.met-requirement,.below-requirement){background:transparent}
@@ -1658,7 +1655,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-integrated-metric{padding-bottom:10px}
 @media(max-width:680px){.event-integrated-metric{padding-bottom:8px}}
 
-/* Consolidated Events Beta insights: compact, shared semantic styling. */
+/* Consolidated Events insights: compact, shared semantic styling. */
 .event-insights-heading{flex-wrap:wrap;gap:12px}
 .event-insight-card{min-width:0;padding:16px}
 .event-insight-card h3{margin:0 0 12px;font-size:16px}
@@ -1900,8 +1897,6 @@ main{padding-top:var(--space-major)}
  .event-results-scroll th:nth-child(2){z-index:3;background:var(--surface-recessed)}
  .event-results-scroll td:nth-child(2) .current-name-note{display:block;width:fit-content;max-width:100%;margin:4px 0 0;white-space:normal}
  .event-results-scroll tr.clickable:is(:hover,:focus-within) td:nth-child(2){background:var(--panel2)}
- .event-results-listing:not(.event-player-results) tr.met-requirement td:nth-child(2){background:color-mix(in srgb,var(--panel) 92%,var(--positive))}
- .event-results-listing:not(.event-player-results) tr.below-requirement td:nth-child(2){background:color-mix(in srgb,var(--panel) 92%,var(--negative))}
  .listing-scroll-hint{display:block}
 }
 @media(max-width:680px){
