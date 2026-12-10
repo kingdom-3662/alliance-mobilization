@@ -1,38 +1,120 @@
 # Kingdom 3662 · Last of 300 Spartan
 
-Static statistics site for Alliance Mobilization events of Rise of Kingdoms Kingdom 3662.
+Alliance Mobilization statistics and performance intelligence for Rise of Kingdoms Kingdom 3662.
 
-## Local update
+The website helps governors understand their results and helps kingdom leadership recognize strong performance, identify development opportunities and prioritize support. It is a static website built from the alliance's Excel workbook; no backend or database is required.
 
-1. Replace `alliance-mobilization.xlsx` with the newest workbook.
-2. Make sure the workbook contains the `Name changes` sheet.
-3. Run:
+## Website overview
 
-```cmd
-python -m pip install -r requirements.txt
-python build.py
-```
+| Page | Purpose |
+| --- | --- |
+| **Dashboard** | Alliance overview across all recorded events, period-specific player leaders and Top 25 performers, alliance-points history and the five most recent events. |
+| **Events** | Alliance points, quest efficiency and requirement completion across recorded events; event history, best-event highlight and individual event details. |
+| **Players** | Searchable governor directory, interactive performance classification distribution and a consistent statistics table for All-time and Last 3 events. |
+| **Player details** | Recorded results, current and former names, placement achievements, period-specific scores and six-metric profile, strengths and improvement areas, performance development and individual event history. |
+| **Signals** | Aggregate performance development, detailed six-metric signal matrix, exceptional results and an actionable Performance attention centre. |
 
-4. Open `index.html` locally or commit the changes to GitHub.
+### Dashboard and Events
 
-## Name matching
+The Alliance overview shows the number of recorded events and the arithmetic means of alliance points, alliance placement and per-event requirement completion rates. Each event with a valid value receives equal weight.
 
-The `Name changes` sheet is the authoritative matching table:
+The Dashboard player assessment toggle switches between All-time and Last 3 events. The Top 25 is ranked by the unrounded **Overall** score, with a minimum of three historical eligible results. All-time candidates must be at least Reliable in both historical and recent assessments; recent candidates must be at least Reliable in the recent assessment. The three leader cards identify the highest Overall, Reliability and Contribution scores from that same eligible pool. Ties are resolved by Overall score, then name and ID, and disclosed on leader cards. The first ten ranked governors are shown by default, with the option to expand to all 25.
 
-- Column B = current name
-- Column C = former name 1
-- Column D = former name 2
-- Column E = former name 3, etc.
+Event pages retain original account-level result rows, show the event-specific minimum requirement and distinguish results that meet it from those below it. The below-requirement filter does not modify the source data. The Events overview highlights the highest alliance-point total; the Dashboard history shows the latest five ordinary event cards.
 
-Names in the event sheets using `New Name (Old Name)` are also recognized automatically. The matching sheet takes precedence when both sources contain a relationship.
+### Players and player profiles
 
-All former names in a chain are merged into one player profile. For example:
+Both listing periods use the same columns: rank, governor, total points, events, average points per event, average points per quest, best rank, average requirement attainment and classification. Default ranking is by average requirement attainment, descending; sorting works across the complete filtered population before pagination. Search includes former names.
 
-`RamONa → Aresツ → ✗ Ares ✗ → • Iceball •`
+Clicking a classification in the Performance distribution filters the listing. The selection and search text persist when switching periods; pagination resets. Each distribution uses its full period population, not just the current search results.
 
-## Scoring exceptions (optional worksheet)
+Player profiles separate all-time Recorded results from the selectable performance assessment. The assessment toggle changes Overall, Reliability, Contribution, classification, radar metrics and related findings together. Performance development and event history remain separate from that toggle. Placement achievement tiers are mutually exclusive: 1st, 2nd–3rd, 4th–5th and 6th–10th.
 
-The workbook may contain an additional sheet named **Scoring exceptions**, without changing any of the nine event sheets. The builder reads these columns beginning at the row headed **Event / Player / Treatment** in **B / C / D** (column A can hold a row number):
+## Performance assessment
+
+### Periods and data eligibility
+
+- **All-time:** all included historical results; at least three eligible results are required for performance scores. Participation is measured from the first eligible recorded result through the latest recorded alliance event.
+- **Last 3 events:** a fixed window of the latest three recorded alliance events, not the last three events played by each governor. Governors with no eligible result in the window are excluded from the recent population. At least two eligible recent results and three historical eligible results are required for a rated profile.
+- An eligible requirement-based result has nonnegative points and a positive event minimum requirement. Included zero-point results count as participation; missing records are not fabricated as zero-point results.
+- Quest completion and efficiency require at least 15 valid started or completed quests, respectively, in the selected assessment period. Incomplete or inconsistent quest records are excluded where applicable.
+- Missing comparable metrics are unavailable, not zero. A complete assessment requires all six metrics.
+
+### Six performance metrics
+
+Each metric is scored from 0 to 100. Reliability measures absolute dependability; Contribution measures performance relative to alliance benchmarks from the same eligible events.
+
+| Dimension | Metric | Calculation |
+| --- | --- | --- |
+| Reliability | Requirement met | Eligible results meeting their event minimum / all eligible results. |
+| Reliability | Event participation | Eligible results / recorded events in the applicable participation window. |
+| Reliability | Quest completion | Pooled valid completed quests / pooled valid started quests. |
+| Contribution | Points contribution | Player points / sum of matched event alliance mean points per recorded governor. |
+| Contribution | Quest efficiency | Player points per completed quest relative to matched alliance efficiency, weighted by player completed quests. |
+| Contribution | Requirement attainment | Mean player requirement attainment / mean matched alliance requirement attainment. |
+
+Reliability percentages map directly to scores. For Contribution, 150% of the matched alliance benchmark corresponds to a score of 100; 100% of the benchmark corresponds to approximately 66.7. Scores are capped at 100 after the underlying metric has been aggregated. The three metrics within each dimension are equally weighted, and Overall is the equally weighted mean of Reliability and Contribution (equivalently, the mean of all six scores).
+
+Average requirement attainment is a separate absolute statistic: the mean of each eligible result's points divided by its own event minimum, expressed as a percentage. It is not the normalized Contribution score and can exceed 100%.
+
+### Performance classification
+
+Classifications use both absolute expectations and relative contribution. Evaluate the Reliable baseline first; Strong and Elite must also meet that baseline.
+
+| Classification | Conditions |
+| --- | --- |
+| Elite Performer | Reliable baseline; Reliability ≥95, Contribution ≥90, minimum met in ≥90% of eligible results. |
+| Strong Performer | Reliable baseline; Reliability ≥90, Contribution ≥75, minimum met in ≥80% of eligible results. |
+| Reliable Performer | Reliability ≥80, average absolute requirement attainment ≥100%, minimum met in at least two-thirds of eligible results. |
+| Inconsistent Performer | Does not meet the Reliable baseline, but does not meet the Underperformer conditions. |
+| Underperformer | Below the Reliable baseline and Reliability <60, average absolute attainment <60%, or minimum met in fewer than one-third of eligible results. |
+| Not rated | Insufficient eligible history or missing comparable performance metrics. |
+
+Relative Contribution alone never causes a below-expectations classification. The shields distinguish classification levels; they are not event placement badges.
+
+## Performance signals
+
+Signals compare the latest recorded alliance event with the preceding three recorded alliance events. A governor needs eligible results in all three baseline events. The latest result is compared independently of the selected All-time/Last 3 events profile period.
+
+- Continuous metric changes of at least 10 percentage points (pp) are significant; changes of at least 5 pp are minor. Requirement-met and participation status changes use any difference.
+- Baseline quest metrics require at least 15 valid quests and latest-event quest metrics require at least five.
+- Contribution changes use uncapped normalized values so improvements above the 100-point display cap are not hidden.
+- A comparable aggregate Performance signal requires all six metric deltas. Reliability change is their Reliability-group mean; Contribution change averages the mean of points and attainment changes with efficiency change. The aggregate equally weights those two dimensions. Points and attainment therefore do not double-count volume in the aggregate.
+
+### Overview and signal matrix
+
+The four overview KPIs are **Governors assessed**, **Improving**, **Stable** and **Declining**. They count comparable aggregate signals independently of classification availability. Improving is ≥+5 pp, Declining is ≤−5 pp, and Stable is strictly between those thresholds. The three direction counts sum to Governors assessed. Unavailable aggregates are disclosed separately.
+
+The matrix retains the six individual metric indicators, tooltips, a sortable aggregate Performance signal with the existing classification-aware development label, and an Exceptions column. Search, metric and direction filters, scope selection and pagination support detailed analysis. Exceptions are limited to **Missed latest event** and **Zero-point result**. These distinguish absent results from recorded zero scores; they do not add extra metric-signal counts.
+
+The aggregate label distinguishes Improving/Declining/Stable from Recovering/Deteriorating/Below expectations for governors whose recent classification is below expectations. Unavailable signals remain unavailable.
+
+### Performance attention centre
+
+The attention centre combines the recent classification with the same aggregate Performance signal to produce four mutually exclusive action groups.
+
+| Group | Recent classification | Signal | Suggested action |
+| --- | --- | --- | --- |
+| Priority attention | Below expectations | ≤−5 pp | Review decline and offer targeted support. |
+| Early warning | Meets expectations | ≤−5 pp | Check in before performance falls below expectations. |
+| Recovering governors | Below expectations | ≥+5 pp | Encourage progress and monitor sustained recovery. |
+| Positive development | Meets expectations | ≥+5 pp | Recognize progress and reinforce good performance. |
+
+Below expectations means Inconsistent Performer or Underperformer; meets expectations means Reliable, Strong or Elite. Stable governors and those without comparable classification or signal are disclosed separately. Selecting a group opens its governor list, including recent classification, Overall score, signal and profile links. These groups are leadership decision support, not automatic penalties or a new scoring system.
+
+## Data and workbook maintenance
+
+The source of truth is `alliance-mobilization.xlsx`. The Python builder converts its event sheets, metadata, aliases and optional scoring exceptions into `data.js`. Performance assessments and signals are calculated in the browser by `app.js`.
+
+### Name matching
+
+The optional **Name changes** worksheet is the authoritative explicit identity map when present. Its header must contain **Current name** in column B; subsequent rows contain the current name in B and former names in C, D, E and following columns. Inline event names in the form `New Name (Old Name)` are also recognized; explicit mappings take precedence. Alias chains merge into one canonical governor profile.
+
+Example: `RamONa → Aresツ → ✗ Ares ✗ → • Iceball •`.
+
+### Scoring exceptions
+
+The optional **Scoring exceptions** worksheet controls which account-level event results are included in individual governor statistics. Use headers **Event / Player / Treatment** in columns B/C/D; column A can contain a row number.
 
 | Event | Player | Treatment |
 | --- | --- | --- |
@@ -41,122 +123,50 @@ The workbook may contain an additional sheet named **Scoring exceptions**, witho
 | July 2026 | ✗ Ares ✗ | Include |
 | July 2026 | Aresツ | Exclude |
 
-- **Include** explicitly keeps that event/account row in the canonical player's individual history and statistics (the normal default).
-- **Exclude** removes only that particular account's result from the canonical player's history and statistics; the original event result is **preserved** in the event page and underlying event data.
-- Names must match the event-sheet player name (the display name) exactly. The builder reports a clear error for missing rows, ambiguous duplicate matches, or invalid Treatment values.
-- For safety, when the sheet exists, the build fails if two included event rows map to the same canonical player in a single event; resolve this with an explicit exception entry.
-- This sheet is optional; the website remains compatible with older workbooks without it.
+Include explicitly retains a result (the default). Exclude removes only that account result from canonical player history and statistics; original event data and event-page listings are preserved. Names must match the event-sheet display name exactly. Invalid treatments, unmatched or ambiguous rows, duplicate exception assignments and duplicate included canonical results in one event (when the exceptions worksheet exists) cause build errors. Resolve these explicitly rather than guessing.
 
-The scoring sheet is **not** treated as an Alliance Mobilization event. It is processed before individual player statistics are calculated. Names on the separate **Name changes** sheet remain the authoritative alias mappings.
+Both administrative sheets are excluded from the event list. Event participation counts included result rows, including zero scores. Collective event statistics use recorded account/result rows rather than unique governor identities. All-time average points per quest is the mean of included event-level PPQ values, including zero; the recent listing currently averages PPQ over recent rows with completed quests and valid nonnegative PPQ. This descriptive statistic is distinct from the pooled benchmark-relative Quest efficiency metric.
 
-## GitHub automatic deployment
+### Local build
 
-The repository includes `.github/workflows/update-data.yml`.
+From the repository root, with Python 3 installed:
 
-After the repository is configured for **GitHub Pages → GitHub Actions**, every push to `main` that changes the workbook or website files will:
+```sh
+python -m pip install -r requirements.txt
+python build.py
+python -m http.server 8000
+```
 
-1. install Python/openpyxl,
-2. run `build.py`,
-3. generate `data.js`, and
-4. deploy the site to GitHub Pages.
-
-You therefore only need to replace the Excel workbook for normal data updates, then commit/push it.
-
-## Dashboard additions (November 2026)
-- Dashboard lists the top 25 player identities by total points.
-- Dashboard event history is limited to the five most recent events and highlights the event with the highest alliance-point total.
-- Each event card shows the highest-scoring player and their points.
-- Dashboard includes an automatically generated alliance-points trend chart.
-- Player profiles show cumulative Top 3, Top 5, and Top 10 event-placement counts.
-- Metadata parsing searches the event metadata label across columns B–D, because `Level completed` is stored in column C in the workbook while most other labels are in column B.
-
-## Version 4 updates
-
-- Event detail labels now read **Levels completed** and **Minimum requirement**.
-- Event player rows visually distinguish governors who met the minimum points requirement from those below it. Use **Show players below requirement** to filter the table, and **Show all players** to restore the full list.
-- Player performance badges use mutually exclusive placement tiers: Top 1 (rank 1), 2nd–3rd, 4th–5th, and 6th–10th. A finish is counted in exactly one tier.
-- The player points-over-time chart now uses a restrained gold/bronze palette instead of a red-to-green gradient, matching the dark modular dashboard design.
-- Added standard spacing between the performance badges and the following profile content on desktop.
-
-
-## Version 6 updates
-- Removed placement badges from player result listings.
-- Moved the below-requirement filter beneath the requirement legend on event detail pages.
-- Removed the leading hash from the Alliance rank statistic.
-- Highlighted the highest-alliance-points event on the Events overview.
-- Matched event overview module backgrounds to the dashboard card styling.
-
-
-## Version 7 — Dashboard, navigation, and responsive design
-
-- Hamburger menu on phones; navigation stays within the screen width.
-- Player profile "Points over time" chart and two-column layout scale to narrow portrait screens.
-- Back buttons on Events, Players, and detail pages preserve previous route, filter, page and scroll position during in-app navigation.
-- Player listings sort the complete filtered dataset before pagination, rather than sorting only 25 displayed entries.
-- Colored rank circles for places 1, 2–3, 4–5, and 6–10; harmonized numeric typography.
-- Dashboard: player leader cards for total points, average ranking and average points/quest; Alliance performance chart above Event history.
-- Events: Alliance performance graph above cards, "All-time best" label, consistent graphite backgrounds and uniform card borders.
+Open [http://localhost:8000](http://localhost:8000). Update the workbook and rerun the builder whenever source results change. Preserve the existing event-sheet structure, metadata and identity mappings. No additional spreadsheet columns are required for the browser-calculated assessment metrics.
 
 ## GitHub Pages deployment
 
-This project **must** use **Settings → Pages → Source: GitHub Actions**, not "Deploy from a branch". The existing `.github/workflows/update-data.yml` workflow is intentionally retained, as its build and deployment were confirmed successful on November 21, 2026.
+Configure **Settings → Pages → Source: GitHub Actions**. The workflow at `.github/workflows/update-data.yml` runs on pushes to `main` that change the workbook, builder, frontend assets, requirements or workflow itself. It also supports manual execution via **Actions → Build and deploy → Run workflow**.
 
-On a commit to `main` that changes the workbook, `build.py` or website assets (according to the workflow's paths filter), Actions regenerates `data.js` from the Excel workbook and publishes a new Pages artifact. It does not commit generated `data.js` back to the repository.
+The workflow installs dependencies, runs `build.py`, commits changed `data.js` back to `main` using the Actions bot, prepares the static Pages artifact and deploys it. Bot-generated data commits do not trigger another workflow; `data.js` is intentionally excluded from the push path filter. The published HTML substitutes the current Git commit SHA (including any generated-data commit) for `__ASSET_VERSION__` to invalidate cached assets. The source HTML retains the placeholder.
 
-The workflow substitutes the Git commit SHA into `__ASSET_VERSION__` in the **published** HTML. This version marker applies to `data.js`, `app.js`, and `styles.css`. The source `index.html` keeps the placeholder, by design.
+README-only changes do not trigger deployment. Normal data maintenance consists of replacing the workbook and merging the update; normal frontend changes should be reviewed through pull requests before merging.
 
-For a manual rebuild, open **Actions → Build and deploy → Run workflow** and choose `main`.
+## Design and implementation
 
+- **White:** Overall scores and collective statistics.
+- **Steel blue:** Reliability and its three metrics.
+- **Gold:** Contribution and its three metrics; established selection and achievement accents remain separate uses of gold.
+- **Green / red:** positive / negative development and requirement outcomes.
+- **Gray:** neutral, secondary or unavailable information.
+- **Muted violet:** reserved comparison-series color.
 
-## Trends analytics
+The graphite interface uses shared overview strips, consistent numeric hierarchy, compact classification shields, responsive charts and accessible hover/focus tooltips. Mobile navigation and contained table scrolling keep the page usable on narrow screens. Recorded event intervals may span multiple months; charts do not interpolate missing events.
 
-The **Trends** page (available via the website navigation) calculates all metrics at runtime from the generated `data.js`; the Excel workbook and build process do not need additional columns.
+| File | Role |
+| --- | --- |
+| `alliance-mobilization.xlsx` | Source event records, metadata and identity maintenance |
+| `build.py` | Workbook parsing, validation, canonicalization and data generation |
+| `data.js` | Generated browser data |
+| `app.js` | Routing, rendering, scoring, classification, filtering and signals |
+| `styles.css` | Shared design tokens, components and responsive layout |
+| `index.html` | Static page shell and navigation |
+| `requirements.txt` | Python dependency specification |
+| `.github/workflows/update-data.yml` | Automated data generation and Pages deployment |
 
-- **Player momentum:** compares average points from the last **three included event results** against the preceding **three included event results**, including zero-point results. At least six included event results and a nonzero previous-period average are required for a percentage comparison. A change > +5% means Improving; < -5% Declining; otherwise Stable. These are event-to-event comparisons, not monthly growth. `Scoring exceptions` exclusions are respected.
-- **Alliance quest efficiency:** plots `averagePPQ` from each recorded event.
-- **Active entries:** counts event result rows with more than zero points. These are **account/result entries**, not deduplicated unique governors.
-- **Requirement completion rate:** number of event rows with points at least the event's own minimum requirement, divided by all recorded result rows. This includes zero-point accounts. Event minimum thresholds may differ, so percentages across events are not directly equivalent.
-- **Event progression:** event-by-event table shows alliance points, percentage change versus the previous **recorded** event, alliance rank, active entries, requirement completion and efficiency.
-- Contextual insights appear on the Dashboard, Events overview, player profiles and individual event pages. Chart data and links are automatically updated when the workbook is updated.
-
-The charts connect consecutive recorded events, which may be separated by several months. No values are invented for unrecorded months or missing player history.
-
-
-### Trend card presentation
-
-The Trends page presents Quest efficiency, Active participation, and Minimum requirement completion as visual metric cards inspired by game tracker dashboards:
-
-- **Quest efficiency:** latest average points per quest, a percentage-change pill versus the previous recorded event, and a gold line/area chart.
-- **Active participation:** latest nonzero scoring-entry count, the percentage of all result entries that scored, percentage change in the count versus the previous recorded event, and a steel-blue line/area chart.
-- **Minimum requirement completion:** latest qualifying-entry percentage, an absolute change measured in **percentage points (pp)** versus the previous recorded event, and a per-event column chart with percentage labels inside the bars.
-- Each bar identifies its event, including the year, and links to the event details. Missing earlier comparisons show “No comparison” rather than a made-up percentage.
-- The Events overview donut uses the **dark backgrounds** of the existing ranking circles for its segments; the gold, silver, bronze, purple, and turquoise tier definitions are unchanged.
-
-
-
-### Cross-site chart indicators
-
-The dashboard Alliance performance chart and Events overview Alliance points chart display the latest alliance point total, the latest event label, and a `last:` percentage change compared with the previous **recorded** event. The ranking donut continues to show event counts and percentages by placement and now additionally describes the latest placement and movement compared with the prior recorded event; lower rank numbers are better.
-
-On player profiles, the Points over time bar chart shows each recorded scoring event's point total directly above the bar, including a month/year label, plus a latest-result summary and `last:` percentage change from that player's previous recorded scoring result. Missing prior results display `last: No comparison`, with no fabricated percentage.
-
-The Active participation trend is **steel blue**, using the site's shared `--place-steel-blue` color token; Quest efficiency remains purple. These chart enhancements use only generated `data.js` values and do not change the workbook builder, scoring exceptions, or statistics.
-
-
-### Consistent number hierarchy and chart axes
-
-Number styling is shared across the website through CSS tokens: **feature metrics** (main Trends chart values), **primary metrics** (KPI cards, alliance-point and player-point summaries, donut total) and **secondary metrics** (event values, leaderboards and performance badges). Ranking pill text retains its compact size. This is a styling change, not a change in any calculated data.
-
-All line charts (Dashboard, Events and the two Trends line series) use one responsive renderer with consistent axes, gridlines, a subtle area fill, point markers and a first/middle/last event-label pattern. They fit their card widths **without horizontal scrolling**, and individual point values appear in accessible hover titles rather than as crowded always-visible number labels. Player-profile Points over time **bar charts** continue to use a zero-based points axis, event labels and values above their bars; narrow player bar charts can scroll to preserve legibility. The ranking donut is a categorical distribution: it retains its total, percentages and legend without Cartesian axes.
-
-The Dashboard's "all recorded events" table subtitle has been removed, and both the Dashboard's "Ø points / quest" KPI and Trends' "Player momentum" KPI now use normal, unaccented cards.
-
-### Counting event participation, including zero points
-
-A player participates whenever they have an **included event result row**, including results with **0 points**. The `Events` column and player-profile `Events participated` KPI count included rows, not only scoring rows. An included zero score contributes to the denominator of `Average / event` and to the average of event-level `Ø points / quest` (as an event with a 0 efficiency result). Only rows explicitly marked `Exclude` in the workbook's `Scoring exceptions` worksheet are removed from individual player statistics and player momentum; their raw event-listing rows are preserved.
-
-The separate `Active scoring entries` metric still measures rows **above zero points** by design; it is not the definition of event participation.
-
-### Consistent clickable cards and browser titles
-
-Player leader cards, Dashboard event history, the Events overview, and Trends/momentum promotion cards use one shared `interactive-card` style with matching gold hover and keyboard-focus effects. Interactive cards are real anchors so their complete surface is clickable and accessible by keyboard. The browser-tab title updates when navigating between Dashboard, Events, Players, Trends and named player/event detail views. The Dashboard's `Data through` badge uses the same neutral graphite palette as ordinary ranking badges.
+The README documents current behavior rather than historical release notes. The Git commit history and pull requests retain the change history.
