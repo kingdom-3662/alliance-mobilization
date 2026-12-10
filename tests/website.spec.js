@@ -363,3 +363,43 @@ test('shared alliance development and Dashboard performance pulse', async ({page
  await expect(page).toHaveURL(/#event-beta\//);
  await expect(page.locator('#eventPlayersTable')).toBeVisible();
 });
+
+test('Signals prioritizes leadership attention without changing assessments', async ({page})=>{
+ await page.goto('/#signals');
+ const data=await page.evaluate(()=>{
+  const report=buildPerformanceSignals(D),a=attentionAssessment(report),c=signalOverviewCounts(report);
+  return {hasSignals:report.events.length>=4,counts:attentionGroups.map(g=>fmt(a.groups[g[0]].length)),overview:[c.assessed,c.up,c.stable,c.down].map(fmt)};
+ });
+ test.skip(!data.hasSignals,'At least four events required');
+ const scope=page.locator('.signal-review-scope'),attention=page.locator('.attention-centre'),overview=page.locator('.signal-overview-strip'),matrix=page.locator('.signal-matrix');
+ await expect(scope).toContainText('Latest event:');
+ await expect(scope).toContainText('Baseline:');
+ const order=await page.evaluate(()=>['.signal-review-scope','.attention-centre','.signal-overview-strip','.signal-matrix'].map(s=>document.querySelector(s).getBoundingClientRect().top));
+ expect(order[0]).toBeLessThan(order[1]);
+ expect(order[1]).toBeLessThan(order[2]);
+ expect(order[2]).toBeLessThan(order[3]);
+ await expect(attention.locator('.attention-count')).toHaveText(data.counts);
+ await expect(overview.locator('.dashboard-overview-value')).toHaveText(data.overview);
+ const groups=attention.locator('[data-attention-group]');
+ for(let i=0;i<4;i++){
+  await groups.nth(i).click();
+  await expect(groups.nth(i)).toHaveAttribute('aria-pressed','true');
+  await expect(attention.locator('[aria-pressed="true"]')).toHaveCount(1);
+  await expect(attention.locator('.attention-list-head')).toContainText('Suggested action:');
+  const expected=await page.evaluate(key=>attentionAssessment(buildPerformanceSignals(D)).groups[key].length,await groups.nth(i).getAttribute('data-attention-group'));
+  await expect(attention.locator('.attention-table tbody a.player-link')).toHaveCount(expected);
+ }
+ await scope.getByRole('button',{name:'Explore signal matrix'}).click();
+ await expect(page).toHaveURL(/#signals$/);
+ await expect(matrix.locator('#signalMatrixHeading')).toBeFocused();
+ const details=matrix.locator('.signal-method');
+ await expect(details).not.toHaveAttribute('open','');
+ await details.locator('summary').click();
+ await expect(details).toHaveAttribute('open','');
+ await expect(details).toContainText('10 percentage points');
+ await expect(details).toContainText('±5 pp');
+ await details.locator('summary').click();
+ await expect(details).not.toHaveAttribute('open','');
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+ expect(overflow).toBeLessThanOrEqual(2);
+});
