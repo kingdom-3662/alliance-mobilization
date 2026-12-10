@@ -1002,7 +1002,7 @@ td.num .requirement-score{vertical-align:middle}
 .disclosure-row:hover .disclosure-title,.disclosure-row:hover .disclosure-chevron{color:var(--ui-interaction)}
 .disclosure-row:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
 .disclosure-chevron{transition:transform .15s ease}
-details[open]>.disclosure-row>.disclosure-chevron{transform:rotate(180deg)}
+details[open]>.disclosure-row .disclosure-chevron{transform:rotate(180deg)}
 .disclosure-content{margin:6px 0 10px 9px;padding-left:22px;border-left:1px solid var(--line)}
 .profile-name-history{margin-top:10px;width:100%;max-width:360px;font-size:13px;color:var(--ui-secondary);border:0}
 .profile-name-history .name-history-row{padding:9px 0;min-width:0;border-bottom:0}
@@ -2184,7 +2184,8 @@ main{padding-top:var(--space-major)}
 #app:focus{outline:none}
 #app h1[tabindex="-1"]{width:fit-content;max-width:100%;overflow-wrap:anywhere}
 #app h1[tabindex="-1"]:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px;border-radius:3px}
-#app h1[data-route-focus="pointer"]:focus{outline:none}
+#app h1:is([data-route-focus="pointer"],[data-route-focus="programmatic"]):focus{outline:none}
+#app h1[data-route-focus="keyboard"]:focus{outline:2px solid var(--ui-focus);outline-offset:3px;border-radius:3px}
 :where(main) :where(a,button,input,select,summary,[tabindex]){scroll-margin-block:82px 14px}
 .topbar .search-wrap:focus-within{z-index:30}
 .topbar .search-wrap>input:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
@@ -2376,3 +2377,16 @@ html:has(#app>.in-page-navigation){scroll-padding-top:126px}
  .dashboard-mini-observation{font-size:10px}
  .dashboard-mini-series{gap:4px}
 }
+
+/* Audit refinement: semantic titles without additional visual chrome. */
+.topbar #mainNavigation .nav-btn{text-decoration:none;line-height:1.35}
+.dashboard-latest-context h3{margin:0;line-height:1.25;font-size:inherit;font-weight:inherit}
+figure.dashboard-recent-points{margin:0}
+.players-assessment-section{min-width:0}
+.disclosure-row>.disclosure-heading{display:flex;align-items:center;gap:12px;width:100%;margin:0;font:inherit;color:inherit;min-width:0}
+.disclosure-heading .disclosure-meta{font-weight:400}
+.in-page-nav-track{display:flex;align-items:center;min-width:0;flex:1 1 0}
+.in-page-nav-track .in-page-nav-items{flex:1 1 0}
+.section-overflow-cue{width:13px;flex:0 0 13px;display:grid;place-items:center;align-self:stretch;color:var(--ui-secondary);font-size:20px;line-height:1;visibility:hidden;pointer-events:none;user-select:none}
+.in-page-navigation[data-overflow-start] .section-overflow-cue.start,.in-page-navigation[data-overflow-end] .section-overflow-cue.end{visibility:visible}
+#app :is(h2,h3,[role="region"],section)[data-section-focus="programmatic"]:focus{outline:none}
