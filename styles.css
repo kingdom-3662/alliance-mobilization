@@ -2177,3 +2177,20 @@ main{padding-top:var(--space-major)}
 .profile-development-signal>.profile-signal-heading,
 .profile-development-signal>.profile-signal-dimensions,
 .profile-development-signal>.profile-signal-scope{align-self:stretch;min-width:0;box-sizing:border-box}
+
+/* Final review: consistent keyboard-scrollable tables and sticky identities. */
+.dashboard-history-scroll,.event-beta-history-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.dashboard-history-scroll:focus-visible,.event-beta-history-scroll:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
+@media(max-width:900px){
+ .dashboard-ranking #dashboardTopTable{min-width:760px}
+ .event-profile-history .event-beta-history table{min-width:0}
+ .dashboard-ranking #dashboardTopTable :is(th,td):nth-child(2),
+ .event-beta-history :is(th,td):first-child{position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:1px 0 0 var(--line);min-width:152px;white-space:normal;overflow-wrap:anywhere}
+ .dashboard-ranking #dashboardTopTable th:nth-child(2),.event-beta-history th:first-child{z-index:3;background:var(--surface-recessed)}
+ .dashboard-ranking #dashboardTopTable td:nth-child(2) .player-link{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ .event-beta-history-date{white-space:normal}
+ .dashboard-ranking #dashboardTopTable tr.clickable:is(:hover,:focus-within) td:nth-child(2),.event-beta-history tr.clickable:is(:hover,:focus-within) td:first-child{background:var(--panel2)}
+}
+/* Only advertise horizontal scrolling when it is actually available. */
+.dashboard-top-card>.listing-scroll-hint,.event-beta-history>.listing-scroll-hint{display:none}
+.dashboard-top-card>.listing-scroll-hint.has-horizontal-overflow,.event-beta-history>.listing-scroll-hint.has-horizontal-overflow{display:block}

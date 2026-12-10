@@ -9,8 +9,17 @@ function sortValue(text,type){
   if(type === "number") { const n=parseFloat(t.replace(/[^0-9.\-]/g,"")); return Number.isNaN(n) ? -Infinity : n; }
   return t.toLocaleLowerCase();
 }
+function updateTableSortHeaders(table,col,direction){
+ if(!table)return;
+ table.querySelectorAll('th.sortable').forEach(th=>{
+  const active=Number(th.dataset.col)===col;
+  th.classList.toggle('sort-asc',active&&direction==='asc');
+  th.classList.toggle('sort-desc',active&&direction==='desc');
+  th.setAttribute('aria-sort',active?(direction==='asc'?'ascending':'descending'):'none');
+ });
+}
 function sortTable(tableId,col,type,options={}){
-  if(tableId==='dashboardTopTable'){sortDashboardTop(col);return;}
+  if(tableId==='dashboardTopTable'){sortDashboardTop(col,options.direction);return;}
   const table=document.getElementById(tableId); if(!table) return;
   const tbody=table.tBodies[0]; if(!tbody) return;
   const rows=Array.from(tbody.rows);
@@ -30,9 +39,7 @@ function sortTable(tableId,col,type,options={}){
   });
   rows.forEach(r=>tbody.appendChild(r));
   table.dataset.sortCol=col; table.dataset.sortDir=direction;
-  table.querySelectorAll("th.sortable").forEach(th=>th.classList.remove("sort-asc","sort-desc"));
-  const active=table.querySelector(`th.sortable[data-col="${col}"]`);
-  if(active) active.classList.add(direction==="asc"?"sort-asc":"sort-desc");
+  updateTableSortHeaders(table,col,direction);
   if(tableId==='eventPlayersTable'){
     const state=eventResultsState();
     state.sort={col,type,dir:direction};
@@ -43,7 +50,9 @@ function sortTable(tableId,col,type,options={}){
 function sortHead(label,table,col,type="text"){
  const alignRight=(table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===7) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
  const sortIcon='<span class="sort-icon" aria-hidden="true">↕</span>';
- return `<th class="sortable${(table==="playerEventsTable"&&col===0)||(table==="dashboardTopTable"&&col===2)?' sort-desc':''}${alignRight?' num':''}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
+ const initial=table==='dashboardTopTable'?dashboardSort:table==='playerEventsTable'?{col:0,dir:'desc'}:null;
+ const active=initial?.col===col;
+ return `<th scope="col" class="sortable${active?' sort-'+initial.dir:''}${alignRight?' num':''}" aria-sort="${active?(initial.dir==='asc'?'ascending':'descending'):'none'}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
 }
 
 
@@ -285,6 +294,25 @@ function normalizeSvgChartMarkers(svg){
  svg.querySelectorAll('.unified-chart-x,.unified-chart-y,.metric-axis-tick').forEach(label=>{
   label.style.fontSize=String(Math.min(25,11/scale))+'px';
  });
+ // Radar labels and their values retain a readable screen size, including tablet split layouts.
+ if(svg.classList.contains('profile-dna-chart')){
+  const font=Math.max(12,Math.min(20,11/scale)),lineHeight=Math.max(13,font*1.15);
+  const iconSize=Math.max(12,Math.min(17,10/scale)),gap=3;
+  svg.querySelectorAll('.profile-dna-target').forEach((group,i)=>{
+   const label=group.querySelector('.profile-dna-label'),icon=group.querySelector('.profile-dna-icon');
+   const spans=Array.from(label.querySelectorAll('tspan')),first=spans[0];
+   const x=Number(label.getAttribute('x'));
+   const y=[23,80,226,279,226,80][i]+(scale<.9?([0,-8,6,0,6,-8][i]):0);
+   label.setAttribute('y',String(y));label.style.fontSize=font+'px';
+   spans.forEach((span,j)=>{
+    span.setAttribute('x',String(j===0?x+(iconSize+gap)/2:x));
+    span.setAttribute('dy',String(j===0?0:lineHeight));
+    span.style.fontSize=font+'px';
+   });
+   const textWidth=first.getComputedTextLength();
+   icon.setAttribute('transform','translate('+(x-(textWidth+iconSize+gap)/2)+' '+(y-iconSize*.83)+') scale('+(iconSize/24)+')');
+  });
+ }
  // The player lollipop chart has more event labels: retain first/middle/last on narrow charts.
  const events=Array.from(svg.querySelectorAll('.metric-axis-event'));
  events.forEach((label,i)=>{
@@ -297,7 +325,24 @@ function normalizeSvgChartMarkers(svg){
   if(Number.isFinite(radius)&&radius>0)circle.setAttribute('r',String(radius/scale));
  });
 }
+function syncReviewScrollHint(scroll){
+ if(!scroll?.isConnected)return;
+ const overflow=scroll.scrollWidth>scroll.clientWidth+2;
+ const hint=scroll.previousElementSibling;
+ if(hint?.classList.contains('listing-scroll-hint'))hint.classList.toggle('has-horizontal-overflow',overflow);
+}
+const reviewScrollObserver=typeof ResizeObserver!=='undefined'?new ResizeObserver(entries=>{
+ entries.forEach(entry=>syncReviewScrollHint(entry.target.closest('.dashboard-history-scroll,.event-beta-history-scroll')));
+}):null;
+function bindReviewScrollHints(){
+ reviewScrollObserver?.disconnect();
+ app.querySelectorAll('.dashboard-history-scroll,.event-beta-history-scroll').forEach(scroll=>{
+  syncReviewScrollHint(scroll);reviewScrollObserver?.observe(scroll);
+  const table=scroll.querySelector('table');if(table)reviewScrollObserver?.observe(table);
+ });
+}
 function bindSvgChartMarkers(){
+ bindReviewScrollHints();
  svgChartObserver?.disconnect();
  app.querySelectorAll('svg[data-chart-pixel-markers]').forEach(svg=>{
   normalizeSvgChartMarkers(svg);
@@ -625,9 +670,10 @@ function setDashboardPeriod(period){
 function refreshDashboardTop(){
  const pool=dashboardPerformancePool(dashboardPeriod);
  const tbody=document.querySelector('#dashboardTopTable tbody');if(tbody)tbody.innerHTML=dashboardTopRows(pool);
- document.querySelectorAll('#dashboardTopTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===dashboardSort.col)th.classList.add('sort-'+dashboardSort.dir)});
+ const table=document.getElementById('dashboardTopTable');
+ if(table){table.dataset.sortCol=dashboardSort.col;table.dataset.sortDir=dashboardSort.dir;updateTableSortHeaders(table,dashboardSort.col,dashboardSort.dir)}
 }
-function sortDashboardTop(col){dashboardSort={col,dir:dashboardSort.col===col&&dashboardSort.dir==='desc'?'asc':'desc'};refreshDashboardTop()}
+function sortDashboardTop(col,direction){dashboardSort={col,dir:direction||(dashboardSort.col===col&&dashboardSort.dir==='desc'?'asc':'desc')};refreshDashboardTop()}
 function dashboard(){
  nav("dashboard");
  const latest=D.events[D.events.length-1];
@@ -663,7 +709,7 @@ function dashboard(){
  </div></div>
  <div class="dashboard-ranking">
    <div class="card table-card dashboard-top-card"><div class="table-head"><div><h3 class="semantic-heading">${signalMetricIcon("rank")}Top 10 overall performers</h3><span class="muted">${dashboardPeriod==='recent'?'Ranked by recent overall score · recent Reliable or better':'Ranked by historical overall score · historical and recent Reliable or better'} · minimum 3 historical eligible events</span></div></div>
-    <div class="table-scroll"><table id="dashboardTopTable" data-sort-col="2" data-sort-dir="desc"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Overall","dashboardTopTable",2,"number")}${sortHead("Reliability","dashboardTopTable",3,"number")}${sortHead("Contribution","dashboardTopTable",4,"number")}${sortHead("Performance classification","dashboardTopTable",5,"number")}</tr></thead><tbody>${dashboardTopRows(pool)}</tbody></table></div>
+    <p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll dashboard-history-scroll" tabindex="0" role="region" aria-label="Scrollable top performers"><table id="dashboardTopTable" data-sort-col="${dashboardSort.col}" data-sort-dir="${dashboardSort.dir}"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Overall","dashboardTopTable",2,"number")}${sortHead("Reliability","dashboardTopTable",3,"number")}${sortHead("Contribution","dashboardTopTable",4,"number")}${sortHead("Performance classification","dashboardTopTable",5,"number")}</tr></thead><tbody>${dashboardTopRows(pool)}</tbody></table></div>
     <div class="dashboard-top-footer"><span class="muted">Scores and classification reflect the selected period.</span><a class="section-action" href="#players">View all players →</a></div>
    </div>
 
@@ -1241,7 +1287,7 @@ function profileDnaChart(profile){
   const icon='<g class="profile-dna-icon '+axis.group+'" aria-hidden="true" transform="translate('+iconX+' '+(y-10)+') scale(.5)">'+signalMetricIcons[axis.icon]+'</g>';
   return '<g class="chart-tooltip-target profile-dna-target '+axis.group+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+marker+icon+'<text class="profile-dna-label '+axis.group+'" x="'+x+'" y="'+y+'" text-anchor="middle">'+axis.lines.map((line,j)=>'<tspan x="'+(j?x:x+8)+'" dy="'+(j?13:0)+'">'+esc(line)+'</tspan>').join('')+'<tspan class="profile-dna-value" x="'+x+'" dy="14">'+(Number.isFinite(value)?value.toFixed(1)+'%':'—')+'</tspan></text></g>';
  }).join('');
- return '<svg class="profile-dna-chart" data-chart-pixel-markers viewBox="0 0 420 320" role="img" aria-label="Overall: six reliability and contribution metrics, each 0–100%">'+grid+spokes+shape+labels+'</svg>';
+ return '<svg class="profile-dna-chart" data-chart-pixel-markers viewBox="0 0 420 320" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+profile.axes.map(a=>a.label+' '+(Number.isFinite(a.score)?a.score.toFixed(1)+'%':'not rated')).join('; '))+'">'+grid+spokes+shape+labels+'</svg>';
 }
 function profileRequirementHistory(history){
  const latest=history[history.length-1],previous=history[history.length-2];
@@ -1538,12 +1584,17 @@ function eventBetaHistory(records){
  const ordered=records.slice().sort((a,b)=>{const x=value(a,sort.col),y=value(b,sort.col);if(!Number.isFinite(x)||!Number.isFinite(y))return Number.isFinite(x)?-1:Number.isFinite(y)?1:records.indexOf(b)-records.indexOf(a);return (sort.dir==='asc'?x-y:y-x)||records.indexOf(b)-records.indexOf(a)});
  const head=(label,i)=>'<th class="sortable'+(i?' num '+eventMetricClass(cols[i-1][1]):'')+(sort.col===i?' sort-'+sort.dir:'')+'" aria-sort="'+(sort.col===i?(sort.dir==='asc'?'ascending':'descending'):'none')+'"><button type="button" data-event-history-sort="'+i+'" onclick="sortEventBetaHistory('+i+')">'+label+'<span class="sort-icon" aria-hidden="true">↕</span></button></th>';
  const rows=ordered.map(({event:e,metrics:m})=>'<tr class="clickable event-history-row" onclick="if(!event.target.closest(\'a\'))location.hash=\'event-beta/'+encodeURIComponent(e.id)+'\'"><td><a class="event-beta-history-link" href="#event-beta/'+encodeURIComponent(e.id)+'">'+esc(e.name)+'</a><span class="muted event-beta-history-date">'+esc(e.start)+' → '+esc(e.end)+'</span></td>'+cols.map(([label,key,type])=>{const v=m[key];return '<td class="num '+eventMetricClass(key)+'">'+(!Number.isFinite(v)?'—':type==='pct'?v.toFixed(1)+'%':type==='dec'?v.toFixed(1):fmt(Math.round(v)))+'</td>'}).join('')+'</tr>').join('');
- return '<section class="card table-card event-beta-history"><div class="table-head"><div><h2 class="semantic-heading">'+signalMetricIcon('history')+'Event-by-event results</h2><span class="muted">All recorded results</span></div></div><div class="table-scroll"><table><thead><tr>'+head('Event',0)+cols.map(([l],i)=>head(l,i+1)).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+ return '<section class="card table-card event-beta-history"><div class="table-head"><div><h2 class="semantic-heading">'+signalMetricIcon('history')+'Event-by-event results</h2><span class="muted">All recorded results</span></div></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll event-beta-history-scroll" tabindex="0" role="region" aria-label="Scrollable alliance event history"><table><thead><tr>'+head('Event',0)+cols.map(([l],i)=>head(l,i+1)).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
 
 function sortEventBetaHistory(col){
  const prev=eventProfileState.sort;eventProfileState.sort={col,dir:prev.col===col&&prev.dir==='desc'?'asc':'desc'};
- const root=document.getElementById('eventBetaHistory');if(!root)return;root.innerHTML=eventBetaHistory(eventDeepRecords());root.querySelector('[data-event-history-sort="'+col+'"]')?.focus({preventScroll:true});
+ const root=document.getElementById('eventBetaHistory');if(!root)return;
+ const scrollLeft=root.querySelector('.event-beta-history-scroll')?.scrollLeft||0;
+ root.innerHTML=eventBetaHistory(eventDeepRecords());
+ const scroll=root.querySelector('.event-beta-history-scroll');if(scroll)scroll.scrollLeft=scrollLeft;
+ bindReviewScrollHints();
+ root.querySelector('[data-event-history-sort="'+col+'"]')?.focus({preventScroll:true});
 }
 const eventDetailDistributionModes=new Map();
 function eventDistributionOverview(records,fixedEvent=false){
@@ -1731,9 +1782,8 @@ function restoreRouteState(key){
   if(sort.id==='eventPlayersTable')continue;
   const table=document.getElementById(sort.id);
   if(!table)continue;
-  // Reset the initial sort metadata so restoration is deterministic, even on pre-sorted tables.
-  delete table.dataset.sortCol;delete table.dataset.sortDir;
-  sortTable(sort.id,sort.col,sort.type);if(sort.dir==='desc')sortTable(sort.id,sort.col,sort.type)
+  // Restore the saved direction explicitly, rather than toggling the current sort.
+  sortTable(sort.id,sort.col,sort.type,{direction:sort.dir})
  }
  requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,state?.scrollY||0)));
 }
