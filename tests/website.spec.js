@@ -879,8 +879,13 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
  await expect(page.locator('#app h1')).toHaveCSS('outline-style','none');
  await expect(page.locator('.detail-head .sub')).toContainText(data.range);
  await page.goto('/#player/'+encodeURIComponent(data.playerId));
- const profile=page.locator('.profile-performance-profile');
- await expect(profile.getByRole('heading',{name:'Performance profile',exact:true})).toHaveCount(1);
+ const profile=page.locator('.player-performance-profile');
+ await expect(profile).toHaveCount(1);
+ await expect(profile).toHaveAttribute('aria-labelledby','playerPerformanceProfileHeading');
+ const heading=profile.getByRole('heading',{name:'Performance profile',exact:true,level:3});
+ await expect(heading).toHaveCount(1);
+ await expect(heading).toBeVisible();
+ await expect(heading).toHaveAttribute('id','playerPerformanceProfileHeading');
  await expect(profile.locator('.profile-dna-heading')).toHaveCount(0);
  await expect(profile.locator('.profile-signals-header .muted')).toHaveCount(0);
  await expect(profile.locator('.profile-metric-detail')).toBeVisible();
