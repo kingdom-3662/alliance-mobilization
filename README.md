@@ -161,12 +161,29 @@ README-only changes do not trigger deployment. Normal data maintenance consists 
 
 Period selectors and the event-results requirement filter use a shared graphite segmented control (`.watchlist-filters` / `.watchlist-filter`): a recessed outer track, neutral solid selected segment, muted inactive text, visible keyboard focus and responsive wrapping. Selected buttons expose `aria-pressed`. Standalone actions, dropdowns, navigation, analytical cards and chart-based filters retain their own component treatments. The original and Beta event details share the same explicit All players / Below requirement selection and preserve the existing filter state on in-app Back navigation.
 
-- **White:** Overall scores and collective statistics.
-- **Steel blue:** Reliability and its three metrics.
-- **Gold:** Contribution and its three metrics; established selection and achievement accents remain separate uses of gold.
-- **Green / red:** positive / negative development and requirement outcomes.
-- **Gray:** neutral, secondary or unavailable information.
-- **Muted violet:** reserved comparison-series color.
+### Semantic color system
+
+**Neutral by default. Color by meaning.** Typography, spacing and labels establish hierarchy; color communicates analytical meaning or brand identity.
+
+| Layer | Token | HEX | Purpose |
+| --- | --- | --- | --- |
+| Interface | `--bg` | `#0D1014` | Recessed surfaces |
+| Interface | `--panel` | `#1D2026` | Content |
+| Interface | `--ui-selected` | `#353B43` | Selected controls |
+| Interface | `--ui-interaction` | `#B8C2D0` | Hover and focus |
+| Interface | `--ui-primary` | `#F7F8FB` | Primary text |
+| Interface | `--ui-secondary` | `#A1A8B7` | Secondary text |
+| Performance | `--performance-overall` | `#F7F8FB` | Overall and descriptive statistics |
+| Performance | `--performance-reliability` | `#7F97BC` | Reliability |
+| Performance | `--performance-contribution` | `#E8C66D` | Contribution |
+| Outcomes | `--outcome-positive` | `#93E7BD` | Positive outcomes |
+| Outcomes | `--outcome-negative` | `#F4A6A6` | Negative outcomes |
+| Outcomes | `--outcome-stable` | `#A1A8B7` | Stable |
+| Outcomes | `--outcome-unavailable` | `#59606A` | Missing-data marks |
+| Comparison | `--comparison-secondary` | `#C5B4E7` | Reference series |
+| Branding | `--brand-gold` | `#E8C66D` | Logo and brand elements |
+
+Navigation, sorting, pagination, links, focus and selection are neutral and never recolor analytical values. Ordinary ranks and records use labels and hierarchy rather than an achievement palette. Descriptive charts default to white; chart hover halos inherit series colors. White and purple distinguish primary/reference series, including the planned Compare function. Green/red communicate outcomes only. Branding and Contribution share a HEX but have independent tokens. New components use semantic tokens and document any changes here. Check contrast, keyboard focus and desktop/mobile rendering before merging.
 
 The graphite interface uses shared overview strips, consistent numeric hierarchy, compact classification shields, responsive charts and accessible hover/focus tooltips. Mobile navigation and contained table scrolling keep the page usable on narrow screens. Recorded event intervals may span multiple months; charts do not interpolate missing events.
 
