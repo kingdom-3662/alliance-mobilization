@@ -2065,3 +2065,32 @@ main{padding-top:var(--space-major)}
  .dashboard-pulse-strip .dashboard-overview-item:nth-child(even){padding-right:0}
  .dashboard-history-card .dashboard-event-list{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Signals: leadership attention first, analytical detail on demand. */
+.signal-review-scope{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.signal-review-scope>div{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.signal-review-scope .muted{font-size:12px}
+.signal-review-scope .watchlist-filter{min-height:44px}
+.attention-centre{margin:0 0 24px}
+.attention-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.attention-group{min-height:88px;min-width:0}
+.attention-group-text .attention-action{color:var(--ui-primary);font-weight:600}
+.attention-list-head .muted strong{color:var(--ui-primary)}
+.attention-listing-scroll:focus-visible,#signalMatrixHeading:focus-visible,.signal-method summary:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
+#signalMatrixHeading{scroll-margin-top:100px}
+.signal-method{margin:0 18px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 0 8px;font-size:12px}
+.signal-method summary{cursor:pointer;color:var(--ui-primary);font-weight:600;padding:10px 0 2px;min-height:36px}
+.signal-method p{margin:8px 0 0;line-height:1.55}
+.signal-overview-coverage{margin-bottom:10px}
+@media(max-width:900px){
+ .attention-table td:first-child,.attention-table th:first-child{position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:1px 0 0 var(--line);white-space:normal;overflow-wrap:anywhere}
+ .attention-table th:first-child{background:var(--surface-recessed)}
+ .attention-table th:first-child,.attention-table tbody td:first-child:not([colspan]){min-width:132px;width:132px}
+ .attention-table th:first-child{white-space:nowrap;overflow-wrap:normal}
+}
+@media(max-width:680px){
+ .attention-groups{grid-template-columns:minmax(0,1fr);gap:8px}
+ .attention-group{min-height:72px}
+ .signal-method{margin-left:14px;margin-right:14px}
+ .signal-review-scope .watchlist-filter{width:100%}
+}
