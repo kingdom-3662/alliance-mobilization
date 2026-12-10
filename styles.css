@@ -1659,3 +1659,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
  .event-profile-chart-header select{min-height:44px}
  .event-profile-history .event-beta-history td:first-child{min-width:108px}
 }
+
+.event-profile-development{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.event-profile-chart .chart-metric-head .chart-summary strong{color:var(--event-metric-color)}
+@media(max-width:760px){.event-profile-development{grid-template-columns:minmax(0,1fr)}}
