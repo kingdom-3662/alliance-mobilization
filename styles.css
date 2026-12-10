@@ -2413,10 +2413,11 @@ figure.dashboard-recent-points{margin:0}
 .compare-selector.b{border-color:color-mix(in srgb,var(--compare-reference) 40%,var(--line))}
 .compare-selector label{font-size:13px;font-weight:650;color:var(--ui-primary)}
 .compare-selector.b label{color:var(--compare-reference)}
-.compare-selector :is(input,select){width:100%;min-width:0;max-width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;padding:8px 10px}
+.compare-selector input{width:100%;min-width:0;max-width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;padding:8px 10px}
 .compare-swap{height:44px;width:44px;display:grid;place-items:center;align-self:center;padding:0}
 .compare-setup-footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
-.compare-setup-footer #compareCopy{margin-left:auto;min-height:44px}
+.compare-setup-footer #compareCopy{margin-left:auto;min-height:44px;display:inline-flex;align-items:center;gap:7px}
+.compare-setup-footer #compareCopy>.signal-metric-icon{width:16px;height:16px;flex-shrink:0;color:inherit}
 .compare-setup-footer #compareStatus:empty{display:none}
 .compare-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .compare-score-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0;min-width:0}
@@ -2496,7 +2497,7 @@ figure.dashboard-recent-points{margin:0}
 .compare-period-control .watchlist-filters{margin:0}
 .compare-radar-legend{justify-content:flex-start;gap:8px 24px}
 .compare-radar-legend .compare-swatch.a,.compare-player-summary .compare-swatch.a{border-radius:50%}
-.compare-radar-legend .compare-swatch.b,.compare-player-summary .compare-swatch.b{background:none;border:2px solid var(--compare-reference);border-radius:50%;box-sizing:border-box}
+.compare-radar-legend .compare-swatch.b,.compare-player-summary .compare-swatch.b{background:none;border:2px solid var(--compare-reference);border-radius:1px;box-sizing:border-box}
 .compare-radar-values{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .compare-radar-value.a{fill:var(--ui-primary)}
 .compare-radar-value.b{fill:var(--compare-reference)}
@@ -2557,7 +2558,7 @@ figure.dashboard-recent-points{margin:0}
 .compare-remove{width:44px;height:44px;display:grid;place-items:center;padding:0;flex-shrink:0}
 .compare-remove .signal-metric-icon{width:16px;height:16px}
 .compare-add{min-height:44px}
-.compare-selector-three{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) minmax(0,1fr)}
+.compare-selector-three{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr)}
 .compare-three .compare-player-summaries,.compare-pair.compare-three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .compare-swatch.c{background:var(--compare-tertiary)}
 .compare-radar-legend .compare-swatch.c,.compare-player-summary .compare-swatch.c{background:none;border:2px solid var(--compare-tertiary);border-radius:0;box-sizing:border-box;transform:rotate(45deg);width:9px;height:9px;flex:0 0 9px}
@@ -2566,10 +2567,8 @@ figure.dashboard-recent-points{margin:0}
 .compare-radar-dot.c{fill:none;stroke:var(--compare-tertiary);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .compare-radar-value.c{fill:var(--compare-tertiary)}
 .compare-radar-three .compare-radar-values{font-size:11px}
-.compare-series-hidden{display:none}
 .compare-series-toggle{min-height:44px;display:inline-flex;align-items:center;gap:5px;font-size:12px}
 .compare-series-toggle .signal-metric-icon{width:14px;height:14px}
-.compare-series-toggle[aria-pressed="false"] .signal-metric-icon{visibility:hidden}
 .compare-series-toggle[aria-pressed="false"]{color:var(--muted)}
 .compare-table-value{background:transparent;border:0;color:inherit;padding:5px 0;cursor:help;font:inherit;min-height:32px}
 .compare-table-three th.num{white-space:normal}
@@ -2592,9 +2591,10 @@ figure.dashboard-recent-points{margin:0}
 .compare-distribution-zero.c{stroke:var(--compare-tertiary)}
 .compare-distribution-target{cursor:help}
 .compare-distribution-target:is(:hover,:focus-visible,.is-chart-hovered) rect{stroke:var(--ui-primary);stroke-width:1.2}
-@media(max-width:900px){
- .compare-selector-three{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}
- .compare-selector-three .compare-selector.c{grid-column:1/-1}
+@media(min-width:681px) and (max-width:900px){
+ .compare-selector-three{gap:8px;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr) 36px minmax(0,1fr)}
+ .compare-selector-three .compare-selector{padding:9px}
+ .compare-selector-three .compare-swap{width:36px}
 }
 @media(max-width:680px){
  .compare-selector-three{grid-template-columns:minmax(0,1fr)}
@@ -2620,3 +2620,23 @@ figure.dashboard-recent-points{margin:0}
 }
 
 .compare-selector-grid:not(.compare-selector-three) .compare-selector-heading{min-height:0}
+
+/* One searchable selector per comparison slot, consistent with global search. */
+.compare-combobox-wrap{position:relative;min-width:0}
+.compare-combobox-wrap>input{padding-right:34px;text-overflow:ellipsis}
+.compare-combobox-chevron{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ui-secondary);width:16px;height:16px}
+.compare-combobox-wrap>input[aria-expanded="true"]+.compare-combobox-chevron{transform:translateY(-50%) rotate(180deg)}
+.compare-search-popup{position:absolute;z-index:20;top:calc(100% + 6px);left:0;right:0;max-height:min(310px,50dvh);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:var(--card-radius);box-shadow:0 12px 32px rgba(0,0,0,.32);padding:6px;min-width:0}
+.compare-search-popup[hidden]{display:none}
+.compare-search-popup .global-search-status{padding:6px 8px}
+.compare-search-popup .compare-option{padding:8px;gap:6px;min-width:0}
+.compare-option .signal-metric-icon{width:16px;height:16px;flex-shrink:0}
+.compare-option-clear{color:var(--ui-secondary);border-bottom:1px solid var(--line);border-radius:0}
+.compare-selector:has(input[aria-expanded="true"]){position:relative;z-index:21}
+.compare-selector-grid .compare-selector-heading{min-height:44px}
+.compare-selector-grid:not(.compare-selector-three) .compare-selector-heading{min-height:0}
+@media(max-width:680px){
+ .compare-selector-grid .compare-selector-heading{min-height:0}
+ .compare-selector-three .compare-selector.c{grid-column:auto}
+ .compare-selector-three .compare-swap{justify-self:center;width:44px}
+}

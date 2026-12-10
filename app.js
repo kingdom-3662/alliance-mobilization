@@ -760,11 +760,13 @@ const signalMetrics=profileAxes.map(axis=>({...axis,short:signalShortLabels[axis
 const signalMetricIcons={
  dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
  compare:'<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72"/>',
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h2m4 0h2m-8 3h2m4 0h2"/>',
  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
  distribution:'<path d="M4 5h16M4 10h11M4 15h7M4 20h3"/>',
  matrix:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
  attention:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+ eyeOff:'<path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.8 5.2A12 12 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.1 6.1C3.5 8.2 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4.1-.9"/>',
  radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 5M12 3v2M3 12h2M19 12h2M12 19v2"/>',
  database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
@@ -1794,13 +1796,54 @@ function compareState(){
  }
  return {mode,...ids,third:q.get('third')==='1'||!!ids.c,period:q.get('period')==='recent'?'recent':'all',measure:q.get('measure')==='points'?'points':'entries'};
 }
-function compareOptions(s,side,query=''){
- const current=s[side],others=['a','b','c'].filter(k=>k!==side).map(k=>s[k]),q=query.trim().toLowerCase();
- return '<option value="">Select '+(s.mode==='events'?'event':'governor')+'</option>'+compareSubjects(s.mode).filter(x=>!others.includes(String(x.id))&&(String(x.id)===current||[compareName(x,s.mode),...(s.mode==='players'?(x.names||[]):[])].some(n=>String(n).toLowerCase().includes(q)))).map(x=>'<option value="'+esc(String(x.id))+'"'+(String(x.id)===current?' selected':'')+'>'+esc(compareName(x,s.mode))+'</option>').join('');
+function compareSlotLabel(mode,side){
+ return (mode==='events'?'Event ':'Player ')+side.toUpperCase();
+}
+// Reuse the global search's ranked current/former-name matching for players.
+function compareMatches(s,side,query=''){
+ const others=['a','b','c'].filter(k=>k!==side).map(k=>s[k]),q=query.trim().toLowerCase();
+ const matches=s.mode==='players'&&q?governorSearchMatches(query).map(x=>({subject:x.player,former:x.former})):
+  compareSubjects(s.mode).filter(x=>!q||compareName(x,s.mode).toLowerCase().includes(q)).map(subject=>({subject,former:null}));
+ return matches.filter(x=>!others.includes(String(x.subject.id)));
 }
 function compareSelector(s,side){
- const role=side==='a'?'Selected (A)':'Reference ('+side.toUpperCase()+')',kind=s.mode==='events'?'event':'governor',id='compare-'+side;
- return '<div class="compare-selector '+side+'"><div class="compare-selector-heading"><label for="'+id+'">'+role+' '+kind+'</label>'+(side==='c'?'<button type="button" class="watchlist-filter compare-remove" id="compareRemove" aria-label="Remove third '+kind+'">'+signalMetricIcon('cross')+'</button>':'')+'</div><input id="'+id+'-search" type="search" aria-label="Search '+role.toLowerCase()+' '+kind+'" placeholder="Search '+kind+'…" autocomplete="off" data-compare-search="'+side+'"><select id="'+id+'" data-compare-field="'+side+'">'+compareOptions(s,side)+'</select></div>';
+ const role=compareSlotLabel(s.mode,side),kind=s.mode==='events'?'event':'player',id='compare-'+side,subject=compareSubject(s.mode,s[side]),name=subject?compareName(subject,s.mode):'';
+ return '<div class="compare-selector '+side+'"><div class="compare-selector-heading"><label for="'+id+'">'+role+'</label>'+(side==='c'?'<button type="button" class="watchlist-filter compare-remove" id="compareRemove" aria-label="Remove '+role+'">'+signalMetricIcon('cross')+'</button>':'')+'</div><div class="compare-combobox-wrap"><input id="'+id+'" type="text" role="combobox" aria-autocomplete="list" aria-controls="'+id+'-options" aria-expanded="false" aria-describedby="'+id+'-status" placeholder="Search or select '+kind+'…" autocomplete="off" spellcheck="false" data-compare-search="'+side+'" data-compare-id="'+esc(s[side])+'" data-compare-name="'+esc(name)+'" value="'+esc(name)+'">'+signalMetricIcon('chevronDown','signal-metric-icon compare-combobox-chevron')+'<div class="compare-search-popup" hidden><p id="'+id+'-status" class="muted global-search-status" role="status"></p><div id="'+id+'-options" role="listbox" aria-label="'+role+' options" class="compare-search-options"></div></div></div></div>';
+}
+function closeComparePicker(input){
+ const popup=input.closest('.compare-combobox-wrap')?.querySelector('.compare-search-popup');if(!popup)return;
+ popup.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');
+ input.value=input.dataset.compareName||'';
+}
+function closeComparePickers(except=null){
+ app.querySelectorAll('[data-compare-search][aria-expanded="true"]').forEach(input=>{if(input!==except)closeComparePicker(input)});
+}
+function renderComparePicker(input,query=''){
+ closeComparePickers(input);
+ const s=compareState(),side=input.dataset.compareSearch,wrap=input.closest('.compare-combobox-wrap'),popup=wrap.querySelector('.compare-search-popup'),list=wrap.querySelector('[role="listbox"]'),status=wrap.querySelector('[role="status"]');
+ const matches=compareMatches(s,side,query);
+ status.textContent=matches.length?fmt(matches.length)+' matching '+(s.mode==='events'?'event':'player')+(matches.length===1?'':'s'):'No matching '+(s.mode==='events'?'events':'players');
+ const clear=s[side]&&!query.trim()?'<div id="'+input.id+'-option-clear" role="option" aria-selected="false" class="global-search-option compare-option compare-option-clear" data-compare-option="" tabindex="-1">Clear selection</div>':'';
+ list.innerHTML=clear+matches.map(({subject,former},i)=>'<div id="'+input.id+'-option-'+i+'" role="option" aria-selected="false" class="global-search-option compare-option" data-compare-option="'+esc(String(subject.id))+'" tabindex="-1"><span class="global-search-identity"><strong>'+esc(compareName(subject,s.mode))+'</strong>'+(former?'<small>Former name: '+esc(former)+'</small>':'')+'</span>'+(String(subject.id)===s[side]?signalMetricIcon('check'):'')+'</div>').join('');
+ popup.hidden=false;input.setAttribute('aria-expanded','true');input.removeAttribute('aria-activedescendant');
+ popup.scrollTop=0;list.scrollTop=0;
+}
+function chooseCompareOption(input,id){
+ const s=compareState(),side=input.dataset.compareSearch;
+ if(id&&(!compareSubject(s.mode,id)||compareSides.some(k=>k!==side&&s[k]===id)))return;
+ closeComparePicker(input);
+ updateCompare({[side]:id},'#'+input.id);
+}
+function moveCompareActive(input,step){
+ const list=document.getElementById(input.getAttribute('aria-controls')),options=[...list.querySelectorAll('[role="option"]')];if(!options.length)return;
+ const current=options.findIndex(o=>o.id===input.getAttribute('aria-activedescendant')),index=current<0?(step>0?0:options.length-1):(current+step+options.length)%options.length;
+ options.forEach((o,i)=>o.setAttribute('aria-selected',String(i===index)));
+ input.setAttribute('aria-activedescendant',options[index].id);
+ options[index].scrollIntoView({block:'nearest'});
+}
+function compareSwapButton(s,left,right){
+ const id=left==='a'?'compareSwap':'compareSwapBC',label='Swap '+compareSlotLabel(s.mode,left)+' and '+compareSlotLabel(s.mode,right);
+ return '<button type="button" id="'+id+'" class="watchlist-filter compare-swap" data-compare-swap="'+left+right+'" aria-label="'+label+'" title="'+label+'" '+(!s[left]||!s[right]?'disabled':'')+'>'+signalMetricIcon('compare')+'</button>';
 }
 function compareSegment(key,options,selected,label){
  return '<div class="watchlist-filters" role="group" aria-label="'+esc(label)+'">'+options.map(([value,name])=>'<button type="button" class="watchlist-filter'+(selected===value?' active':'')+'" data-compare-key="'+key+'" data-compare-value="'+value+'" aria-pressed="'+(selected===value)+'">'+esc(name)+'</button>').join('')+'</div>';
@@ -1818,43 +1861,43 @@ function compareDelta(a,b,unit,kind='higher'){
 }
 const compareSides=['a','b','c'];
 function compareLegend(a,b,mode,c){
- return '<div class="compare-legend '+(mode==='players'?'compare-radar-legend':'')+'">'+[a,b,...(c?[c]:[])].map((p,i)=>'<span><i class="compare-swatch '+compareSides[i]+'"></i>'+esc(compareName(p,mode))+' · '+(i?'Reference':'Selected')+' ('+compareSides[i].toUpperCase()+')</span>').join('')+'</div>';
+ return '<div class="compare-legend '+(mode==='players'?'compare-radar-legend':'')+'">'+[a,b,...(c?[c]:[])].map((p,i)=>'<span><i class="compare-swatch '+compareSides[i]+'"></i>'+esc(compareName(p,mode))+' · '+compareSlotLabel(mode,compareSides[i])+'</span>').join('')+'</div>';
 }
 function compareSection(id,title,icon,body,note='',controls='',info=''){
  return '<section class="compare-section" aria-labelledby="'+id+'"><div class="section-heading">'+(info?'<div class="compare-heading-with-info">':'')+'<h2 id="'+id+'" class="semantic-heading">'+signalMetricIcon(icon)+esc(title)+'</h2>'+(info?info+'</div>':'')+(note?'<span class="muted">'+esc(note)+'</span>':'')+controls+'</div>'+body+'</section>';
 }
 function compareRadarInfo(period,count=2){
  const title=period==='recent'?'Last 3 events':'All-time';
- const detail='The radar compares six normalized scores from 0 to 100%. Reliability (steel blue) measures actual requirement fulfillment, event participation and quest completion. Contribution (gold) measures points, quest efficiency and requirement attainment against matched alliance benchmarks; 150% of the benchmark earns 100%, capped after aggregation. Overall is the equally weighted mean of all six scores. '+(count===3?'Score spread is the highest minus lowest Overall score, available only when all three scores are rated.':'The difference is selected minus reference in score points.')+' All players use the same selected period, but eligible event windows may differ. All-time requires at least three eligible results; Last 3 events also requires at least two of the latest three eligible results. Quest metrics require at least 15 valid started or completed quests, respectively. Missing scores remain unavailable. White filled circles, violet outlined circles'+(count===3?' and turquoise outlined diamonds':'')+' identify the players; select an axis for underlying values and evidence.';
+ const detail='The radar compares six normalized scores from 0 to 100%. Reliability (steel blue) measures actual requirement fulfillment, event participation and quest completion. Contribution (gold) measures points, quest efficiency and requirement attainment against matched alliance benchmarks; 150% of the benchmark earns 100%, capped after aggregation. Overall is the equally weighted mean of all six scores. '+(count===3?'Score spread is the highest minus lowest Overall score, available only when all three scores are rated.':'The difference is Player A minus Player B in score points.')+' All players use the same selected period, but eligible event windows may differ. All-time requires at least three eligible results; Last 3 events also requires at least two of the latest three eligible results. Quest metrics require at least 15 valid started or completed quests, respectively. Missing scores remain unavailable. White filled circles identify Player A, violet outlined squares Player B'+(count===3?' and turquoise outlined diamonds Player C':'')+'; select an axis for underlying values and evidence.'+(count===3?' Hiding a player removes that player’s path, markers, axis values and tooltip details from the radar only. Overall scores and recorded results remain available.':'');
  return '<button type="button" class="profile-signals-info pp-info compare-radar-info" '+chartTooltipAttributes('Metric comparison methodology',title+' · Six equally weighted metrics',detail)+'>'+signalMetricIcon('info')+'</button>';
 }
 function compareTable(rows,label,subjects=[],mode='events'){
  const three=subjects.length===3;
  const sides=compareSides.slice(0,three?3:2);
- const column=i=>three?'<th scope="col" class="num compare-column-'+sides[i]+'"><span title="'+esc(compareName(subjects[i],mode))+'">'+(i?'Reference':'Selected')+' ('+sides[i].toUpperCase()+')</span></th>':i===0?'<th scope="col" class="num">Selected</th>':'<th scope="col" class="num compare-reference">Reference</th>';
+ const column=i=>'<th scope="col" class="num compare-column-'+sides[i]+'"><span'+(subjects[i]?' title="'+esc(compareName(subjects[i],mode))+'"':'')+'>'+compareSlotLabel(mode,sides[i])+'</span></th>';
  const cell=(r,side,i)=>{
   const value=compareFormat(r[side],r.unit);
   if(!three||i===0)return '<td class="num compare-column-'+side+(side==='b'?' compare-reference':'')+'">'+value+'</td>';
   const d=Number.isFinite(r.a)&&Number.isFinite(r[side])?r.a-r[side]:null;
-  const detail=d===null?'Difference unavailable':r.kind==='rank'?(d===0?'Unchanged':(d<0?'Selected is up ':'Selected is down ')+fmt(Math.abs(d))+' places'):(d>0?'+':'')+(r.unit==='count'?fmt(Math.round(d)):d.toFixed(1))+(r.unit==='%'?' pp':r.unit==='score'?' pts':'');
-  return '<td class="num compare-column-'+side+'"><button type="button" class="compare-table-value" '+chartTooltipAttributes(r.label+' · '+compareName(subjects[i],mode),value,'Selected (A) minus reference ('+side.toUpperCase()+'): '+detail)+'>'+value+'</button></td>';
+  const detail=d===null?'Difference unavailable':r.kind==='rank'?(d===0?'Unchanged':(compareSlotLabel(mode,'a')+(d<0?' is up ':' is down '))+fmt(Math.abs(d))+' places'):(d>0?'+':'')+(r.unit==='count'?fmt(Math.round(d)):d.toFixed(1))+(r.unit==='%'?' pp':r.unit==='score'?' pts':'');
+  return '<td class="num compare-column-'+side+'"><button type="button" class="compare-table-value" '+chartTooltipAttributes(r.label+' · '+compareName(subjects[i],mode),value,compareSlotLabel(mode,'a')+' minus '+compareSlotLabel(mode,side)+': '+detail)+'>'+value+'</button></td>';
  };
- return '<div class="card compare-table-card"><div class="compare-table-scroll" role="region" aria-label="'+esc(label)+'" tabindex="0"><table class="compare-table'+(three?' compare-table-three':'')+'"><thead><tr><th scope="col">Metric</th>'+sides.map((_,i)=>column(i)).join('')+(three?'':'<th scope="col" class="num">Difference</th>')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th>'+sides.map((side,i)=>cell(r,side,i)).join('')+(three?'':'<td class="num">'+compareDelta(r.a,r.b,r.unit,r.kind)+'</td>')+'</tr>').join('')+'</tbody></table></div></div>';
+ return '<div class="card compare-table-card"><div class="compare-table-scroll" role="region" aria-label="'+esc(label)+'" tabindex="0"><table class="compare-table'+(three?' compare-table-three':'')+'"><thead><tr><th scope="col">Metric</th>'+sides.map((_,i)=>column(i)).join('')+(three?'':'<th scope="col" class="num">A − B</th>')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th>'+sides.map((side,i)=>cell(r,side,i)).join('')+(three?'':'<td class="num">'+compareDelta(r.a,r.b,r.unit,r.kind)+'</td>')+'</tr>').join('')+'</tbody></table></div></div>';
 }
 function compareDistributionBars(rows,unit='%',neutral=true){
  return '<div class="compare-metric-rows">'+rows.map(r=>'<div class="compare-metric-row'+(r.threshold?' compare-band-threshold':'')+'"><div class="compare-metric-label"><strong>'+esc(r.label)+'</strong>'+compareDelta(r.a,r.b,unit,neutral?'neutral':'higher')+'</div>'+['a','b'].map(side=>'<div class="compare-bar-row"><span class="compare-side-label">'+side.toUpperCase()+'</span><div class="compare-bar-track" aria-hidden="true">'+(Number.isFinite(r[side])?'<span class="compare-fill '+side+'" style="width:'+Math.max(0,Math.min(100,r[side]))+'%"></span>':'')+'</div><strong class="'+(side==='b'?'compare-reference':'')+'">'+compareFormat(r[side],unit)+'</strong></div>').join('')+'</div>').join('')+'</div>';
 }
 // Same six axes, full names, icons and direct metric values as the player profile.
-// White filled point and larger violet outline remain visible when values coincide.
-function compareRadar(profiles,a,b,c){
- const players=[a,b,...(c?[c]:[])],three=players.length===3,sides=compareSides.slice(0,players.length);
+// Distinct circle, square and diamond markers remain visible at coincident scores.
+function compareRadar(profiles,a,b,c,visibleSides=compareSides){
+ const players=[a,b,...(c?[c]:[])],three=players.length===3,sides=compareSides.slice(0,players.length),visibleIndexes=sides.map((side,i)=>i).filter(i=>visibleSides.includes(sides[i]));
  const center=[210,173],radius=104;
  const point=(i,value)=>{const angle=i*Math.PI/3-Math.PI/2;return [center[0]+Math.cos(angle)*radius*value/100,center[1]+Math.sin(angle)*radius*value/100]};
  const polygon=values=>values.map((v,i)=>point(i,v).join(',')).join(' ');
  const grid=[25,50,75,100].map(v=>'<polygon class="profile-dna-grid'+(v===50?' profile-dna-mid':'')+'" points="'+polygon(Array(6).fill(v))+'"/>').join('');
  const spokes=profileAxes.map((axis,i)=>{const [x,y]=point(i,100);return '<line class="profile-dna-spoke" x1="'+center[0]+'" y1="'+center[1]+'" x2="'+x+'" y2="'+y+'"/>'}).join('');
  const values=profiles.map(p=>profileAxes.map(axis=>p.axes.find(x=>x.key===axis.key)?.score));
- const shapes=players.map((_,i)=>i).reverse().map(i=>{
+ const shapes=visibleIndexes.slice().reverse().map(i=>{
   const side=sides[i],vals=values[i];
   return vals.every(Number.isFinite)?'<polygon points="'+polygon(vals)+'" class="compare-radar-shape '+side+'" data-compare-series="'+side+'"/>':vals.map((v,k)=>{
    const j=(k+1)%6;if(!Number.isFinite(v)||!Number.isFinite(vals[j]))return '';
@@ -1867,24 +1910,24 @@ function compareRadar(profiles,a,b,c){
  const labelPositions=[[210,23],[347,82],[347,238],[210,303],[73,238],[73,82]];
  const labels=profileAxes.map((axis,i)=>{
   const [x,y]=labelPositions[i];
-  const details=profiles.map((p,j)=>{
-   const metric=p.axes.find(x=>x.key===axis.key);
+  const details=visibleIndexes.map(j=>{
+   const metric=profiles[j].axes.find(x=>x.key===axis.key);
    return names[j]+': '+(Number.isFinite(metric?.value)?metric.value.toFixed(1)+'% underlying value':'Underlying value unavailable')+(metric?.evidence?' · '+metric.evidence:'');
   }).join(' | ');
-  const tooltip=chartTooltipAttributes(axis.label,names.map((name,j)=>name+': '+fmtScore(values[j][i])).join(' · '),details+' · '+axis.description+(axis.group==='contribution'?' · 150% of matched benchmark = 100% performance score.':''));
-  const markers=players.map((_,j)=>{
+  const tooltip=chartTooltipAttributes(axis.label,visibleIndexes.map(j=>names[j]+': '+fmtScore(values[j][i])).join(' · '),details+' · '+axis.description+(axis.group==='contribution'?' · 150% of matched benchmark = 100% performance score.':''));
+  const markers=visibleIndexes.map(j=>{
    const value=values[j][i];if(!Number.isFinite(value))return '';
    const [mx,my]=point(i,value),side=sides[j],attrs='class="compare-radar-dot '+side+'" data-compare-series="'+side+'"';
-   return j===2?'<path '+attrs+' d="M'+mx+' '+(my-8)+'L'+(mx+8)+' '+my+' '+mx+' '+(my+8)+' '+(mx-8)+' '+my+'Z"/>':'<circle '+attrs+' cx="'+mx+'" cy="'+my+'" r="'+(j?5.4:3.1)+'"/>';
+   return j===2?'<path '+attrs+' d="M'+mx+' '+(my-8)+'L'+(mx+8)+' '+my+' '+mx+' '+(my+8)+' '+(mx-8)+' '+my+'Z"/>':j===1?'<rect '+attrs+' x="'+(mx-5.3)+'" y="'+(my-5.3)+'" width="10.6" height="10.6" rx=".7"/>':'<circle '+attrs+' cx="'+mx+'" cy="'+my+'" r="3.1"/>';
   }).join('');
   const iconX=x-axis.lines[0].length*3.2-7;
   const icon='<g class="profile-dna-icon '+axis.group+'" aria-hidden="true" transform="translate('+iconX+' '+(y-10)+') scale(.5)">'+signalMetricIcons[axis.icon]+'</g>';
   const lastY=y+13*(axis.lines.length-1);
   return '<g class="chart-tooltip-target compare-radar-target '+axis.group+'" data-compare-axis="'+axis.key+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+markers+icon+
    '<text class="profile-dna-label '+axis.group+'" x="'+x+'" y="'+y+'" text-anchor="middle">'+axis.lines.map((line,j)=>'<tspan x="'+(j?x:x+8)+'" dy="'+(j?13:0)+'">'+esc(line)+'</tspan>').join('')+'</text>'+
-   '<text x="'+x+'" y="'+(lastY+17)+'" class="compare-radar-values" text-anchor="middle">'+sides.map((side,j)=>(j?'<tspan class="compare-radar-separator"> / </tspan>':'')+'<tspan class="compare-radar-value '+side+'" data-compare-value-side="'+side+'">'+(three&&Number.isFinite(values[j][i])?values[j][i].toFixed(1):fmtScore(values[j][i]))+'</tspan>').join('')+'</text></g>';
+   '<text x="'+x+'" y="'+(lastY+17)+'" class="compare-radar-values" text-anchor="middle">'+visibleIndexes.map((j,k)=>(k?'<tspan class="compare-radar-separator"> / </tspan>':'')+'<tspan class="compare-radar-value '+sides[j]+'" data-compare-value-side="'+sides[j]+'">'+(three&&visibleIndexes.length>1&&Number.isFinite(values[j][i])?values[j][i].toFixed(1):fmtScore(values[j][i]))+'</tspan>').join('')+'</text></g>';
  }).join('');
- const desc=profileAxes.map((axis,i)=>axis.label+': '+names.map((name,j)=>name+' '+fmtScore(values[j][i])).join(', ')).join('; ');
+ const desc=profileAxes.map((axis,i)=>axis.label+': '+visibleIndexes.map(j=>names[j]+' '+fmtScore(values[j][i])).join(', ')).join('; ');
  return '<svg class="profile-dna-chart compare-radar'+(three?' compare-radar-three':'')+'" viewBox="0 0 420 340" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
 }
 function comparePlayerContent(a,b,s,c){
@@ -1893,20 +1936,20 @@ function comparePlayerContent(a,b,s,c){
   const profile=profiles[i],side=compareSides[i],category=s.period==='recent'?recentPlayerPerformance(p)?.category||'unavailable':playerRequirementScore(p).category;
   const score=compareFormat(profile.dnaScore,'score');
   const help=chartTooltipAttributes(period+' classification',performanceLabels[category],classificationMethod+' · '+profile.count+' eligible events');
-  return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+(i?'Reference ('+side.toUpperCase()+')':'Selected (A)')+'</span><h3><a href="#player/'+encodeURIComponent(p.id)+'">'+esc(p.currentName)+'</a></h3><button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label">Overall score</span><strong class="compare-player-overall" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+profile.count+' eligible events</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="Show '+esc(p.currentName)+' on radar">'+signalMetricIcon('check')+'<span>Shown</span></button>':'')+'</div>';
+  return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('players',side)+'</span><h3><a href="#player/'+encodeURIComponent(p.id)+'">'+esc(p.currentName)+'</a></h3><button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label">Overall score</span><strong class="compare-player-overall" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+profile.count+' eligible events</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="Show '+esc(p.currentName)+' on radar">'+signalMetricIcon('attention')+'<span>Shown</span></button>':'')+'</div>';
  }).join('');
  const raw=[['Average points / event','averagePoints','count','higher'],['Recorded events','eventsParticipated','count','neutral'],['Best event rank','bestRank','count','rank'],['Average points / quest','averagePPQ','decimal','higher']].map(([label,key,unit,kind])=>({label,unit,kind,...Object.fromEntries(players.map((p,i)=>[compareSides[i],signalNumber(p[key])]))}));
  const scores=profiles.map(p=>p.dnaScore),spread=scores.every(Number.isFinite)?Math.max(...scores)-Math.min(...scores):null;
- const diff=three?'<div class="compare-inline-difference"><span class="muted">Overall score spread · Highest minus lowest</span><strong data-compare-spread>'+ (spread===null?'—':spread.toFixed(1)+' pts')+'</strong></div>':'<div class="compare-inline-difference"><span class="muted">Overall score difference</span><strong data-compare-delta="overall">'+compareDelta(scores[0],scores[1],'score')+'</strong></div>';
+ const diff=three?'<div class="compare-inline-difference"><span class="muted">Overall score spread · Highest minus lowest</span><strong data-compare-spread>'+ (spread===null?'—':spread.toFixed(1)+' pts')+'</strong></div>':'<div class="compare-inline-difference"><span class="muted">Overall score difference · A − B</span><strong data-compare-delta="overall">'+compareDelta(scores[0],scores[1],'score')+'</strong></div>';
  return compareSection('compareMetrics','Metric comparison','radar','<div class="card compare-chart-card compare-player-radar-card'+(three?' compare-three':'')+'"><div class="compare-player-summaries">'+subjects+'</div>'+diff+compareRadar(profiles,a,b,c)+'<p class="muted profile-dna-caption">0–100% · Contribution target: 150% of matched alliance benchmarks. Select or hover a metric for underlying values and calculation details.</p><p class="muted compare-assessment-note">Same assessment period; individual eligible event windows may differ. Unavailable scores remain unavailable.</p></div>','', '<div class="compare-period-control">'+compareSegment('period',[['all','All-time'],['recent','Last 3 events']],s.period,'Shared player assessment period')+'</div>',compareRadarInfo(s.period,players.length))+
  compareSection('compareRecorded','Recorded results','results',compareLegend(a,b,'players',c)+compareTable(raw,'All-time recorded player results',players,'players'),'All-time · independent of selected period');
 }
 function compareEventContent(a,b,s,c){
  const events=[a,b,...(c?[c]:[])],three=events.length===3,m=events.map(eventAnalytics),p=m.map(x=>allianceDevelopmentValue({metrics:x},'points')),rank=m.map(x=>allianceDevelopmentValue({metrics:x},'placement'));
- const cards=events.map((e,i)=>'<article class="card compare-score-card '+compareSides[i]+'"><span class="compare-subject-label">'+(i?'Reference'+(three?' ('+compareSides[i].toUpperCase()+')':''):'Selected'+(three?' (A)':''))+'</span><h3><a href="#event/'+encodeURIComponent(e.id)+'">'+esc(e.name)+'</a></h3><span class="muted">'+esc(formatEventDateRange(e.start,e.end))+'</span><div class="compare-overall"><span class="kpi-label">Alliance points · Reported</span><strong data-compare-points="'+compareSides[i]+'">'+compareFormat(p[i],'count')+'</strong></div><div class="compare-dimensions"><div><span class="kpi-label">Alliance placement</span><strong>'+compareFormat(rank[i],'count')+'</strong></div><div><span class="kpi-label">Minimum requirement</span><strong>'+compareFormat(m[i].minimum,'count')+'</strong></div></div><p class="muted">Levels completed: '+esc(e.level??'—')+' · Reward: '+esc(e.reward??'—')+'</p></article>').join('');
+ const cards=events.map((e,i)=>'<article class="card compare-score-card '+compareSides[i]+'"><span class="compare-subject-label">'+compareSlotLabel('events',compareSides[i])+'</span><h3><a href="#event/'+encodeURIComponent(e.id)+'">'+esc(e.name)+'</a></h3><span class="muted">'+esc(formatEventDateRange(e.start,e.end))+'</span><div class="compare-overall"><span class="kpi-label">Alliance points · Reported</span><strong data-compare-points="'+compareSides[i]+'">'+compareFormat(p[i],'count')+'</strong></div><div class="compare-dimensions"><div><span class="kpi-label">Alliance placement</span><strong>'+compareFormat(rank[i],'count')+'</strong></div><div><span class="kpi-label">Minimum requirement</span><strong>'+compareFormat(m[i].minimum,'count')+'</strong></div></div><p class="muted">Levels completed: '+esc(e.level??'—')+' · Reward: '+esc(e.reward??'—')+'</p></article>').join('');
  const outcomeDiff=i=>{
   const relative=Number.isFinite(p[0])&&Number.isFinite(p[i])&&p[i]>0?100*(p[0]-p[i])/p[i]:null;
-  return '<div class="compare-event-difference-group">'+(three?'<h3 class="compare-column-'+compareSides[i]+'">'+esc(events[0].name)+' vs. '+esc(events[i].name)+'</h3>':'')+'<div><span class="kpi-label">Points change</span><strong>'+compareDelta(p[0],p[i],'count')+'</strong><span class="muted">'+(relative===null?'Relative change unavailable':(relative>0?'+':'')+relative.toFixed(1)+'% vs. reference')+'</span></div><div><span class="kpi-label">Placement change</span><strong>'+compareDelta(rank[0],rank[i],'count','rank')+'</strong></div></div>';
+  return '<div class="compare-event-difference-group">'+'<h3 class="compare-column-'+compareSides[i]+'">'+esc(events[0].name)+' vs. '+esc(events[i].name)+'</h3>'+'<div><span class="kpi-label">Points change</span><strong>'+compareDelta(p[0],p[i],'count')+'</strong><span class="muted">'+(relative===null?'Relative change unavailable':(relative>0?'+':'')+relative.toFixed(1)+'% vs. '+esc(events[i].name))+'</span></div><div><span class="kpi-label">Placement change</span><strong>'+compareDelta(rank[0],rank[i],'count','rank')+'</strong></div></div>';
  };
  const diff='<div class="card compare-difference'+(three?' compare-three-differences':'')+'">'+events.slice(1).map((_,i)=>outcomeDiff(i+1)).join('')+'</div>';
  const row=(key,label,unit,kind)=>({label,unit,kind,...Object.fromEntries(m.map((x,i)=>[compareSides[i],x[key]]))});
@@ -1949,8 +1992,8 @@ function compareView(){
  const hasBack=routeTrailPosition>0&&/^#(?:player|event)\//.test(routeTrail[routeTrailPosition-1]||'');
  app.innerHTML='<section class="detail-head '+(hasBack?'back-first':'')+'">'+(hasBack?detailBackButton(s.mode):'')+'<div><div class="eyebrow">Performance intelligence</div><h1>Compare</h1><p class="sub">Compare two or three governors or recorded alliance events.</p></div></section>'+
  (ready?inPageNavigation([['compareSelection','Comparison selection'],...sections]):'')+
- '<section class="card compare-setup" aria-labelledby="compareSelection"><div class="compare-chart-header"><h2 id="compareSelection" class="semantic-heading">'+signalMetricIcon('compare')+'Comparison selection</h2>'+compareSegment('mode',[['players','Players'],['events','Events']],s.mode,'Comparison type')+'</div><div class="compare-selector-grid'+(s.third?' compare-selector-three':'')+'">'+compareSelector(s,'a')+'<button type="button" id="compareSwap" class="watchlist-filter compare-swap" aria-label="'+(c?'Swap selected (A) and reference (B)':'Swap selected and reference')+'" '+(!ready?'disabled':'')+'>'+signalMetricIcon('compare')+'</button>'+compareSelector(s,'b')+(s.third?compareSelector(s,'c'):'')+'</div><div class="compare-setup-footer">'+(s.mode==='events'?'<span class="muted">Selected event minus '+(c?'each reference event':'reference event')+'</span>':'')+(!s.third?'<button type="button" class="watchlist-filter compare-add" id="compareAdd">+ Add another '+(s.mode==='events'?'event':'player')+'</button>':'')+'<button type="button" class="watchlist-filter" id="compareCopy" '+(!ready?'disabled':'')+'>Copy comparison link</button><span id="compareStatus" class="muted" role="status"></span></div></section>'+
- (ready?'<div id="compareResults">'+(s.mode==='players'?comparePlayerContent(a,b,s,c):compareEventContent(a,b,s,c))+'</div>':'<section class="card compare-empty" aria-label="Comparison results"><h2>Choose two '+(s.mode==='players'?'governors':'events')+'</h2><p class="muted">Select two different subjects above to see their differences. Use the search fields to narrow the available choices.</p></section>');
+ '<section class="card compare-setup" aria-labelledby="compareSelection"><div class="compare-chart-header"><h2 id="compareSelection" class="semantic-heading">'+signalMetricIcon('compare')+'Comparison selection</h2>'+compareSegment('mode',[['players','Players'],['events','Events']],s.mode,'Comparison type')+'</div><div class="compare-selector-grid'+(s.third?' compare-selector-three':'')+'">'+compareSelector(s,'a')+compareSwapButton(s,'a','b')+compareSelector(s,'b')+(s.third?compareSwapButton(s,'b','c')+compareSelector(s,'c'):'')+'</div><div class="compare-setup-footer">'+(s.mode==='events'?'<span class="muted">Differences: Event A − Event '+(c?'B / C':'B')+'</span>':'')+(!s.third?'<button type="button" class="watchlist-filter compare-add" id="compareAdd">+ Add another '+(s.mode==='events'?'event':'player')+'</button>':'')+'<button type="button" class="watchlist-filter" id="compareCopy" '+(!ready?'disabled':'')+'>'+signalMetricIcon('link')+'<span>Copy comparison link</span></button><span id="compareStatus" class="muted" role="status"></span></div></section>'+
+ (ready?'<div id="compareResults">'+(s.mode==='players'?comparePlayerContent(a,b,s,c):compareEventContent(a,b,s,c))+'</div>':'<section class="card compare-empty" aria-label="Comparison results"><h2>Choose two '+(s.mode==='players'?'governors':'events')+'</h2><p class="muted">Select two different subjects above to see their differences. Search or select a name directly in each field.</p></section>');
 }
 function updateCompare(patch,focus){
  const s={...compareState(),...patch};
@@ -1966,33 +2009,63 @@ function updateCompare(patch,focus){
  scheduleSectionNavigation();
 }
 app.addEventListener('input',e=>{
- const side=e.target.dataset.compareSearch;if(!side)return;
- const s=compareState(),select=document.getElementById('compare-'+side);
- if(select)select.innerHTML=compareOptions(s,side,e.target.value);
+ const input=e.target.closest('[data-compare-search]');if(!input||e.isComposing)return;
+ renderComparePicker(input,input.value);
 });
-app.addEventListener('change',e=>{
- const side=e.target.dataset.compareField;if(!side)return;
- updateCompare({[side]:e.target.value},'#compare-'+side);
+app.addEventListener('compositionend',e=>{
+ const input=e.target.closest('[data-compare-search]');if(input)renderComparePicker(input,input.value);
 });
+app.addEventListener('click',e=>{
+ const input=e.target.closest('[data-compare-search]');
+ if(input&&input.getAttribute('aria-expanded')!=='true'){
+  renderComparePicker(input,'');input.select();return;
+ }
+ const option=e.target.closest('[data-compare-option]');
+ if(option){const field=option.closest('.compare-combobox-wrap').querySelector('[data-compare-search]');chooseCompareOption(field,option.dataset.compareOption)}
+});
+app.addEventListener('pointerdown',e=>{if(e.target.closest('[data-compare-option]'))e.preventDefault()});
+app.addEventListener('keydown',e=>{
+ const input=e.target.closest('[data-compare-search]');if(!input||e.isComposing)return;
+ const open=input.getAttribute('aria-expanded')==='true';
+ if(e.key==='Escape'){if(open){e.preventDefault();e.stopPropagation();closeComparePicker(input)}return}
+ if(e.key==='Tab'){if(open)closeComparePicker(input);return}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  e.preventDefault();if(!open)renderComparePicker(input,'');moveCompareActive(input,e.key==='ArrowDown'?1:-1);return;
+ }
+ if(e.key==='Enter'){
+  e.preventDefault();if(!open){renderComparePicker(input,'');return}
+  const active=document.getElementById(input.getAttribute('aria-activedescendant')),list=document.getElementById(input.getAttribute('aria-controls'));
+  const options=[...list.querySelectorAll('[data-compare-option]:not(.compare-option-clear)')],exact=options.find(o=>o.querySelector('strong')?.textContent.toLowerCase()===input.value.trim().toLowerCase());
+  const choice=active||exact||(options.length===1?options[0]:null);
+  if(choice)chooseCompareOption(input,choice.dataset.compareOption);
+ }
+});
+app.addEventListener('focusout',e=>{
+ const input=e.target.closest('[data-compare-search]');if(input&&input.getAttribute('aria-expanded')==='true'&&!input.closest('.compare-combobox-wrap').contains(e.relatedTarget))closeComparePicker(input);
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.compare-combobox-wrap'))closeComparePickers()});
 app.addEventListener('click',async e=>{
- const button=e.target.closest('[data-compare-key],#compareSwap,#compareCopy,#compareAdd,#compareRemove,[data-compare-series-toggle]');if(!button||button.disabled)return;
+ const button=e.target.closest('[data-compare-key],[data-compare-swap],#compareCopy,#compareAdd,#compareRemove,[data-compare-series-toggle]');if(!button||button.disabled)return;
  const key=button.dataset.compareKey,value=button.dataset.compareValue;
  if(key==='mode'){
   const s=compareState();
   if(s.mode!==value)updateCompare({mode:value,a:'',b:'',c:'',third:false},'[data-compare-key="mode"][data-compare-value="'+value+'"]');
  }else if(key)updateCompare({[key]:value},'[data-compare-key="'+key+'"][data-compare-value="'+value+'"]');
- else if(button.id==='compareSwap'){
-  const s=compareState();updateCompare({a:s.b,b:s.a},'#compareSwap');
+ else if(button.dataset.compareSwap){
+  const s=compareState(),[left,right]=button.dataset.compareSwap;updateCompare({[left]:s[right],[right]:s[left]},'#'+button.id);
  }else if(button.id==='compareAdd'){
-  updateCompare({third:true},'#compare-c-search');
+  updateCompare({third:true},'#compare-c');
  }else if(button.id==='compareRemove'){
   updateCompare({c:'',third:false},'#compareAdd');
  }else if(button.dataset.compareSeriesToggle){
   const side=button.dataset.compareSeriesToggle,card=button.closest('.compare-player-radar-card'),shown=button.getAttribute('aria-pressed')==='true';
   if(shown&&card.querySelectorAll('[data-compare-series-toggle][aria-pressed="true"]').length===1)return;
   button.setAttribute('aria-pressed',String(!shown));
-  button.querySelector('span').textContent=shown?'Hidden':'Shown';
-  card.querySelectorAll('[data-compare-series="'+side+'"]').forEach(node=>node.classList.toggle('compare-series-hidden',shown));
+  button.innerHTML=signalMetricIcon(shown?'eyeOff':'attention')+'<span>'+(shown?'Hidden':'Shown')+'</span>';
+  const state=compareState(),a=compareSubject(state.mode,state.a),b=compareSubject(state.mode,state.b),c=compareSubject(state.mode,state.c);
+  const players=[a,b,...(c?[c]:[])],visible=[...card.querySelectorAll('[data-compare-series-toggle][aria-pressed="true"]')].map(control=>control.dataset.compareSeriesToggle);
+  hideChartTooltip();chartTouchTarget=null;
+  card.querySelector('.compare-radar').outerHTML=compareRadar(players.map(p=>profileSelectedPeriod(p,state.period)),a,b,c,visible);
  }else if(button.id==='compareCopy'){
   try{await navigator.clipboard.writeText(location.href);const status=document.getElementById('compareStatus');if(status)status.textContent='Link copied';}
   catch{const status=document.getElementById('compareStatus');if(status)status.textContent='Copy the address from your browser.';}
