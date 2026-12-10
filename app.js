@@ -254,7 +254,7 @@ function unifiedLineChart(values,options={}){
  const nums=values.map(v=>Number(v)||0);
  const labels=options.labels||D.events.map(e=>e.name);
  const format=options.format||'number';
- const tone=['gold','purple','steel-blue','white'].includes(options.tone)?options.tone:'gold';
+ const tone=['purple','steel-blue','white'].includes(options.tone)?options.tone:'white';
  const exact=v=>format==='decimal'?v.toFixed(1):fmt(v);
  const short=v=>format==='decimal'?v.toFixed(1):(Math.abs(v)>=1000?(v/1000).toFixed(Math.abs(v)>=100000?0:1)+'k':fmt(v));
  const minimum=Math.min(...nums),maximum=Math.max(...nums),spread=maximum-minimum||Math.max(1,Math.abs(maximum)*.1);
@@ -356,7 +356,7 @@ function trendMetricBadge(change,unit='%',decimals=1,showPrefix=true){
  const rounded=Number(change.toFixed(decimals)),sign=rounded>0?'+':'',status=rounded>0?'positive':rounded<0?'negative':'neutral';
  return `<span class="trend-metric-badge ${status}">${prefix}${sign}${rounded.toFixed(decimals)}${unit}</span>`;
 }
-function trendLine(values,caption,format='number',tone='gold'){
+function trendLine(values,caption,format='number',tone='white'){
  const details=caption==='Active scoring entries'?trendEvents().map(st=>st.total?`${(100*st.active/st.total).toFixed(1)}% of ${fmt(st.total)} recorded entries`:'No recorded entries'):undefined;
  return unifiedLineChart(values,{format,tone,label:caption,unit:format==='decimal'?'points per quest':'entries',pointDetails:details});
 }
@@ -653,7 +653,7 @@ function eventsView(){
  <section class="event-list events-overview-list">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
  <a href="#event/${e.id}" class="card event-card interactive-card ${e.id===bestEvent?.id?'best-event':''}">
    <div class="event-title"><strong>${esc(e.name)}</strong>${pointsChange===null?'':`<span title="Points change vs. previous recorded event">${trendMetricBadge(pointsChange,'%',1,false)}</span>`}</div>
-   <div class="event-stat"><span class="muted">Alliance rank: ${esc(e.allianceRank??'—')}${e.id===bestEvent?.id?' <span class="badge gold-badge">All-time best</span>':''}</span><b title="Alliance points">${fmt(e.alliancePoints)}</b></div>
+   <div class="event-stat"><span class="muted">Alliance rank: ${esc(e.allianceRank??'—')}${e.id===bestEvent?.id?' <span class="badge record-label">All-time best</span>':''}</span><b title="Alliance points">${fmt(e.alliancePoints)}</b></div>
    <div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)}</span><span>Minimum requirement: ${fmt(e.minimumPoints)}</span><span>Levels completed: ${e.level ?? "—"}</span></div>
    <div class="event-top-player"><span class="muted">Top scorer</span><strong>${esc(e.topPlayer||"—")}</strong><span>${fmt(e.topPlayerPoints)} pts</span></div>
  </a>`).join("")}</section>`;
@@ -1354,7 +1354,7 @@ function eventsBetaView(){
  <section class="event-list events-overview-list">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
  <a href="#event-beta/${e.id}" class="card event-card interactive-card ${e.id===bestEvent?.id?'best-event':''}">
    <div class="event-title"><strong>${esc(e.name)}</strong>${pointsChange===null?'':`<span title="Points change vs. previous recorded event">${trendMetricBadge(pointsChange,'%',1,false)}</span>`}</div>
-   <div class="event-stat"><span class="muted">Alliance rank: ${esc(e.allianceRank??'—')}${e.id===bestEvent?.id?' <span class="badge gold-badge">All-time best</span>':''}</span><b title="Alliance points">${fmt(e.alliancePoints)}</b></div>
+   <div class="event-stat"><span class="muted">Alliance rank: ${esc(e.allianceRank??'—')}${e.id===bestEvent?.id?' <span class="badge record-label">All-time best</span>':''}</span><b title="Alliance points">${fmt(e.alliancePoints)}</b></div>
    <div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)}</span><span>Minimum requirement: ${fmt(e.minimumPoints)}</span><span>Levels completed: ${e.level ?? "—"}</span></div>
    <div class="event-top-player"><span class="muted">Top scorer</span><strong>${esc(e.topPlayer||"—")}</strong><span>${fmt(e.topPlayerPoints)} pts</span></div>
  </a>`).join("")}</section>`;
