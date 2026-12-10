@@ -1456,12 +1456,24 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 @media(prefers-reduced-motion:reduce){.attention-group{transition:none}}
 
 /* Signals shares the neutral overview surface used on Dashboard and profiles. */
-.dashboard-overview-strip.signal-overview-strip{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 16px}
+.dashboard-overview-strip.signal-overview-strip{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px}
 @media(max-width:680px){
  .dashboard-overview-strip.signal-overview-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
- .signal-overview-strip .dashboard-overview-item:last-child{grid-column:1/-1}
+ .signal-overview-strip .dashboard-overview-item:last-child{grid-column:auto}
 }
-@media(max-width:380px){
- .dashboard-overview-strip.signal-overview-strip{grid-template-columns:minmax(0,1fr)}
- .signal-overview-strip .dashboard-overview-item+.dashboard-overview-item{border-left:0;border-top:1px solid var(--line);padding-top:12px}
-}
+
+
+/* Aggregate signal and exceptions share the existing semantic palette. */
+.signal-overview-strip .dashboard-overview-value.positive,.aggregate-signal-cell .positive{color:var(--positive)}
+.signal-overview-strip .dashboard-overview-value.negative,.aggregate-signal-cell .negative{color:var(--danger)}
+.signal-matrix #signalTable{min-width:1100px}
+.signal-matrix #signalTable .signal-group-head th:first-child{width:17%}
+.signal-matrix #signalTable thead tr:nth-child(2) th{width:8%}
+.signal-matrix #signalTable .aggregate-signal-heading{width:16%;text-align:right}
+.signal-matrix #signalTable .signal-group-head th:last-child{width:19%;text-align:left}
+.signal-aggregate-sort{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:right}
+.signal-aggregate-sort:hover,.signal-aggregate-sort:focus-visible{color:var(--gold)}
+.signal-aggregate-sort:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.aggregate-signal-cell{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.aggregate-signal-cell strong,.aggregate-signal-cell .muted{display:block}
+.aggregate-signal-cell .muted{font-size:11px;margin-top:3px}
