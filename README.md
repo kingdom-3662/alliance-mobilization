@@ -32,6 +32,8 @@ Player profiles separate all-time Recorded results from the selectable performan
 
 ## Performance assessment
 
+For explicit formulas, worked examples, KPI definitions and the event analytics foundation, see [METHODOLOGY.md](METHODOLOGY.md).
+
 ### Periods and data eligibility
 
 - **All-time:** all included historical results; at least three eligible results are required for performance scores. Participation is measured from the first eligible recorded result through the latest recorded alliance event.
@@ -102,6 +104,10 @@ The attention centre combines the recent classification with the same aggregate 
 
 Below expectations means Inconsistent Performer or Underperformer; meets expectations means Reliable, Strong or Elite. Stable governors and those without comparable classification or signal are disclosed separately. Selecting a group opens its governor list, including recent classification, Overall score, signal and profile links. These groups are leadership decision support, not automatic penalties or a new scoring system.
 
+## Event analytics foundation
+
+A shared `eventAnalytics(event)` calculation now provides validated Engagement, Execution and Contribution metrics, contribution concentration, mutually exclusive requirement-attainment bands and data-quality diagnostics. The detailed definitions and interpretation rules are in [METHODOLOGY.md](METHODOLOGY.md). This is a calculation foundation only: the existing Events and event-details interfaces have not yet been redesigned and continue to display their existing metrics. No composite event score is introduced.
+
 ## Data and workbook maintenance
 
 The source of truth is `alliance-mobilization.xlsx`. The Python builder converts its event sheets, metadata, aliases and optional scoring exceptions into `data.js`. Performance assessments and signals are calculated in the browser by `app.js`.
@@ -125,7 +131,7 @@ The optional **Scoring exceptions** worksheet controls which account-level event
 
 Include explicitly retains a result (the default). Exclude removes only that account result from canonical player history and statistics; original event data and event-page listings are preserved. Names must match the event-sheet display name exactly. Invalid treatments, unmatched or ambiguous rows, duplicate exception assignments and duplicate included canonical results in one event (when the exceptions worksheet exists) cause build errors. Resolve these explicitly rather than guessing.
 
-Both administrative sheets are excluded from the event list. Event participation counts included result rows, including zero scores. Collective event statistics use recorded account/result rows rather than unique governor identities. All-time average points per quest is the mean of included event-level PPQ values, including zero; the recent listing currently averages PPQ over recent rows with completed quests and valid nonnegative PPQ. This descriptive statistic is distinct from the pooled benchmark-relative Quest efficiency metric.
+Both administrative sheets are excluded from the event list. Event participation counts included result rows, including zero scores. Collective event statistics use recorded account/result rows rather than unique governor identities. Both periods use the arithmetic mean of included event-level PPQ values, including recorded zero values (the recent calculation ignores invalid or negative PPQ). This descriptive statistic is distinct from the pooled benchmark-relative Quest efficiency metric.
 
 ### Local build
 
@@ -163,10 +169,11 @@ The graphite interface uses shared overview strips, consistent numeric hierarchy
 | `alliance-mobilization.xlsx` | Source event records, metadata and identity maintenance |
 | `build.py` | Workbook parsing, validation, canonicalization and data generation |
 | `data.js` | Generated browser data |
-| `app.js` | Routing, rendering, scoring, classification, filtering and signals |
+| `app.js` | Routing, rendering, scoring, classification, filtering, signals and event analytics |
+| `METHODOLOGY.md` | Detailed formulas, worked examples, KPI glossary and event analytics definitions |
 | `styles.css` | Shared design tokens, components and responsive layout |
 | `index.html` | Static page shell and navigation |
 | `requirements.txt` | Python dependency specification |
 | `.github/workflows/update-data.yml` | Automated data generation and Pages deployment |
 
-The README documents current behavior rather than historical release notes. The Git commit history and pull requests retain the change history.
+The README and linked methodology document current behavior rather than historical release notes. Each functional pull request must review and update relevant documentation alongside the implementation. The Git commit history and pull requests retain the change history.

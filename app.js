@@ -90,7 +90,7 @@ function playerPeriodStats(player,period){
  const points=rows.map(r=>signalNumber(r.points)).filter(v=>v!==null&&v>=0);
  const totalPoints=points.reduce((sum,v)=>sum+v,0);
  const ranks=rows.map(r=>signalNumber(r.rank)).filter(v=>v!==null&&v>0);
- const ppq=rows.filter(r=>Number(r.completed)>0).map(r=>signalNumber(r.ppq)).filter(v=>v!==null&&v>=0);
+ const ppq=rows.map(r=>signalNumber(r.ppq)).filter(v=>v!==null&&v>=0);
  return {...player,totalPoints,eventsParticipated:rows.length,averagePoints:points.length?totalPoints/points.length:null,averagePPQ:ppq.length?ppq.reduce((sum,v)=>sum+v,0)/ppq.length:null,bestRank:ranks.length?Math.min(...ranks):null,requirementScore:{percent:entry.percent,category:entry.category,label:performanceLabels[entry.category]}};
 }
 function sortedPlayers(query=''){
@@ -977,6 +977,37 @@ function playerRequirementChart(events){
    eligible scoring records as the other player views and explicit sample limits. */
 
 function profileNonnegative(v){const n=signalNumber(v);return n!==null&&n>=0;}
+/* Event analytics foundation: raw account rows, not canonical player histories.
+   No membership denominator or composite event score is inferred. */
+function eventAnalytics(event){
+ const rows=event.rows||[],validPoints=rows.filter(r=>profileNonnegative(r.points));
+ const n=validPoints.length,positive=validPoints.filter(r=>Number(r.points)>0),zero=validPoints.filter(r=>Number(r.points)===0);
+ const points=validPoints.reduce((sum,r)=>sum+Number(r.points),0),reported=signalNumber(event.alliancePoints),minimum=signalNumber(event.minimumPoints);
+ const hasMinimum=minimum!==null&&minimum>0;
+ const met=hasMinimum?validPoints.filter(r=>Number(r.points)>=minimum).length:null;
+ const questRows=rows.filter(r=>profileNonnegative(r.started)&&profileNonnegative(r.completed)&&Number(r.completed)<=Number(r.started));
+ const started=questRows.reduce((sum,r)=>sum+Number(r.started),0),completed=questRows.reduce((sum,r)=>sum+Number(r.completed),0);
+ const efficiencyRows=validPoints.filter(r=>profileNonnegative(r.completed)&&Number(r.completed)>0);
+ const efficiencyPoints=efficiencyRows.reduce((sum,r)=>sum+Number(r.points),0),efficiencyQuests=efficiencyRows.reduce((sum,r)=>sum+Number(r.completed),0);
+ const descending=validPoints.map(r=>Number(r.points)).sort((a,b)=>b-a),ascending=descending.slice().reverse();
+ const median=n?(ascending[Math.floor((n-1)/2)]+ascending[Math.floor(n/2)])/2:null;
+ const topShare=k=>signalRatio(descending.slice(0,k).reduce((sum,v)=>sum+v,0),points,100);
+ const bandKeys=['zero','below75','below100','below150','below200','atLeast200','unavailable'];
+ const bands=Object.fromEntries(bandKeys.map(k=>[k,{count:0,points:0}]));
+ for(const r of rows){
+  const p=signalNumber(r.points);
+  const k=p===null||p<0?'unavailable':p===0?'zero':!hasMinimum?'unavailable':p<.75*minimum?'below75':p<minimum?'below100':p<1.5*minimum?'below150':p<2*minimum?'below200':'atLeast200';
+  bands[k].count++;if(p!==null&&p>=0)bands[k].points+=p;
+ }
+ return {id:event.id,name:event.name,reportedPoints:reported,recordedPoints:n?points:null,pointsDiscrepancy:reported!==null&&n?reported-points:null,
+  placement:signalNumber(Number.parseInt(event.allianceRank,10)),levels:signalNumber(event.level),minimum,recordedEntries:rows.length,validPointEntries:n,invalidPointEntries:rows.length-n,
+  activeEntries:positive.length,zeroEntries:zero.length,activeShare:signalRatio(positive.length,n,100),zeroShare:signalRatio(zero.length,n,100),
+  metEntries:met,requirementRate:hasMinimum?signalRatio(met,n,100):null,
+  validQuestRows:questRows.length,invalidQuestRows:rows.length-questRows.length,validStartedQuests:started,validCompletedQuests:completed,
+  questCompletion:signalRatio(completed,started,100),efficiencyQuests,efficiencyPoints,questEfficiency:signalRatio(efficiencyPoints,efficiencyQuests),
+  averagePoints:signalRatio(points,n),medianPoints:median,requirementAttainment:hasMinimum?signalRatio(points,n*minimum,100):null,
+  top10Share:topShare(10),top20PercentEntries:Math.ceil(n*.2),top20PercentShare:topShare(Math.ceil(n*.2)),bands};
+}
 function profileEventBenchmarks(data){
  return new Map(data.events.map(event=>{
   const rows=(event.rows||[]).filter(r=>profileNonnegative(r.points));
