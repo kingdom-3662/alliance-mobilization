@@ -36,6 +36,7 @@ jobs:
           python build.py
           node --check data.js
           node tests/validate-data.cjs
+          python generate_share.py --version "$(git rev-parse HEAD)"
       - name: Install browser test dependencies
         run: |
           npm install --no-audit --no-fund

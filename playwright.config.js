@@ -20,7 +20,7 @@ module.exports = defineConfig({
     { name: 'mobile', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } },
   ],
   webServer: {
-    command: 'python -m http.server 8000 --bind 127.0.0.1',
+    command: 'python generate_share.py && python -m http.server 8000 --bind 127.0.0.1',
     url: 'http://127.0.0.1:8000',
     reuseExistingServer: !process.env.CI,
     timeout: 30000,

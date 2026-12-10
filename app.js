@@ -720,7 +720,7 @@ function dashboard(){
  };
  app.innerHTML=`
  <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
- </section>
+ ${pageShareAction()}</section>
  ${inPageNavigation([['dashboardLatestHeading','Latest event'],['dashboardPulseHeading','Performance pulse'],['dashboardPlayerHeading','Player performance']])}
  ${dashboardLatestEvent(eventDeepRecords())}
  ${dashboardPerformancePulse()}
@@ -971,7 +971,7 @@ function performanceSignalsSection(report){
 function signalsView(){
  nav('signals');
  const report=buildPerformanceSignals(D);
- app.innerHTML=`<section class="hero"><div><div class="eyebrow">Performance intelligence</div><h1>Signals</h1><p class="sub">Identify governors who may need support, monitoring or recognition, then explore their performance changes.</p></div></section>
+ app.innerHTML=`<section class="hero"><div><div class="eyebrow">Performance intelligence</div><h1>Signals</h1><p class="sub">Identify governors who may need support, monitoring or recognition, then explore their performance changes.</p></div>${pageShareAction()}</section>
  ${report.events.length>=4?inPageNavigation([['attentionHeading','Attention centre'],['signalSummaryHeading','Change overview'],['signalMatrixHeading','Signal matrix']]):''}
  ${signalReviewScope(report)}
  ${report.events.length<4?'<section class="card"><h2>Performance change overview</h2><p class="muted">At least four recorded alliance events are required for performance signal analysis.</p></section>':''}
@@ -1018,7 +1018,7 @@ function playersView(query=''){
  const entries=recent?recentPerformancePlayers():D.players.map(player=>({...playerRequirementScore(player),player}));
  const list=playersList(query),size=25,pages=Math.max(1,Math.ceil(list.length/size));
  const page=Math.min(Math.max(0,Number(sessionStorage.getItem('playerPage')||0)),pages-1);
- app.innerHTML=`<section class="hero"><div><div class="eyebrow">Player index</div><h1>Players</h1><p class="sub" id="playersCount">${list.length} matching unique identities</p></div></section>
+ app.innerHTML=`<section class="hero"><div><div class="eyebrow">Player index</div><h1>Players</h1><p class="sub" id="playersCount">${list.length} matching unique identities</p></div>${pageShareAction()}</section>
  ${inPageNavigation([['playersPerformanceHeading','Player performance'],['playersListingHeading','Governor directory']])}
  <section class="players-assessment-section" aria-labelledby="playersPerformanceHeading">
  <div class="dashboard-period-heading players-assessment-heading"><div class="section-heading"><h2 id="playersPerformanceHeading" class="semantic-heading">${signalMetricIcon("users")}Player performance</h2><span class="muted">${recent?"Last three alliance events":eventWindow.length+" recorded alliance events"}</span></div><div class="players-period-toggle watchlist-filters" role="group" aria-label="Player performance time period">
@@ -1385,7 +1385,7 @@ function playerView(id){
  const period=profilePeriodByPlayer.get(String(p.id))||'all';
  const requirementHistory=playerRequirementHistory(p);
  const signalReport=buildPerformanceSignals(D);
- app.innerHTML=`<section class="detail-head back-first">${detailBackButton('players')}<div><div class="eyebrow">Player profile</div><div class="compare-detail-title"><h1>${esc(p.currentName)}</h1>${compareEntryLink('players',p.id,period)}</div>
+ app.innerHTML=`<section class="detail-head back-first">${detailBackButton('players')}<div><div class="eyebrow">Player profile</div><div class="compare-detail-title"><h1>${esc(p.currentName)}</h1><div class="detail-title-actions">${compareEntryLink('players',p.id,period)}${pageShareAction()}</div></div>
  ${profileNameHistory(p)}</div></section>
  ${inPageNavigation([['profilePeriodHeading','Performance overview'],['profileDevelopmentHeading','Performance development'],['profileRecordedHeading','Recorded results'],['profileEventHistoryHeading','Event history']])}
  <section id="profilePeriodOverview" class="card profile-period-overview" aria-labelledby="profilePeriodHeading">${profilePeriodContent(p,period)}</section>
@@ -1560,7 +1560,7 @@ function setEventInsight(key,value,fixedEvent=false){
 
 function eventsView(){
  nav("events");const records=eventDeepRecords();
- app.innerHTML='<section class="detail-head"><div><div class="eyebrow">Alliance intelligence</div><h1>Events</h1><p class="sub">Collective performance and development</p></div></section>'+(records.length?inPageNavigation([['eventRecordedHeading','Recorded results'],['allianceDevelopment-events-heading','Alliance development'],['eventProfileOverviewHeading','Performance overview'],['eventDistributionHeading','Contribution distribution'],['eventHistoryHeading','Event history']]):'')+
+ app.innerHTML='<section class="detail-head"><div><div class="eyebrow">Alliance intelligence</div><h1>Events</h1><p class="sub">Collective performance and development</p></div>'+pageShareAction()+'</section>'+(records.length?inPageNavigation([['eventRecordedHeading','Recorded results'],['allianceDevelopment-events-heading','Alliance development'],['eventProfileOverviewHeading','Performance overview'],['eventDistributionHeading','Contribution distribution'],['eventHistoryHeading','Event history']]):'')+
  (!records.length?'<div class="card empty">No recorded events available.</div>':eventRecordedOverview(records)+allianceDevelopmentSection('events',records)+
  '<section id="eventProfileOverview" class="card profile-period-overview event-profile-overview" aria-labelledby="eventProfileOverviewHeading">'+eventProfileOverview(records)+'</section>'+
 
@@ -1589,7 +1589,7 @@ function eventView(id){
  nav("events");
  const m=eventAnalytics(e),number=v=>Number.isFinite(v)?fmt(v):'—';
  const outcome=[['Alliance points',number(m.reportedPoints),'Reported total'],['Alliance rank',e.allianceRank??'—','Alliance placement'],['Levels completed',e.level??'—','Event reward level'],['Minimum requirement',number(m.minimum),'Points per entry']];
- app.innerHTML=`<section class="detail-head back-first">${detailBackButton('events')}<div><div class="eyebrow">Event detail</div><div class="compare-detail-title"><h1>${esc(e.name)}</h1>${compareEntryLink('events',e.id)}</div><p class="sub">${esc(formatEventDateRange(e.start,e.end))}</p></div></section>
+ app.innerHTML=`<section class="detail-head back-first">${detailBackButton('events')}<div><div class="eyebrow">Event detail</div><div class="compare-detail-title"><h1>${esc(e.name)}</h1><div class="detail-title-actions">${compareEntryLink('events',e.id)}${pageShareAction()}</div></div><p class="sub">${esc(formatEventDateRange(e.start,e.end))}</p></div></section>
  ${inPageNavigation([['eventRecordedHeading','Recorded results'],['eventDetailPerformanceHeading','Performance overview'],['eventAdditionalAnalysis','Additional analysis'],['eventResultsHeading','Player results'],['eventQualitySummary','Data quality']])}
  <section class="profile-recorded-overview" aria-labelledby="eventRecordedHeading"><div class="section-heading dashboard-overview-heading"><h2 id="eventRecordedHeading" class="semantic-heading">${signalMetricIcon("results")}Recorded results</h2><div class="event-reward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8H8.5a2.5 2.5 0 1 1 2.2-3.7L12 8Zm0 0h3.5a2.5 2.5 0 1 0-2.2-3.7L12 8Z"/></svg><span class="event-reward-copy"><span class="muted">Reward</span><strong>${esc(e.reward??'—')}</strong></span></div></div><div class="card dashboard-overview-strip profile-recorded-strip">${outcome.map(([l,val,n])=>recordedKpi(l,val,n)).join('')}</div></section>
  ${eventIntelligencePanel(e)}
@@ -1770,6 +1770,47 @@ function focusRouteHeading(){
 }
 
 /* Comparison presentation reuses the established profile and event calculations. */
+/* Crawler-readable sharing links. Keep hash navigation and route state unchanged.
+   UTF-8 hex tokens are filesystem-safe and reversible, even for decorated names. */
+function shareIdentity(id){
+ return Array.from(new TextEncoder().encode(String(id)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+function pageShareUrl(){
+ const h=location.hash.slice(1)||'dashboard';
+ if(h==='compare'||h.startsWith('compare?')){
+  const state=compareState(),query=new URLSearchParams(compareUrl(state).split('?')[1]);
+  query.delete('mode');
+  const url=new URL('share/compare/'+state.mode+'/',location.href);
+  url.search=query.toString();return url.href;
+ }
+ if(h.startsWith('player/')){
+  const p=playerById(h.slice(7));if(p)return new URL('share/player/'+shareIdentity(p.id)+'/',location.href).href;
+ }
+ if(h.startsWith('event/')){
+  const e=eventById(h.slice(6));if(e)return new URL('share/event/'+shareIdentity(e.id)+'/',location.href).href;
+ }
+ if(['dashboard','events','players','signals'].includes(h))return new URL('share/'+h+'/',location.href).href;
+ return null;
+}
+function pageShareAction(){
+ return '<div class="page-share-action"><button type="button" class="watchlist-filter" data-copy-page>'+signalMetricIcon('link')+'<span>Copy page link</span></button><span class="muted page-share-status" role="status"></span></div>';
+}
+async function copyShareLink(status,url){
+ if(!status||!url)return;
+ status.replaceChildren();
+ try{await navigator.clipboard.writeText(url);status.textContent='Link copied';}
+ catch{
+  // Preserve the richer URL even when clipboard access is unavailable.
+  const label=document.createElement('span');label.textContent='Copy this share link: ';
+  const field=document.createElement('input');field.type='text';field.readOnly=true;field.value=url;field.setAttribute('aria-label','Share link');
+  status.append(label,field);field.focus();field.select();
+ }
+}
+app.addEventListener('click',e=>{
+ const button=e.target.closest('[data-copy-page]');if(!button)return;
+ copyShareLink(button.parentElement.querySelector('.page-share-status'),pageShareUrl());
+});
+
 function compareUrl(s){
  const q=new URLSearchParams({mode:s.mode==='events'?'events':'players'});
  for(const key of ['a','b','c'])if(s[key])q.set(key,String(s[key]));
@@ -2067,8 +2108,7 @@ app.addEventListener('click',async e=>{
   hideChartTooltip();chartTouchTarget=null;
   card.querySelector('.compare-radar').outerHTML=compareRadar(players.map(p=>profileSelectedPeriod(p,state.period)),a,b,c,visible);
  }else if(button.id==='compareCopy'){
-  try{await navigator.clipboard.writeText(location.href);const status=document.getElementById('compareStatus');if(status)status.textContent='Link copied';}
-  catch{const status=document.getElementById('compareStatus');if(status)status.textContent='Copy the address from your browser.';}
+  await copyShareLink(document.getElementById('compareStatus'),pageShareUrl());
  }
 });
 
