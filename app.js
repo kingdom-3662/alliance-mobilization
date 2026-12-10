@@ -564,8 +564,11 @@ function playersTableHeading(){
  return [sortHead('#',id,0,'number'),sortHead('Governor',id,1),sortHead('Overall',id,2,'number'),sortHead('Reliability',id,3,'number'),sortHead('Contribution',id,4,'number'),sortHead('Ø Req. (%)',id,5,'number'),sortHead('Events',id,6,'number'),sortHead('Classification',id,7,'number')].join('');
 }
 
-function signalsCta(){
- return '<a href="#signals" class="trend-promo interactive-card card"><span><strong class="trend-promo-title"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg><span>Performance signals</span></strong><span class="muted">Identify significant player improvements, declines and participation changes</span></span><span class="trend-promo-action">Explore signals →</span></a>';
+function dashboardPerformancePulse(){
+ const report=buildPerformanceSignals(D),counts=signalOverviewCounts(report);
+ if(report.events.length<4)return '<section class="dashboard-section"><div class="section-heading"><h2 class="semantic-heading">'+signalMetricIcon('signal')+'Performance pulse</h2></div><div class="card empty">At least four recorded events are required for comparable performance signals.</div></section>';
+ const items=[['Governors assessed',counts.assessed,'Comparable aggregate signal','neutral'],['Improving',counts.up,'At least +5 pp','positive'],['Stable',counts.stable,'Between −5 and +5 pp','neutral'],['Declining',counts.down,'At most −5 pp','negative']];
+ return '<section class="dashboard-section dashboard-pulse" aria-labelledby="dashboardPulseHeading"><div class="section-heading"><h2 id="dashboardPulseHeading" class="semantic-heading">'+signalMetricIcon('signal')+'Performance pulse</h2><a class="section-action" href="#signals">Explore signals →</a></div><div class="card dashboard-pulse-card"><div class="dashboard-pulse-context"><span class="muted">Latest event vs. previous 3 · '+esc(report.events.at(-1).name)+'</span></div><div class="dashboard-overview-strip dashboard-pulse-strip">'+items.map(([l,v,n,t])=>recordedKpi(l,fmt(v),n,t)).join('')+'</div><p class="muted dashboard-pulse-note">'+fmt(counts.assessed)+' of '+fmt(report.entries.length)+' baseline-qualified governors have a comparable aggregate signal · '+fmt(counts.unavailable)+' unavailable. Independent of the selected player assessment period.</p></div></section>';
 }
 
 
@@ -602,7 +605,7 @@ function dashboardTopRows(pool){
 }
 function setDashboardPeriod(period){
  if(!['all','recent'].includes(period)||period===dashboardPeriod)return;
- dashboardPeriod=period;dashboardSort={col:2,dir:'desc'};dashboard();document.querySelector('[data-dashboard-period="'+period+'"]')?.focus({preventScroll:true});
+ dashboardPeriod=period;dashboardSort={col:2,dir:'desc'};dashboard();requestAnimationFrame(bindSvgChartMarkers);document.querySelector('[data-dashboard-period="'+period+'"]')?.focus({preventScroll:true});
 }
 function refreshDashboardTop(){
  const pool=dashboardPerformancePool(dashboardPeriod);
@@ -635,7 +638,8 @@ function dashboard(){
  <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
  </section>
  <section class="dashboard-overview" aria-labelledby="dashboardOverviewHeading"><div class="section-heading dashboard-overview-heading"><h2 id="dashboardOverviewHeading" class="semantic-heading">${signalMetricIcon("gauge")}Alliance overview</h2><span class="muted">All recorded events</span></div><div class="card dashboard-overview-strip dashboard-alliance-overview-strip">${overviewItems.map(item=>recordedKpi(item.label,item.value,item.note,'',item.tone||'')).join('')}</div></section>
- ${signalsCta()}
+ ${allianceDevelopmentSection('dashboard',eventDeepRecords())}
+ ${dashboardPerformancePulse()}
  <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading"><div class="dashboard-period-heading"><div class="section-heading"><h2 id="dashboardPlayerHeading" class="semantic-heading">${signalMetricIcon("users")}Player performance</h2><span class="muted">${pool.length} eligible governors</span></div><div class="watchlist-filters" role="group" aria-label="Dashboard assessment period">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
  <div class="leader-section"><div class="grid leader-grid" aria-label="Player leaders">
  ${leaderCard('Overall leader',dnaLeader,'dnaScore','Combined Reliability and Contribution','gauge','dna')}
@@ -645,18 +649,15 @@ function dashboard(){
  <div class="dashboard-ranking">
    <div class="card table-card dashboard-top-card"><div class="table-head"><div><h3 class="semantic-heading">${signalMetricIcon("rank")}Top 10 overall performers</h3><span class="muted">${dashboardPeriod==='recent'?'Ranked by recent overall score · recent Reliable or better':'Ranked by historical overall score · historical and recent Reliable or better'} · minimum 3 historical eligible events</span></div></div>
     <div class="table-scroll"><table id="dashboardTopTable" data-sort-col="2" data-sort-dir="desc"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Overall","dashboardTopTable",2,"number")}${sortHead("Reliability","dashboardTopTable",3,"number")}${sortHead("Contribution","dashboardTopTable",4,"number")}${sortHead("Performance classification","dashboardTopTable",5,"number")}</tr></thead><tbody>${dashboardTopRows(pool)}</tbody></table></div>
-    <div class="dashboard-top-footer"><span class="muted">Scores and classification reflect the selected period.</span></div>
+    <div class="dashboard-top-footer"><span class="muted">Scores and classification reflect the selected period.</span><a class="section-action" href="#players">View all players →</a></div>
    </div>
 
  </div></section>
- <section class="dashboard-section dashboard-alliance-section" aria-labelledby="dashboardAllianceHeading">
- <div class="section-heading"><h2 id="dashboardAllianceHeading" class="semantic-heading">${signalMetricIcon("bars")}Alliance performance</h2><span class="muted">All recorded events</span></div>
- <div class="dashboard-alliance-grid">
-    <div class="card chart-card"><div class="table-head compact comparison-metric-header"><h3>Alliance points</h3>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false)}</div>
-    <div class="card"><div class="table-head compact"><h3 class="semantic-heading">${signalMetricIcon("history")}Event history</h3><span class="muted">last 5 events</span></div><div class="event-list dashboard-event-list">
-    ${history.map(e=>`<a class="event-card interactive-card" href="#event/${e.id}"><div class="event-title"><strong>${esc(e.name)}</strong><span class="badge alliance-placement-badge">${esc(e.allianceRank)}</span></div><div class="event-stat"><span class="muted">Alliance points</span><b>${fmt(e.alliancePoints)}</b></div><div class="event-meta"><span>Top player: <strong>${esc(e.topPlayer||'—')}</strong></span></div><div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)} · Reward: ${esc(e.reward||'—')}</span></div></a>`).join("")}
-    </div></div>
-   </div>
+ <section class="dashboard-section dashboard-history-section" aria-labelledby="dashboardAllianceHeading">
+ <div class="section-heading"><h2 id="dashboardAllianceHeading" class="semantic-heading">${signalMetricIcon("history")}Event history</h2><a class="section-action" href="#events-beta">Explore events →</a></div>
+ <div class="card dashboard-history-card"><div class="table-head compact"><span class="muted">Latest ${history.length} recorded events</span></div><div class="event-list dashboard-event-list">
+    ${history.map(e=>`<a class="event-card interactive-card" href="#event-beta/${encodeURIComponent(e.id)}"><div class="event-title"><strong>${esc(e.name)}</strong><span class="badge alliance-placement-badge">${esc(e.allianceRank)}</span></div><div class="event-stat"><span class="muted">Alliance points</span><b>${fmt(e.alliancePoints)}</b></div><div class="event-meta"><span>Top player: <strong>${esc(e.topPlayer||'—')}</strong></span></div><div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)} · Reward: ${esc(e.reward||'—')}</span></div></a>`).join("")}
+ </div></div>
  </section>`;
 }
 
