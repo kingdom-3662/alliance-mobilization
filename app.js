@@ -499,7 +499,6 @@ function setPlayersPeriod(next){
  if(!['all','recent'].includes(next)||next===playersPeriod)return;
  const query=document.getElementById('playerFilter')?.value||'';
  playersPeriod=next;
- playersCategoryFilter='all';
  sessionStorage.setItem('playerPage','0');
  playersView(query);
  document.querySelector('.players-period-toggle [data-period="'+next+'"]')?.focus({preventScroll:true});
@@ -844,7 +843,7 @@ function signalsView(){
  const report=buildPerformanceSignals(D);
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">Performance intelligence</div><h1>Signals</h1><p class="sub">Identify significant changes in the six performance metrics across Reliability and Contribution.</p></div></section>
  ${report.events.length<4?'<section class="card"><h2>Performance signals</h2><p class="muted">At least four recorded alliance events are required for performance signal analysis.</p></section>':performanceSignalsSection(report)}
-  ${performanceMatrix(report)}`;
+  ${performanceAttentionCentre(report)}`;
 }
 function refreshPerformanceSignals(){
  const tbody=document.getElementById('signalTbody');
@@ -1163,35 +1162,43 @@ function setProfilePeriod(period){
  root.querySelector('[data-profile-period="'+period+'"]')?.focus({preventScroll:true});
  requestAnimationFrame(bindSvgChartMarkers);
 }
-function performanceMatrix(report){
- const profiles=historicalProfileCache||(historicalProfileCache=buildHistoricalProfiles(D));
- const entries=new Map(report.entries.map(e=>[String(e.player.id),e]));
- const rated=[...profiles.profiles.values()].filter(p=>Number.isFinite(p.reliabilityScore)&&Number.isFinite(p.contributionScore));
- if(!rated.length)return '<section class="card performance-matrix"><h2>Performance matrix</h2><p class="muted">No complete historical profiles available.</p></section>';
- const left=48,top=18,width=470,height=300,bottom=top+height;
- const x=v=>left+width*v/100,y=v=>bottom-height*v/100;
- const ticks=[0,25,50,75,100].map(v=>'<line x1="'+x(v)+'" x2="'+x(v)+'" y1="'+top+'" y2="'+bottom+'" class="performance-matrix-grid"/><line x1="'+left+'" x2="'+(left+width)+'" y1="'+y(v)+'" y2="'+y(v)+'" class="performance-matrix-grid"/><text x="'+x(v)+'" y="'+(bottom+16)+'" text-anchor="middle" class="performance-matrix-tick">'+v+'</text><text x="'+(left-8)+'" y="'+(y(v)+4)+'" text-anchor="end" class="performance-matrix-tick">'+v+'</text>').join('');
- const points=rated.map(p=>{
-  const momentum=performanceMomentum(entries.get(String(p.player.id)));
-  const tone=!momentum?'unavailable':momentum.value>=5?'positive':momentum.value<=-5?'negative':'stable';
-  const label=p.player.currentName,detail=performanceLabels[classifyPerformance(p,p.count>=profileMinimumEvents)]+' · Reliability '+p.reliabilityScore.toFixed(1)+' · Contribution '+p.contributionScore.toFixed(1)+' · Performance signal '+(momentum?signalSigned(momentum.value,' pp')+' ('+performanceMomentumLabel(momentum.value,recentPlayerPerformance(p.player)?.category)+')':'unavailable');
-  return '<a href="#player/'+encodeURIComponent(p.player.id)+'" class="performance-matrix-point '+tone+'" data-matrix-name="'+esc([label,...(p.player.names||[])].join(' ').toLowerCase())+'" '+chartTooltipAttributes(label,'Overall '+p.dnaScore.toFixed(1),detail)+'><circle cx="'+x(p.reliabilityScore)+'" cy="'+y(p.contributionScore)+'" r="4.5"/><title>'+esc(label+' · '+detail)+'</title></a>';
- }).join('');
- const options=rated.slice().sort((a,b)=>a.player.currentName.localeCompare(b.player.currentName)).map(p=>'<option value="'+esc(encodeURIComponent(p.player.id))+'">'+esc(p.player.currentName)+' · '+p.reliabilityScore.toFixed(1)+' / '+p.contributionScore.toFixed(1)+'</option>').join('');
- return '<section class="card performance-matrix" aria-label="Performance matrix"><div class="table-head compact"><div><h2>Performance matrix</h2><span class="muted">'+rated.length+' rated historical profiles · '+(D.players.length-rated.length)+' incomplete</span></div></div><p class="muted">Reliability vs. Contribution (all-time). Marker color represents the recent performance signal. Reference lines: 90 reliability and 66.7 contribution (100% of the alliance benchmark); classification also depends on absolute requirement attainment and requirement-met rate.</p><div class="performance-matrix-controls"><label>Highlight governor <input type="search" placeholder="Search name…" oninput="filterPerformanceMatrix(this.value)"></label><label>Open profile <select onchange="if(this.value)location.hash=\'player/\'+this.value"><option value="">Choose governor…</option>'+options+'</select></label></div><div class="performance-matrix-chart"><svg viewBox="0 0 540 365" role="group" aria-label="Interactive scatter plot of historical reliability and contribution">'+ticks+'<line class="performance-matrix-reference" x1="'+x(90)+'" x2="'+x(90)+'" y1="'+top+'" y2="'+bottom+'"/><line class="performance-matrix-reference" x1="'+left+'" x2="'+(left+width)+'" y1="'+y(100/1.5)+'" y2="'+y(100/1.5)+'"/>'+points+'<text class="performance-matrix-axis reliability" x="'+(left+width/2)+'" y="354" text-anchor="middle">Reliability score</text><text class="performance-matrix-axis contribution" transform="translate(13 '+(top+height/2)+') rotate(-90)" text-anchor="middle">Contribution score</text></svg></div><div class="performance-matrix-legend"><span class="positive">Improving</span><span class="negative">Declining</span><span class="stable">Stable</span><span class="unavailable">Unavailable</span></div><p class="muted" id="performanceMatrixMatches" aria-live="polite">'+rated.length+' visible governors</p></section>';
+const attentionGroups=[
+ ['priority','Priority attention','Below expectations and deteriorating','Review the decline and offer targeted support.','negative'],
+ ['warning','Early warning','Meeting expectations but declining','Check in before performance falls below expectations.','neutral'],
+ ['recovering','Recovering governors','Below expectations but improving','Encourage progress and monitor sustained recovery.','positive'],
+ ['positive','Positive development','Meeting expectations and continuing to improve','Recognize progress and reinforce good performance.','positive']
+];
+function attentionAssessment(report){
+ const entries=new Map(report.entries.map(e=>[String(e.player.id),e])),groups=Object.fromEntries(attentionGroups.map(g=>[g[0],[]]));
+ let stable=0,unavailable=0,active=0;
+ for(const recent of recentPerformancePlayers()){
+  active++;const player=recent.player,momentum=performanceMomentum(entries.get(String(player.id)));
+  const below=['developing','underperformer'].includes(recent.category),meets=['elite','strong','reliable'].includes(recent.category);
+  if(!Number.isFinite(momentum?.value)||(!below&&!meets)){unavailable++;continue;}
+  const value=momentum.value;
+  if(value>-5&&value<5){stable++;continue;}
+  groups[value<=-5?(below?'priority':'warning'):(below?'recovering':'positive')].push({player,recent,momentum});
+ }
+ for(const g of attentionGroups)groups[g[0]].sort((a,b)=>(g[4]==='positive'?b.momentum.value-a.momentum.value:a.momentum.value-b.momentum.value)||a.player.currentName.localeCompare(b.player.currentName));
+ return {groups,stable,unavailable,active};
 }
-function filterPerformanceMatrix(value){
- const q=value.trim().toLowerCase();
- let count=0;
- document.querySelectorAll('.performance-matrix-point').forEach(p=>{
-  const match=!q||p.dataset.matrixName.includes(q);
-  p.classList.toggle('matrix-filtered',!match);
-  p.setAttribute('tabindex',match?'0':'-1');
-  if(match)count++;
- });
- const label=document.getElementById('performanceMatrixMatches');
- if(label)label.textContent=count+' visible governors';
- hideChartTooltip();
+let attentionSelection='priority';
+function attentionList(assessment,key){
+ const g=attentionGroups.find(g=>g[0]===key),rows=assessment.groups[key]||[];
+ if(!g)return '';
+ return '<div class="attention-list-head"><div><h3>'+esc(g[1])+'</h3><span class="muted">'+esc(g[3])+'</span></div><span class="muted">'+fmt(rows.length)+' governors</span></div><div class="table-scroll"><table class="attention-table"><thead><tr><th>Governor</th><th>Recent classification</th><th class="num">Overall</th><th class="num">Performance signal</th></tr></thead><tbody>'+(rows.map(({player,recent,momentum})=>'<tr><td><a class="player-link" href="#player/'+encodeURIComponent(player.id)+'">'+esc(player.currentName)+'</a></td><td>'+transitionBadge(recent.category)+'</td><td class="num">'+(Number.isFinite(recent.dna)?recent.dna.toFixed(1):'—')+'</td><td class="num attention-signal '+(momentum.value>=5?'positive':'negative')+'">'+esc(signalSigned(momentum.value,' pp'))+'</td></tr>').join('')||'<tr><td colspan="4" class="muted">No governors in this group.</td></tr>')+'</tbody></table></div>';
+}
+function performanceAttentionCentre(report){
+ const assessment=attentionAssessment(report);
+ const help=chartTooltipAttributes('Attention centre methodology','Recent classification + Performance signal','Recent classification uses the latest three alliance events. Performance signal compares the latest event with the previous three eligible results; at least +5 pp is improving, at most −5 pp is declining. Stable and unavailable assessments are excluded from the four action groups. No new score or automatic penalty.');
+ const icons=['<path d="M12 3 2 21h20L12 3zM12 9v5M12 17h.01"/>','<path d="m3 6 6 6 4-4 8 8m-6 0h6v-6"/>','<path d="m3 18 6-6 4 4 8-8m-6 0h6v6"/>','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'];
+ return '<section class="card attention-centre" aria-labelledby="attentionHeading"><div class="table-head compact"><div><h2 id="attentionHeading">Performance attention centre</h2><span class="muted">Governors requiring recognition, monitoring or support</span></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div><div class="attention-groups" role="group" aria-label="Select attention group">'+attentionGroups.map((g,i)=>'<button type="button" class="attention-group '+g[4]+(attentionSelection===g[0]?' active':'')+'" data-attention-group="'+g[0]+'" aria-controls="attentionList" aria-pressed="'+(attentionSelection===g[0])+'" onclick="setAttentionGroup(\''+g[0]+'\')"><svg class="attention-icon" viewBox="0 0 24 24" aria-hidden="true">'+icons[i]+'</svg><span class="attention-group-text"><strong>'+esc(g[1])+'</strong><small>'+esc(g[2])+'</small></span><strong class="attention-count">'+fmt(assessment.groups[g[0]].length)+'</strong><svg class="attention-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>').join('')+'</div><p class="muted attention-coverage">'+fmt(assessment.active)+' recent governors · '+fmt(assessment.stable)+' stable · '+fmt(assessment.unavailable)+' without comparable classification or signal</p><div id="attentionList" aria-live="polite">'+attentionList(assessment,attentionSelection)+'</div></section>';
+}
+function setAttentionGroup(key){
+ if(!attentionGroups.some(g=>g[0]===key))return;
+ attentionSelection=key;
+ document.querySelectorAll('[data-attention-group]').forEach(button=>{const selected=button.dataset.attentionGroup===key;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));});
+ const list=document.getElementById('attentionList');if(list)list.innerHTML=attentionList(attentionAssessment(buildPerformanceSignals(D)),key);
 }
 
 function profileNameHistory(player){
