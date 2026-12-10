@@ -80,31 +80,36 @@ function requirementScoreBadge(score){
 let playerSort={col:7,dir:'desc'};
 let playersPeriod='all';
 let playersCategoryFilter='all';
-let playerRecentSort={col:3,dir:'desc'};
+let playerRecentSort={col:7,dir:'desc'};
 const currentPlayersSort=()=>playersPeriod==='recent'?playerRecentSort:playerSort;
+function playerPeriodStats(player,period){
+ if(period!=='recent')return {...player,requirementScore:playerRequirementScore(player)};
+ const entry=recentPlayerPerformance(player);
+ if(!entry)return null;
+ const rows=(player.events||[]).filter(r=>recentPerformanceEventWindow.some(e=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name))));
+ const points=rows.map(r=>signalNumber(r.points)).filter(v=>v!==null&&v>=0);
+ const totalPoints=points.reduce((sum,v)=>sum+v,0);
+ const ranks=rows.map(r=>signalNumber(r.rank)).filter(v=>v!==null&&v>0);
+ const ppq=rows.filter(r=>Number(r.completed)>0).map(r=>signalNumber(r.ppq)).filter(v=>v!==null&&v>=0);
+ return {...player,totalPoints,eventsParticipated:rows.length,averagePoints:points.length?totalPoints/points.length:null,averagePPQ:ppq.length?ppq.reduce((sum,v)=>sum+v,0)/ppq.length:null,bestRank:ranks.length?Math.min(...ranks):null,requirementScore:{percent:entry.percent,category:entry.category,label:performanceLabels[entry.category]}};
+}
 function sortedPlayers(query=''){
- const q=query.trim().toLowerCase();
- // Assign stable global ranks from the default requirement-based order before filtering or pagination.
- const ranked=D.players.map((p,i)=>({...p,sourcePosition:i+1,requirementScore:playerRequirementScore(p)}))
+ const q=query.trim().toLowerCase(),sort=currentPlayersSort();
+ const ranked=D.players.map((p,i)=>{const stats=playerPeriodStats(p,playersPeriod);return stats?{...stats,sourcePosition:i+1}:null;}).filter(Boolean)
   .sort((a,b)=>{
    const av=a.requirementScore.percent,bv=b.requirementScore.percent;
    if((av===null)!==(bv===null))return av===null?1:-1;
    return (bv-av)||a.currentName.localeCompare(b.currentName)||a.sourcePosition-b.sourcePosition;
-  })
-  .map((p,i)=>({...p,originalPosition:i+1}));
- const list=ranked.filter(p=>(!q||p.currentName.toLowerCase().includes(q)||p.names.some(n=>n.toLowerCase().includes(q)))
-  &&(playersCategoryFilter==='all'||p.requirementScore.category===playersCategoryFilter));
- const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>Number(p.totalPoints),p=>Number(p.eventsParticipated),p=>Number(p.averagePoints),p=>Number(p.averagePPQ),p=>p.bestRank==null?Infinity:Number(p.bestRank),p=>p.requirementScore.percent,p=>p.requirementScore.category==='unavailable'?null:p.requirementScore.label.toLocaleLowerCase()][playerSort.col];
+  }).map((p,i)=>({...p,originalPosition:i+1}));
+ const list=ranked.filter(p=>(!q||p.currentName.toLowerCase().includes(q)||(p.names||[]).some(n=>n.toLowerCase().includes(q)))&&(playersCategoryFilter==='all'||p.requirementScore.category===playersCategoryFilter));
+ const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>signalNumber(p.totalPoints),p=>signalNumber(p.eventsParticipated),p=>signalNumber(p.averagePoints),p=>signalNumber(p.averagePPQ),p=>signalNumber(p.bestRank),p=>p.requirementScore.percent,p=>p.requirementScore.category==='unavailable'?null:p.requirementScore.label.toLocaleLowerCase()][sort.col];
  return list.sort((a,b)=>{
   const av=get(a),bv=get(b);
-  if(playerSort.col===7||playerSort.col===8){
-   // No score is neither 0% nor a poor performance: put unrated last.
-   if((av===null)!==(bv===null))return av===null?1:-1;
-  }
-  return ((av<bv?-1:av>bv?1:0)*(playerSort.dir==='asc'?1:-1))||a.originalPosition-b.originalPosition;
+  if((av===null)!==(bv===null))return av===null?1:-1;
+  return ((av<bv?-1:av>bv?1:0)*(sort.dir==='asc'?1:-1))||a.originalPosition-b.originalPosition;
  });
 }
-function playerTableRow(p){const score=playerRequirementScore(p);return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${fmt(p.averagePoints)}</td><td class="num">${avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num" data-sort-missing="${score.category==='unavailable'}"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;}
+function playerTableRow(p){const score=p.requirementScore;return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${p.averagePoints==null?'—':fmt(p.averagePoints)}</td><td class="num">${p.averagePPQ==null?'—':avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num" data-sort-missing="${score.category==='unavailable'}"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;}
 function playerPagination(page,pages){return Array.from({length:pages},(_,i)=>`<button class="${i===page?'active':''}" onclick="sessionStorage.setItem('playerPage',${i});filterPlayersLive(document.getElementById('playerFilter').value)">${i+1}</button>`).join('')}
 function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===sort.col)th.classList.add(sort.dir==='asc'?'sort-asc':'sort-desc')})}
 function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===col&&sort.dir==='asc'?'desc':'asc';sort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
@@ -456,22 +461,6 @@ function setTransitionQuery(query){transitionQuery=query;setTransitionFilter(tra
 function performancePercent(number){
  return number.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 }
-function recentPerformanceRow(entry){
- const player=entry.player;
- const recentItems=entry.recent.map(item=>
-  `<span class="watchlist-result-item${item.percentage===null?' watchlist-result-missing':''}" title="${esc(item.event)}: ${item.percentage===null?'No eligible participation':performancePercent(item.percentage)+' of requirement'}"><small>${esc(shortEventLabel(item.event))}</small><strong>${item.percentage===null?'—':performancePercent(item.percentage)}</strong></span>`
- ).join('');
- const recentDescription=entry.category==='unavailable'
-  ?`<span class="watchlist-insufficient">${entry.count} of ${recentPerformanceMinEvents} most recent alliance events</span>`
-  :'';
- return `<tr class="clickable performance-row-${entry.category}" onclick="location.hash='player/${encodeURIComponent(player.id)}'">
-   <td><button class="player-link">${esc(player.currentName)}</button></td>
-   <td class="num" data-value="${entry.count}">${entry.count}</td>
-   <td><div class="watchlist-recent-results">${recentItems}</div>${recentDescription}</td>
-   <td class="num" data-value="${entry.percent??''}" data-sort-missing="${entry.percent===null}">${entry.percent===null?'—':performancePercent(entry.percent)}</td>
-   <td class="num">${transitionPair(classificationTransition(player),true)}</td>
- </tr>`;
-}
 /* One classification distribution per selected assessment period. */
 function performanceMixChart(entries,period='recent'){
  const descriptions={elite:'Exceptional reliability and contribution',strong:'Above-average contribution with strong reliability',reliable:'Meets absolute expectations',developing:'Below absolute expectations',underperformer:'Substantially below expectations',unavailable:'Insufficient comparable data'};
@@ -515,33 +504,12 @@ function setPlayersPeriod(next){
  playersView(query);
  document.querySelector('.players-period-toggle [data-period="'+next+'"]')?.focus({preventScroll:true});
 }
-function sortedRecentPlayers(query=''){
- const q=query.trim().toLowerCase();
- const sort=playerRecentSort;
- const list=recentPerformancePlayers().filter(entry=>(playersCategoryFilter==='all'||entry.category===playersCategoryFilter)
-  &&(!q||entry.player.currentName.toLowerCase().includes(q)||entry.player.names.some(n=>n.toLowerCase().includes(q))));
- const value=[entry=>entry.player.currentName.toLocaleLowerCase(),entry=>entry.count,null,entry=>entry.percent,entry=>entry.category==='unavailable'?null:performanceLabels[entry.category].toLocaleLowerCase()][sort.col];
- if(!value)return list;
- return list.sort((a,b)=>{
-  const av=value(a),bv=value(b);
-  if((av===null)!==(bv===null))return av===null?1:-1;
-  return ((av<bv?-1:av>bv?1:0)*(sort.dir==='asc'?1:-1));
- });
-}
-function playersList(query=''){
- return playersPeriod==='recent'?sortedRecentPlayers(query):sortedPlayers(query);
-}
+function playersList(query=''){return sortedPlayers(query);}
 function playersListRows(list,page,size){
- const recent=playersPeriod==='recent';
- return list.slice(page*size,(page+1)*size).map(recent?recentPerformanceRow:playerTableRow).join('')
-  ||'<tr><td colspan="'+(recent?5:9)+'" class="muted">No matching governors.</td></tr>';
+ return list.slice(page*size,(page+1)*size).map(playerTableRow).join('')||'<tr><td colspan="9" class="muted">No matching governors.</td></tr>';
 }
 function playersTableHeading(){
  const id='playersTable';
- if(playersPeriod==='recent')return [
-  sortHead('Governor',id,0),sortHead('Last 3 played',id,1,'number'),'<th scope="col">Latest alliance events</th>',
-  sortHead('Last 3 Ø',id,3,'number'),sortHead('All-time → Recent',id,4)
- ].join('');
  return [sortHead('#',id,0,'number'),sortHead('Governor',id,1),sortHead('Total',id,2,'number'),sortHead('Events',id,3,'number'),sortHead('Avg/event',id,4,'number'),sortHead('Ø Pts/Quest',id,5,'number'),sortHead('Best rank',id,6,'number'),sortHead('Ø Req. (%)',id,7,'number'),sortHead('Classification',id,8)].join('');
 }
 
@@ -915,7 +883,7 @@ function playersView(query=''){
  </div>
  <section class="section-heading trend-section-title"><h2>${recent?'Recent':'All-time'} player performance</h2><span class="muted">${recent?'Last three alliance events':eventWindow.length+' recorded alliance events'}</span></section>
  ${performanceMixChart(entries,playersPeriod)}
- <section class="card table-card${recent?' watchlist-table-card':''}"><div class="table-head watchlist-table-head"><div><h2 id="playersListingHeading">${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])}</h2><span class="muted">${recent?'Requirement attainment in the last three alliance events':'Ø Req. (%) and Classification reflect all-time performance'}</span></div>
+ <section class="card table-card players-period-table-card"><div class="table-head watchlist-table-head"><div><h2 id="playersListingHeading">${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])}</h2><span class="muted">${recent?'Statistics and classification reflect the last three alliance events':'Statistics and classification reflect all recorded events'}</span></div>
  </div>
  <div class="filter-row player-filter-row"><input id="playerFilter" value="${esc(query)}" placeholder="Filter players…" oninput="sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)"></div>
  <div class="table-scroll"><table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div><div class="pagination" id="playersPagination">${playerPagination(page,pages)}</div></section>`;
