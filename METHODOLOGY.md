@@ -70,14 +70,14 @@ The worked combined example meets the Reliable baseline (R 86.44, absolute attai
 | Player total | Sum of included points in selected period |
 | Events participated | Count of included result rows, including recorded zero points |
 | Average / event | Total / included result count; recent calculation uses valid nonnegative points |
-| Ø points / quest (player) | Arithmetic mean of recorded per-event PPQ, including zero; recent calculation ignores invalid/negative PPQ. Not the pooled efficiency score. |
+| Average points / quest (player) | Arithmetic mean of recorded per-event PPQ, including zero; recent calculation ignores invalid/negative PPQ. Not the pooled efficiency score. |
 | Best event rank | Lowest recorded numeric rank; recent uses positive valid ranks |
-| Ø Req. (%) | Mean of 100 × P_i / M_i over eligible results; historical display requires three eligible results |
+| Attainment (%) | Mean of 100 × P_i / M_i over eligible results; historical display requires three eligible results |
 | Placement achievements | Counts of mutually exclusive ranks 1, 2–3, 4–5, 6–10 |
 | Recorded events | Count of event sheets |
-| Ø alliance points | Mean of reported event point totals |
-| Ø alliance placement | Mean of valid recorded ordinal ranks, lower is better |
-| Ø requirement met | Mean of event-level completion rates, each event equally weighted |
+| Average alliance points | Mean of reported event point totals |
+| Average placement | Mean of valid recorded ordinal ranks, lower is better |
+| Average requirement met | Mean of event-level completion rates, each event equally weighted |
 | Alliance quest efficiency (existing Events UI) | Generated event PPQ: recorded points / recorded completed quests, rounded to one decimal; overview averages event PPQ values |
 | Requirement completion (existing Events UI) | 100 × rows meeting event minimum / all recorded event rows |
 | Latest points change | 100 × (latest reported points − previous reported points) / previous reported points; unavailable if denominator zero |
@@ -231,3 +231,7 @@ The Dashboard pulse uses buildPerformanceSignals and signalOverviewCounts withou
 ## 7. Maintenance
 
 Update this file and the README in the same functional pull request whenever calculations, eligibility, display semantics or workflows change. Keep worked examples aligned with implementation; distinguish proposed features from shipped interface behavior. Preserve source evidence and never invent results for missing months. Both Events interfaces and their routes remain supported until a separate decision is made.
+
+### Presentation of attainment and coverage
+
+The player Requirement attainment history displays 100 × points / event minimum for eligible recorded results, with a 100% threshold and change against the previous eligible recorded result in pp. It is not the share meeting the minimum or the normalized Contribution score. Player rating coverage = rated governors / selected directory population; signal coverage = comparable aggregate signals / baseline-qualified governors. Show unavailable counts and denominator explicitly; neither ratio contributes to scores. Latest-event quest completion displays the existing valid-row result and the count of excluded inconsistent quest rows. Event detail point-derived metrics disclose invalid-point exclusions where applicable. These are presentation and interpretation changes only.
