@@ -1772,7 +1772,6 @@ function compareUrl(s){
  const q=new URLSearchParams({mode:s.mode==='events'?'events':'players'});
  for(const key of ['a','b'])if(s[key])q.set(key,String(s[key]));
  if(s.mode!=='events'&&s.period==='recent')q.set('period','recent');
- if(s.mode!=='events'&&s.visual==='radar')q.set('visual','radar');
  if(s.mode==='events'&&s.measure==='points')q.set('measure','points');
  return '#compare?'+q.toString();
 }
@@ -1787,7 +1786,7 @@ function compareName(subject,mode){return mode==='events'?subject.name:subject.c
 function compareState(){
  const q=new URLSearchParams(location.hash.split('?').slice(1).join('?'));
  const mode=q.get('mode')==='events'?'events':'players',a=q.get('a')||'',b=q.get('b')||'';
- return {mode,a:compareSubject(mode,a)?a:'',b:b!==a&&compareSubject(mode,b)?b:'',period:q.get('period')==='recent'?'recent':'all',visual:q.get('visual')==='radar'?'radar':'bars',measure:q.get('measure')==='points'?'points':'entries'};
+ return {mode,a:compareSubject(mode,a)?a:'',b:b!==a&&compareSubject(mode,b)?b:'',period:q.get('period')==='recent'?'recent':'all',measure:q.get('measure')==='points'?'points':'entries'};
 }
 function compareOptions(s,side,query=''){
  const current=s[side],other=s[side==='a'?'b':'a'],q=query.trim().toLowerCase();
@@ -1812,29 +1811,58 @@ function compareDelta(a,b,unit,kind='higher'){
  return '<span class="'+tone+'">'+label+'</span>';
 }
 function compareLegend(a,b,mode){
- return '<div class="compare-legend"><span><i class="compare-swatch a"></i>'+esc(compareName(a,mode))+' · Selected (A)</span><span><i class="compare-swatch b"></i>'+esc(compareName(b,mode))+' · Reference (B)</span></div>';
+ return '<div class="compare-legend '+(mode==='players'?'compare-radar-legend':'')+'"><span><i class="compare-swatch a"></i>'+esc(compareName(a,mode))+' · Selected (A)</span><span><i class="compare-swatch b"></i>'+esc(compareName(b,mode))+' · Reference (B)</span></div>';
 }
-function compareSection(id,title,icon,body,note=''){
- return '<section class="compare-section" aria-labelledby="'+id+'"><div class="section-heading"><h2 id="'+id+'" class="semantic-heading">'+signalMetricIcon(icon)+esc(title)+'</h2>'+(note?'<span class="muted">'+esc(note)+'</span>':'')+'</div>'+body+'</section>';
+function compareSection(id,title,icon,body,note='',controls=''){
+ return '<section class="compare-section" aria-labelledby="'+id+'"><div class="section-heading"><h2 id="'+id+'" class="semantic-heading">'+signalMetricIcon(icon)+esc(title)+'</h2>'+(note?'<span class="muted">'+esc(note)+'</span>':'')+controls+'</div>'+body+'</section>';
 }
 function compareTable(rows,label){
  return '<div class="card compare-table-card"><div class="compare-table-scroll" role="region" aria-label="'+esc(label)+'" tabindex="0"><table class="compare-table"><thead><tr><th scope="col">Metric</th><th scope="col" class="num">Selected</th><th scope="col" class="num compare-reference">Reference</th><th scope="col" class="num">Difference</th></tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th><td class="num">'+compareFormat(r.a,r.unit)+'</td><td class="num compare-reference">'+compareFormat(r.b,r.unit)+'</td><td class="num">'+compareDelta(r.a,r.b,r.unit,r.kind)+'</td></tr>').join('')+'</tbody></table></div></div>';
 }
-function compareBars(rows,unit='score',neutral=false){
+function compareDistributionBars(rows,unit='%',neutral=true){
  return '<div class="compare-metric-rows">'+rows.map(r=>'<div class="compare-metric-row'+(r.threshold?' compare-band-threshold':'')+'"><div class="compare-metric-label"><strong>'+esc(r.label)+'</strong>'+compareDelta(r.a,r.b,unit,neutral?'neutral':'higher')+'</div>'+['a','b'].map(side=>'<div class="compare-bar-row"><span class="compare-side-label">'+side.toUpperCase()+'</span><div class="compare-bar-track" aria-hidden="true">'+(Number.isFinite(r[side])?'<span class="compare-fill '+side+'" style="width:'+Math.max(0,Math.min(100,r[side]))+'%"></span>':'')+'</div><strong class="'+(side==='b'?'compare-reference':'')+'">'+compareFormat(r[side],unit)+'</strong></div>').join('')+'</div>').join('')+'</div>';
 }
-function compareRadar(rows){
- const point=(i,v)=>[200+92*v/100*Math.sin(i*Math.PI/3),140-92*v/100*Math.cos(i*Math.PI/3)];
+// Same six axes, full names, icons and direct metric values as the player profile.
+// White filled point and larger violet outline remain visible when values coincide.
+function compareRadar(profiles,a,b){
+ const center=[210,173],radius=104;
+ const point=(i,value)=>{const angle=i*Math.PI/3-Math.PI/2;return [center[0]+Math.cos(angle)*radius*value/100,center[1]+Math.sin(angle)*radius*value/100]};
  const polygon=values=>values.map((v,i)=>point(i,v).join(',')).join(' ');
- const grid=[25,50,75,100].map(v=>'<polygon class="profile-dna-grid" points="'+polygon(Array(6).fill(v))+'"/>').join('');
- const spokes=rows.map((r,i)=>{const [x,y]=point(i,100),[lx,ly]=point(i,122);return '<line class="profile-dna-spoke" x1="200" y1="140" x2="'+x+'" y2="'+y+'"/><text x="'+lx+'" y="'+(ly+4)+'" text-anchor="'+(i===0||i===3?'middle':i<3?'start':'end')+'" class="compare-radar-label '+(i<3?'reliability':'contribution')+'">'+esc(['Met','Participation','Completion','Points','Efficiency','Attainment'][i])+'</text>';}).join('');
- const series=['b','a'].map(side=>{
-  const vals=rows.map(r=>r[side]),complete=vals.every(Number.isFinite);
-  const shape=complete?'<polygon points="'+polygon(vals)+'" class="compare-radar-shape '+side+'"/>':vals.map((v,i)=>Number.isFinite(v)&&Number.isFinite(vals[(i+1)%6])?'<line x1="'+point(i,v)[0]+'" y1="'+point(i,v)[1]+'" x2="'+point((i+1)%6,vals[(i+1)%6])[0]+'" y2="'+point((i+1)%6,vals[(i+1)%6])[1]+'" class="compare-radar-line '+side+'"/>':'').join('');
-  return shape+vals.map((v,i)=>Number.isFinite(v)?'<circle cx="'+point(i,v)[0]+'" cy="'+point(i,v)[1]+'" r="3.5" class="compare-radar-dot '+side+'"/>':'').join('');
+ const grid=[25,50,75,100].map(v=>'<polygon class="profile-dna-grid'+(v===50?' profile-dna-mid':'')+'" points="'+polygon(Array(6).fill(v))+'"/>').join('');
+ const spokes=profileAxes.map((axis,i)=>{const [x,y]=point(i,100);return '<line class="profile-dna-spoke" x1="'+center[0]+'" y1="'+center[1]+'" x2="'+x+'" y2="'+y+'"/>'}).join('');
+ const values=profiles.map(p=>profileAxes.map(axis=>p.axes.find(x=>x.key===axis.key)?.score));
+ const shapes=[1,0].map(i=>{
+  const side=i?'b':'a',vals=values[i];
+  return vals.every(Number.isFinite)?'<polygon points="'+polygon(vals)+'" class="compare-radar-shape '+side+'"/>':vals.map((v,k)=>{
+   const j=(k+1)%6;if(!Number.isFinite(v)||!Number.isFinite(vals[j]))return '';
+   const [x1,y1]=point(k,v),[x2,y2]=point(j,vals[j]);
+   return '<line class="compare-radar-line '+side+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
+  }).join('');
  }).join('');
- const desc=rows.map(r=>r.label+': '+compareFormat(r.a,'score')+' selected, '+compareFormat(r.b,'score')+' reference').join('; ');
- return '<svg class="compare-radar" viewBox="0 0 400 280" role="img" aria-label="'+esc(desc)+'">'+grid+spokes+series+'</svg>'+compareTable(rows.map(r=>({...r,unit:'score'})),'Exact performance metric scores');
+ const fmtScore=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
+ const names=[a.currentName,b.currentName];
+ const labelPositions=[[210,23],[347,82],[347,238],[210,303],[73,238],[73,82]];
+ const labels=profileAxes.map((axis,i)=>{
+  const [x,y]=labelPositions[i],av=values[0][i],bv=values[1][i];
+  const details=profiles.map((p,j)=>{
+   const metric=p.axes.find(x=>x.key===axis.key);
+   return names[j]+': '+(Number.isFinite(metric?.value)?metric.value.toFixed(1)+'% underlying value':'Underlying value unavailable')+(metric?.evidence?' · '+metric.evidence:'');
+  }).join(' | ');
+  const tooltip=chartTooltipAttributes(axis.label,names[0]+': '+fmtScore(av)+' · '+names[1]+': '+fmtScore(bv),details+' · '+axis.description+(axis.group==='contribution'?' · 150% of matched benchmark = 100% performance score.':''));
+  const markers=[0,1].map(j=>{
+   const value=values[j][i];if(!Number.isFinite(value))return '';
+   const [mx,my]=point(i,value);
+   return '<circle class="compare-radar-dot '+(j?'b':'a')+'" cx="'+mx+'" cy="'+my+'" r="'+(j?5.4:3.1)+'"/>';
+  }).join('');
+  const iconX=x-axis.lines[0].length*3.2-7;
+  const icon='<g class="profile-dna-icon '+axis.group+'" aria-hidden="true" transform="translate('+iconX+' '+(y-10)+') scale(.5)">'+signalMetricIcons[axis.icon]+'</g>';
+  const lastY=y+13*(axis.lines.length-1);
+  return '<g class="chart-tooltip-target compare-radar-target '+axis.group+'" data-compare-axis="'+axis.key+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+markers+icon+
+   '<text class="profile-dna-label '+axis.group+'" x="'+x+'" y="'+y+'" text-anchor="middle">'+axis.lines.map((line,j)=>'<tspan x="'+(j?x:x+8)+'" dy="'+(j?13:0)+'">'+esc(line)+'</tspan>').join('')+'</text>'+
+   '<text x="'+x+'" y="'+(lastY+17)+'" class="compare-radar-values" text-anchor="middle"><tspan class="compare-radar-value a" data-compare-value-side="a">'+fmtScore(av)+'</tspan><tspan class="compare-radar-separator"> / </tspan><tspan class="compare-radar-value b" data-compare-value-side="b">'+fmtScore(bv)+'</tspan></text></g>';
+ }).join('');
+ const desc=profileAxes.map((axis,i)=>axis.label+': '+names[0]+' '+fmtScore(values[0][i])+', '+names[1]+' '+fmtScore(values[1][i])).join('; ');
+ return '<svg class="profile-dna-chart compare-radar" viewBox="0 0 420 340" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
 }
 function comparePlayerContent(a,b,s){
  const profiles=[a,b].map(p=>profileSelectedPeriod(p,s.period)),period=s.period==='recent'?'Last 3 events':'All-time';
@@ -1842,11 +1870,9 @@ function comparePlayerContent(a,b,s){
   const profile=profiles[i],side=i?'b':'a',category=s.period==='recent'?recentPlayerPerformance(p)?.category||'unavailable':playerRequirementScore(p).category;
   return '<article class="card compare-score-card '+side+'"><span class="compare-subject-label">'+(i?'Reference':'Selected')+'</span><h3><a href="#player/'+encodeURIComponent(p.id)+'">'+esc(p.currentName)+'</a></h3><span class="muted">'+profile.count+' eligible events · '+esc(period)+'</span>'+transitionBadge(category)+'<div class="compare-overall"><span class="kpi-label">Overall</span><strong data-compare-score="'+side+'">'+compareFormat(profile.dnaScore,'score')+'<small> / 100</small></strong></div><div class="compare-dimensions"><div><span class="kpi-label reliability">Reliability</span><strong class="reliability">'+compareFormat(profile.reliabilityScore,'score')+'</strong></div><div><span class="kpi-label contribution">Contribution</span><strong class="contribution">'+compareFormat(profile.contributionScore,'score')+'</strong></div></div></article>';
  }).join('');
- const rows=profileAxes.map(axis=>({label:axis.label,group:axis.group,a:profiles[0].axes.find(x=>x.key===axis.key)?.score,b:profiles[1].axes.find(x=>x.key===axis.key)?.score}));
- const bars=['reliability','contribution'].map(g=>'<div class="compare-metric-group"><h3 class="semantic-heading '+g+'">'+signalMetricIcon(g==='reliability'?'target':'bars')+(g==='reliability'?'Reliability':'Contribution')+'</h3>'+compareBars(rows.filter(r=>r.group===g))+'</div>').join('');
  const raw=[{label:'Average points / event',a:signalNumber(a.averagePoints),b:signalNumber(b.averagePoints),unit:'count'},{label:'Recorded events',a:signalNumber(a.eventsParticipated),b:signalNumber(b.eventsParticipated),unit:'count',kind:'neutral'},{label:'Best event rank',a:signalNumber(a.bestRank),b:signalNumber(b.bestRank),unit:'count',kind:'rank'},{label:'Average points / quest',a:signalNumber(a.averagePPQ),b:signalNumber(b.averagePPQ),unit:'decimal'}];
- return compareSection('compareOverview','Performance overview','gauge','<div class="compare-pair">'+cards+'</div><div class="card compare-difference"><div><span class="kpi-label">Overall score difference · Selected minus reference</span><strong data-compare-delta="overall">'+compareDelta(profiles[0].dnaScore,profiles[1].dnaScore,'score')+'</strong><span class="muted">Same assessment period; individual eligible event windows may differ. Unavailable scores remain unavailable.</span></div></div>')+
- compareSection('compareMetrics','Metric comparison','bars','<div class="card compare-chart-card"><div class="compare-chart-header">'+compareLegend(a,b,'players')+compareSegment('visual',[['bars','Bars'],['radar','Radar']],s.visual,'Metric visualization')+'</div>'+(s.visual==='radar'?compareRadar(rows):bars)+'<p class="muted">Normalized scores (0–100). Contribution uses matched alliance benchmarks; 150% of the benchmark maps to 100. Differences are score points.</p></div>')+
+ return compareSection('compareOverview','Performance overview','gauge','<div class="compare-pair">'+cards+'</div><div class="card compare-difference"><div><span class="kpi-label">Overall score difference · Selected minus reference</span><strong data-compare-delta="overall">'+compareDelta(profiles[0].dnaScore,profiles[1].dnaScore,'score')+'</strong><span class="muted">Same assessment period; individual eligible event windows may differ. Unavailable scores remain unavailable.</span></div></div>','', '<div class="compare-period-control">'+compareSegment('period',[['all','All-time'],['recent','Last 3 events']],s.period,'Shared player assessment period')+'<span class="muted">Applies to overview and metric comparison</span></div>')+
+ compareSection('compareMetrics','Metric comparison','radar','<div class="card compare-chart-card compare-player-radar-card">'+compareLegend(a,b,'players')+compareRadar(profiles,a,b)+'<p class="muted profile-dna-caption">0–100% · Contribution target: 150% of matched alliance benchmarks. Select or hover a metric for underlying values and calculation details.</p></div>')+
  compareSection('compareRecorded','Recorded results','results',compareLegend(a,b,'players')+compareTable(raw,'All-time recorded player results'),'All-time · independent of selected period');
 }
 function compareEventContent(a,b,s){
@@ -1863,7 +1889,7 @@ function compareEventContent(a,b,s){
  const quality=[row('recordedEntries','Recorded account entries','count','neutral'),row('validPointEntries','Valid point entries','count','neutral'),row('invalidPointEntries','Invalid point entries','count','neutral'),row('invalidQuestRows','Invalid quest rows','count','neutral'),row('recordedPoints','Reconstructed points','count','neutral'),row('pointsDiscrepancy','Reported minus reconstructed','count','neutral')];
  return compareSection('compareOutcome','Alliance outcome','results','<div class="compare-pair">'+cards+'</div>'+diff)+
  compareSection('compareMetrics','Performance comparison','gauge',compareLegend(a,b,'events')+'<div class="compare-event-metrics">'+metrics+'</div><p class="muted">Descriptive event metrics, not normalized player scores. Percentage differences are percentage points. No composite event score.</p>')+
- compareSection('compareDistribution','Contribution distribution','distribution','<h3 class="semantic-heading compare-subheading">Contribution profile</h3>'+compareTable(concentration,'Contribution concentration comparison')+'<div class="card compare-chart-card"><div class="compare-chart-header"><h3 class="semantic-heading">Requirement attainment distribution</h3>'+compareSegment('measure',[['entries','Entries'],['points','Points']],s.measure,'Distribution measure')+'</div>'+compareLegend(a,b,'events')+'<p class="muted">'+(s.measure==='points'?'Share of reconstructed valid points':'Share of all recorded account entries')+' · 100% attainment threshold</p>'+compareBars(bandRows,'%',true)+'</div>')+
+ compareSection('compareDistribution','Contribution distribution','distribution','<h3 class="semantic-heading compare-subheading">Contribution profile</h3>'+compareTable(concentration,'Contribution concentration comparison')+'<div class="card compare-chart-card"><div class="compare-chart-header"><h3 class="semantic-heading">Requirement attainment distribution</h3>'+compareSegment('measure',[['entries','Entries'],['points','Points']],s.measure,'Distribution measure')+'</div>'+compareLegend(a,b,'events')+'<p class="muted">'+(s.measure==='points'?'Share of reconstructed valid points':'Share of all recorded account entries')+' · 100% attainment threshold</p>'+compareDistributionBars(bandRows,'%',true)+'</div>')+
  compareSection('compareQuality','Data quality','database',compareTable(quality,'Event data quality')+'<p class="muted">Account entries are not historical membership rosters. Missing or invalid observations are excluded only from the affected metric. Reported totals and reconstructed totals are not interchangeable.</p>');
 }
 function compareView(){
@@ -1873,7 +1899,7 @@ function compareView(){
  const hasBack=routeTrailPosition>0&&/^#(?:player|event)\//.test(routeTrail[routeTrailPosition-1]||'');
  app.innerHTML='<section class="detail-head '+(hasBack?'back-first':'')+'">'+(hasBack?detailBackButton(s.mode):'')+'<div><div class="eyebrow">Performance intelligence</div><h1>Compare</h1><p class="sub">Compare two governors or two recorded alliance events.</p></div></section>'+
  (ready?inPageNavigation([['compareSelection','Comparison selection'],...sections]):'')+
- '<section class="card compare-setup" aria-labelledby="compareSelection"><div class="compare-chart-header"><h2 id="compareSelection" class="semantic-heading">'+signalMetricIcon('compare')+'Comparison selection</h2>'+compareSegment('mode',[['players','Players'],['events','Events']],s.mode,'Comparison type')+'</div><div class="compare-selector-grid">'+compareSelector(s,'a')+'<button type="button" id="compareSwap" class="watchlist-filter compare-swap" aria-label="Swap selected and reference" '+(!ready?'disabled':'')+'>'+signalMetricIcon('compare')+'</button>'+compareSelector(s,'b')+'</div><div class="compare-setup-footer">'+(s.mode==='players'?compareSegment('period',[['all','All-time'],['recent','Last 3 events']],s.period,'Shared player assessment period'):'<span class="muted">Selected event minus reference event</span>')+'<button type="button" class="watchlist-filter" id="compareCopy" '+(!ready?'disabled':'')+'>Copy comparison link</button><span id="compareStatus" class="muted" role="status"></span></div></section>'+
+ '<section class="card compare-setup" aria-labelledby="compareSelection"><div class="compare-chart-header"><h2 id="compareSelection" class="semantic-heading">'+signalMetricIcon('compare')+'Comparison selection</h2>'+compareSegment('mode',[['players','Players'],['events','Events']],s.mode,'Comparison type')+'</div><div class="compare-selector-grid">'+compareSelector(s,'a')+'<button type="button" id="compareSwap" class="watchlist-filter compare-swap" aria-label="Swap selected and reference" '+(!ready?'disabled':'')+'>'+signalMetricIcon('compare')+'</button>'+compareSelector(s,'b')+'</div><div class="compare-setup-footer">'+(s.mode==='events'?'<span class="muted">Selected event minus reference event</span>':'')+'<button type="button" class="watchlist-filter" id="compareCopy" '+(!ready?'disabled':'')+'>Copy comparison link</button><span id="compareStatus" class="muted" role="status"></span></div></section>'+
  (ready?'<div id="compareResults">'+(s.mode==='players'?comparePlayerContent(a,b,s):compareEventContent(a,b,s))+'</div>':'<section class="card compare-empty" aria-label="Comparison results"><h2>Choose two '+(s.mode==='players'?'governors':'events')+'</h2><p class="muted">Select two different subjects above to see their differences. Use the search fields to narrow the available choices.</p></section>');
 }
 function updateCompare(patch,focus){
