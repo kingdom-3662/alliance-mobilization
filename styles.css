@@ -2308,9 +2308,9 @@ main{padding-top:var(--space-major)}
 .events-overview-list .event-title,.dashboard-history-card .event-title{align-items:baseline}
 .events-overview-list .event-meta{margin-top:12px;line-height:1.5}
 .profile-card-title{font-size:16px;font-weight:700;line-height:1.35;margin:0;color:var(--ui-primary)}
-.profile-performance-profile .table-head{align-items:center}
-.profile-performance-profile .profile-dna-caption{line-height:1.55}
-.profile-performance-profile .profile-assessment-sentence{font-size:13px;line-height:1.6}
+.player-performance-profile .table-head{align-items:center}
+.player-performance-profile .profile-dna-caption{line-height:1.55}
+.player-performance-profile .profile-assessment-sentence{font-size:13px;line-height:1.6}
 .dashboard-top-card .table-head .muted,.section-action,.assessment-coverage-note,.chart-metric-foot{font-size:12px;line-height:1.5}
 .section-action{display:inline-flex;align-items:center;min-height:32px}
 .requirement-history-plot{display:grid;grid-template-columns:39px minmax(0,1fr);gap:6px;min-width:0}
@@ -2324,6 +2324,6 @@ main{padding-top:var(--space-major)}
 }
 @media(max-width:680px){
  .dashboard-pulse-card>.assessment-coverage{padding-top:12px}
- .profile-performance-profile .profile-dna-caption{font-size:12px}
+ .player-performance-profile .profile-dna-caption{font-size:12px}
  .section-action{min-height:36px}
 }
