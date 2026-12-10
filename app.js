@@ -704,7 +704,7 @@ function signalAlertBadge(alert){
  return '<span class="trend-metric-badge '+style+' signal-alert-badge">'+signalMetricIcon(icon)+esc(alert.label)+'</span>';
 }
 
-const signalState={metric:'all',direction:'all',scope:'signals',query:'',page:0};
+const signalState={metric:'all',direction:'all',scope:'signals',query:'',page:0,sort:'default'};
 const signalPageSize=25;
 function signalNumber(value){
  return value===null||value===undefined||value===''||!Number.isFinite(Number(value))?null:Number(value);
@@ -729,7 +729,7 @@ function signalCompare(metric,baselineRaw,latestRaw){
 }
 function buildPerformanceSignals(data){
  const events=data.events.slice(-4);
- if(events.length<4)return {events,entries:[],assessed:0,metricPlayers:0,missing:0,zero:0,thresholdCrossings:0};
+ if(events.length<4)return {events,entries:[],assessed:0,metricPlayers:0,missing:0,zero:0};
  const priorEvents=events.slice(0,3),latestEvent=events[3],benchmarks=profileEventBenchmarks(data);
  const recordedLatest=new Set((latestEvent.rows||[]).map(r=>String(r.playerId??'')));
  const records=(p,e)=>(p.events||[]).find(r=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name)));
@@ -746,18 +746,13 @@ function buildPerformanceSignals(data){
   if(missing)alerts.push({kind:'missing',direction:'neutral',label:'Missed latest event'});
   else{
    if(signalNumber(record.points)===0)alerts.push({kind:'zero',direction:'down',label:'Zero-point result'});
-   if(Number.isFinite(prior.attainment)&&Number.isFinite(last.attainment)){
-    if(prior.attainment>=100&&last.attainment<100)alerts.push({kind:'threshold',direction:'down',label:'Below requirement'});
-    if(prior.attainment<100&&last.attainment>=100)alerts.push({kind:'threshold',direction:'up',label:'Recovered'});
-   }
   }
   entries.push({player,missing,assessed:!missing,metrics,alerts});
  }
  const isSignal=m=>m.direction==='up'||m.direction==='down';
  const assessed=entries.filter(e=>e.assessed);
  return {events,entries,assessed:assessed.length,metricPlayers:assessed.filter(e=>Object.values(e.metrics).some(isSignal)).length,
-  missing:entries.filter(e=>e.missing).length,zero:assessed.filter(e=>e.alerts.some(a=>a.kind==='zero')).length,
-  thresholdCrossings:assessed.filter(e=>e.alerts.some(a=>a.kind==='threshold')).length};
+  missing:entries.filter(e=>e.missing).length,zero:assessed.filter(e=>e.alerts.some(a=>a.kind==='zero')).length};
 }
 function signalDistinctCount(entry,direction){
  const flags=new Set();
@@ -766,19 +761,40 @@ function signalDistinctCount(entry,direction){
  }
  return flags.size;
 }
+function aggregateSignalDirection(entry){
+ const value=performanceMomentum(entry)?.value;
+ return !Number.isFinite(value)?'unavailable':value>=5?'up':value<=-5?'down':'stable';
+}
+function signalOverviewCounts(report){
+ const counts={assessed:0,up:0,stable:0,down:0,unavailable:0};
+ for(const entry of report.entries){
+  const dir=aggregateSignalDirection(entry);counts[dir]++;
+  if(dir!=='unavailable')counts.assessed++;
+ }
+ return counts;
+}
 function signalMatches(entry,state){
  const q=state.query.trim().toLowerCase();
  if(q&&![entry.player.currentName,...(entry.player.names||[])].some(n=>n.toLowerCase().includes(q)))return false;
  const matchesDirection=dir=>state.direction==='all'||dir===state.direction;
- const matchesMetric=(key)=>state.metric==='all'||state.metric===key;
+ const matchesMetric=key=>state.metric==='all'||state.metric===key;
+ const aggregate=aggregateSignalDirection(entry);
+ if(state.metric==='aggregate')return aggregate!=='unavailable'&&matchesDirection(aggregate);
  const metricHit=Object.entries(entry.metrics).some(([key,m])=>matchesMetric(key)&&matchesDirection(m.direction)&&(m.direction==='up'||m.direction==='down'));
- const alertHit=entry.alerts.some(a=>matchesMetric(a.kind==='threshold'?'threshold':a.kind==='missing'?'participation':'zero')&&matchesDirection(a.direction));
- return metricHit||alertHit||(state.scope==='assessed'&&state.metric==='all'&&state.direction==='all'&&entry.assessed);
+ const alertHit=entry.alerts.some(a=>matchesMetric(a.kind==='missing'?'participation':'zero')&&matchesDirection(a.direction));
+ const aggregateHit=state.metric==='all'&&(aggregate==='up'||aggregate==='down'||state.direction==='stable'&&aggregate==='stable')&&matchesDirection(aggregate);
+ return metricHit||alertHit||aggregateHit||(state.scope==='assessed'&&state.metric==='all'&&state.direction==='all');
 }
 function performanceSignalRows(report,state){
  const count=e=>signalDistinctCount(e);
- // Number of flagged dimensions is for display order only, not a severity score.
- return report.entries.filter(e=>signalMatches(e,state)).sort((a,b)=>count(b)-count(a)||a.player.currentName.localeCompare(b.player.currentName));
+ return report.entries.filter(e=>signalMatches(e,state)).sort((a,b)=>{
+  if(state.sort==='asc'||state.sort==='desc'){
+   const av=performanceMomentum(a)?.value,bv=performanceMomentum(b)?.value;
+   if(Number.isFinite(av)!==Number.isFinite(bv))return Number.isFinite(av)?-1:1;
+   if(Number.isFinite(av)&&av!==bv)return (av-bv)*(state.sort==='asc'?1:-1);
+  }
+  return count(b)-count(a)||a.player.currentName.localeCompare(b.player.currentName);
+ });
 }
 function signalSigned(value,suffix){
  if(!Number.isFinite(value))return '—';
@@ -810,8 +826,22 @@ function signalAlertCell(entry){
  if(!entry.alerts.length)return '<td><span class="muted">—</span></td>';
  return '<td><div class="signal-alerts">'+entry.alerts.map(signalAlertBadge).join('')+'</div></td>';
 }
+function aggregateSignalCell(entry){
+ const momentum=performanceMomentum(entry),value=momentum?.value;
+ const label=performanceMomentumLabel(value,recentPlayerPerformance(entry.player)?.category);
+ const tone=aggregateSignalDirection(entry)==='up'?'positive':aggregateSignalDirection(entry)==='down'?'negative':'neutral';
+ return '<td class="aggregate-signal-cell"><strong class="'+tone+'">'+esc(signalSigned(value,' pp'))+'</strong><span class="muted">'+esc(label)+'</span></td>';
+}
+function aggregateSignalHeading(){
+ const sort=signalState.sort,dir=sort==='asc'?'ascending':sort==='desc'?'descending':'none';
+ return '<th rowspan="2" scope="col" class="aggregate-signal-heading" aria-sort="'+dir+'"><button id="aggregateSignalSort" type="button" class="signal-aggregate-sort" onclick="sortAggregateSignal()">Performance signal <span aria-hidden="true">'+(sort==='asc'?'↑':sort==='desc'?'↓':'↕')+'</span></button></th>';
+}
+function sortAggregateSignal(){
+ signalState.sort=signalState.sort==='desc'?'asc':'desc';
+ signalState.page=0;refreshPerformanceSignals();
+}
 function signalTableRows(rows){
- return rows.map(e=>'<tr class="clickable signal-row" onclick="if(!event.target.closest(\'a,button\'))location.hash=this.querySelector(\'a\').hash"><td><a class="player-link" href="#player/'+encodeURIComponent(e.player.id)+'">'+esc(e.player.currentName)+'</a></td>'+signalMetrics.map(m=>signalCell(e,m)).join('')+signalAlertCell(e)+'</tr>').join('')||'<tr><td colspan="8" class="muted">No matching performance signals.</td></tr>';
+ return rows.map(e=>'<tr class="clickable signal-row" onclick="if(!event.target.closest(\'a,button\'))location.hash=this.querySelector(\'a\').hash"><td><a class="player-link" href="#player/'+encodeURIComponent(e.player.id)+'">'+esc(e.player.currentName)+'</a></td>'+signalMetrics.map(m=>signalCell(e,m)).join('')+aggregateSignalCell(e)+signalAlertCell(e)+'</tr>').join('')||'<tr><td colspan="9" class="muted">No matching performance signals.</td></tr>';
 }
 function signalPagination(page,pages){
  return pages>1?Array.from({length:pages},(_,i)=>'<button type="button" class="'+(i===page?'active':'')+'" '+(i===page?'aria-current="page"':'')+' onclick="setSignalPage('+i+')">'+(i+1)+'</button>').join(''):'';
@@ -821,22 +851,23 @@ function signalTableContent(report,state){
  return {rows:signalTableRows(rows.slice(page*signalPageSize,(page+1)*signalPageSize)),pagination:signalPagination(page,pages),count:rows.length+' matching governors',page};
 }
 function signalControls(){
- const options=[['all','All metrics'],...signalMetrics.map(m=>[m.key,m.label]),['threshold','Requirement status change'],['zero','Zero-point result']];
+ const options=[['all','All metrics'],...signalMetrics.map(m=>[m.key,m.label]),['aggregate','Performance signal'],['zero','Zero-point result']];
  return '<div class="signal-controls"><label>Metric<select id="signalMetric" onchange="setSignalFilter(\'metric\',this.value)">'+options.map(([key,label])=>'<option value="'+key+'"'+(signalState.metric===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
-  +'<label>Direction<select id="signalDirection" onchange="setSignalFilter(\'direction\',this.value)">'+[['all','All directions'],['up','Positive'],['down','Negative'],['neutral','Missing']].map(([key,label])=>'<option value="'+key+'"'+(signalState.direction===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
-  +'<label>Show<select id="signalScope" onchange="setSignalFilter(\'scope\',this.value)"><option value="signals"'+(signalState.scope==='signals'?' selected':'')+'>Signals only</option><option value="assessed"'+(signalState.scope==='assessed'?' selected':'')+'>All assessed + missing</option></select></label>'
+  +'<label>Direction<select id="signalDirection" onchange="setSignalFilter(\'direction\',this.value)">'+[['all','All directions'],['up','Positive'],['down','Negative'],['stable','Stable'],['neutral','Missing']].map(([key,label])=>'<option value="'+key+'"'+(signalState.direction===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
+  +'<label>Show<select id="signalScope" onchange="setSignalFilter(\'scope\',this.value)"><option value="signals"'+(signalState.scope==='signals'?' selected':'')+'>Signals only</option><option value="assessed"'+(signalState.scope==='assessed'?' selected':'')+'>All baseline-qualified governors</option></select></label>'
   +'<label>Governor<input id="signalQuery" value="'+esc(signalState.query)+'" placeholder="Filter players…" oninput="setSignalFilter(\'query\',this.value)"></label></div>';
 }
 function performanceSignalsSection(report){
  if(report.events.length<4)return '';
  const content=signalTableContent(report,signalState),latest=report.events[3].name,baseline=report.events.slice(0,3).map(e=>e.name).join(' · ');
- const summaries=[['Players assessed',report.assessed,'Latest + previous 3 recorded results'],['Players with metric signals',report.metricPlayers,'At least one significant metric change'],['Missing regular players',report.missing,'Previous 3 played; latest not recorded']];
+ const counts=signalOverviewCounts(report);
+ const summaries=[['Governors assessed',counts.assessed,'Comparable performance signals','neutral'],['Improving',counts.up,'Significant positive development','positive'],['Stable',counts.stable,'No significant overall change','neutral'],['Declining',counts.down,'Significant negative development','negative']];
  return '<section class="section-heading trend-section-title"><h2>Performance signals</h2><span class="muted">Latest event vs. previous 3</span></section>'
-  +'<p class="muted trend-method">'+esc(latest)+' vs. '+esc(baseline)+'. Same six performance metrics. Continuous changes of at least 10 percentage points are significant; requirement and participation status changes use any difference. Three eligible baseline results required.</p>'
-  +'<section class="card dashboard-overview-strip signal-overview-strip" aria-label="Performance signals overview">'+summaries.map(([label,value,note])=>'<div class="dashboard-overview-item"><div class="kpi-label">'+esc(label)+'</div><strong class="dashboard-overview-value">'+fmt(value)+'</strong><span class="kpi-note">'+esc(note)+'</span></div>').join('')+'</section>'
+  +'<p class="muted trend-method">'+esc(latest)+' vs. '+esc(baseline)+'. Same six performance metrics. Continuous changes of at least 10 percentage points are significant; requirement and participation status changes use any difference. Three eligible baseline results required. Aggregate signal thresholds: ±5 pp; '+fmt(counts.unavailable)+' baseline-qualified governors lack a comparable aggregate signal.</p>'
+  +'<section class="card dashboard-overview-strip signal-overview-strip" aria-label="Performance signals overview">'+summaries.map(([label,value,note,tone])=>'<div class="dashboard-overview-item"><div class="kpi-label">'+esc(label)+'</div><strong class="dashboard-overview-value '+tone+'">'+fmt(value)+'</strong><span class="kpi-note">'+esc(note)+'</span></div>').join('')+'</section>'
   +'<section class="card table-card signal-matrix"><div class="table-head watchlist-table-head"><div><h2>Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
-  +signalControls()+'<p class="muted signal-note">Select or hover a marker for values and thresholds. Contribution changes use uncapped performance scores; capped values remain visible in tooltips. Points and attainment count as one signal per direction. Additional alerts provide context, not extra counts.</p>'
-  +'<div class="table-scroll"><table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability">Reliability</th><th colspan="3" scope="colgroup" class="contribution">Contribution</th><th rowspan="2" scope="col">Additional signals</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
+  +signalControls()+'<p class="muted signal-note">Select or hover a marker for values and thresholds. Contribution changes use uncapped performance scores; capped values remain visible in tooltips. Points and attainment count as one signal per direction. Aggregate signals use the same calculation as player profiles. Exceptions provide context, not extra counts.</p>'
+  +'<div class="table-scroll"><table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability">Reliability</th><th colspan="3" scope="colgroup" class="contribution">Contribution</th>'+aggregateSignalHeading()+'<th rowspan="2" scope="col">Exceptions</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
 }
 function signalsView(){
  nav('signals');
@@ -852,11 +883,12 @@ function refreshPerformanceSignals(){
  const content=signalTableContent(buildPerformanceSignals(D),signalState);
  signalState.page=content.page;
  tbody.innerHTML=content.rows;
+ const head=document.querySelector('.aggregate-signal-heading');if(head){head.outerHTML=aggregateSignalHeading();}
  document.getElementById('signalCount').textContent=content.count;
  document.getElementById('signalPagination').innerHTML=content.pagination;
 }
 function setSignalFilter(key,value){
- const allowed={metric:['all',...signalMetrics.map(m=>m.key),'threshold','zero'],direction:['all','up','down','neutral'],scope:['signals','assessed']};
+ const allowed={metric:['all',...signalMetrics.map(m=>m.key),'aggregate','zero'],direction:['all','up','down','stable','neutral'],scope:['signals','assessed']};
  if(key!=='query'&&!allowed[key]?.includes(value))return;
  signalState[key]=String(value);
  // An explicit metric/direction selection requests signals, not every assessed row.
