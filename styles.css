@@ -2287,8 +2287,10 @@ main{padding-top:var(--space-major)}
 .route-recovery{padding:var(--card-padding);max-width:560px}
 .route-recovery a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .signal-matrix .signal-marker.signal-unavailable,.signal-matrix .signal-marker.signal-stable{opacity:1;color:var(--ui-secondary)}
-.event-integrated-metric:is(.selected,:hover){background:var(--surface-recessed)}
-.event-integrated-metric.selected{border-color:var(--ui-interaction)}
+/* Shared analytical selection: neutral state, independent of semantic color. */
+.attention-group[aria-pressed="false"]:hover,.event-integrated-metric[aria-pressed="false"]:hover{background:var(--panel);border-color:var(--outcome-unavailable)}
+.attention-group[aria-pressed="true"],.event-integrated-metric[aria-pressed="true"]{background:var(--surface-recessed);border-color:var(--ui-interaction)}
+.attention-group[aria-pressed="true"] .attention-chevron{color:var(--ui-interaction)}
 .beta-requirement-indicator{width:13px;height:13px;flex:0 0 13px;background:transparent;border-radius:0}
 .beta-requirement-indicator svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chart-hover-tooltip{pointer-events:auto;max-height:calc(100dvh - 16px);overflow:auto}
