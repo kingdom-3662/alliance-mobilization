@@ -1,0 +1,229 @@
+"""Build crawler-readable share pages and branded PNG previews.
+
+Run after build.py. Deploy the output's share/ directory with the SPA.
+The share HTML is intentionally static: it has useful metadata before any
+JavaScript runs. Browser navigation is a same-site redirect to the existing
+hash route. Comparison query strings are forwarded, not evaluated as HTML.
+"""
+import argparse
+import html
+import json
+import re
+from pathlib import Path
+from urllib.parse import quote
+
+from PIL import Image, ImageDraw, ImageFont
+
+SITE = "https://kingdom-3662.github.io/alliance-mobilization/"
+SITE_NAME = "Alliance Mobilization · Kingdom 3662"
+GOLD, GRAPHITE, CANVAS, WHITE, MUTED, LINE = (
+    "#E8C66D", "#1D2026", "#0D1014", "#F7F8FB", "#A1A8B7", "#353B43"
+)
+PURPLE, TURQUOISE, STEEL = "#B19CEC", "#53C8C5", "#7F97BC"
+WIDTH, HEIGHT = 1200, 630
+
+# Copy is descriptive rather than time-sensitive: previews do not show scores
+# which could become stale in a chat client's cache.
+CARDS = {
+    "dashboard": ("Alliance Mobilization", "Alliance performance and latest results", "Alliance intelligence"),
+    "events": ("Alliance events", "Event history and collective performance", "Alliance intelligence"),
+    "players": ("Governor directory", "Explore individual performance and classifications", "Player intelligence"),
+    "player": ("Governor profile", "Performance assessment and recorded results", "Player intelligence"),
+    "event": ("Event results", "Alliance outcome and governor contributions", "Alliance intelligence"),
+    "signals": ("Performance signals", "Performance changes and attention priorities", "Performance intelligence"),
+    "compare-players": ("Player comparison", "Compare two or three governors", "Performance intelligence"),
+    "compare-events": ("Event comparison", "Compare two or three alliance events", "Alliance intelligence"),
+}
+
+
+def font(size, bold=False):
+    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+    return ImageFont.truetype(name, size)
+
+
+def draw_card(key, destination):
+    """Fixed 1200×630 PNG using exact brand colors and original monogram paths."""
+    title, subtitle, category = CARDS[key]
+    im = Image.new("RGB", (WIDTH, HEIGHT), CANVAS)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((36, 36, 1164, 594), radius=30, fill=GRAPHITE, outline=LINE, width=2)
+    d.rounded_rectangle((76, 76, 164, 164), radius=18, fill=CANVAS)
+    source = Path(__file__).parent / "icons" / "app-icon.svg"
+    paths = re.findall(r'<path d="([^"]+)"', source.read_text(encoding="utf-8"))
+    # The monogram consists exclusively of straight, round-joined paths.
+    for path in paths:
+        coords = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", path)]
+        points = [(76 + x*.88, 76 + y*.88) for x, y in zip(coords[::2], coords[1::2])]
+        d.line(points, fill=GOLD, width=5, joint="curve")
+        for x, y in points:
+            d.ellipse((x-2.5,y-2.5,x+2.5,y+2.5), fill=GOLD)
+    d.text((188, 87), "KINGDOM 3662", font=font(27, True), fill=GOLD)
+    d.text((188, 126), "Last of 300 Spartan", font=font(24), fill=MUTED)
+    d.line((76, 192, 1124, 192), fill=LINE, width=2)
+    d.text((76, 240), category.upper(), font=font(20, True), fill=STEEL)
+    # Large headline and short explanatory line. Leave room for a semantic
+    # outline motif on the right, with no fabricated analytical data.
+    size = 56
+    while d.textlength(title, font=font(size, True)) > 730:
+        size -= 2
+    d.text((76, 286), title, font=font(size, True), fill=WHITE)
+    words = subtitle.split()
+    lines, line = [], ""
+    for word in words:
+        trial = (line + " " + word).strip()
+        if d.textlength(trial, font=font(29)) > 710 and line:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    if line:
+        lines.append(line)
+    for i, line in enumerate(lines):
+        d.text((78, 375+i*38), line, font=font(29), fill=MUTED)
+
+    # Illustrative iconography, never a data chart. Comparison slots are
+    # encoded by the established white / violet / turquoise shapes.
+    x, y = 982, 346
+    d.rounded_rectangle((850, 214, 1114, 478), radius=24, fill=CANVAS, outline=LINE, width=2)
+    if key.startswith("compare"):
+        for i, color in enumerate((WHITE, PURPLE, TURQUOISE)):
+            yy = 285 + i*60
+            d.line((890, yy, 1074, yy), fill=LINE, width=3)
+            xx = 915+i*55
+            if i == 0:
+                d.ellipse((xx-12,yy-12,xx+12,yy+12), fill=color)
+            elif i == 1:
+                d.rectangle((xx-12,yy-12,xx+12,yy+12), outline=color, width=4)
+            else:
+                d.line([(xx,yy-15),(xx+15,yy),(xx,yy+15),(xx-15,yy),(xx,yy-15)], fill=color, width=4, joint="curve")
+    elif key in ("events", "event"):
+        d.rounded_rectangle((912, 282, 1052, 415), radius=12, outline=GOLD, width=5)
+        d.line((912, 317, 1052, 317), fill=GOLD, width=5)
+        for xx in (944, 1020):
+            d.line((xx, 267, xx, 299), fill=GOLD, width=6)
+        for xx in (944, 982, 1020):
+            for yy in (345, 379):
+                d.ellipse((xx-5, yy-5, xx+5, yy+5), fill=GOLD)
+    elif key in ("player", "players"):
+        d.ellipse((950, 265, 1014, 329), outline=GOLD, width=5)
+        d.arc((909, 337, 1055, 446), 180, 360, fill=GOLD, width=5)
+        d.line((909, 392, 909, 411), fill=GOLD, width=5)
+        d.line((1055, 392, 1055, 411), fill=GOLD, width=5)
+        d.line((909, 411, 1055, 411), fill=GOLD, width=5)
+    elif key == "signals":
+        d.line([(879,346),(914,346),(939,291),(969,404),(1002,316),(1021,346),(1084,346)], fill=GOLD, width=5, joint="curve")
+    else:
+        for xx, yy in ((905,367),(946,331),(987,350),(1028,285)):
+            d.line((xx, 418, xx, yy), fill=GOLD, width=5)
+            d.ellipse((xx-8,yy-8,xx+8,yy+8), fill=GOLD)
+        d.line((884,418,1080,418), fill=MUTED, width=3)
+    d.line((76, 516, 1124, 516), fill=LINE, width=2)
+    d.text((76, 544), "ALLIANCE MOBILIZATION", font=font(23, True), fill=GOLD)
+    d.text((1124, 544), "Explore the analysis", font=font(23), fill=MUTED, anchor="ra")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    im.save(destination, optimize=True)
+
+
+def escape(value):
+    return html.escape(str(value), quote=True)
+
+
+def metadata(title, description, card, version, canonical=None):
+    image = SITE + "share/cards/" + card + ".png?v=" + quote(version, safe="")
+    tags = [
+        ("og:site_name", SITE_NAME), ("og:type", "website"),
+        ("og:title", title), ("og:description", description),
+        ("og:image", image), ("og:image:type", "image/png"),
+        ("og:image:width", WIDTH), ("og:image:height", HEIGHT),
+        ("og:image:alt", CARDS[card][0] + " · Kingdom 3662"),
+    ]
+    # Static comparison templates cannot know the requested query string.
+    # Do NOT advertise a query-less og:url that could drop the selections
+    # when a chat client links to the preview's title.
+    if canonical:
+        tags.append(("og:url", canonical))
+    return "\n".join(f'<meta property="{k}" content="{escape(v)}">' for k, v in tags)
+
+
+def share_page(output, relative, title, description, card, route, version, mode=None):
+    directory = output / relative
+    directory.mkdir(parents=True, exist_ok=True)
+    root = "../" * len(Path(relative).parts)
+    fallback = root + route
+    canonical = None if mode else SITE + relative + "/"
+    # Script constants are JSON-escaped. Rebuild only allowlisted parameters;
+    # neither the query nor player names can supply an external redirect.
+    if mode:
+        script = """
+const target = new URL(%s, location.href);
+const incoming = new URLSearchParams(location.search);
+const query = new URLSearchParams({mode:%s});
+for (const key of ['a','b','c','third','period','measure']) {
+  if (incoming.has(key)) query.set(key, incoming.get(key));
+}
+target.hash = 'compare?' + query.toString();
+document.getElementById('open-analysis').href = target.href;
+location.replace(target.href);
+""" % (json.dumps(root), json.dumps(mode))
+    else:
+        script = "location.replace(document.getElementById('open-analysis').href);"
+    content = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{escape(title)} · {escape(SITE_NAME)}</title>
+<meta name="description" content="{escape(description)}">
+<meta name="theme-color" content="#1d2026">
+{metadata(title, description, card, version, canonical)}
+<link rel="icon" type="image/svg+xml" href="{root}icons/favicon.svg?v={escape(version)}">
+</head>
+<body style="background:#0d1014;color:#f7f8fb;font:16px system-ui,sans-serif;max-width:38rem;margin:10vh auto;padding:1.5rem">
+<p style="color:#e8c66d">Kingdom 3662 · Alliance Mobilization</p>
+<h1>{escape(title)}</h1>
+<p>{escape(description)}</p>
+<p><a id="open-analysis" style="color:#b19cec" href="{escape(fallback)}">Open analysis</a></p>
+<noscript><p>JavaScript is required for the interactive analysis.{" Comparison selections require JavaScript; the fallback opens the comparison workspace." if mode else ""}</p></noscript>
+<script>{script}</script>
+</body>
+</html>
+"""
+    (directory / "index.html").write_text(content, encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, default=Path("."))
+    parser.add_argument("--version", default="local")
+    parser.add_argument("--data", type=Path, default=Path("data.js"))
+    args = parser.parse_args()
+    source = args.data.read_text(encoding="utf-8")
+    data = json.loads(source.split("=", 1)[1].strip().removesuffix(";"))
+    for card in CARDS:
+        draw_card(card, args.output / "share" / "cards" / (card + ".png"))
+    def page(relative, title, description, card, route, mode=None):
+        share_page(args.output, "share/" + relative, title, description, card, route, args.version, mode)
+
+    for key in ("dashboard", "events", "players", "signals"):
+        title, description, _ = CARDS[key]
+        page(key, title, description, key, "#" + key)
+    for player in data["players"]:
+        identity = str(player["id"])
+        page("player/" + identity.encode("utf-8").hex(), "Governor profile · " + player["currentName"],
+             "Individual performance assessment, development and recorded Alliance Mobilization results.",
+             "player", "#player/" + quote(identity, safe=""))
+    for event in data["events"]:
+        identity = str(event["id"])
+        page("event/" + identity.encode("utf-8").hex(), event["name"] + " · Event results",
+             "Alliance outcome, contribution distribution and governor results.",
+             "event", "#event/" + quote(identity, safe=""))
+    for mode in ("players", "events"):
+        card = "compare-" + mode
+        title, description, _ = CARDS[card]
+        page("compare/" + mode, title, description + " in Kingdom 3662. Open the link to view the shared selection.",
+             card, "#compare?mode=" + mode, mode)
+    print(f"Generated {len(data['players']) + len(data['events']) + 6} share pages and {len(CARDS)} branded cards.")
+
+
+if __name__ == "__main__":
+    main()
