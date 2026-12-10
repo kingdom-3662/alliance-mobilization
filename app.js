@@ -766,6 +766,7 @@ const signalMetricIcons={
  distribution:'<path d="M4 5h16M4 10h11M4 15h7M4 20h3"/>',
  matrix:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
  attention:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+ eyeOff:'<path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.8 5.2A12 12 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.1 6.1C3.5 8.2 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4.1-.9"/>',
  radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 5M12 3v2M3 12h2M19 12h2M12 19v2"/>',
  database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
@@ -1860,14 +1861,14 @@ function compareDelta(a,b,unit,kind='higher'){
 }
 const compareSides=['a','b','c'];
 function compareLegend(a,b,mode,c){
- return '<div class="compare-legend '+(mode==='players'?'compare-radar-legend':'')+'">'+[a,b,...(c?[c]:[])].map((p,i)=>'<span><i class="compare-swatch '+compareSides[i]+'"></i>'+esc(compareName(p,mode))+' · '+compareSlotLabel(mode,compareSides[i])</span>').join('')+'</div>';
+ return '<div class="compare-legend '+(mode==='players'?'compare-radar-legend':'')+'">'+[a,b,...(c?[c]:[])].map((p,i)=>'<span><i class="compare-swatch '+compareSides[i]+'"></i>'+esc(compareName(p,mode))+' · '+compareSlotLabel(mode,compareSides[i])+'</span>').join('')+'</div>';
 }
 function compareSection(id,title,icon,body,note='',controls='',info=''){
  return '<section class="compare-section" aria-labelledby="'+id+'"><div class="section-heading">'+(info?'<div class="compare-heading-with-info">':'')+'<h2 id="'+id+'" class="semantic-heading">'+signalMetricIcon(icon)+esc(title)+'</h2>'+(info?info+'</div>':'')+(note?'<span class="muted">'+esc(note)+'</span>':'')+controls+'</div>'+body+'</section>';
 }
 function compareRadarInfo(period,count=2){
  const title=period==='recent'?'Last 3 events':'All-time';
- const detail='The radar compares six normalized scores from 0 to 100%. Reliability (steel blue) measures actual requirement fulfillment, event participation and quest completion. Contribution (gold) measures points, quest efficiency and requirement attainment against matched alliance benchmarks; 150% of the benchmark earns 100%, capped after aggregation. Overall is the equally weighted mean of all six scores. '+(count===3?'Score spread is the highest minus lowest Overall score, available only when all three scores are rated.':'The difference is Player A minus Player B in score points.')+' All players use the same selected period, but eligible event windows may differ. All-time requires at least three eligible results; Last 3 events also requires at least two of the latest three eligible results. Quest metrics require at least 15 valid started or completed quests, respectively. Missing scores remain unavailable. White filled circles identify Player A, violet outlined circles Player B'+(count===3?' and turquoise outlined diamonds Player C':'')+'; select an axis for underlying values and evidence.';
+ const detail='The radar compares six normalized scores from 0 to 100%. Reliability (steel blue) measures actual requirement fulfillment, event participation and quest completion. Contribution (gold) measures points, quest efficiency and requirement attainment against matched alliance benchmarks; 150% of the benchmark earns 100%, capped after aggregation. Overall is the equally weighted mean of all six scores. '+(count===3?'Score spread is the highest minus lowest Overall score, available only when all three scores are rated.':'The difference is Player A minus Player B in score points.')+' All players use the same selected period, but eligible event windows may differ. All-time requires at least three eligible results; Last 3 events also requires at least two of the latest three eligible results. Quest metrics require at least 15 valid started or completed quests, respectively. Missing scores remain unavailable. White filled circles identify Player A, violet outlined squares Player B'+(count===3?' and turquoise outlined diamonds Player C':'')+'; select an axis for underlying values and evidence.'+(count===3?' Hiding a player removes that player’s path, markers, axis values and tooltip details from the radar only. Overall scores and recorded results remain available.':'');
  return '<button type="button" class="profile-signals-info pp-info compare-radar-info" '+chartTooltipAttributes('Metric comparison methodology',title+' · Six equally weighted metrics',detail)+'>'+signalMetricIcon('info')+'</button>';
 }
 function compareTable(rows,label,subjects=[],mode='events'){
@@ -1878,7 +1879,7 @@ function compareTable(rows,label,subjects=[],mode='events'){
   const value=compareFormat(r[side],r.unit);
   if(!three||i===0)return '<td class="num compare-column-'+side+(side==='b'?' compare-reference':'')+'">'+value+'</td>';
   const d=Number.isFinite(r.a)&&Number.isFinite(r[side])?r.a-r[side]:null;
-  const detail=d===null?'Difference unavailable':r.kind==='rank'?(d===0?'Unchanged':(d<0?'Event A is up ':'Event A is down ')+fmt(Math.abs(d))+' places'):(d>0?'+':'')+(r.unit==='count'?fmt(Math.round(d)):d.toFixed(1))+(r.unit==='%'?' pp':r.unit==='score'?' pts':'');
+  const detail=d===null?'Difference unavailable':r.kind==='rank'?(d===0?'Unchanged':(compareSlotLabel(mode,'a')+(d<0?' is up ':' is down '))+fmt(Math.abs(d))+' places'):(d>0?'+':'')+(r.unit==='count'?fmt(Math.round(d)):d.toFixed(1))+(r.unit==='%'?' pp':r.unit==='score'?' pts':'');
   return '<td class="num compare-column-'+side+'"><button type="button" class="compare-table-value" '+chartTooltipAttributes(r.label+' · '+compareName(subjects[i],mode),value,compareSlotLabel(mode,'a')+' minus '+compareSlotLabel(mode,side)+': '+detail)+'>'+value+'</button></td>';
  };
  return '<div class="card compare-table-card"><div class="compare-table-scroll" role="region" aria-label="'+esc(label)+'" tabindex="0"><table class="compare-table'+(three?' compare-table-three':'')+'"><thead><tr><th scope="col">Metric</th>'+sides.map((_,i)=>column(i)).join('')+(three?'':'<th scope="col" class="num">A − B</th>')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th>'+sides.map((side,i)=>cell(r,side,i)).join('')+(three?'':'<td class="num">'+compareDelta(r.a,r.b,r.unit,r.kind)+'</td>')+'</tr>').join('')+'</tbody></table></div></div>';
@@ -1887,16 +1888,16 @@ function compareDistributionBars(rows,unit='%',neutral=true){
  return '<div class="compare-metric-rows">'+rows.map(r=>'<div class="compare-metric-row'+(r.threshold?' compare-band-threshold':'')+'"><div class="compare-metric-label"><strong>'+esc(r.label)+'</strong>'+compareDelta(r.a,r.b,unit,neutral?'neutral':'higher')+'</div>'+['a','b'].map(side=>'<div class="compare-bar-row"><span class="compare-side-label">'+side.toUpperCase()+'</span><div class="compare-bar-track" aria-hidden="true">'+(Number.isFinite(r[side])?'<span class="compare-fill '+side+'" style="width:'+Math.max(0,Math.min(100,r[side]))+'%"></span>':'')+'</div><strong class="'+(side==='b'?'compare-reference':'')+'">'+compareFormat(r[side],unit)+'</strong></div>').join('')+'</div>').join('')+'</div>';
 }
 // Same six axes, full names, icons and direct metric values as the player profile.
-// White filled point and larger violet outline remain visible when values coincide.
-function compareRadar(profiles,a,b,c){
- const players=[a,b,...(c?[c]:[])],three=players.length===3,sides=compareSides.slice(0,players.length);
+// Distinct circle, square and diamond markers remain visible at coincident scores.
+function compareRadar(profiles,a,b,c,visibleSides=compareSides){
+ const players=[a,b,...(c?[c]:[])],three=players.length===3,sides=compareSides.slice(0,players.length),visibleIndexes=sides.map((side,i)=>i).filter(i=>visibleSides.includes(sides[i]));
  const center=[210,173],radius=104;
  const point=(i,value)=>{const angle=i*Math.PI/3-Math.PI/2;return [center[0]+Math.cos(angle)*radius*value/100,center[1]+Math.sin(angle)*radius*value/100]};
  const polygon=values=>values.map((v,i)=>point(i,v).join(',')).join(' ');
  const grid=[25,50,75,100].map(v=>'<polygon class="profile-dna-grid'+(v===50?' profile-dna-mid':'')+'" points="'+polygon(Array(6).fill(v))+'"/>').join('');
  const spokes=profileAxes.map((axis,i)=>{const [x,y]=point(i,100);return '<line class="profile-dna-spoke" x1="'+center[0]+'" y1="'+center[1]+'" x2="'+x+'" y2="'+y+'"/>'}).join('');
  const values=profiles.map(p=>profileAxes.map(axis=>p.axes.find(x=>x.key===axis.key)?.score));
- const shapes=players.map((_,i)=>i).reverse().map(i=>{
+ const shapes=visibleIndexes.slice().reverse().map(i=>{
   const side=sides[i],vals=values[i];
   return vals.every(Number.isFinite)?'<polygon points="'+polygon(vals)+'" class="compare-radar-shape '+side+'" data-compare-series="'+side+'"/>':vals.map((v,k)=>{
    const j=(k+1)%6;if(!Number.isFinite(v)||!Number.isFinite(vals[j]))return '';
@@ -1909,24 +1910,24 @@ function compareRadar(profiles,a,b,c){
  const labelPositions=[[210,23],[347,82],[347,238],[210,303],[73,238],[73,82]];
  const labels=profileAxes.map((axis,i)=>{
   const [x,y]=labelPositions[i];
-  const details=profiles.map((p,j)=>{
-   const metric=p.axes.find(x=>x.key===axis.key);
+  const details=visibleIndexes.map(j=>{
+   const metric=profiles[j].axes.find(x=>x.key===axis.key);
    return names[j]+': '+(Number.isFinite(metric?.value)?metric.value.toFixed(1)+'% underlying value':'Underlying value unavailable')+(metric?.evidence?' · '+metric.evidence:'');
   }).join(' | ');
-  const tooltip=chartTooltipAttributes(axis.label,names.map((name,j)=>name+': '+fmtScore(values[j][i])).join(' · '),details+' · '+axis.description+(axis.group==='contribution'?' · 150% of matched benchmark = 100% performance score.':''));
-  const markers=players.map((_,j)=>{
+  const tooltip=chartTooltipAttributes(axis.label,visibleIndexes.map(j=>names[j]+': '+fmtScore(values[j][i])).join(' · '),details+' · '+axis.description+(axis.group==='contribution'?' · 150% of matched benchmark = 100% performance score.':''));
+  const markers=visibleIndexes.map(j=>{
    const value=values[j][i];if(!Number.isFinite(value))return '';
    const [mx,my]=point(i,value),side=sides[j],attrs='class="compare-radar-dot '+side+'" data-compare-series="'+side+'"';
-   return j===2?'<path '+attrs+' d="M'+mx+' '+(my-8)+'L'+(mx+8)+' '+my+' '+mx+' '+(my+8)+' '+(mx-8)+' '+my+'Z"/>':'<circle '+attrs+' cx="'+mx+'" cy="'+my+'" r="'+(j?5.4:3.1)+'"/>';
+   return j===2?'<path '+attrs+' d="M'+mx+' '+(my-8)+'L'+(mx+8)+' '+my+' '+mx+' '+(my+8)+' '+(mx-8)+' '+my+'Z"/>':j===1?'<rect '+attrs+' x="'+(mx-5.3)+'" y="'+(my-5.3)+'" width="10.6" height="10.6" rx=".7"/>':'<circle '+attrs+' cx="'+mx+'" cy="'+my+'" r="3.1"/>';
   }).join('');
   const iconX=x-axis.lines[0].length*3.2-7;
   const icon='<g class="profile-dna-icon '+axis.group+'" aria-hidden="true" transform="translate('+iconX+' '+(y-10)+') scale(.5)">'+signalMetricIcons[axis.icon]+'</g>';
   const lastY=y+13*(axis.lines.length-1);
   return '<g class="chart-tooltip-target compare-radar-target '+axis.group+'" data-compare-axis="'+axis.key+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+markers+icon+
    '<text class="profile-dna-label '+axis.group+'" x="'+x+'" y="'+y+'" text-anchor="middle">'+axis.lines.map((line,j)=>'<tspan x="'+(j?x:x+8)+'" dy="'+(j?13:0)+'">'+esc(line)+'</tspan>').join('')+'</text>'+
-   '<text x="'+x+'" y="'+(lastY+17)+'" class="compare-radar-values" text-anchor="middle">'+sides.map((side,j)=>(j?'<tspan class="compare-radar-separator"> / </tspan>':'')+'<tspan class="compare-radar-value '+side+'" data-compare-value-side="'+side+'">'+(three&&Number.isFinite(values[j][i])?values[j][i].toFixed(1):fmtScore(values[j][i]))+'</tspan>').join('')+'</text></g>';
+   '<text x="'+x+'" y="'+(lastY+17)+'" class="compare-radar-values" text-anchor="middle">'+visibleIndexes.map((j,k)=>(k?'<tspan class="compare-radar-separator"> / </tspan>':'')+'<tspan class="compare-radar-value '+sides[j]+'" data-compare-value-side="'+sides[j]+'">'+(three&&visibleIndexes.length>1&&Number.isFinite(values[j][i])?values[j][i].toFixed(1):fmtScore(values[j][i]))+'</tspan>').join('')+'</text></g>';
  }).join('');
- const desc=profileAxes.map((axis,i)=>axis.label+': '+names.map((name,j)=>name+' '+fmtScore(values[j][i])).join(', ')).join('; ');
+ const desc=profileAxes.map((axis,i)=>axis.label+': '+visibleIndexes.map(j=>names[j]+' '+fmtScore(values[j][i])).join(', ')).join('; ');
  return '<svg class="profile-dna-chart compare-radar'+(three?' compare-radar-three':'')+'" viewBox="0 0 420 340" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
 }
 function comparePlayerContent(a,b,s,c){
@@ -1935,7 +1936,7 @@ function comparePlayerContent(a,b,s,c){
   const profile=profiles[i],side=compareSides[i],category=s.period==='recent'?recentPlayerPerformance(p)?.category||'unavailable':playerRequirementScore(p).category;
   const score=compareFormat(profile.dnaScore,'score');
   const help=chartTooltipAttributes(period+' classification',performanceLabels[category],classificationMethod+' · '+profile.count+' eligible events');
-  return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('players',side)+'</span><h3><a href="#player/'+encodeURIComponent(p.id)+'">'+esc(p.currentName)+'</a></h3><button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label">Overall score</span><strong class="compare-player-overall" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+profile.count+' eligible events</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="Show '+esc(p.currentName)+' on radar">'+signalMetricIcon('check')+'<span>Shown</span></button>':'')+'</div>';
+  return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('players',side)+'</span><h3><a href="#player/'+encodeURIComponent(p.id)+'">'+esc(p.currentName)+'</a></h3><button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label">Overall score</span><strong class="compare-player-overall" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+profile.count+' eligible events</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="Show '+esc(p.currentName)+' on radar">'+signalMetricIcon('attention')+'<span>Shown</span></button>':'')+'</div>';
  }).join('');
  const raw=[['Average points / event','averagePoints','count','higher'],['Recorded events','eventsParticipated','count','neutral'],['Best event rank','bestRank','count','rank'],['Average points / quest','averagePPQ','decimal','higher']].map(([label,key,unit,kind])=>({label,unit,kind,...Object.fromEntries(players.map((p,i)=>[compareSides[i],signalNumber(p[key])]))}));
  const scores=profiles.map(p=>p.dnaScore),spread=scores.every(Number.isFinite)?Math.max(...scores)-Math.min(...scores):null;
@@ -2060,8 +2061,11 @@ app.addEventListener('click',async e=>{
   const side=button.dataset.compareSeriesToggle,card=button.closest('.compare-player-radar-card'),shown=button.getAttribute('aria-pressed')==='true';
   if(shown&&card.querySelectorAll('[data-compare-series-toggle][aria-pressed="true"]').length===1)return;
   button.setAttribute('aria-pressed',String(!shown));
-  button.querySelector('span').textContent=shown?'Hidden':'Shown';
-  card.querySelectorAll('[data-compare-series="'+side+'"]').forEach(node=>node.classList.toggle('compare-series-hidden',shown));
+  button.innerHTML=signalMetricIcon(shown?'eyeOff':'attention')+'<span>'+(shown?'Hidden':'Shown')+'</span>';
+  const state=compareState(),a=compareSubject(state.mode,state.a),b=compareSubject(state.mode,state.b),c=compareSubject(state.mode,state.c);
+  const players=[a,b,...(c?[c]:[])],visible=[...card.querySelectorAll('[data-compare-series-toggle][aria-pressed="true"]')].map(control=>control.dataset.compareSeriesToggle);
+  hideChartTooltip();chartTouchTarget=null;
+  card.querySelector('.compare-radar').outerHTML=compareRadar(players.map(p=>profileSelectedPeriod(p,state.period)),a,b,c,visible);
  }else if(button.id==='compareCopy'){
   try{await navigator.clipboard.writeText(location.href);const status=document.getElementById('compareStatus');if(status)status.textContent='Link copied';}
   catch{const status=document.getElementById('compareStatus');if(status)status.textContent='Copy the address from your browser.';}
