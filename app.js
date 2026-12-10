@@ -909,19 +909,18 @@ function sortAggregateSignal(){
 function signalTableRows(rows){
  return rows.map(e=>'<tr class="clickable signal-row" onclick="if(!event.target.closest(\'a,button\'))location.hash=this.querySelector(\'a\').hash"><td><a class="player-link" href="#player/'+encodeURIComponent(e.player.id)+'">'+esc(e.player.currentName)+'</a></td>'+signalMetrics.map(m=>signalCell(e,m)).join('')+aggregateSignalCell(e)+signalAlertCell(e)+'</tr>').join('')||'<tr><td colspan="9" class="muted">No matching performance signals.</td></tr>';
 }
-function signalPagination(page,pages){
- return pages>1?Array.from({length:pages},(_,i)=>'<button type="button" class="'+(i===page?'active':'')+'" '+(i===page?'aria-current="page"':'')+' onclick="setSignalPage('+i+')">'+(i+1)+'</button>').join(''):'';
-}
+function signalPagination(page,pages){return listingPagination(page,pages,'setSignalPage')}
+
 function signalTableContent(report,state){
  const rows=performanceSignalRows(report,state),pages=Math.max(1,Math.ceil(rows.length/signalPageSize)),page=Math.min(Math.max(0,state.page),pages-1);
- return {rows:signalTableRows(rows.slice(page*signalPageSize,(page+1)*signalPageSize)),pagination:signalPagination(page,pages),count:rows.length+' matching governors',page};
+ return {rows:signalTableRows(rows.slice(page*signalPageSize,(page+1)*signalPageSize)),pagination:signalPagination(page,pages),count:rows.length+' of '+report.entries.length+' matching governors',info:listingPageInfo(page,signalPageSize,rows.length),page};
 }
 function signalControls(){
  const options=[['all','All metrics'],...signalMetrics.map(m=>[m.key,m.label]),['aggregate','Performance signal'],['zero','Zero-point result']];
  return '<div class="signal-controls"><label>Metric<select id="signalMetric" onchange="setSignalFilter(\'metric\',this.value)">'+options.map(([key,label])=>'<option value="'+key+'"'+(signalState.metric===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
   +'<label>Direction<select id="signalDirection" onchange="setSignalFilter(\'direction\',this.value)">'+[['all','All directions'],['up','Positive'],['down','Negative'],['stable','Stable'],['neutral','Missing']].map(([key,label])=>'<option value="'+key+'"'+(signalState.direction===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
   +'<label>Show<select id="signalScope" onchange="setSignalFilter(\'scope\',this.value)"><option value="signals"'+(signalState.scope==='signals'?' selected':'')+'>Signals only</option><option value="assessed"'+(signalState.scope==='assessed'?' selected':'')+'>All baseline-qualified governors</option></select></label>'
-  +'<label>Governor<input id="signalQuery" value="'+esc(signalState.query)+'" placeholder="Filter players…" oninput="setSignalFilter(\'query\',this.value)"></label></div>';
+  +'</div><div class="listing-toolbar">'+listingSearch('signalQuery',signalState.query,"setSignalFilter('query',this.value)",'Search signal governors')+'<button type="button" class="watchlist-filter listing-reset" id="signalListingReset" onclick="clearSignalListingFilters()" '+(signalListingIsDefault()?'disabled':'')+'>Clear filters</button></div>';
 }
 function performanceSignalsSection(report){
  if(report.events.length<4)return '';
@@ -931,9 +930,9 @@ function performanceSignalsSection(report){
  return '<section class="section-heading trend-section-title"><h2>Performance signals</h2><span class="muted">Latest event vs. previous 3</span></section>'
   +'<p class="muted trend-method">'+esc(latest)+' vs. '+esc(baseline)+'. Same six performance metrics. Continuous changes of at least 10 percentage points are significant; requirement and participation status changes use any difference. Three eligible baseline results required. Aggregate signal thresholds: ±5 pp; '+fmt(counts.unavailable)+' baseline-qualified governors lack a comparable aggregate signal.</p>'
   +'<section class="card dashboard-overview-strip signal-overview-strip" aria-label="Performance signals overview">'+summaries.map(([label,value,note,tone])=>recordedKpi(label,fmt(value),note,tone)).join('')+'</section>'
-  +'<section class="card table-card signal-matrix"><div class="table-head watchlist-table-head"><div><h2 class="semantic-heading">'+signalMetricIcon('matrix')+'Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
+  +'<section class="card table-card signal-matrix shared-listing"><div class="table-head watchlist-table-head"><div><h2 class="semantic-heading">'+signalMetricIcon('matrix')+'Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
   +signalControls()+'<p class="muted signal-note">Select or hover a marker for values and thresholds. Contribution changes use uncapped performance scores; capped values remain visible in tooltips. Points and attainment count as one signal per direction. Aggregate signals use the same calculation as player profiles. Exceptions provide context, not extra counts.</p>'
-  +'<div class="table-scroll"><table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability"><span class="signal-dimension-heading">'+signalMetricIcon('target')+'Reliability</span></th><th colspan="3" scope="colgroup" class="contribution"><span class="signal-dimension-heading">'+signalMetricIcon('bars')+'Contribution</span></th>'+aggregateSignalHeading()+'<th rowspan="2" scope="col">Exceptions</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
+  +'<p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll signal-listing-scroll" tabindex="0" role="region" aria-label="Scrollable performance signal matrix"><table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability"><span class="signal-dimension-heading">'+signalMetricIcon('target')+'Reliability</span></th><th colspan="3" scope="colgroup" class="contribution"><span class="signal-dimension-heading">'+signalMetricIcon('bars')+'Contribution</span></th>'+aggregateSignalHeading()+'<th rowspan="2" scope="col">Exceptions</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div>'+listingFooter('signalPageInfo','signalPagination','Performance signal pages',content.info,content.pagination)+'</section>';
 }
 function signalsView(){
  nav('signals');
@@ -952,6 +951,8 @@ function refreshPerformanceSignals(){
  const head=document.querySelector('.aggregate-signal-heading');if(head){head.outerHTML=aggregateSignalHeading();}
  document.getElementById('signalCount').textContent=content.count;
  document.getElementById('signalPagination').innerHTML=content.pagination;
+ document.getElementById('signalPageInfo').textContent=content.info;
+ document.getElementById('signalListingReset').disabled=signalListingIsDefault();
 }
 function setSignalFilter(key,value){
  const allowed={metric:['all',...signalMetrics.map(m=>m.key),'aggregate','zero'],direction:['all','up','down','stable','neutral'],scope:['signals','assessed']};
@@ -965,7 +966,13 @@ function setSignalFilter(key,value){
  }
  signalState.page=0;refreshPerformanceSignals();
 }
-function setSignalPage(page){signalState.page=page;refreshPerformanceSignals()}
+function setSignalPage(page){signalState.page=page;refreshPerformanceSignals();document.querySelector('#signalPagination [aria-current="page"]')?.focus({preventScroll:true})}
+function signalListingIsDefault(){return signalState.metric==='all'&&signalState.direction==='all'&&signalState.scope==='signals'&&!signalState.query.trim()}
+function clearSignalListingFilters(){
+ Object.assign(signalState,{metric:'all',direction:'all',scope:'signals',query:'',page:0});
+ for(const [id,value] of [['signalMetric','all'],['signalDirection','all'],['signalScope','signals'],['signalQuery','']]){const el=document.getElementById(id);if(el)el.value=value;}
+ refreshPerformanceSignals();document.getElementById('signalQuery')?.focus({preventScroll:true});
+}
 
 function playersView(query=''){
  nav('players');
