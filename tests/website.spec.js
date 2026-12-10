@@ -1248,10 +1248,21 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
  expect(Math.abs(geometry.footer-geometry.header)).toBeLessThan(2);
  expect(Math.abs(geometry.row-geometry.column)).toBeLessThan(2);
  expect(Math.abs(geometry.row-geometry.header)).toBeLessThan(3);
- const rank=page.locator('#playersTable .rank-number').first();
- await expect(rank).toBeVisible();
- await expect(rank).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
- await expect(rank).toHaveCSS('border-top-width','0px');
+ // Rank is deliberately hidden in the default mobile Compact listing.
+ // Check both the compact visibility contract and the typography in Full table.
+ const checkRank=async (key,table)=>{
+  const rank=page.locator(table+' .rank-number').first();
+  const compact=page.locator('[data-mobile-listing="'+key+'"][data-mobile-mode="compact"]');
+  await expect(rank).toBeAttached();
+  if(await compact.count() && (await page.evaluate(()=>matchMedia('(max-width:680px)').matches))){
+   await expect(rank).toBeHidden();
+  }
+  await enableFullMobileTable(page,key);
+  await expect(rank).toBeVisible();
+  await expect(rank).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(rank).toHaveCSS('border-top-width','0px');
+ };
+ await checkRank('directory','#playersTable');
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
  await card.screenshot({path:path.join(output,'aligned-performance-distribution.png'),animations:'disabled'});
@@ -1270,8 +1281,8 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
  await page.locator('#eventAdditionalAnalysis').click();
  const detail=page.locator('#eventDetailDistribution');
  expect(await detail.locator('.event-deep-band:not(.attainment-unavailable) .event-band-fill').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor))).toEqual(colors);
- await expect(page.locator('#eventPlayersTable .rank-number').first()).toBeVisible();
+ await checkRank('results','#eventPlayersTable');
  await page.goto('/#dashboard');
- await expect(page.locator('#dashboardTopTable .rank-number').first()).toBeVisible();
+ await checkRank('dashboard','#dashboardTopTable');
  await page.locator('.dashboard-latest-card').screenshot({path:path.join(output,'dashboard-latest-event.png'),animations:'disabled'});
 });
