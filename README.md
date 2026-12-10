@@ -236,3 +236,25 @@ The Events Beta overview and the Additional event analysis disclosure on Beta ev
 ### JavaScript validation
 
 Before merging application changes, validate the entire script with `node --check app.js` and smoke-test the affected routes and controls. A syntax error anywhere in the shared script prevents every route from initializing.
+
+
+## Automated website validation
+
+The **Validate website** workflow runs on pull requests targeting main and can be launched manually in Actions once it is on the default branch. It checks JavaScript syntax, rebuilds the workbook data without committing it, validates basic event/governor identity integrity, and runs Chromium smoke tests with Playwright at desktop (1440×900), tablet (768×1024) and mobile (390×844) sizes.
+
+The tests cover all eight current routes (including original and Beta event details), check page headings, key content, browser errors and horizontal document overflow, and exercise navigation, independent event distribution controls and the requirement filter. Representative event and governor IDs are selected from the current dataset rather than hardcoded. Full-page screenshots are written to screenshots/<viewport>/ (up to 24 PNGs), and HTML reports and failure traces are uploaded as Actions artifacts for seven days, including on failed runs where available. These are review screenshots, not pixel-comparison baselines.
+
+To run locally with Node.js 22 and Python installed:
+
+```sh
+python -m pip install -r requirements.txt
+python build.py
+node --check app.js
+node --check data.js
+node tests/validate-data.cjs
+npm install
+npx playwright install chromium
+npm test
+```
+
+Playwright starts a temporary local HTTP server. The first CI iteration pins Playwright to 1.56.1; a generated npm lockfile should be committed after dependency resolution is verified, then CI switched to npm ci. No test assets are published to Pages. The existing deployment workflow and branch protection are unchanged; enable required checks only after the first successful validation run and review of the generated-data bot workflow.
