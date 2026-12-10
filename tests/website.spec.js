@@ -400,6 +400,19 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await expect(details).toContainText('±5 pp');
  await details.locator('summary').click();
  await expect(details).not.toHaveAttribute('open','');
+ const compact=await page.evaluate(()=>innerWidth<=900);
+ if(compact){
+  for(let i=0;i<4;i++){
+   await groups.nth(i).click();
+   const table=attention.locator('.attention-table');
+   if(await table.locator('tbody a.player-link').count()){
+    const width=await table.locator('tbody tr:first-child td:first-child').evaluate(el=>el.getBoundingClientRect().width);
+    expect(width).toBeGreaterThanOrEqual(130);
+    const scroll=attention.locator('.attention-listing-scroll');
+    if(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth+2))await checkListingSticky(scroll,'thead th:first-child','tbody tr:first-child td:first-child');
+   }
+  }
+ }
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
  expect(overflow).toBeLessThanOrEqual(2);
 });
