@@ -26,7 +26,7 @@ Reviewed merged PR #175 (commit 69efd1ab088b7e457ffb2e27206b2ed035ad2b45), sourc
 - Original Events overview: visible Alliance performance and Event history; original detail: Recorded results and Event comparison.
 - Beta: target actual history heading; preserve progressive disclosure. Signals: retain its action-oriented hierarchy.
 - Brand identity: favicon, Apple touch icon, standalone manifest and deploy packaging. No offline promise.
-- Remaining priorities: choose a single Events experience after comparison, inspect screenshots, real Safari/iOS and screen-reader checks, accessibility evaluation and performance measurement, task-based usability checks.
+- Remaining priorities at the time of this audit: choose a single Events experience after comparison, inspect screenshots, real Safari/iOS and screen-reader checks, accessibility evaluation and performance measurement, task-based usability checks.
 
 ## References
 
@@ -35,3 +35,7 @@ Reviewed merged PR #175 (commit 69efd1ab088b7e457ffb2e27206b2ed035ad2b45), sourc
 - NN/g heading scanning: https://www.nngroup.com/articles/layer-cake-pattern-scanning/
 - Apple Safari web app icon configuration: https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html
 - Web app installation: https://web.dev/learn/pwa/installation
+
+## Post-audit consolidation — 10 December 2026
+
+Decision: the former Beta experience is now the sole Events overview/detail. Six canonical page types remain. Dashboard ends with Player performance; duplicate historical overview and event history modules were retired. Sticky section navigation uses one active underline without a competing baseline. Audit scores above remain historical; no new score is claimed.

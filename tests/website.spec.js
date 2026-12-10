@@ -23,10 +23,8 @@ test('all current routes render without runtime errors', async ({ page }, testIn
   });
   const routes = [
     ['dashboard', '#dashboard', 'Alliance Mobilization', '#dashboardTopTable'],
-    ['events', '#events', 'Events', null],
-    ['events-beta', '#events-beta', 'Events Beta', '#eventInsights'],
+    ['events', '#events', 'Events', '#eventInsights'],
     ['event-detail', '#event/' + encodeURIComponent(data.eventId), data.eventName, '#eventPlayersTable'],
-    ['event-detail-beta', '#event-beta/' + encodeURIComponent(data.eventId), data.eventName + ' Beta', '#eventPlayersTable'],
     ['players', '#players', 'Players', '#playersTable'],
     ['player-profile', '#player/' + encodeURIComponent(data.playerId), data.playerName, '#playerEventsTable'],
     ['signals', '#signals', 'Signals', data.eventCount >= 4 ? '#signalTable' : null],
@@ -62,14 +60,14 @@ test('navigation and shared event distribution controls', async ({ page }) => {
   await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
   const menu = page.locator('#mobileMenuButton');
   if (await menu.isVisible()) await menu.click();
-  await page.locator('[data-view="events-beta"]').click();
-  await expect(page.locator('#app h1')).toHaveText('Events Beta');
+  await page.locator('[data-view="events"]').click();
+  await expect(page.locator('#app h1')).toHaveText('Events');
   const distribution = page.locator('#eventInsights');
   await distribution.getByRole('button', { name: 'Points', exact: true }).click();
   await expect(distribution.getByRole('button', { name: 'Points', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(distribution).toContainText('Share of reconstructed valid points');
   const eventId = await page.evaluate(() => window.ALLIANCE_DATA.events.at(-1).id);
-  await page.goto('/#event-beta/' + encodeURIComponent(eventId));
+  await page.goto('/#event/' + encodeURIComponent(eventId));
   const analysis = page.locator('details').filter({ has: page.locator('#eventDetailDistribution') });
   await analysis.locator('summary').click();
   const detail = page.locator('#eventDetailDistribution');
@@ -124,8 +122,8 @@ test('responsive visual foundations', async ({ page }, testInfo) => {
     expect(Math.max(...boxes.map(b => b.width)) - Math.min(...boxes.map(b => b.width))).toBeLessThan(2);
   }
 
-  await page.goto('/#events-beta');
-  await expect(page.locator('#app h1')).toHaveText('Events Beta');
+  await page.goto('/#events');
+  await expect(page.locator('#app h1')).toHaveText('Events');
   const metrics = page.locator('.event-integrated-group').first().locator('.event-integrated-metric');
   await expect(metrics).toHaveCount(3);
   const metricBoxes = await metrics.evaluateAll(nodes => nodes.map(node => {
@@ -150,16 +148,9 @@ test('responsive visual foundations', async ({ page }, testInfo) => {
 test('shared analytical components preserve layout and metric scope', async ({ page }, testInfo) => {
   await page.goto('/');
   await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
-  const kpis=page.locator('.dashboard-alliance-overview-strip .analytical-kpi');
+  await expect(page.locator('#dashboardOverviewHeading,#dashboardAllianceHeading,.dashboard-history-card,.dashboard-alliance-overview-strip')).toHaveCount(0);
+  const kpis=page.locator('.dashboard-latest-strip .analytical-kpi');
   await expect(kpis).toHaveCount(4);
-  const alignment=await kpis.evaluateAll(nodes=>nodes.map(node=>{
-    const rect=node.getBoundingClientRect();
-    const value=node.querySelector('.dashboard-overview-value').getBoundingClientRect();
-    return { top:rect.top,valueTop:value.top };
-  }));
-  for (const a of alignment) for (const b of alignment) {
-    if(Math.abs(a.top-b.top)<2) expect(Math.abs(a.valueTop-b.valueTop)).toBeLessThan(2);
-  }
   await expect(page.locator('.dashboard-latest-strip .analytical-kpi')).toHaveCount(4);
 
   const player=await page.evaluate(()=>{
@@ -173,7 +164,7 @@ test('shared analytical components preserve layout and metric scope', async ({ p
   const scoreTops=await scores.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));
   expect(Math.max(...scoreTops)-Math.min(...scoreTops)).toBeLessThan(2);
 
-  await page.goto('/#events-beta');
+  await page.goto('/#events');
   await expect(page.locator('.profile-recorded-strip .analytical-kpi')).toHaveCount(4);
   const chart=page.locator('.event-integrated-chart .unified-line-chart').first();
   await expect(chart).toBeVisible();
@@ -195,7 +186,7 @@ test('event results search, sorting, pagination and route state', async ({page},
   const d=window.ALLIANCE_DATA,e=d.events.at(-1),p=d.players.find(p=>(p.names||[]).length>1&&e.rows.some(r=>r.playerId===p.id));
   return {id:e.id,total:e.rows.length,below:e.rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length,former:p?.names[0],name:p?.currentName};
  });
- for(const route of ['event','event-beta']){
+ for(const route of ['event']){
   await page.goto('/#'+route+'/'+encodeURIComponent(data.id));
   const table=page.locator('#eventPlayersTable'),rows=table.locator('tbody tr:visible'),search=page.locator('#eventPlayerSearch');
   await expect(rows).toHaveCount(Math.min(25,data.total));
@@ -363,7 +354,7 @@ test('Dashboard latest-event brief, Events development and performance pulse', a
   await expect(pulse).toHaveText(data.counts);
   await expect(brief.locator('.dashboard-overview-value').nth(0)).toHaveText(data.points);
  }
- await page.goto('/#events-beta');
+ await page.goto('/#events');
  const events=page.locator('#allianceDevelopment-events');
  await expect(events.locator('[data-development-mode="points"]')).toHaveAttribute('aria-pressed','true');
  await expect(events.locator('.alliance-development-comparison .kpi-label')).toHaveText('Points change');
@@ -385,8 +376,8 @@ test('Dashboard latest-event brief, Events development and performance pulse', a
  expect(ticks.at(-1).y).toBeGreaterThan(ticks[0].y);
  await page.goto('/#dashboard');
  await expect(brief.locator('.dashboard-overview-value').nth(1)).toHaveText(data.rank);
- await page.locator('.dashboard-history-card .event-card').first().click();
- await expect(page).toHaveURL(/#event-beta\//);
+ await page.locator('.dashboard-latest-context .player-link').click();
+ await expect(page).toHaveURL(/#event\//);
  await expect(page.locator('#eventPlayersTable')).toBeVisible();
 });
 
@@ -532,8 +523,8 @@ test('clean primary navigation and contextual detail Back', async ({page},testIn
   const d=window.ALLIANCE_DATA,p=d.players.find(p=>p.events?.length>=3)||d.players[0],e=d.events.at(-1);
   return {player:p.id,name:p.currentName,event:e.id};
  });
- const primary=['dashboard','events','events-beta','players','signals'];
- await expect(page.locator('#mainNavigation .nav-btn')).toHaveCount(5);
+ const primary=['dashboard','events','players','signals'];
+ await expect(page.locator('#mainNavigation .nav-btn')).toHaveCount(4);
  expect(await page.locator('#mainNavigation .nav-btn').evaluateAll(nodes=>nodes.map(n=>n.dataset.view))).toEqual(primary);
  for(const route of primary){
   await page.goto('/#'+route);
@@ -570,12 +561,12 @@ test('clean primary navigation and contextual detail Back', async ({page},testIn
  await expect(page).toHaveURL(/#signals$/);
  await page.goForward();
  await expect(page.getByRole('button',{name:'Back to Signals'})).toBeVisible();
- for(const [route,label] of [['event','Events'],['event-beta','Events Beta']]){
+ for(const [route,label] of [['event','Events']]){
   await page.goto('/#'+route+'/'+encodeURIComponent(data.event));
   await page.reload();
   await expect(page.getByRole('button',{name:'Back to '+label,exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Back to '+label,exact:true}).click();
-  await expect(page).toHaveURL(new RegExp('#'+(route==='event'?'events':'events-beta')+'$'));
+  await expect(page).toHaveURL(/#events$/);
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
@@ -680,15 +671,15 @@ test('final review: readable radar, accessible sort state and compact table cont
   await expect(history.locator('th[data-col="2"]')).toHaveAttribute('aria-sort','ascending');
   await expect(history.locator('th[data-col="0"]')).toHaveAttribute('aria-sort','none');
  }
- await page.goto('/#events-beta');
+ await page.goto('/#events');
  await enableFullMobileTable(page,'events');
- const scroll=page.locator('.event-beta-history-scroll');
+ const scroll=page.locator('.event-history-scroll');
  await expect(scroll).toHaveAttribute('tabindex','0');
  await expect(scroll).toHaveAttribute('aria-label','Scrollable alliance event history');
  const eventSort=scroll.locator('[data-event-history-sort="0"]');
  await expect(scroll.locator('th').first()).toHaveAttribute('aria-sort','descending');
  const overflow=await scroll.evaluate(el=>el.scrollWidth>el.clientWidth+2);
- const hint=page.locator('.event-beta-history>.listing-scroll-hint');
+ const hint=page.locator('.event-history>.listing-scroll-hint');
  if(testInfo.project.name==='mobile')expect(overflow).toBe(true);
  if(overflow){
   await expect(hint).toBeVisible();
@@ -734,12 +725,25 @@ test('analytical clarity: scope, attainment reference and coverage match existin
   await expect(history.locator('.trend-metric-badge')).toHaveAttribute('data-tip-detail',new RegExp('Compared with '+data.previous));
  }
  await page.goto('/#events');
- await expect(page.locator('.best-event .record-label')).toHaveText('Highest points');
- await expect(page.locator('.analytical-scope-note')).toContainText('Change compares');
- await page.goto('/#events-beta');
+ // The permanent Events experience exposes the record and comparison scope
+ // in Alliance development rather than the retired original event cards.
+ const records=await page.evaluate(()=>{
+  const observations=eventDeepRecords(),valid=observations.map(r=>allianceDevelopmentValue(r,'points')).filter(Number.isFinite);
+  const best=valid.length?Math.max(...valid):null;
+  const bestEvents=best===null?[]:observations.filter(r=>allianceDevelopmentValue(r,'points')===best);
+  const previous=observations.at(-2);
+  return {best:best===null?'—':fmt(best),bestNote:bestEvents.length?bestEvents.at(-1).event.name+(bestEvents.length>1?' · '+bestEvents.length+' tied events':''):'No valid record',comparison:previous?'vs. '+previous.event.name:'No preceding event'};
+ });
+ const alliance=page.locator('#allianceDevelopment-events');
+ await expect(alliance.locator('[data-development-mode="points"]')).toHaveAttribute('aria-pressed','true');
+ await expect(alliance.locator('.alliance-development-best .kpi-label')).toHaveText('All-time best');
+ await expect(alliance.locator('.alliance-development-best strong')).toHaveText(records.best);
+ await expect(alliance.locator('.alliance-development-best .kpi-note')).toHaveText(records.bestNote);
+ await expect(alliance.locator('.alliance-development-comparison .kpi-label')).toHaveText('Points change');
+ await expect(alliance.locator('.alliance-development-comparison .kpi-note')).toHaveText(records.comparison);
  await expect(page.locator('#eventProfileOverview .profile-period-header .muted').first()).toContainText('KPI values');
  await expect(page.locator('#eventProfileOverview .event-profile-note')).toContainText('Select a metric');
- await page.goto('/#event-beta/'+encodeURIComponent(data.eventId));
+ await page.goto('/#event/'+encodeURIComponent(data.eventId));
  const quest=page.locator('.event-profile-metrics>div').filter({has:page.locator('.kpi-label',{hasText:/^Quest completion$/})});
  await expect(quest.locator('strong')).toHaveText(data.questValue);
  if(data.questExcluded>0)await expect(quest.locator('.kpi-note')).toContainText(data.questExcluded+' excluded');
@@ -753,8 +757,7 @@ test('mobile priority listings expose the essential values and retain full data 
   ['/#dashboard','dashboard','tbody tr.clickable td:nth-child(2)','tbody tr.clickable td:nth-child(3)','tbody tr.clickable td:nth-child(4)'],
   ['/#players','directory','tbody tr.clickable td:nth-child(2)','tbody tr.clickable td:nth-child(3)','tbody tr.clickable td:nth-child(4)'],
   ['/#event/'+encodeURIComponent(data.eventId),'results','tbody tr:not([hidden]) td:nth-child(2)','tbody tr:not([hidden]) td:nth-child(3)','tbody tr:not([hidden]) td:nth-child(4)'],
-  ['/#event-beta/'+encodeURIComponent(data.eventId),'results','tbody tr:not([hidden]) td:nth-child(2)','tbody tr:not([hidden]) td:nth-child(3)','tbody tr:not([hidden]) td:nth-child(4)'],
-  ['/#events-beta','events','tbody tr:first-child td:first-child','tbody tr:first-child td:nth-child(3)','tbody tr:first-child td:nth-child(4)']
+  ['/#events','events','tbody tr:first-child td:first-child','tbody tr:first-child td:nth-child(3)','tbody tr:first-child td:nth-child(4)']
  ];
  if(data.hasSignals){cases.push(['/#signals','attention','tbody tr:first-child td:first-child','tbody tr:first-child td.attention-signal','tbody tr:first-child td:nth-child(2)']);cases.push(['/#signals','signals','tbody tr.signal-row td:first-child','tbody tr.signal-row .aggregate-signal-cell','tbody tr.signal-row .signal-cell']);}
  const mobile=testInfo.project.name==='mobile';
@@ -794,23 +797,20 @@ test('mobile priority listings expose the essential values and retain full data 
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
  }
- await page.goto('/#events-beta');
+ await page.goto('/#events');
  await page.locator('.in-page-navigation').getByRole('button',{name:'Event history',exact:true}).click();
- await expect(page.locator('#eventBetaHistoryHeading')).toBeFocused();
- await expect(page).toHaveURL(/#events-beta$/);
- await page.goto('/#event-beta/'+encodeURIComponent(data.eventId));
+ await expect(page.locator('#eventHistoryHeading')).toBeFocused();
+ await expect(page).toHaveURL(/#events$/);
+ await page.goto('/#event/'+encodeURIComponent(data.eventId));
  await page.locator('.in-page-navigation').getByRole('button',{name:'Player results',exact:true}).click();
  await expect(page.locator('#eventResultsHeading')).toBeFocused();
- if(mobile){
+ if(testInfo.project.name!=='desktop'){
+  // Revisiting the canonical route retains the preference set above.
+  await expect(page.locator('[data-mobile-toggle="results"][data-listing-mode="compact"]')).toHaveAttribute('aria-pressed','true');
   await enableFullMobileTable(page,'results');
   await page.locator('#eventPlayersTable tbody tr:visible .player-link').first().click();
   await page.getByRole('button',{name:/^Back to /}).click();
   await expect(page.locator('[data-mobile-toggle="results"][data-listing-mode="full"]')).toHaveAttribute('aria-pressed','true');
-  await page.goto('/#events');
-  const chart=page.locator('.trend-bar-scroll');
-  const latest=await chart.evaluate(el=>({offset:el.scrollLeft,max:el.scrollWidth-el.clientWidth}));
-  expect(Math.abs(latest.max-latest.offset)).toBeLessThanOrEqual(2);
-  await expect(page.locator('.original-chart-latest')).toContainText('Latest event:');
  }
 });
 
@@ -869,14 +869,14 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await expect(page.locator('#app h1')).toHaveText('Page not found');
  await page.getByRole('link',{name:'Go to Dashboard'}).click();
  await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
- for(const route of ['event','event-beta']){
+ for(const route of ['event']){
   await page.goto('/#'+route+'/'+encodeURIComponent(data.eventId));
   await enableFullMobileTable(page,'results');
-  const met=page.locator('#eventPlayersTable tbody tr.met-requirement:visible .beta-requirement-indicator'),below=page.locator('#eventPlayersTable tbody tr.below-requirement:visible .beta-requirement-indicator');
+  const met=page.locator('#eventPlayersTable tbody tr.met-requirement:visible .event-requirement-indicator'),below=page.locator('#eventPlayersTable tbody tr.below-requirement:visible .event-requirement-indicator');
   if(await met.count()){await expect(met.first()).toHaveAttribute('aria-label','Requirement met');await expect(met.first().locator('path')).toHaveAttribute('d','m3 8 3 3 7-7')}
   if(await below.count()){await expect(below.first()).toHaveAttribute('aria-label','Below requirement');await expect(below.first().locator('path')).toHaveAttribute('d','m4 4 8 8m0-8-8 8')}
  }
- await page.goto('/#events-beta');
+ await page.goto('/#events');
  const selected=page.locator('.event-integrated-metric.selected').first();
  await expect(selected).toHaveCSS('background-color','rgb(23, 26, 31)');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
@@ -899,11 +899,9 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
   await expect(pulse.locator('.assessment-coverage')).toHaveCSS('border-top-width','1px');
   await expect(pulse.locator('.assessment-coverage')).toHaveCSS('margin-top','0px');
  }
- const card=page.locator('.dashboard-history-card .event-card').first();
- await expect(card).toHaveCSS('background-image','none');
- await expect(card).toHaveCSS('box-shadow','none');
- await expect(card).toContainText(data.range);
- await card.click();
+ const spotlight=page.locator('.dashboard-latest-card');
+ await expect(spotlight).toContainText(data.range);
+ await spotlight.locator('.dashboard-latest-context .player-link').click();
  await expect(page.locator('#app h1')).toBeFocused();
  await expect(page.locator('#app h1')).toHaveAttribute('data-route-focus','pointer');
  await expect(page.locator('#app h1')).toHaveCSS('outline-style','none');
@@ -919,19 +917,6 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
  await expect(profile.locator('.profile-dna-heading')).toHaveCount(0);
  await expect(profile.locator('.profile-signals-header .muted')).toHaveCount(0);
  await expect(profile.locator('.profile-metric-detail')).toBeVisible();
- await page.goto('/#events');
- const plot=page.locator('.requirement-history-plot');
- const positions=await plot.evaluate(el=>{
-  const axis=el.querySelector('.trend-lollipop-y-axis'),scroll=el.querySelector('.trend-bar-scroll'),track=el.querySelector('.trend-lollipop-plot');
-  const before=axis.getBoundingClientRect();
-  scroll.scrollLeft=0;const start=axis.getBoundingClientRect().left;
-  scroll.scrollLeft=scroll.scrollWidth;const end=axis.getBoundingClientRect().left;
-  return {start,end,axisTop:before.top,plotTop:track?.getBoundingClientRect().top??before.top,axisBottom:before.bottom,plotBottom:track?.getBoundingClientRect().bottom??before.bottom,overflow:scroll.scrollWidth-scroll.clientWidth};
- });
- expect(Math.abs(positions.start-positions.end)).toBeLessThan(1);
- expect(Math.abs(positions.axisTop-positions.plotTop)).toBeLessThanOrEqual(2);
- expect(Math.abs(positions.axisBottom-positions.plotBottom)).toBeLessThanOrEqual(2);
- if(testInfo.project.name==='mobile')expect(positions.overflow).toBeGreaterThan(0);
  await page.goto('/#signals');
  if(data.hasSignals){
   const groups=page.locator('.attention-group');
@@ -943,7 +928,7 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
    await expect(page.locator('.attention-group[aria-pressed="true"]')).toHaveCount(1);
   }
  }
- await page.goto('/#events-beta');
+ await page.goto('/#events');
  for(const group of await page.locator('.event-integrated-group').all()){
   const metrics=group.locator('.event-integrated-metric');
   for(let i=0;i<await metrics.count();i++){
@@ -974,7 +959,7 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
  // Back and Forward retain the saved position and focus the main landmark.
  await page.goBack();
- await expect(page).toHaveURL(/#events-beta$/);
+ await expect(page).toHaveURL(/#events$/);
  await expect(page.locator('#app')).toBeFocused();
  await expect.poll(async()=>Math.abs(await page.evaluate(()=>window.scrollY)-previousScroll)).toBeLessThanOrEqual(2);
  await page.goForward();
@@ -1029,46 +1014,45 @@ test('analytical tables: separated signal cards, explicit view choices and clean
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
-test('both event experiences retain reciprocal routes, accessible history and result parity',async ({page})=>{
+test('consolidated Events preserves all recorded results and redirects legacy bookmarks',async ({page})=>{
  await page.goto('/#events');
- const source=await page.evaluate(()=>D.events.map(e=>({id:e.id,name:e.name,points:e.alliancePoints,rank:e.allianceRank,range:formatEventDateRange(e.start,e.end),total:e.rows.length,below:e.rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length})));
+ const source=await page.evaluate(()=>D.events.map(e=>({id:e.id,name:e.name,range:formatEventDateRange(e.start,e.end),total:e.rows.length,below:e.rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length,rows:e.rows.slice().sort((a,b)=>a.rank-b.rank).map(r=>[String(r.rank),String(r.name),String(r.points),String(r.started),String(r.completed),String(r.ppq)])})));
  test.skip(!source.length,'No recorded events');
- const latest=source.at(-1),href='#event/'+encodeURIComponent(latest.id),betaHref='#event-beta/'+encodeURIComponent(latest.id);
- await expect(page.locator('#originalEventHistory .event-card')).toHaveCount(source.length);
+ await expect(page.locator('#app h1')).toHaveText('Events');
+ await expect(page.locator('#mainNavigation .nav-btn')).toHaveCount(4);
+ await expect(page.locator('.event-history-link')).toHaveCount(source.length);
+ expect(await page.locator('.event-history-link').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')).sort())).toEqual(source.map(e=>'#event/'+encodeURIComponent(e.id)).sort());
  await page.locator('.in-page-navigation').getByRole('button',{name:'Event history',exact:true}).click();
- await expect(page.locator('#originalEventHistoryHeading')).toBeFocused();
- await expect(page).toHaveURL(/#events$/);
- await page.locator('.hero a[href="#events-beta"]').click();
- await expect(page.locator('#app h1')).toHaveText('Events Beta');
- await page.locator('.in-page-navigation').getByRole('button',{name:'Event history',exact:true}).click();
- await expect(page.locator('#eventBetaHistoryHeading')).toBeFocused();
- await expect(page.locator('.event-beta-history-link')).toHaveCount(source.length);
- const betaIds=await page.locator('.event-beta-history-link').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')).sort());
- expect(betaIds).toEqual(source.map(e=>'#event-beta/'+encodeURIComponent(e.id)).sort());
- await page.locator('.event-beta-history-link[href="'+betaHref+'"]').click();
- await expect(page.locator('#app h1')).toHaveText(latest.name+' Beta');
- await expect(page.locator('.detail-head .sub')).toContainText(latest.range);
- const resultRows=page.locator('#eventPlayersTable tbody tr:not([hidden])');
- const values=()=>resultRows.evaluateAll(rows=>rows.map(r=>Array.from(r.cells,c=>c.dataset.value??c.textContent)));
- await expect(page.locator('#eventResultsCount')).toHaveText(latest.total+' of '+latest.total+' matching results');
- const betaRows=await values();
- await page.getByRole('button',{name:'Below requirement',exact:true}).click();
- await expect(page.locator('#eventResultsCount')).toHaveText(latest.below+' of '+latest.total+' matching results');
- const betaBelow=await values();
- await page.locator('.detail-head a[href="'+href+'"]').click();
+ await expect(page.locator('#eventHistoryHeading')).toBeFocused();
+ for(const event of source){
+  await page.goto('/#event/'+encodeURIComponent(event.id));
+  await expect(page.locator('#app h1')).toHaveText(event.name);
+  await expect(page.locator('.detail-head .sub')).toContainText(event.range);
+  await expect(page.locator('#eventResultsCount')).toHaveText(event.total+' of '+event.total+' matching results');
+  const actual=await page.locator('#eventPlayersTable tbody tr').evaluateAll(rows=>rows.map(r=>Array.from(r.cells,c=>c.dataset.value??c.textContent)));
+  expect(actual).toEqual(event.rows);
+ }
+ const latest=source.at(-1),href='#event/'+encodeURIComponent(latest.id);
+ // Both former Beta URLs resolve to the canonical route, not a second renderer.
+ for(const legacy of ['#events-beta','#events-beta-analysis']){
+  await page.goto('/?legacy=overview'+legacy);
+  await expect(page).toHaveURL(/#events$/);
+  await expect(page.locator('#app h1')).toHaveText('Events');
+ }
+ await page.goto('/?legacy=detail#event-beta/'+encodeURIComponent(latest.id));
+ await expect(page).toHaveURL(new RegExp(href+'$'));
  await expect(page.locator('#app h1')).toHaveText(latest.name);
- await expect(page.locator('.detail-head .sub')).toContainText(latest.range);
- await expect(page.locator('#eventResultsCount')).toHaveText(latest.total+' of '+latest.total+' matching results');
- expect(await values()).toEqual(betaRows);
  await page.getByRole('button',{name:'Below requirement',exact:true}).click();
  await expect(page.locator('#eventResultsCount')).toHaveText(latest.below+' of '+latest.total+' matching results');
- expect(await values()).toEqual(betaBelow);
  await page.getByRole('button',{name:'Clear filters',exact:true}).click();
- await page.locator('.detail-head a[href="'+betaHref+'"]').click();
- await expect(page.locator('#app h1')).toHaveText(latest.name+' Beta');
- await expect(page.getByRole('button',{name:'Below requirement',exact:true})).toHaveAttribute('aria-pressed','true');
- expect(await values()).toEqual(betaBelow);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+ await expect(page.locator('#eventResultsCount')).toHaveText(latest.total+' of '+latest.total+' matching results');
+ await page.goto('/#events-beta');
+ await expect(page).toHaveURL(/#events$/);
+ await expect(page.locator('#app h1')).toHaveText('Events');
+ await page.locator('.event-history-link[href="'+href+'"]').click();
+ await expect(page).toHaveURL(new RegExp(href+'$'));
+ await page.getByRole('button',{name:'Back to Events',exact:true}).click();
+ await expect(page).toHaveURL(/#events$/);
 });
 
 test('shared performance summary has identical metrics and one coverage boundary',async ({page},testInfo)=>{
@@ -1114,7 +1098,7 @@ test('shared performance summary has identical metrics and one coverage boundary
 test('final QA: extended viewport reflow, semantics and reduced-motion contrast',async ({page},testInfo)=>{
  await page.goto('/');
  const data=await page.evaluate(()=>({event:D.events.at(-1),player:D.players.find(p=>p.events.length>=3)||D.players[0]}));
- const routes=['dashboard','events','events-beta','players','signals','event/'+encodeURIComponent(data.event.id),'event-beta/'+encodeURIComponent(data.event.id),'player/'+encodeURIComponent(data.player.id)];
+ const routes=['dashboard','events','players','signals','event/'+encodeURIComponent(data.event.id),'player/'+encodeURIComponent(data.player.id)];
  const widths=testInfo.project.name==='mobile'?[320,680]:testInfo.project.name==='tablet'?[900,901]:[1024,1920];
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
@@ -1152,7 +1136,7 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
       await expect(group.locator('[aria-pressed="true"]')).toHaveAttribute('data-listing-mode',mode);
      }
     }
-    if(width===widths[0]&&['dashboard','signals','events-beta','players'].includes(route)){
+    if(width===widths[0]&&['dashboard','signals','events','players'].includes(route)){
      await page.screenshot({path:path.join(output,'qa-'+width+'-'+route+'.png'),fullPage:true,animations:'disabled'});
     }
    });
@@ -1174,11 +1158,10 @@ test('shared in-page navigation focuses every section without changing route or 
  await page.goto('/#dashboard');
  const data=await page.evaluate(()=>({eventId:D.events.at(-1).id,playerId:(D.players.find(p=>p.events.length>=3)||D.players[0]).id,hasSignals:D.events.length>=4}));
  const routes=[
-  ['dashboard',5],['events',2],['events-beta',5],['players',2],
+  ['dashboard',3],['events',5],['players',2],
   ['signals',data.hasSignals?3:0],
   ['player/'+encodeURIComponent(data.playerId),4],
-  ['event/'+encodeURIComponent(data.eventId),3],
-  ['event-beta/'+encodeURIComponent(data.eventId),5]
+  ['event/'+encodeURIComponent(data.eventId),5]
  ];
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
@@ -1193,6 +1176,8 @@ test('shared in-page navigation focuses every section without changing route or 
    await expect(nav).toHaveAttribute('role','navigation');
    await expect(nav).toHaveAttribute('aria-label','On this page');
    await expect(nav).toHaveCSS('position','sticky');
+   await expect(nav).toHaveCSS('border-bottom-width','0px');
+   await expect(nav.locator('[aria-current="location"]')).toHaveCSS('box-shadow','rgb(184, 194, 208) 0px -2px 0px 0px inset');
    await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
    const buttons=nav.getByRole('button');
    await expect(buttons).toHaveCount(count);
@@ -1227,7 +1212,7 @@ test('shared in-page navigation focuses every section without changing route or 
    }
    expect(await page.evaluate(()=>({hash:location.hash,length:history.length,state:JSON.stringify(history.state),filters:Array.from(document.querySelectorAll('#app [aria-pressed],#app select,#app input')).map(e=>[e.getAttribute('aria-pressed'),e.value])}))).toEqual(before);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
-   if(route==='events-beta'||route==='signals'||route.startsWith('player/')){
+   if(route==='events'||route==='signals'||route.startsWith('player/')){
     await page.evaluate(()=>window.scrollTo(0,0));
     await page.screenshot({path:path.join(output,'in-page-navigation-'+route.split('/')[0]+'.png'),animations:'disabled'});
    }
@@ -1254,7 +1239,7 @@ test('shared in-page navigation focuses every section without changing route or 
  expect(Math.abs(sticky.top-sticky.header)).toBeLessThanOrEqual(2);
  expect(sticky.bottom).toBeLessThan(200);
  // Native disclosure destinations remain collapsed until deliberately activated.
- await page.goto('/#event-beta/'+encodeURIComponent(data.eventId));
+ await page.goto('/#event/'+encodeURIComponent(data.eventId));
  const additional=page.locator('#eventAdditionalAnalysis');
  await expect(additional.locator('..')).not.toHaveAttribute('open','');
  await page.locator('[data-page-section="eventAdditionalAnalysis"]').click();
@@ -1300,7 +1285,7 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
  await card.screenshot({path:path.join(output,'aligned-performance-distribution.png'),animations:'disabled'});
- await page.goto('/#events-beta');
+ await page.goto('/#events');
  const dist=page.locator('#eventInsights');
  const ordinary=dist.locator('.event-deep-band:not(.attainment-unavailable) .event-band-fill');
  await expect(ordinary).toHaveCount(6);
@@ -1311,7 +1296,7 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
  await dist.getByRole('button',{name:'Points',exact:true}).click();
  expect(new Set(await ordinary.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor))).size).toBe(1);
  const id=await page.evaluate(()=>D.events.at(-1).id);
- await page.goto('/#event-beta/'+encodeURIComponent(id));
+ await page.goto('/#event/'+encodeURIComponent(id));
  await page.locator('#eventAdditionalAnalysis').click();
  const detail=page.locator('#eventDetailDistribution');
  expect(await detail.locator('.event-deep-band:not(.attainment-unavailable) .event-band-fill').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor))).toEqual(colors);
@@ -1325,13 +1310,12 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  await page.goto('/#dashboard');
  const ids=await page.evaluate(()=>({event:D.events.at(-1).id,player:(D.players.find(p=>p.events.length>=3)||D.players[0]).id}));
  const routes=[
-  ['dashboard',[['dashboardLeadersHeading',3,'Performance leaders'],['dashboardOverviewHeading',2,'All-time alliance overview']]],
+  ['dashboard',[['dashboardLeadersHeading',3,'Performance leaders'],['dashboardLatestHeading',2,'Latest event']]],
   ['players',[['performanceMixHeading',3,'Performance distribution'],['playersListingHeading',3,'Governor directory']]],
-  ['events',[['originalEventChartsHeading',2,'Alliance performance'],['originalEventHistoryHeading',2,'Event history']]],
-  ['events-beta',[['eventBetaHistoryHeading',2,'Event-by-event results']]],
-  ['event/'+encodeURIComponent(ids.event),[['originalEventRecordedHeading',2,'Recorded results'],['originalEventComparisonHeading',2,'Event comparison']]],
+  ['events',[['eventHistoryHeading',2,'Event-by-event results']]],
+  ['event/'+encodeURIComponent(ids.event),[['eventRecordedHeading',2,'Recorded results'],['eventDetailPerformanceHeading',2,'Performance overview']]],
   ['player/'+encodeURIComponent(ids.player),[['playerPerformanceProfileHeading',3,'Performance profile']]],
-  ['signals',[]],['event-beta/'+encodeURIComponent(ids.event),[]]
+  ['signals',[]]
  ];
  for(const [route,headings] of routes){
   await page.goto('/#'+route);
@@ -1360,7 +1344,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  await fs.mkdir(output,{recursive:true});
  await page.screenshot({path:path.join(output,'audit-players-hierarchy.png'),animations:'disabled'});
  await page.goto('/#events');
- await page.screenshot({path:path.join(output,'audit-original-events-hierarchy.png'),animations:'disabled'});
+ await page.screenshot({path:path.join(output,'audit-events-hierarchy.png'),animations:'disabled'});
  const asset=await page.evaluate(async ()=>{
   const link=rel=>document.querySelector('link[rel="'+rel+'"]').href;
   const manifestUrl=link('manifest'),response=await fetch(manifestUrl);

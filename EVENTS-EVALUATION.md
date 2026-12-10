@@ -1,6 +1,6 @@
 # Events experience evaluation — rollout phase 5
 
-Status: recommendation for review, not a consolidation decision. Both original and Beta routes and implementations remain supported.
+Status: historical comparison. **Decision (10 December 2026): adopt Events Beta as the permanent Events experience.** The original overview/detail renderers are retired; canonical routes are `#events` and `#event/{id}`, with former Beta bookmarks redirected. The historical findings and recommendation below describe the pre-consolidation state.
 
 ## Evidence and scope
 
@@ -40,7 +40,7 @@ Reviewed the rendered original and Beta overviews and event details at 1440 × 9
 
 Prefer **Events Beta as the future analytical foundation**, but retain the original version's faster access to historical facts, explicit previous-event comparison and top-scorer recognition before considering consolidation. These are gaps to resolve with focused design, not reasons to copy every old module. Possible later refinements: lightweight optional historical facts (top scorer, minimum, reward/level where useful), concise event-detail previous-event comparison using the existing definitions, and clearly accessible exact historical values. Avoid changing metric definitions, inventing event scores, duplicating analytical cards, or inferring causes from correlations.
 
-Do not remove or redirect either current Events version or replace either primary navigation item without an explicit decision. Dashboard links currently point to Beta and remain unchanged. Preserve all event IDs, bookmarks and existing route-specific states. A later consolidation plan must specify migration and compatibility behavior, verify shared-result parity for all recorded events and pass full responsive, keyboard and accessibility review.
+The original recommendation was to await explicit approval before consolidation. Approval has now been given; preserve all event IDs, redirect former Beta bookmarks and verify all recorded result rows against source data. The former overview's card layout, top-scorer summary and previous-event comparison are retired with it; no data is deleted.
 
 ## Phase 6 acceptance criteria
 
