@@ -117,8 +117,29 @@ function playerTableRow(p){
  const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
  return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition??''}">${p.originalPosition===null?'—':rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num players-overall">${display(p.overall)}</td><td class="num players-reliability">${display(p.reliability)}</td><td class="num players-contribution">${display(p.contribution)}</td><td class="num">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num">${p.eventsParticipated}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;
 }
-function playerPagination(page,pages){return Array.from({length:pages},(_,i)=>`<button class="${i===page?'active':''}" onclick="sessionStorage.setItem('playerPage',${i});filterPlayersLive(document.getElementById('playerFilter').value)">${i+1}</button>`).join('')}
-function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===sort.col)th.classList.add(sort.dir==='asc'?'sort-asc':'sort-desc')})}
+function playerPagination(page,pages){return listingPagination(page,pages,'setPlayerListingPage')}
+function setPlayerListingPage(page){
+ sessionStorage.setItem('playerPage',String(page));filterPlayersLive(document.getElementById('playerFilter')?.value||'');
+ document.querySelector('#playersPagination [aria-current="page"]')?.focus({preventScroll:true});
+}
+function clearPlayerListingFilters(){
+ const input=document.getElementById('playerFilter');if(input)input.value='';
+ setPlayersCategoryFilter('all');input?.focus({preventScroll:true});
+}
+function playerListingCount(list){
+ const total=playersPeriod==='recent'?recentPerformancePlayers().length:D.players.length;
+ return list.length+' of '+total+' matching governors';
+}
+function listingPageInfo(page,size,total){
+ return total?'Showing '+(page*size+1)+'–'+Math.min((page+1)*size,total)+' of '+total:'No results';
+}
+function listingSearch(id,query,handler,label){
+ return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(label)+'" placeholder="Search governors…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
+}
+function listingFooter(infoId,paginationId,label,info,buttons){
+ return '<div class="listing-footer"><span class="muted" id="'+infoId+'">'+esc(info)+'</span><div class="pagination" id="'+paginationId+'" role="navigation" aria-label="'+esc(label)+'">'+buttons+'</div></div>';
+}
+function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');const active=Number(th.dataset.col)===sort.col;th.setAttribute('aria-sort',active?(sort.dir==='asc'?'ascending':'descending'):'none');if(active)th.classList.add(sort.dir==='asc'?'sort-asc':'sort-desc')})}
 function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===col&&sort.dir==='asc'?'desc':'asc';sort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
 
 function nav(view){
@@ -959,10 +980,10 @@ function playersView(query=''){
  </div>
  <section class="section-heading trend-section-title"><h2 class="semantic-heading">${signalMetricIcon("users")}${recent?'Recent':'All-time'} player performance</h2><span class="muted">${recent?'Last three alliance events':eventWindow.length+' recorded alliance events'}</span></section>
  ${performanceMixChart(entries,playersPeriod)}
- <section class="card table-card players-period-table-card"><div class="table-head watchlist-table-head"><div><h2 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])}</h2><span class="muted">${recent?'Statistics and classification reflect the last three alliance events':'Statistics and classification reflect all recorded events'}</span></div>
+ <section class="card table-card players-period-table-card shared-listing"><div class="table-head watchlist-table-head"><div><h2 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])}</h2><span class="muted">${recent?'Statistics and classification reflect the last three alliance events':'Statistics and classification reflect all recorded events'}</span></div>
  </div>
- <div class="filter-row player-filter-row"><input id="playerFilter" value="${esc(query)}" placeholder="Filter players…" oninput="sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)"></div>
- <div class="table-scroll"><table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div><div class="pagination" id="playersPagination">${playerPagination(page,pages)}</div></section>`;
+ <div class="listing-toolbar">${listingSearch('playerFilter',query,"sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)",'Search player directory')}<button type="button" class="watchlist-filter listing-reset" id="playersListingReset" onclick="clearPlayerListingFilters()" ${!query.trim()&&playersCategoryFilter==='all'?'disabled':''}>Clear filters</button><span class="muted listing-count" id="playersListingCount" aria-live="polite">${playerListingCount(list)}</span></div>
+ <p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll directory-listing-scroll" tabindex="0" role="region" aria-label="Scrollable player directory"><table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div>${listingFooter('playersPageInfo','playersPagination','Player directory pages',listingPageInfo(page,size,list.length),playerPagination(page,pages))}</section>`;
  updatePlayerSortHeaders();
 }
 function filterPlayersLive(query=''){
@@ -972,6 +993,10 @@ function filterPlayersLive(query=''){
  if(tbody)tbody.innerHTML=playersListRows(list,page,size);
  if(pagination)pagination.innerHTML=playerPagination(page,pages);
  if(count)count.textContent=`${list.length} matching unique identities`;
+ sessionStorage.setItem('playerPage',String(page));
+ const listingCount=document.getElementById('playersListingCount');if(listingCount)listingCount.textContent=playerListingCount(list);
+ const info=document.getElementById('playersPageInfo');if(info)info.textContent=listingPageInfo(page,size,list.length);
+ const reset=document.getElementById('playersListingReset');if(reset)reset.disabled=!query.trim()&&playersCategoryFilter==='all';
  updatePlayerSortHeaders();
 }
 
