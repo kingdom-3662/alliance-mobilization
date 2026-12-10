@@ -4,7 +4,7 @@
  --bg:#0d1014;--panel:#1d2026;--panel2:#252a31;--line:#353b43;
  --ui-primary:#f7f8fb;--ui-secondary:#a1a8b7;--ui-selected:#353b43;--ui-interaction:#b8c2d0;--ui-interaction-rgb:184,194,208;--ui-hover:var(--ui-interaction);--ui-focus:var(--ui-interaction);
  --text:var(--ui-primary);--muted:var(--ui-secondary);
- --performance-overall:#f7f8fb;--performance-reliability:#7f97bc;--performance-contribution:#e8c66d;
+ --performance-overall:#f7f8fb;--performance-reliability:#7299d0;--performance-contribution:#e8c66d;
  --comparison-secondary:#c5b4e7;--brand-gold:#e8c66d;--brand-gold-rgb:232,198,109;
  --outcome-positive:#93e7bd;--outcome-negative:#f4a6a6;--outcome-stable:#a1a8b7;--outcome-unavailable:#8993a2;
  --positive:var(--outcome-positive);--negative:var(--outcome-negative);--danger:var(--negative);
