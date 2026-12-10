@@ -343,7 +343,7 @@ Rank numbers in all governor and player-event listings use neutral tabular typog
 
 ### App identity and home-screen installation
 
-The Kingdom 3662 identity uses the established brand gold #E8C66D for both the stacked monogram and a fine rounded outline on graphite #1D2026 (version C). This identity is used for the shared top-bar mark (the same versioned SVG as the favicon), SVG and 32px PNG favicons, 180px Apple touch icon and 192px/512px manifest icons. The top-bar mark links to Dashboard; the link retains an accessible name. The standalone manifest uses relative project paths and starts at Dashboard. Safari users can add the website via Share → Add to Home Screen; display name is 3662 AM. No offline service worker. Deployment copies and versions the assets and manifest; icon-only updates trigger deployment.
+The Kingdom 3662 identity retains the established stacked gold #E8C66D monogram on graphite #1D2026. The top-bar logo (`icons/logo.svg`, version C) preserves its fine inset gold outline. The browser SVG and 32px PNG favicons omit the outline and use a 20% corner radius with transparent outer corners. The borderless app-icon master (`icons/app-icon.svg`) and 180px Apple touch / 192px / 512px manifest PNGs retain an opaque square graphite canvas so the operating system can apply its own icon mask. All three SVG masters share the original path geometry. The top-bar mark links to Dashboard; the link retains an accessible name. The standalone manifest uses relative project paths and starts at Dashboard. Safari users can add the website via Share → Add to Home Screen; display name is 3662 AM. No offline service worker. Deployment copies and versions the assets and manifest; icon-only updates trigger deployment.
 
 ### Audit follow-up
 
