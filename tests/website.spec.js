@@ -671,3 +671,43 @@ test('final review: readable radar, accessible sort state and compact table cont
  expect(Math.abs(await scroll.evaluate(el=>el.scrollLeft)-previous)).toBeLessThan(3);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
+
+test('analytical clarity: scope, attainment reference and coverage match existing data', async ({page})=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const report=buildPerformanceSignals(D),counts=signalOverviewCounts(report),event=D.events.at(-1),m=eventAnalytics(event);
+  const p=D.players.find(p=>playerRequirementHistory(p).length>=2)||D.players[0];
+  const history=playerRequirementHistory(p);
+  return {id:p.id,eventId:event.id,previous:history.at(-2)?.event,latest:history.at(-1)?.event,attainment:history.length?performancePercent(history.at(-1).percentage):'—',coverage:counts.assessed+' of '+report.entries.length+' baseline-qualified governors assessed',unavailable:counts.unavailable,questExcluded:m.invalidQuestRows,questValue:Number.isFinite(m.questCompletion)?m.questCompletion.toFixed(1)+'%':'—'};
+ });
+ await expect(page.locator('.dashboard-pulse .assessment-coverage')).toContainText(data.coverage);
+ await expect(page.locator('.dashboard-pulse .assessment-coverage')).toContainText(data.unavailable+' unavailable');
+ await page.goto('/#signals');
+ await expect(page.locator('.signal-coverage-card .assessment-coverage')).toContainText(data.coverage);
+ await page.goto('/#players');
+ await expect(page.locator('.watchlist-mix-card .assessment-coverage')).toContainText('not rated');
+ await expect(page.locator('#playersTable th[data-col="5"]')).toContainText('Attainment (%)');
+ await page.goto('/#player/'+encodeURIComponent(data.id));
+ const history=page.locator('.profile-requirement-history');
+ await expect(history.locator('h3')).toHaveText('Requirement attainment');
+ if(data.latest){
+  await expect(history).toContainText(data.attainment);
+  await expect(history.locator('.attainment-reference-line')).toHaveAttribute('data-reference-value','100');
+  await expect(history.locator('.chart-metric-foot')).toContainText('100% = minimum requirement');
+ }
+ if(data.previous){
+  await expect(history.locator('.chart-metric-foot')).toContainText('Change vs. '+data.previous);
+  await expect(history.locator('.trend-metric-badge')).toHaveAttribute('data-tip-detail',new RegExp('Compared with '+data.previous));
+ }
+ await page.goto('/#events');
+ await expect(page.locator('.best-event .record-label')).toHaveText('Highest points');
+ await expect(page.locator('.analytical-scope-note')).toContainText('Change compares');
+ await page.goto('/#events-beta');
+ await expect(page.locator('#eventProfileOverview .profile-period-header .muted').first()).toContainText('KPI values');
+ await expect(page.locator('#eventProfileOverview .event-profile-note')).toContainText('Select a metric');
+ await page.goto('/#event-beta/'+encodeURIComponent(data.eventId));
+ const quest=page.locator('.event-profile-metrics>div').filter({has:page.locator('.kpi-label',{hasText:/^Quest completion$/})});
+ await expect(quest.locator('strong')).toHaveText(data.questValue);
+ if(data.questExcluded>0)await expect(quest.locator('.kpi-note')).toContainText(data.questExcluded+' excluded');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
