@@ -16,7 +16,7 @@ The website helps governors understand their results and helps kingdom leadershi
 
 ### Temporary Events Beta
 
-The navigation temporarily includes **Events (Beta)** (`#events-beta`) and separate event-detail routes (`#event-beta/{id}`). They provide a parallel baseline for the upcoming event intelligence redesign, with links back to the corresponding original views. The original `#events` and `#event/{id}` remain unchanged. Both versions use the same generated dataset, design tokens and available analytics functions; the Beta initially reproduces the existing layout with independent rendering entry points. The Beta detail route now displays Engagement, Execution, Contribution, requirement-attainment distribution, concentration, previous-event comparison and data-quality diagnostics. The Beta overview remains a baseline for the next design iteration. Once the redesigned experience is approved, consolidate the routes and remove temporary code and navigation.
+The navigation temporarily includes **Events (Beta)** (`#events-beta`) and separate event-detail routes (`#event-beta/{id}`). They provide a parallel baseline for the upcoming event intelligence redesign, with links back to the corresponding original views. The original `#events` and `#event/{id}` remain unchanged. Both versions use the same generated dataset, design tokens and available analytics functions; the Beta initially reproduces the existing layout with independent rendering entry points. The Beta detail route now displays Engagement, Execution, Contribution, requirement-attainment distribution, concentration, previous-event comparison and data-quality diagnostics. The Beta overview now presents a four-KPI latest-event snapshot, eight historical trends grouped into Engagement, Execution and Contribution, and a compact comparative event history linking to Beta details. Once the redesigned experience is approved, consolidate the routes and remove temporary code and navigation.
 
 ### Dashboard and Events
 
@@ -110,7 +110,7 @@ Below expectations means Inconsistent Performer or Underperformer; meets expecta
 
 ## Event analytics foundation
 
-A shared `eventAnalytics(event)` calculation now provides validated Engagement, Execution and Contribution metrics, contribution concentration, mutually exclusive requirement-attainment bands and data-quality diagnostics. The detailed definitions and interpretation rules are in [METHODOLOGY.md](METHODOLOGY.md). The original Events interfaces retain their existing metrics; the Beta event detail renders the new analytics modules. No composite event score is introduced.
+A shared `eventAnalytics(event)` calculation now provides validated Engagement, Execution and Contribution metrics, contribution concentration, mutually exclusive requirement-attainment bands and data-quality diagnostics. The detailed definitions and interpretation rules are in [METHODOLOGY.md](METHODOLOGY.md). The original Events interfaces retain their existing metrics; the Beta overview and detail render the new analytics modules. No composite event score is introduced.
 
 ## Data and workbook maintenance
 
@@ -204,3 +204,7 @@ The graphite interface uses shared overview strips, consistent numeric hierarchy
 | `.github/workflows/update-data.yml` | Automated data generation and Pages deployment |
 
 The README and linked methodology document current behavior rather than historical release notes. Each functional pull request must review and update relevant documentation alongside the implementation. The Git commit history and pull requests retain the change history.
+
+### Beta Events overview
+
+The latest-event snapshot compares reported points (relative percentage change), requirement completion, quest completion and requirement attainment (percentage-point changes) with the immediately preceding recorded event. Historical cards show equal-weighted averages of finite event-level values, not pooled row-level rates. Trends preserve missing observations as gaps and use a zero baseline; bounded shares use a fixed 0–100% axis while requirement attainment may exceed 100%. The latest-first history table links to Beta event details. Contribution concentration is descriptive, not an outcome rating. Original Events routes remain unchanged.

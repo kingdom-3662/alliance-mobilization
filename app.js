@@ -1309,56 +1309,47 @@ function eventView(id){
  </tbody></table></div></section>`;
 }
 
+/* Beta event overview uses validated event analytics, not legacy trendEvents.
+   Missing observations remain gaps in their original chronological positions. */
+function eventOverviewTrend(records,key,unit){
+ const values=records.map(r=>r.metrics[key]),valid=values.filter(Number.isFinite);
+ if(!valid.length)return '<p class="muted event-overview-empty">No comparable recorded values.</p>';
+ const w=620,h=166,left=57,right=16,top=16,bottom=129;
+ const isRate=unit==='%'&&key!=='requirementAttainment';
+ const max=isRate?100:Math.max(...valid,1),step=10**Math.floor(Math.log10(max/4));
+ const ceiling=isRate?100:Math.ceil(max/(step*2))*step*2;
+ const x=i=>left+i*(w-left-right)/Math.max(1,records.length-1),y=v=>bottom-v/ceiling*(bottom-top);
+ const exact=v=>unit==='%'?v.toFixed(1)+'%':unit==='ppq'?v.toFixed(1):fmt(Math.round(v));
+ const tick=v=>unit==='%'?Number(v.toFixed(1))+'%':v>=1000?Number((v/1000).toFixed(1))+'k':Number(v.toFixed(1));
+ const grid=[0,.25,.5,.75,1].map((p,i)=>'<line class="unified-chart-grid" x1="'+left+'" x2="'+(w-right)+'" y1="'+y(ceiling*p)+'" y2="'+y(ceiling*p)+'"/>'+(i%2===0?'<text class="unified-chart-y" x="'+(left-8)+'" y="'+(y(ceiling*p)+4)+'" text-anchor="end">'+tick(ceiling*p)+'</text>':'')).join('');
+ const segments=[];let segment=[];values.forEach((v,i)=>{if(Number.isFinite(v))segment.push(x(i)+','+y(v));else if(segment.length){segments.push(segment);segment=[]}});if(segment.length)segments.push(segment);
+ const lines=segments.filter(p=>p.length>1).map(p=>'<polyline class="chart-series-line" points="'+p.join(' ')+'" fill="none" stroke="var(--chart-line-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>').join('');
+ const marks=values.map((v,i)=>Number.isFinite(v)?'<g class="chart-tooltip-target" tabindex="0" focusable="true" role="img" '+chartTooltipAttributes(records[i].event.name,exact(v),i&&Number.isFinite(values[i-1])?'Change vs previous event: '+(v-values[i-1]>0?'+':'')+(v-values[i-1]).toFixed(1)+(unit==='%'?' pp':''):'')+'>'+chartMarkerSvg(x(i),y(v),i===values.length-1,'line')+'</g>':'').join('');
+ const labels=[0,Math.floor((records.length-1)/2),records.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>'<text class="unified-chart-x" x="'+x(i)+'" y="'+(h-10)+'" text-anchor="'+(i===0?'start':i===records.length-1?'end':'middle')+'">'+esc(shortEventLabel(records[i].event.name))+'</text>').join('');
+ return '<svg class="unified-line-chart tone-white event-beta-trend-svg" data-chart-pixel-markers viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(records.map((r,i)=>r.event.name+': '+(Number.isFinite(values[i])?exact(values[i]):'unavailable')).join('; '))+'">'+grid+'<line class="unified-chart-x-axis" x1="'+left+'" x2="'+(w-right)+'" y1="'+bottom+'" y2="'+bottom+'"/>'+lines+marks+labels+'</svg>';
+}
 function eventsBetaView(){
  nav("events-beta");
- const eventStats=trendEvents();
- const latest=eventStats[eventStats.length-1],prior=eventStats[eventStats.length-2];
- const rate=latest?.requirementRate;
- const averageRate=eventMetricMean(eventStats.map(st=>st.requirementRate));
- const averageEfficiency=eventMetricMean(eventStats.map(st=>st.ppq));
- const rateText=averageRate===null?'—':averageRate.toFixed(1)+'%';
- const efficiencyChange=prior?.ppq?100*(latest.ppq-prior.ppq)/prior.ppq:null;
- const previousRate=prior?.requirementRate;
- const completionRateChange=rate!=null&&previousRate!=null?rate-previousRate:null;
- const rateBars=eventStats.map((st,i)=>{
-  const value=st.requirementRate,pct=value===null?'—':value.toFixed(1)+'%';
-  const shortName=st.event.name.replace(/^([A-Za-z]{3})[A-Za-z]* (\d{4})$/,(_whole,month,year)=>month+" '"+year.slice(2));
-  const valid=value!==null&&Number.isFinite(value);
-  const position=valid?Math.max(0,Math.min(100,value)):0;
-  const marker=valid?`<span class="trend-lollipop-stem"></span>
-   <svg class="trend-lollipop-svg" data-chart-pixel-markers viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false">
-    ${chartMarkerSvg(20,20,i===eventStats.length-1,'requirement')}
-   </svg>
-   <span class="trend-lollipop-value">${pct}</span>`:'<span class="trend-lollipop-empty">—</span>';
-  const tipDetail=valid?`${fmt(st.qualifying)} of ${fmt(st.total)} entries met the minimum`:'Completion rate unavailable';
-  return `<a href="#event-beta/${encodeURIComponent(st.event.id)}" class="trend-lollipop-item chart-tooltip-target" ${chartTooltipAttributes(st.event.name,valid?'Requirement completion: '+pct:'No rate recorded',tipDetail)}>
-   <span class="trend-lollipop-track" style="--lollipop-position:${position}%">
-     <span class="trend-lollipop-plot">${marker}</span>
-   </span>
-   <span class="trend-lollipop-label">${esc(shortName)}</span>
-  </a>`;
- }).join('');
- const bestEvent=D.events.reduce((best,e)=>!best || Number(e.alliancePoints)>Number(best.alliancePoints)?e:best,null);
- app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('events')">← Back</button><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Events <span class="events-beta-label">Beta</span></h1><p class="sub">Parallel development preview · same recorded results.</p></div></section>
- <div class="card events-beta-notice"><span>Experimental version · existing Events remains unchanged.</span><a href="#events">Open original Events →</a></div>
- <section class="event-overview-charts" aria-label="Alliance event performance charts">
-   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance points</h2>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false,'average','white')}</div>
-   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Quest efficiency</h2>${trendMetricBadge(efficiencyChange)}</div>
-   <div class="chart-metric-head"><div class="chart-summary"><strong>${averageEfficiency===null?'—':avg(averageEfficiency)}</strong><span class="muted">Average points per completed quest across events</span></div></div>
-   ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','white')}</div>
-  <div class="card chart-card event-overview-chart trends-wide trend-metric-card collective-requirement-card"><div class="table-head compact comparison-metric-header"><h2>Requirement completion</h2>${trendMetricBadge(completionRateChange,' pp')}</div>
-   <div class="chart-metric-head"><div class="chart-summary"><strong>${rateText}</strong><span class="muted">Average share of entries meeting the minimum per event</span></div></div>
-   <div class="trend-bar-scroll"><div class="trend-lollipop-chart"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div>${rateBars}</div></div>
-   </div>
-  </section>
- <section class="event-list events-overview-list">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
- <a href="#event-beta/${e.id}" class="card event-card interactive-card ${e.id===bestEvent?.id?'best-event':''}">
-   <div class="event-title"><strong>${esc(e.name)}</strong>${pointsChange===null?'':`<span title="Points change vs. previous recorded event">${trendMetricBadge(pointsChange,'%',1,false)}</span>`}</div>
-   <div class="event-stat"><span class="muted">Alliance rank: ${esc(e.allianceRank??'—')}${e.id===bestEvent?.id?' <span class="badge record-label">All-time best</span>':''}</span><b title="Alliance points">${fmt(e.alliancePoints)}</b></div>
-   <div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)}</span><span>Minimum requirement: ${fmt(e.minimumPoints)}</span><span>Levels completed: ${e.level ?? "—"}</span></div>
-   <div class="event-top-player"><span class="muted">Top scorer</span><strong>${esc(e.topPlayer||"—")}</strong><span>${fmt(e.topPlayerPoints)} pts</span></div>
- </a>`).join("")}</section>`;
- app.querySelectorAll('a[href^="#event/"]').forEach(link=>link.setAttribute('href',link.getAttribute('href').replace('#event/','#event-beta/')));
+ const records=D.events.map(event=>({event,metrics:eventAnalytics(event)}));
+ const latest=records.at(-1),prior=records.at(-2);
+ const num=v=>Number.isFinite(v)?fmt(Math.round(v)):'—';
+ const pct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
+ const dec=v=>Number.isFinite(v)?v.toFixed(1):'—';
+ const change=(key,unit)=>{const a=latest?.metrics[key],b=prior?.metrics[key];if(!Number.isFinite(a)||!Number.isFinite(b))return '<span class="muted">No comparison</span>';const d=unit==='relative'?(b>0?100*(a-b)/b:null):a-b;return trendMetricBadge(d,unit==='relative'?'%':unit,1,false)};
+ const snapshot=(label,key,format,unit,note)=>'<div class="card event-beta-snapshot"><span class="kpi-label">'+label+'</span><strong>'+format(latest?.metrics[key])+'</strong><div class="event-beta-snapshot-foot">'+change(key,unit)+'<span class="muted">'+note+'</span></div></div>';
+ const trend=(title,key,unit,format,desc)=>{const mean=eventMetricMean(records.map(r=>r.metrics[key]));return '<div class="event-beta-trend"><div class="event-beta-trend-head"><div><h3>'+title+'</h3><span class="muted">'+desc+'</span></div><div class="event-beta-trend-value"><strong>'+format(mean)+'</strong><span class="muted">Event average</span></div></div>'+eventOverviewTrend(records,key,unit)+'</div>'};
+ const group=(title,desc,charts)=>'<section class="card event-beta-dimension"><div class="event-beta-dimension-head"><h2>'+title+'</h2><p class="muted">'+desc+'</p></div><div class="event-beta-trend-grid">'+charts.join('')+'</div></section>';
+ const history=records.slice().reverse().map(({event:e,metrics:m})=>'<tr><td><a class="event-beta-history-link" href="#event-beta/'+encodeURIComponent(e.id)+'">'+esc(e.name)+' <span aria-hidden="true">→</span></a><span class="muted event-beta-history-date">'+esc(e.start)+' → '+esc(e.end)+'</span></td><td class="num">'+num(m.reportedPoints)+'</td><td class="num">'+esc(e.allianceRank??'—')+'</td><td class="num">'+pct(m.activeShare)+'</td><td class="num">'+pct(m.requirementRate)+'</td><td class="num">'+pct(m.questCompletion)+'</td><td class="num">'+dec(m.questEfficiency)+'</td><td class="num">'+pct(m.requirementAttainment)+'</td><td class="num">'+pct(m.top20PercentShare)+'</td></tr>').join('');
+ app.innerHTML='<section class="hero back-first"><button class="back" onclick="goBack(\'events\')">← Back</button><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Events <span class="events-beta-label">Beta</span></h1><p class="sub">Understand collective performance across recorded events.</p></div></section>'+
+ '<div class="card events-beta-notice"><span>Experimental overview · original Events remains available.</span><a href="#events">Open original Events →</a></div>'+
+ (!latest?'<div class="card empty">No recorded events available.</div>':
+ '<section class="event-beta-section"><div class="section-heading"><h2>Latest event</h2><span class="muted">'+esc(latest.event.name)+(prior?' · change vs '+esc(prior.event.name):'')+'</span></div><div class="event-beta-snapshot-grid">'+snapshot('Alliance points','reportedPoints',num,'relative','Reported total')+snapshot('Requirement met','requirementRate',pct,' pp','Valid point entries')+snapshot('Quest completion','questCompletion',pct,' pp','Valid started quests')+snapshot('Requirement attainment','requirementAttainment',pct,' pp','Average relative to minimum')+'</div><a class="event-beta-detail-cta" href="#event-beta/'+encodeURIComponent(latest.event.id)+'">Explore latest event →</a></section>'+
+ '<section class="event-beta-section"><div class="section-heading"><h2>Performance development</h2><span class="muted">'+records.length+' recorded events · equal-weighted event averages</span></div>'+
+ group('Engagement','Activity and requirement fulfillment among valid recorded entries.',[trend('Active scoring share','activeShare','%',pct,'Share with positive points'),trend('Requirement met','requirementRate','%',pct,'Share meeting the minimum')])+
+ group('Execution','Quest completion and efficiency use their respective validated populations.',[trend('Quest completion','questCompletion','%',pct,'Completed / started quests'),trend('Points per completed quest','questEfficiency','ppq',dec,'Comparable points / quests')])+
+ group('Contribution','Collective output and distribution of recorded points.',[trend('Alliance points','reportedPoints','points',num,'Reported event totals'),trend('Requirement attainment','requirementAttainment','%',pct,'Average relative to event minimum'),trend('Median points','medianPoints','points',num,'Middle valid point entry'),trend('Top 20% share','top20PercentShare','%',pct,'Concentration · not a success or failure signal')])+'</section>'+
+ '<section class="card table-card event-beta-history"><div class="table-head"><div><h2>Event history</h2><span class="muted">Latest first · select an event to inspect its results</span></div></div><div class="table-scroll"><table><thead><tr><th>Event</th><th class="num">Points</th><th class="num">Rank</th><th class="num">Active</th><th class="num">Req. met</th><th class="num">Quest completion</th><th class="num">Pts/quest</th><th class="num">Req. attainment</th><th class="num">Top 20% share</th></tr></thead><tbody>'+history+'</tbody></table></div></section>'+
+ '<p class="muted event-beta-method">Metrics use recorded account entries, not a membership roster. Missing values are excluded from event averages and shown as gaps. No composite event score is calculated.</p>');
 }
 
 function eventIntelligencePanel(e){

@@ -201,3 +201,7 @@ Update this file and the README in the same functional pull request whenever cal
 ### Beta event detail presentation
 
 Engagement, Execution and Contribution each show four descriptive metrics, not normalized dimension scores. Attainment-band percentages use all recorded entries, including unavailable rows. Previous-event comparisons subtract valid corresponding metric values, using percentage points for rates and absolute points per quest for efficiency. If either operand is unavailable or no prior event exists, display a dash. The expandable data-quality panel reports source versus reconstructed totals and excluded rows. Original event routes remain unchanged.
+
+### Beta Events overview presentation
+
+The overview uses the same eventAnalytics values as the Beta detail. Each historical mean excludes unavailable event values and gives every remaining event equal weight. Snapshot deltas use the immediately prior recorded event; relative points change requires a positive prior total, and rate changes are percentage points. No missing observations are imputed; historical lines break at missing values. Bounded shares use 0–100% axes, while attainment is uncapped. Concentration is shown neutrally and is not classified as improvement or decline. The history table preserves reported points and source placement alongside validated metrics.
