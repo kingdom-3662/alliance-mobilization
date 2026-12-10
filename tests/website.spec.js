@@ -1835,3 +1835,129 @@ test('Comparison picker: former names, keyboard navigation, cancel and clear',as
  await page.locator('#compareSelection').click();
  await expect(field).toHaveAttribute('aria-expanded','false');
 });
+
+
+async function readShareMetadata(page,request,url){
+ const response=await request.get(url);
+ expect(response.ok(),url).toBe(true);
+ const html=await response.text();
+ return page.evaluate(markup=>{
+  const doc=new DOMParser().parseFromString(markup,'text/html');
+  const get=property=>doc.querySelector('meta[property="'+property+'"]')?.content||null;
+  return {title:get('og:title'),description:get('og:description'),site:get('og:site_name'),image:get('og:image'),imageAlt:get('og:image:alt'),width:get('og:image:width'),height:get('og:image:height'),canonical:get('og:url'),fallback:doc.querySelector('#open-analysis')?.getAttribute('href')||null};
+ },html);
+}
+async function checkShareCard(request,metadata){
+ expect(metadata.site).toBe('Alliance Mobilization · Kingdom 3662');
+ expect(metadata.description).toBeTruthy();
+ expect(metadata.imageAlt).toBeTruthy();
+ expect(metadata.width).toBe('1200');expect(metadata.height).toBe('630');
+ const image=new URL(metadata.image);
+ expect(image.origin).toBe('https://kingdom-3662.github.io');
+ expect(image.pathname).toMatch(/^\/alliance-mobilization\/share\/cards\/[a-z-]+\.png$/);
+ const response=await request.get(image.pathname.replace('/alliance-mobilization/','/'));
+ expect(response.ok()).toBe(true);
+ expect(response.headers()['content-type']).toContain('image/png');
+ const png=await response.body();
+ expect(png.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');
+ expect(png.readUInt32BE(16)).toBe(1200);expect(png.readUInt32BE(20)).toBe(630);
+}
+async function installShareClipboard(page){
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__shareCopied=text;}}});
+ });
+}
+async function copyShare(page,label){
+ await page.getByRole('button',{name:label,exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>window.__shareCopied)).toBeTruthy();
+ return page.evaluate(()=>window.__shareCopied);
+}
+
+test('Share metadata: root, page-specific routes, exact governor and event names and branded images',async ({page,request})=>{
+ await installShareClipboard(page);
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const d=window.ALLIANCE_DATA;
+  const p=d.players.find(p=>/[^\x00-\x7F]/.test(String(p.id)))||d.players[0],e=d.events.at(-1);
+  return {player:{id:String(p.id),name:p.currentName},event:{id:String(e.id),name:e.name}};
+ });
+ const root=await readShareMetadata(page,request,'/');
+ expect(root.title).toBe('Alliance Mobilization · Kingdom 3662');
+ await checkShareCard(request,root);
+ const hex=id=>Buffer.from(id,'utf8').toString('hex');
+ const routes=[
+  ['dashboard','Alliance Mobilization','Alliance Mobilization','dashboard'],
+  ['events','Events','Alliance events','events'],
+  ['players','Players','Governor directory','players'],
+  ['signals','Signals','Performance signals','signals'],
+  ['player/'+encodeURIComponent(data.player.id),data.player.name,'Governor profile · '+data.player.name,'player/'+hex(data.player.id)],
+  ['event/'+encodeURIComponent(data.event.id),data.event.name,data.event.name+' · Event results','event/'+hex(data.event.id)]
+ ];
+ for(const [route,heading,title,relative] of routes){
+  await page.goto('/#'+route);
+  await expect(page.locator('#app h1')).toHaveText(heading);
+  const copied=await copyShare(page,'Copy page link');
+  const url=new URL(copied);
+  expect(url.pathname).toBe('/share/'+relative+'/');
+  expect(url.hash).toBe('');
+  await expect(page.locator('.page-share-status')).toHaveText('Link copied');
+  const meta=await readShareMetadata(page,request,copied);
+  expect(meta.title).toBe(title);
+  expect(meta.canonical).toBe('https://kingdom-3662.github.io/alliance-mobilization/share/'+relative+'/');
+  expect(meta.fallback).toContain('#'+route);
+  await checkShareCard(request,meta);
+  await page.goto(copied);
+  await expect(page.locator('#app h1')).toHaveText(heading);
+  expect(new URL(page.url()).hash).toBe('#'+route);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
+});
+
+test('Comparison share links: mode-specific metadata, Unicode selections, period and clipboard fallback',async ({page,request})=>{
+ await installShareClipboard(page);
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const d=window.ALLIANCE_DATA;
+  const unicode=d.players.find(p=>/[^\x00-\x7F]/.test(String(p.id)))||d.players[0];
+  const players=[unicode,...d.players.filter(p=>p.id!==unicode.id).slice(0,2)];
+  return {players:players.map(p=>({id:String(p.id),name:p.currentName})),events:d.events.slice(-3).map(e=>({id:String(e.id),name:e.name}))};
+ });
+ for(const mode of ['players','events']){
+  const subjects=data[mode],query=new URLSearchParams({mode,a:subjects[0].id,b:subjects[1].id,c:subjects[2].id});
+  query.set(mode==='players'?'period':'measure',mode==='players'?'recent':'points');
+  await page.goto('/#compare?'+query);
+  await expect(page.locator('#compareResults')).toBeVisible();
+  const copied=await copyShare(page,'Copy comparison link'),url=new URL(copied);
+  expect(url.pathname).toBe('/share/compare/'+mode+'/');
+  expect(url.hash).toBe('');
+  expect(url.searchParams.get('mode')).toBeNull();
+  for(const key of ['a','b','c',mode==='players'?'period':'measure'])expect(url.searchParams.get(key)).toBe(query.get(key));
+  const meta=await readShareMetadata(page,request,copied);
+  expect(meta.title).toBe(mode==='players'?'Player comparison':'Event comparison');
+  expect(meta.canonical).toBeNull(); // do not collapse parameterized comparison links
+  expect(meta.fallback).toContain('#compare?mode='+mode);
+  await checkShareCard(request,meta);
+  // A share URL can only redirect to the fixed app mode, never to an arbitrary URL.
+  url.searchParams.set('mode',mode==='players'?'events':'players');
+  url.searchParams.set('redirect','https://example.invalid/');
+  await page.goto(url.href);
+  await expect(page.locator('#compareResults')).toBeVisible();
+  const opened=new URL(page.url()),actual=new URLSearchParams(opened.hash.split('?')[1]);
+  expect(opened.origin).toBe(url.origin);
+  expect(opened.pathname).toBe('/');
+  expect(actual.get('mode')).toBe(mode);
+  expect(actual.has('redirect')).toBe(false);
+  for(const key of ['a','b','c',mode==='players'?'period':'measure'])expect(actual.get(key)).toBe(query.get(key));
+  for(const [i,side] of ['a','b','c'].entries())await expect(page.locator('#compare-'+side)).toHaveAttribute('data-compare-id',subjects[i].id);
+ }
+ // Denied clipboard permissions must expose the same share URL, not a hash fallback.
+ await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw new Error('denied')}});
+ await page.getByRole('button',{name:'Copy comparison link',exact:true}).click();
+ const fallback=page.getByRole('textbox',{name:'Share link',exact:true});
+ await expect(fallback).toBeVisible();
+ const value=new URL(await fallback.inputValue());
+ expect(value.pathname).toBe('/share/compare/events/');
+ expect(value.searchParams.get('c')).toBe(data.events[2].id);
+ expect(value.searchParams.get('measure')).toBe('points');
+ expect(value.hash).toBe('');
+});
