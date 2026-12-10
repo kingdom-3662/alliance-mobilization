@@ -86,12 +86,6 @@ function playerRequirementScore(p){
  return {percent:profile.count>=profileMinimumEvents?profile.attainment:null,count:profile.count,category,label:performanceLabels[category],dna:profile.dnaScore};
 }
 const requirementPercentLabel=score=>score.percent===null?'Not rated':score.percent.toLocaleString('en-US',{maximumFractionDigits:1})+'%';
-function requirementScoreBadge(score){
- const explanation=score.percent===null
-  ?`Insufficient data — ${score.count} of ${requirementScoreMinEvents} eligible events`
-  :score.label;
- return `<span class="requirement-score requirement-score-${score.category}" title="${esc(explanation)}" aria-label="${esc(explanation)}">${esc(requirementPercentLabel(score))}</span>`;
-}
 let playerSort={col:2,dir:'desc'};
 let playersPeriod='all';
 let playersCategoryFilter='all';
@@ -439,21 +433,6 @@ const trendEvents=()=>D.events.map((e,i)=>{
   pointsChange:i&&prevPoints?100*((Number(e.alliancePoints)||0)-prevPoints)/prevPoints:null,
   rank:Number.parseInt(e.allianceRank,10)};
 });
-function playerMomentum(p){
- // All included event results count, even when the player scored zero points.
- // Scoring-exception exclusions are already removed from p.events by the builder.
- const recorded=p.events||[];
- if(recorded.length<6)return null;
- const recent=recorded.slice(-3),prior=recorded.slice(-6,-3);
- const mean=(rows,key)=>rows.reduce((sum,e)=>sum+Number(e[key]||0),0)/rows.length;
- const before=mean(prior,'points'),now=mean(recent,'points');
- if(!before)return null;
- const pct=100*(now-before)/before;
- return {player:p,pct,prior:before,recent:now,
-  priorRank:mean(prior,'rank'),recentRank:mean(recent,'rank'),
-  priorPPQ:mean(prior,'ppq'),recentPPQ:mean(recent,'ppq'),
-  label:pct>5?'Improving':pct< -5?'Declining':'Stable'};
-}
 function trendChange(pct,decimals=1,colorBySign=false){
  if(pct===null||pct===undefined||!Number.isFinite(pct))return '<span class="muted">—</span>';
  const sign=pct>0?'+':'';
@@ -529,7 +508,6 @@ function recentPerformancePlayers(){
 }
 
 const transitionRanks={underperformer:0,developing:1,reliable:2,strong:3,elite:4};
-const transitionLabels={up:'Improved',same:'Unchanged',down:'Declined',unavailable:'Not comparable'};
 function classificationTransition(player){
  const historical=playerRequirementScore(player),recent=recentPlayerPerformance(player);
  const from=historical.category,to=recent?.category||'unavailable';
@@ -539,37 +517,11 @@ function classificationTransition(player){
 function transitionBadge(category,short=false){
  return '<span class="watchlist-status '+category+'">'+classificationLabel(category,short)+'</span>';
 }
-function transitionPair(t,short=false){
- return '<span class="classification-pair">'+transitionBadge(t.from,short)+'<span class="classification-direction '+t.direction+'" aria-label="'+transitionLabels[t.direction]+'" title="'+transitionLabels[t.direction]+'">'+(t.direction==='up'?'↑':t.direction==='down'?'↓':t.direction==='same'?'=':'—')+'</span>'+transitionBadge(t.to,short)+'</span>';
-}
 function profilePeriodClassification(player,period){
  const t=classificationTransition(player),recent=period==='recent',category=recent?t.to:t.from,score=recent?t.recent:t.historical;
  const title=recent?'Last 3 events':'All-time';
  return '<button type="button" class="profile-classification-title requirement-score-'+category+'" '+chartTooltipAttributes(title+' classification',performanceLabels[category],classificationMethod+' · Average requirement attainment: '+(Number.isFinite(score?.percent)?performancePercent(score.percent):'Unavailable')+' · '+(score?.count||0)+' eligible results.')+'>'+classificationLabel(category)+'<svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button>';
 }
-let transitionFilter='all',transitionQuery='';
-function transitionEntries(){return D.players.filter(p=>recentPlayerPerformance(p)!==null).map(classificationTransition)}
-function transitionMatches(t,filter){return filter==='all'||filter===t.direction||filter===t.from+':'+t.to}
-function transitionListing(entries){
- const q=transitionQuery.trim().toLowerCase();
- const rows=entries.filter(t=>transitionMatches(t,transitionFilter)&&(!q||[t.player.currentName,...(t.player.names||[])].some(n=>n.toLowerCase().includes(q))));
- return '<div class="muted transition-count">'+rows.length+' of '+entries.length+' governors</div><div class="table-scroll"><table><thead><tr><th>Governor</th><th>All-time → Last 3 events</th><th>Direction</th></tr></thead><tbody>'+rows.map(t=>'<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(t.player.id)+'\'"><td><button class="player-link">'+esc(t.player.currentName)+'</button></td><td>'+transitionPair(t,true)+'</td><td class="classification-direction '+t.direction+'">'+transitionLabels[t.direction]+'</td></tr>').join('')+(rows.length?'':'<tr><td colspan="3" class="muted">No matching governors.</td></tr>')+'</tbody></table></div>';
-}
-function classificationTransitionsSection(){
- const entries=transitionEntries(),cats=performanceCategories.filter(k=>k!=='unavailable');
- const short=performanceShortLabels;
- const counts=Object.fromEntries(Object.keys(transitionLabels).map(k=>[k,entries.filter(t=>t.direction===k).length]));
- const button=(key,label,count,cls)=>'<button type="button" class="transition-filter '+cls+(transitionFilter===key?' active':'')+'" data-transition-filter="'+key+'" aria-pressed="'+(transitionFilter===key)+'" onclick="setTransitionFilter(\''+key+'\')"><span>'+label+'</span><strong>'+count+'</strong></button>';
- const cells=cats.map(from=>'<div class="transition-axis-label">'+classificationLabel(from,true)+'</div>'+cats.map(to=>{const key=from+':'+to,dir=transitionRanks[to]>transitionRanks[from]?'up':transitionRanks[to]<transitionRanks[from]?'down':'same';return button(key,short[from]+' → '+short[to],entries.filter(t=>t.from===from&&t.to===to).length,dir)}).join('')).join('');
- return '<section class="section-heading trend-section-title"><h2>Classification transitions</h2><span class="muted">All-time vs. last 3 events</span></section><p class="muted trend-method">Long-term vs. recent performance, not a before-and-after measurement: all-time includes the latest three events. Governors with no recent eligible results are excluded; incomplete ratings are not comparable.</p><div class="transition-summary">'+Object.keys(transitionLabels).map(k=>button(k,transitionLabels[k],counts[k],k)).join('')+'</div><section class="card transition-matrix-card"><h2>Classification transition matrix</h2><div class="transition-matrix"><div></div>'+cats.map(k=>'<div class="transition-axis-label">'+classificationLabel(k,true)+'</div>').join('')+cells+'</div><p class="muted">Rows: all-time · Columns: last 3 events · Select a cell to filter the listing.</p></section><section class="card table-card transition-list-card"><div class="table-head"><h2>Governor transitions</h2><button class="watchlist-filter" type="button" onclick="setTransitionFilter(\'all\')">Show all</button></div><div class="filter-row player-filter-row"><input type="search" placeholder="Filter players…" value="'+esc(transitionQuery)+'" oninput="setTransitionQuery(this.value)"></div><div id="transitionListing">'+transitionListing(entries)+'</div></section>';
-}
-function setTransitionFilter(key){
- transitionFilter=key;
- document.querySelectorAll('[data-transition-filter]').forEach(b=>{const active=b.dataset.transitionFilter===key;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
- const list=document.getElementById('transitionListing');if(list)list.innerHTML=transitionListing(transitionEntries());
-}
-function setTransitionQuery(query){transitionQuery=query;setTransitionFilter(transitionFilter)}
-
 function performancePercent(number){
  return number.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 }
@@ -842,9 +794,6 @@ function signalNumber(value){
 }
 function signalMean(values){
  return values.length&&values.every(Number.isFinite)?values.reduce((sum,v)=>sum+v,0)/values.length:null;
-}
-function signalSum(values){
- return values.every(Number.isFinite)?values.reduce((sum,v)=>sum+v,0):null;
 }
 function signalRatio(numerator,denominator,scale=1){
  return Number.isFinite(numerator)&&Number.isFinite(denominator)&&denominator>0?scale*numerator/denominator:null;
@@ -1481,17 +1430,6 @@ function eventOverviewTrend(records,key,unit){
 /* Interactive deeper analysis is isolated to the Beta overview. */
 
 function eventDeepRecords(){return D.events.map(event=>({event,metrics:eventAnalytics(event)}))}
-function eventDeepFactors(record){
- if(!record)return null;
- const rows=(record.event.rows||[]).filter(r=>profileNonnegative(r.points)&&Number(r.points)>0&&profileNonnegative(r.completed)&&Number(r.completed)>0);
- const entries=rows.length,quests=rows.reduce((s,r)=>s+Number(r.completed),0),points=rows.reduce((s,r)=>s+Number(r.points),0);
- return {entries,quests,points,questsPerEntry:signalRatio(quests,entries),pointsPerQuest:signalRatio(points,quests)};
-}
-function eventBetaQuality(records){
- const fmtValue=v=>Number.isFinite(v)?fmt(Math.round(v)):'—';
- const quality=records.slice().reverse().map(r=>'<tr><td><a class="event-beta-history-link" href="#event-beta/'+encodeURIComponent(r.event.id)+'">'+esc(r.event.name)+'</a></td><td class="num">'+fmtValue(r.metrics.minimum)+'</td><td class="num">'+fmtValue(r.metrics.reportedPoints)+'</td><td class="num">'+fmtValue(r.metrics.recordedPoints)+'</td><td class="num">'+fmtValue(r.metrics.pointsDiscrepancy)+'</td><td class="num">'+fmtValue(r.metrics.invalidPointEntries)+'</td><td class="num">'+fmtValue(r.metrics.invalidQuestRows)+'</td></tr>').join('');
- return '<details class="card event-deep-card"><summary class="disclosure-row">'+signalMetricIcon('database','disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">Data quality and comparability</span><span class="disclosure-meta">Recorded totals, invalid rows and varying requirements</span></span><svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p class="muted">Historical membership rosters are unavailable. Account entries are not necessarily unique governors. Invalid quest and point rows are separate populations; differences are not automatically corrected.</p><div class="table-scroll"><table class="event-deep-table event-deep-quality"><thead><tr><th>Event</th><th class="num">Minimum</th><th class="num">Reported</th><th class="num">Recorded</th><th class="num">Difference</th><th class="num">Invalid points</th><th class="num">Invalid quests</th></tr></thead><tbody>'+quality+'</tbody></table></div></details>';
-}
 const eventProfileState={period:'latest',reliability:'requirementRate',contribution:'requirementAttainment',distributionEvent:null,distributionMode:'entries',sort:{col:0,dir:'desc'}};
 const eventProfileMetrics={
  requirementRate:['Requirement met','%','Share meeting the minimum'],
