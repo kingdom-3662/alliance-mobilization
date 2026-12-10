@@ -35,7 +35,7 @@ function sortTable(tableId,col,type){
   if(active) active.classList.add(direction==="asc"?"sort-asc":"sort-desc");
 }
 function sortHead(label,table,col,type="text"){
- const alignRight=(table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===(playersPeriod==="recent"?4:8)) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
+ const alignRight=(table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===7) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
  const sortIcon='<span class="sort-icon" aria-hidden="true">↕</span>';
  return `<th class="sortable${(table==="playerEventsTable"&&col===0)||(table==="dashboardTopTable"&&col===2)?' sort-desc':''}${alignRight?' num':''}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
 }
@@ -77,39 +77,40 @@ function requirementScoreBadge(score){
   :score.label;
  return `<span class="requirement-score requirement-score-${score.category}" title="${esc(explanation)}" aria-label="${esc(explanation)}">${esc(requirementPercentLabel(score))}</span>`;
 }
-let playerSort={col:7,dir:'desc'};
+let playerSort={col:2,dir:'desc'};
 let playersPeriod='all';
 let playersCategoryFilter='all';
-let playerRecentSort={col:7,dir:'desc'};
+let playerRecentSort={col:2,dir:'desc'};
 const currentPlayersSort=()=>playersPeriod==='recent'?playerRecentSort:playerSort;
 function playerPeriodStats(player,period){
- if(period!=='recent')return {...player,requirementScore:playerRequirementScore(player)};
- const entry=recentPlayerPerformance(player);
- if(!entry)return null;
- const rows=(player.events||[]).filter(r=>recentPerformanceEventWindow.some(e=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name))));
- const points=rows.map(r=>signalNumber(r.points)).filter(v=>v!==null&&v>=0);
- const totalPoints=points.reduce((sum,v)=>sum+v,0);
- const ranks=rows.map(r=>signalNumber(r.rank)).filter(v=>v!==null&&v>0);
- const ppq=rows.map(r=>signalNumber(r.ppq)).filter(v=>v!==null&&v>=0);
- return {...player,totalPoints,eventsParticipated:rows.length,averagePoints:points.length?totalPoints/points.length:null,averagePPQ:ppq.length?ppq.reduce((sum,v)=>sum+v,0)/ppq.length:null,bestRank:ranks.length?Math.min(...ranks):null,requirementScore:{percent:entry.percent,category:entry.category,label:performanceLabels[entry.category]}};
+ const recent=period==='recent'?recentPlayerPerformance(player):null;
+ if(period==='recent'&&!recent)return null;
+ const profile=recent?recent.profile:historicalProfileFor(player);
+ const requirementScore=recent?{percent:recent.percent,category:recent.category,label:performanceLabels[recent.category]}:playerRequirementScore(player);
+ const rows=recent?(player.events||[]).filter(r=>recentPerformanceEventWindow.some(e=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name)))):(player.events||[]);
+ const value=v=>Number.isFinite(v)?v:null;
+ return {...player,eventsParticipated:rows.length,requirementScore,overall:value(profile?.dnaScore),reliability:value(profile?.reliabilityScore),contribution:value(profile?.contributionScore)};
 }
 function sortedPlayers(query=''){
  const q=query.trim().toLowerCase(),sort=currentPlayersSort();
- const ranked=D.players.map((p,i)=>{const stats=playerPeriodStats(p,playersPeriod);return stats?{...stats,sourcePosition:i+1}:null;}).filter(Boolean)
+ const byIdentity=(a,b)=>a.currentName.localeCompare(b.currentName)||String(a.id).localeCompare(String(b.id));
+ const ranked=D.players.map(p=>playerPeriodStats(p,playersPeriod)).filter(Boolean)
   .sort((a,b)=>{
-   const av=a.requirementScore.percent,bv=b.requirementScore.percent;
-   if((av===null)!==(bv===null))return av===null?1:-1;
-   return (bv-av)||a.currentName.localeCompare(b.currentName)||a.sourcePosition-b.sourcePosition;
-  }).map((p,i)=>({...p,originalPosition:i+1}));
+   if((a.overall===null)!==(b.overall===null))return a.overall===null?1:-1;
+   return (b.overall-a.overall)||byIdentity(a,b);
+  }).map((p,i)=>({...p,originalPosition:p.overall===null?null:i+1}));
  const list=ranked.filter(p=>(!q||p.currentName.toLowerCase().includes(q)||(p.names||[]).some(n=>n.toLowerCase().includes(q)))&&(playersCategoryFilter==='all'||p.requirementScore.category===playersCategoryFilter));
- const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>signalNumber(p.totalPoints),p=>signalNumber(p.eventsParticipated),p=>signalNumber(p.averagePoints),p=>signalNumber(p.averagePPQ),p=>signalNumber(p.bestRank),p=>p.requirementScore.percent,p=>p.requirementScore.category==='unavailable'?null:p.requirementScore.label.toLocaleLowerCase()][sort.col];
+ const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>p.overall,p=>p.reliability,p=>p.contribution,p=>p.requirementScore.percent,p=>p.eventsParticipated,p=>transitionRanks[p.requirementScore.category]??null][sort.col];
  return list.sort((a,b)=>{
   const av=get(a),bv=get(b);
   if((av===null)!==(bv===null))return av===null?1:-1;
-  return ((av<bv?-1:av>bv?1:0)*(sort.dir==='asc'?1:-1))||a.originalPosition-b.originalPosition;
+  return ((av<bv?-1:av>bv?1:0)*(sort.dir==='asc'?1:-1))||((a.originalPosition??Infinity)-(b.originalPosition??Infinity))||byIdentity(a,b);
  });
 }
-function playerTableRow(p){const score=p.requirementScore;return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition}">${rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num">${fmt(p.totalPoints)}</td><td class="num">${p.eventsParticipated}</td><td class="num">${p.averagePoints==null?'—':fmt(p.averagePoints)}</td><td class="num">${p.averagePPQ==null?'—':avg(p.averagePPQ)}</td><td class="num">${p.bestRank??'—'}</td><td class="num" data-value="${score.percent??''}" data-sort-missing="${score.percent===null}">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num" data-sort-missing="${score.category==='unavailable'}"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;}
+function playerTableRow(p){
+ const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
+ return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition??''}">${p.originalPosition===null?'—':rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num players-overall">${display(p.overall)}</td><td class="num players-reliability">${display(p.reliability)}</td><td class="num players-contribution">${display(p.contribution)}</td><td class="num">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num">${p.eventsParticipated}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;
+}
 function playerPagination(page,pages){return Array.from({length:pages},(_,i)=>`<button class="${i===page?'active':''}" onclick="sessionStorage.setItem('playerPage',${i});filterPlayersLive(document.getElementById('playerFilter').value)">${i+1}</button>`).join('')}
 function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===sort.col)th.classList.add(sort.dir==='asc'?'sort-asc':'sort-desc')})}
 function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===col&&sort.dir==='asc'?'desc':'asc';sort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
@@ -505,11 +506,11 @@ function setPlayersPeriod(next){
 }
 function playersList(query=''){return sortedPlayers(query);}
 function playersListRows(list,page,size){
- return list.slice(page*size,(page+1)*size).map(playerTableRow).join('')||'<tr><td colspan="9" class="muted">No matching governors.</td></tr>';
+ return list.slice(page*size,(page+1)*size).map(playerTableRow).join('')||'<tr><td colspan="8" class="muted">No matching governors.</td></tr>';
 }
 function playersTableHeading(){
  const id='playersTable';
- return [sortHead('#',id,0,'number'),sortHead('Governor',id,1),sortHead('Total',id,2,'number'),sortHead('Events',id,3,'number'),sortHead('Avg/event',id,4,'number'),sortHead('Ø Pts/Quest',id,5,'number'),sortHead('Best rank',id,6,'number'),sortHead('Ø Req. (%)',id,7,'number'),sortHead('Classification',id,8)].join('');
+ return [sortHead('#',id,0,'number'),sortHead('Governor',id,1),sortHead('Overall',id,2,'number'),sortHead('Reliability',id,3,'number'),sortHead('Contribution',id,4,'number'),sortHead('Ø Req. (%)',id,5,'number'),sortHead('Events',id,6,'number'),sortHead('Classification',id,7,'number')].join('');
 }
 
 function signalsCta(){
