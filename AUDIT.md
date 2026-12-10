@@ -39,3 +39,52 @@ Reviewed merged PR #175 (commit 69efd1ab088b7e457ffb2e27206b2ed035ad2b45), sourc
 ## Post-audit consolidation — 10 December 2026
 
 Decision: the former Beta experience is now the sole Events overview/detail. Six canonical page types remain. Dashboard ends with Player performance; duplicate historical overview and event history modules were retired. Sticky section navigation uses one active underline without a competing baseline. Audit scores above remain historical; no new score is claimed.
+
+
+## Second assessment — 10 December 2026 (post-consolidation)
+
+### Evidence and method
+
+Reviewed main at `55bc2fbcfefd00f2cc1c814d406bfd73a48915c6` (merged PR #178), source, documentation and successful [validation run 48627583733](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48627583733): 69/69 tests (23 each desktop, tablet, mobile), source/data validation and screenshot export. Retrieved [current screenshots](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48627583733/artifacts/16445378364) and [prior baseline screenshots](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48617242329/artifacts/16439263495). Visually reviewed all 18 current full-page views (six page types at widths 1440, 768 and 390px), inspected heading/region renderers and compared full-page Dashboard heights. Same eight equally weighted expert criteria as the previous 9.1 assessment. The first 8.3 score remains a directional historical baseline; its full category rubric is unavailable. No new Lighthouse, network-performance measurements, full WCAG evaluation, screen-reader/real-device Safari or usability sessions; the recent successful CI run is reused as evidence, not independently rerun. Screenshot artifact links expire according to Actions retention.
+
+| Criterion | Previous | Current | Reason |
+| --- | ---: | ---: | --- |
+| Analytical clarity | 9.5 | 9.5 | Existing scope, data quality and definitions retained; no new analytical capabilities. |
+| Visual consistency | 9.3 | 9.4 | Actual screenshot review confirms coherent identity, single section underline, consistent card/metric hierarchy; title focus decoration merits review. |
+| Information architecture | 9.2 | 9.6 | Four primary destinations, one Events implementation, six canonical page types, Dashboard reduced to three sections. |
+| Usability | 9.2 | 9.4 | Less duplication and scroll effort; persistent section navigation; legacy URLs retained. |
+| Responsive experience | 9.1 | 9.2 | Full-page visual inspection at three widths and current extended reflow tests; mobile navigation discoverability still improvable. |
+| Maintainability | 9.0 | 9.3 | Retired duplicate event renderers and styles; raw app.js and styles.css combined reduced from 363,470 to 343,510 bytes; monolithic files remain. |
+| Quality assurance | 9.0 | 9.2 | 69 passing checks, canonical route and all-event result parity assertions, screenshots inspected; no cross-browser/a11y automation yet. |
+| Accessibility | 8.5 | 8.7 | Better semantic headings, visible focus, sticky section clearance, reduced-motion and partial contrast tests; complete conformance unverified. |
+| **Mean (rounded)** | **9.1** | **9.3** | Heuristic assessment, not a standardized tool score. |
+
+### Measured Dashboard reduction
+
+Same screenshot widths and unchanged event dataset; height includes all page content and footer. This measures vertical content length, not network speed or reading time.
+
+| Width | Previous height | Current height | Reduction |
+| --- | ---: | ---: | ---: |
+| 1440px | 2747px | 2340px | 14.8% |
+| 768px | 3118px | 2464px | 21.0% |
+| 390px | 4330px | 3240px | 25.2% |
+
+### Hierarchy and visual follow-up
+
+- Dashboard: retain three H2 sections and existing H3 leader/listing headings. Latest event name is visually a linked subheading but rendered as an anchor; make it a semantic H3. Treat Recent alliance points as a labelled figure/caption, not another major section.
+- Events: retain all five H2 sections and grouped H3/H4 metric hierarchy. Align section navigation's Event history label with the visible Event-by-event results heading (prefer Event history for both, where it describes historical events).
+- Event detail: native Additional event analysis and Data quality and methodology summaries are appropriate collapsed controls, but the expanded contribution/attainment H3s currently lack their own semantic H2 parent in the heading outline. Give the disclosure a meaningful level-two section heading without duplicating text or breaking keyboard disclosure behavior; verify screen-reader heading navigation. Keep the table as a major section.
+- Players: H2 Player performance and H3 Performance distribution/Governor directory are correct. Give the shared assessment-period wrapper a real labelled section, and consider jumping to the H2 (including its period toggle) rather than bypassing it for the first distribution destination. No extra visible heading needed.
+- Player profile: current Overview, Development, Recorded results, Event-by-event results hierarchy is strong. Preserve Name history as a disclosure and findings under H3 Performance profile. Align Event history shortcut wording with the visible heading; optional H3 Assessment scores only if a real comprehension need is found.
+- Signals: H2 Performance attention centre and dynamic H3 action group are useful. H2 Performance signals is vague beside H2 Performance signal matrix; rename the summary to Performance change overview (nav: Change overview) and label its card/region with its heading. Keep Latest event/Baseline as a scope label, not a new H2.
+- Page-wide: normal scripted route screenshots show a rectangular outline around the H1. Current default route input modality is keyboard. Investigate initial loads versus actual keyboard activation; avoid decorative focus rings on ordinary loads while preserving genuine keyboard focus, skip-to-content and accessible route announcements. Do not blanket-remove focus styling.
+- Mobile: the scrollable section bar works and avoids document overflow, but later destinations may be off-screen with little affordance. Test an overflow-only fade/edge cue that does not cover labels or hide focus. Verify ordinary Tab traversal and focused controls are not obscured by the two sticky layers.
+- Main navigation: consider native hash links for primary page destinations (open-in-new-tab, copy address, browser semantics), with aria-current=page; keep in-page controls and their aria-current=location distinct. Preserve Back/filter state and keyboard behavior.
+
+### Recommended next steps
+
+1. Focused hierarchy/polish PR: semantic Dashboard event title, consistent history labels, Signals summary heading, event disclosure semantics, labelled Players grouping and initial focus/overflow discoverability; no new metrics or large modules. Extend heading-outline and focus tests.
+2. Accessibility and real-browser verification: automated axe checks plus manual keyboard/zoom/contrast and screen-reader testing, Safari/WebKit and iOS installation; do not claim WCAG 2.2 AA solely from current tests.
+3. Measure runtime performance and payload (app.js 176,332 bytes; styles.css 167,178; data.js 442,499, raw repository sizes only). Establish Lighthouse/Core Web Vitals baselines before prioritizing split/bundle/caching work. Verify task success with representative governors and leadership.
+
+No production modifications made in this assessment. References remain the W3C WAI heading guidance, WCAG 2.2 (including reflow, headings/labels and focus not obscured) and NN/g layer-cake heading scanning guidance above.
