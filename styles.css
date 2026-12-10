@@ -2096,12 +2096,8 @@ main{padding-top:var(--space-major)}
 }
 
 /* Player profile consolidation: assessment first, independent development, recorded history. */
-.profile-period-analysis{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}
-.profile-period-analysis .profile-findings{gap:16px;align-self:start;padding:16px 0}
-.profile-period-analysis .profile-findings>div{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--surface-recessed)}
-.profile-period-analysis .profile-findings>div+div{border:1px solid var(--line);padding:14px}
-.profile-period-analysis .profile-findings .profile-assessment-sentence{margin-bottom:0}
 .profile-metric-detail{min-width:0}
+.profile-requirement-history .player-requirement-line{display:block;width:100%;height:auto;margin-top:12px;--chart-line-color:var(--performance-overall)}
 .profile-development-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);align-items:stretch}
 .profile-development-signal{min-width:0;gap:8px}
 .profile-signal-dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
@@ -2118,13 +2114,11 @@ main{padding-top:var(--space-major)}
 .profile-history-scroll{overflow-x:auto;max-width:100%}
 .profile-history-scroll:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
 @media(max-width:900px){
- .profile-period-analysis,.profile-development-grid{grid-template-columns:minmax(0,1fr)}
- .profile-period-analysis .profile-findings{padding:0}
+ .profile-development-grid{grid-template-columns:minmax(0,1fr)}
  .profile-history-scroll #playerEventsTable{min-width:720px}
  .profile-history-scroll #playerEventsTable :is(th,td):first-child{position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:1px 0 0 var(--line);min-width:144px;width:144px;white-space:normal;overflow-wrap:anywhere}
  .profile-history-scroll #playerEventsTable th:first-child{background:var(--surface-recessed);z-index:3}
 }
 @media(max-width:480px){
- .profile-period-analysis .profile-findings>div,.profile-period-analysis .profile-findings>div+div{padding:12px}
  .profile-signal-dimension>span{min-height:2.7em}
 }
