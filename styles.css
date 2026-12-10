@@ -94,7 +94,7 @@ th.sortable{cursor:pointer;user-select:none}
 th.sortable button{display:flex;align-items:center;gap:7px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;text-align:left}
 th.sortable:hover{color:var(--text)}
 .sort-icon{font-size:12px;opacity:.45;line-height:1}
-th.sortable:is(.sort-asc,.sort-desc) button{background:var(--ui-selected);border-radius:4px;box-shadow:0 0 0 3px var(--ui-selected)}
+th.sortable:is(.sort-asc,.sort-desc) button{background:transparent;box-shadow:none;color:inherit;font-weight:750}
 th.sortable:is(.sort-asc,.sort-desc) .sort-icon{color:var(--ui-primary)}
 th.sortable.sort-asc .sort-icon::after{content:"↑";font-size:12px}
 th.sortable.sort-desc .sort-icon::after{content:"↓";font-size:12px}
@@ -2203,7 +2203,9 @@ main{padding-top:var(--space-major)}
 .assessment-coverage-track>span{display:block;height:100%;background:var(--ui-secondary);border-radius:4px}
 .assessment-coverage-note{font-size:12px;line-height:1.5;margin:0}
 .interactive-distribution>.assessment-coverage{margin-inline:var(--card-padding)}
-.signal-coverage-card{padding:14px var(--card-padding);margin-top:12px}
+.signal-analysis-stack{display:grid;gap:var(--space-lg);min-width:0}
+.signal-analysis-stack>.card{margin:0;min-width:0}
+.signal-coverage-card{padding:14px var(--card-padding)}
 .signal-coverage-card .assessment-coverage{padding:0;margin:0;border:0}
 .attainment-reference-line{stroke:var(--comparison-secondary);stroke-width:1.25;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 .attainment-reference-key{display:inline-block;width:16px;border-top:2px dashed var(--comparison-secondary);margin-right:6px;vertical-align:middle}
@@ -2220,11 +2222,14 @@ main{padding-top:var(--space-major)}
 .original-chart-latest{font-size:12px;line-height:1.5;margin:0 0 8px}
 .trend-bar-scroll:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 @media(max-width:900px){
- .mobile-listing-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 14px 8px}
- .mobile-listing-caption{font-size:12px}
- .mobile-listing-toggle{min-height:44px;font-size:12px}
- .mobile-listing-toolbar:has(+.listing-scroll-hint+[data-mobile-mode="compact"])+.listing-scroll-hint{display:none}
- .mobile-listing-toolbar:has(+.listing-scroll-hint.has-horizontal-overflow+[data-mobile-mode="full"])+.listing-scroll-hint{display:block}
+ .mobile-listing-toolbar{display:grid;gap:6px;padding:8px 14px 10px}
+ .mobile-listing-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ .mobile-listing-caption{font-size:12px;font-weight:600}
+ .mobile-listing-options.watchlist-filters{width:auto;display:inline-flex;flex:0 1 auto;gap:3px}
+ .mobile-listing-options>.mobile-listing-toggle{min-height:44px;min-width:76px;font-size:12px;padding:8px 10px;white-space:nowrap}
+ .mobile-listing-description{font-size:12px;margin:0;line-height:1.4}
+ .mobile-listing-toolbar:has([data-listing-mode="compact"][aria-pressed="true"])+.listing-scroll-hint{display:none}
+ .mobile-listing-toolbar:has([data-listing-mode="full"][aria-pressed="true"])+.listing-scroll-hint.has-horizontal-overflow{display:block}
  [data-mobile-listing][data-mobile-mode="compact"] table{width:100%!important;min-width:0!important;table-layout:fixed!important}
  [data-mobile-listing][data-mobile-mode="compact"] :is(th,td){min-width:0!important;width:auto!important;position:static!important;box-shadow:none!important;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;padding:11px 10px!important;vertical-align:middle}
  [data-mobile-listing][data-mobile-mode="compact"] th button{white-space:normal;overflow-wrap:normal;line-height:1.3}
@@ -2326,4 +2331,16 @@ main{padding-top:var(--space-major)}
  .dashboard-pulse-card>.assessment-coverage{padding-top:12px}
  .player-performance-profile .profile-dna-caption{font-size:12px}
  .section-action{min-height:36px}
+}
+
+/* Sorting is an ordering state, not a selected filter or a highlighted column. */
+th.sortable:is(.sort-asc,.sort-desc) button:is(:hover,:focus-visible){background:transparent;box-shadow:none}
+th.sortable:is(.sort-asc,.sort-desc) .sort-icon{opacity:1;color:var(--ui-primary)}
+th.sortable .sort-icon{flex-shrink:0}
+.signal-aggregate-sort{background:transparent;box-shadow:none}
+.aggregate-signal-heading:is([aria-sort="ascending"],[aria-sort="descending"]) .signal-aggregate-sort{font-weight:750}
+@media(max-width:680px){
+ .signal-analysis-stack{gap:var(--space-lg)}
+ .mobile-listing-choice{align-items:flex-start}
+ .mobile-listing-options.watchlist-filters{max-width:100%}
 }
