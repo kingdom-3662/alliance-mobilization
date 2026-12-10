@@ -22,7 +22,7 @@ Dashboard: alliance summary and entry points. Events: collective results and dev
 | Secondary | --ui-secondary | #A1A8B7 |
 | Interaction | --ui-interaction | #B8C2D0 |
 | Overall | --performance-overall | #F7F8FB |
-| Reliability | --performance-reliability | #7F97BC |
+| Reliability | --performance-reliability | #7299D0 |
 | Contribution | --performance-contribution | #E8C66D |
 | Positive | --outcome-positive | #93E7BD |
 | Negative | --outcome-negative | #F4A6A6 |
