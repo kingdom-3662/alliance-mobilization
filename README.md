@@ -14,6 +14,10 @@ The website helps governors understand their results and helps kingdom leadershi
 | **Player details** | Recorded results, current and former names, placement achievements, period-specific scores and six-metric profile, strengths and improvement areas, performance development and individual event history. |
 | **Signals** | Aggregate performance development, detailed six-metric signal matrix, exceptional results and an actionable Performance attention centre. |
 
+### Temporary Events Beta
+
+The navigation temporarily includes **Events (Beta)** (`#events-beta`) and separate event-detail routes (`#event-beta/{id}`). They provide a parallel baseline for the upcoming event intelligence redesign, with links back to the corresponding original views. The original `#events` and `#event/{id}` remain unchanged. Both versions use the same generated dataset, design tokens and available analytics functions; the Beta initially reproduces the existing layout with independent rendering entry points. No new event metrics are displayed yet. Once the redesigned experience is approved, consolidate the routes and remove temporary code and navigation.
+
 ### Dashboard and Events
 
 The Alliance overview shows the number of recorded events and the arithmetic means of alliance points, alliance placement and per-event requirement completion rates. Each event with a valid value receives equal weight.

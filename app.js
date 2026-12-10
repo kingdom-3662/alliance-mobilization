@@ -1310,6 +1310,84 @@ function eventView(id){
  </tbody></table></div></section>`;
 }
 
+function eventsBetaView(){
+ nav("events-beta");
+ const eventStats=trendEvents();
+ const latest=eventStats[eventStats.length-1],prior=eventStats[eventStats.length-2];
+ const rate=latest?.requirementRate;
+ const averageRate=eventMetricMean(eventStats.map(st=>st.requirementRate));
+ const averageEfficiency=eventMetricMean(eventStats.map(st=>st.ppq));
+ const rateText=averageRate===null?'—':averageRate.toFixed(1)+'%';
+ const efficiencyChange=prior?.ppq?100*(latest.ppq-prior.ppq)/prior.ppq:null;
+ const previousRate=prior?.requirementRate;
+ const completionRateChange=rate!=null&&previousRate!=null?rate-previousRate:null;
+ const rateBars=eventStats.map((st,i)=>{
+  const value=st.requirementRate,pct=value===null?'—':value.toFixed(1)+'%';
+  const shortName=st.event.name.replace(/^([A-Za-z]{3})[A-Za-z]* (\d{4})$/,(_whole,month,year)=>month+" '"+year.slice(2));
+  const valid=value!==null&&Number.isFinite(value);
+  const position=valid?Math.max(0,Math.min(100,value)):0;
+  const marker=valid?`<span class="trend-lollipop-stem"></span>
+   <svg class="trend-lollipop-svg" data-chart-pixel-markers viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false">
+    ${chartMarkerSvg(20,20,i===eventStats.length-1,'requirement')}
+   </svg>
+   <span class="trend-lollipop-value">${pct}</span>`:'<span class="trend-lollipop-empty">—</span>';
+  const tipDetail=valid?`${fmt(st.qualifying)} of ${fmt(st.total)} entries met the minimum`:'Completion rate unavailable';
+  return `<a href="#event-beta/${encodeURIComponent(st.event.id)}" class="trend-lollipop-item chart-tooltip-target" ${chartTooltipAttributes(st.event.name,valid?'Requirement completion: '+pct:'No rate recorded',tipDetail)}>
+   <span class="trend-lollipop-track" style="--lollipop-position:${position}%">
+     <span class="trend-lollipop-plot">${marker}</span>
+   </span>
+   <span class="trend-lollipop-label">${esc(shortName)}</span>
+  </a>`;
+ }).join('');
+ const bestEvent=D.events.reduce((best,e)=>!best || Number(e.alliancePoints)>Number(best.alliancePoints)?e:best,null);
+ app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('events')">← Back</button><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Events <span class="events-beta-label">Beta</span></h1><p class="sub">Parallel development preview · same recorded results.</p></div></section>
+ <div class="card events-beta-notice"><span>Experimental version · existing Events remains unchanged.</span><a href="#events">Open original Events →</a></div>
+ <section class="event-overview-charts" aria-label="Alliance event performance charts">
+   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance points</h2>${trendMetricBadge(alliancePointsChange())}</div>${allianceChart(false,'average','white')}</div>
+   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Quest efficiency</h2>${trendMetricBadge(efficiencyChange)}</div>
+   <div class="chart-metric-head"><div class="chart-summary"><strong>${averageEfficiency===null?'—':avg(averageEfficiency)}</strong><span class="muted">Average points per completed quest across events</span></div></div>
+   ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','white')}</div>
+  <div class="card chart-card event-overview-chart trends-wide trend-metric-card collective-requirement-card"><div class="table-head compact comparison-metric-header"><h2>Requirement completion</h2>${trendMetricBadge(completionRateChange,' pp')}</div>
+   <div class="chart-metric-head"><div class="chart-summary"><strong>${rateText}</strong><span class="muted">Average share of entries meeting the minimum per event</span></div></div>
+   <div class="trend-bar-scroll"><div class="trend-lollipop-chart"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div>${rateBars}</div></div>
+   </div>
+  </section>
+ <section class="event-list events-overview-list">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
+ <a href="#event-beta/${e.id}" class="card event-card interactive-card ${e.id===bestEvent?.id?'best-event':''}">
+   <div class="event-title"><strong>${esc(e.name)}</strong>${pointsChange===null?'':`<span title="Points change vs. previous recorded event">${trendMetricBadge(pointsChange,'%',1,false)}</span>`}</div>
+   <div class="event-stat"><span class="muted">Alliance rank: ${esc(e.allianceRank??'—')}${e.id===bestEvent?.id?' <span class="badge gold-badge">All-time best</span>':''}</span><b title="Alliance points">${fmt(e.alliancePoints)}</b></div>
+   <div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)}</span><span>Minimum requirement: ${fmt(e.minimumPoints)}</span><span>Levels completed: ${e.level ?? "—"}</span></div>
+   <div class="event-top-player"><span class="muted">Top scorer</span><strong>${esc(e.topPlayer||"—")}</strong><span>${fmt(e.topPlayerPoints)} pts</span></div>
+ </a>`).join("")}</section>`;
+ app.querySelectorAll('a[href^="#event/"]').forEach(link=>link.setAttribute('href',link.getAttribute('href').replace('#event/','#event-beta/')));
+}
+
+function eventBetaView(id){
+ const e=eventById(id); if(!e){eventsBetaView();return}
+ nav("events-beta");
+ const sorted=e.rows.slice().sort((a,b)=>a.rank-b.rank);
+ const index=D.events.findIndex(ev=>ev.id===e.id),prev=D.events[index-1];
+ const previousPoints=Number(prev?.alliancePoints)||0;
+ const pointsDelta=prev&&previousPoints?100*(Number(e.alliancePoints)-previousPoints)/previousPoints:null;
+ const ppqChange=prev?Number(e.averagePPQ)-Number(prev.averagePPQ):null;
+ const eventComparisonPanel=prev?`<a href="#events-beta" class="card event-trend-card interactive-card"><div><span class="kpi-label">Change vs. previous recorded event · ${esc(prev.name)}</span><div class="event-trend-metrics"><span>Alliance points ${trendChange(pointsDelta)}</span><span>Points / quest <strong>${ppqChange>=0?'+':''}${avg(ppqChange)}</strong></span></div></div><span class="trend-promo-action">Explore event history →</span></a>`:
+ `<a href="#events-beta" class="card event-trend-card interactive-card"><div><span class="kpi-label">Event comparison</span><span class="muted">First recorded event · no earlier event available</span></div><span class="trend-promo-action">Events overview →</span></a>`;
+ app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('events-beta')">← Back</button><div><div class="eyebrow">Event detail · Beta</div><h1>${esc(e.name)} <span class="events-beta-label">Beta</span></h1><p class="sub">${esc(e.start)} → ${esc(e.end)}</p></div></section>
+ <div class="card events-beta-notice"><span>Experimental version · compare the same event in the original view.</span><a href="#event/${encodeURIComponent(e.id)}">Open original event →</a></div>
+ <section class="stat-grid">
+  <div class="card"><div class="kpi-label">Alliance points</div><div class="kpi-value">${fmt(e.alliancePoints)}</div></div>
+  <div class="card"><div class="kpi-label">Alliance rank</div><div class="kpi-value">${esc(e.allianceRank)}</div></div>
+  <div class="card"><div class="kpi-label">Levels completed</div><div class="kpi-value">${e.level ?? "—"}</div></div>
+  <div class="card"><div class="kpi-label">Minimum requirement</div><div class="kpi-value">${fmt(e.minimumPoints)}</div></div>
+  <div class="card"><div class="kpi-label">Reward</div><div class="kpi-value" style="font-size:20px">${esc(e.reward)}</div></div>
+  <div class="card"><div class="kpi-label">Ø points / quest</div><div class="kpi-value">${avg(e.averagePPQ)}</div><div class="kpi-note">all completed quests in this event</div></div>
+ </section>
+ ${eventComparisonPanel}
+  <section class="card table-card"><div class="table-head event-results-head"><div><h2>Player results</h2><span class="muted">${sorted.length} players · ${sorted.filter(r=>Number(r.points)>=Number(e.minimumPoints)).length} met requirement · ${sorted.filter(r=>Number(r.points)<Number(e.minimumPoints)).length} below requirement</span></div></div><div class="requirement-legend"><span><i class="legend-dot met"></i> Requirement met</span><span><i class="legend-dot unmet"></i> Below requirement</span></div><div class="requirement-filter-row"><button type="button" class="filter-toggle" id="belowRequirementToggle" onclick="toggleBelowRequirement()">Show players below requirement</button></div><div class="table-scroll"><table id="eventPlayersTable"><thead><tr>${sortHead("Rank","eventPlayersTable",0,"number")}${sortHead("Governor","eventPlayersTable",1)}${sortHead("Points","eventPlayersTable",2,"number")}${sortHead("Started","eventPlayersTable",3,"number")}${sortHead("Completed","eventPlayersTable",4,"number")}${sortHead("Pts/quest","eventPlayersTable",5,"number")}</tr></thead><tbody>
+ ${sorted.map(r=>{const below=Number(r.points)<Number(e.minimumPoints);return `<tr class="clickable ${below?'below-requirement':'met-requirement'}" data-below-requirement="${below?'true':'false'}" onclick="location.hash='player/${encodeURIComponent(r.playerId)}'"><td class="rank" data-value="${r.rank}">${rankPill(r.rank)}</td><td><button class="player-link">${esc(r.name)}</button>${(()=>{const linked=D.players.find(p=>p.id===r.playerId);return linked && linked.currentName!==r.name?` <span class="current-name-note">now: ${esc(linked.currentName)}</span>`:""})()}</td><td class="num">${fmt(r.points)}</td><td class="num">${r.started}</td><td class="num">${r.completed}</td><td class="num">${avg(r.ppq)}</td></tr>`}).join("")}
+ </tbody></table></div></section>`;
+}
+
 function toggleBelowRequirement(){
  const table=document.getElementById("eventPlayersTable");
  const button=document.getElementById("belowRequirementToggle");
@@ -1374,12 +1452,17 @@ function route(){
   const id=h.slice(7),player=playerById(id);
   if(player){playerView(id);setPageTitle('Player: '+player.currentName);}
   else{dashboard();setPageTitle('Dashboard');}
+ }else if(h.startsWith('event-beta/')){
+  const id=h.slice(11),event=eventById(id);
+  if(event){eventBetaView(id);setPageTitle('Event Beta: '+event.name);}
+  else{eventsBetaView();setPageTitle('Events Beta');}
  }else if(h.startsWith('event/')){
   const id=h.slice(6),event=eventById(id);
   if(event){eventView(id);setPageTitle('Event: '+event.name);}
   else{dashboard();setPageTitle('Dashboard');}
  }else if(h==='players'){playersView();setPageTitle('Players');}
  else if(h==='events'){eventsView();setPageTitle('Events');}
+ else if(h==='events-beta'){eventsBetaView();setPageTitle('Events Beta');}
  else if(h==='signals'){signalsView();setPageTitle('Signals');}
  else{dashboard();setPageTitle('Dashboard');}
  closeMobileMenu();
