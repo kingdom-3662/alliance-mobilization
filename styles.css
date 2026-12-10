@@ -1282,7 +1282,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .dashboard-ranking,.dashboard-ranking>.table-card{min-width:0;width:100%}
 .dashboard-ranking #dashboardTopTable{width:100%;min-width:0;table-layout:auto}
 .dashboard-ranking #dashboardTopTable th,.dashboard-ranking #dashboardTopTable td{padding:12px clamp(8px,1.3vw,20px)}
-.dashboard-ranking #dashboardTopTable td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+.dashboard-ranking #dashboardTopTable td:nth-child(2){white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.dashboard-ranking #dashboardTopTable td:nth-child(2) .player-link{white-space:nowrap;overflow-wrap:normal;word-break:normal;max-width:none}
 .dashboard-ranking .table-scroll{overflow-x:auto}
 .dashboard-alliance-section{padding-top:24px;border-top:1px solid var(--line)}
 .dashboard-alliance-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
