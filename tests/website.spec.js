@@ -1479,6 +1479,15 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.all));
  const metrics=page.locator('section[aria-labelledby="compareMetrics"]');
  const periodControls=metrics.locator('.compare-period-control');
+ const info=metrics.locator('.compare-radar-info');
+ await expect(info).toHaveCount(1);
+ await expect(info).toBeVisible();
+ await expect(info).toHaveAttribute('data-tip-title','Metric comparison methodology');
+ await expect(info).toHaveAttribute('data-tip-value','All-time · Six equally weighted metrics');
+ await expect(info).toHaveAttribute('data-tip-detail',/150% of the benchmark/);
+ await expect(info).toHaveAttribute('data-tip-detail',/Missing scores remain unavailable/);
+ await info.focus();
+ await expect(info).toBeFocused();
  await expect(periodControls.getByRole('group',{name:'Shared player assessment period'})).toBeVisible();
  await expect(page.locator('#compareOverview,[data-page-section="compareOverview"],#compareResults .compare-score-card,#compareResults .compare-difference')).toHaveCount(0);
  await expect(metrics.locator('.compare-player-radar-card')).toHaveCount(1);
@@ -1515,6 +1524,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(metrics.locator('.compare-radar-dot.b').first()).toHaveCSS('stroke','rgb(177, 156, 236)');
  await expect(metrics.locator('[data-compare-axis]').first()).toHaveAttribute('data-chart-tip','');
  await periodControls.locator('[data-compare-value="recent"]').click();
+ await expect(info).toHaveAttribute('data-tip-value','Last 3 events · Six equally weighted metrics');
  await expect(page.locator('[data-compare-score="a"]')).toContainText(format(a.recent));
  await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.recent));
  await checkAxes(a,b,'recent');
