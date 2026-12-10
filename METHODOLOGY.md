@@ -200,7 +200,7 @@ Update this file and the README in the same functional pull request whenever cal
 
 ### Beta event detail presentation
 
-Engagement, Execution and Contribution each show four descriptive metrics, not normalized dimension scores. Attainment-band percentages use all recorded entries, including unavailable rows. Previous-event comparisons subtract valid corresponding metric values, using percentage points for rates and absolute points per quest for efficiency. If either operand is unavailable or no prior event exists, display a dash. The expandable data-quality panel reports source versus reconstructed totals and excluded rows. Original event routes remain unchanged.
+Reliability and Contribution each show four descriptive metrics, not normalized dimension scores. Attainment-band percentages use all recorded entries, including unavailable rows. Previous-event comparisons subtract valid corresponding metric values, using percentage points for rates and absolute points per quest for efficiency. If either operand is unavailable or no prior event exists, display a dash. The expandable data-quality panel reports source versus reconstructed totals and excluded rows. Original event routes remain unchanged.
 
 ### Beta Events overview presentation
 
@@ -218,3 +218,7 @@ Performance drivers are a separate matched-population description, not a causal 
 ### Progressive disclosure and chart interpretation
 
 The Beta overview presents the same eventAnalytics values through independent trend and history dimension selectors and a single selected-event exploration workspace. No analytical formulas or benchmark populations change. History sorting uses unrounded values, chronological tie-breaking (newest first) and missing values last in both directions. All chronological trends, including requirement completion (Requirement met), are line charts with visible recorded markers and gaps at unavailable observations. Bars represent attainment-band distributions, not continuous trends. The original Events overview is retained unchanged during the Beta comparison.
+
+### Shared event analytical dimensions
+
+The Beta overview and Beta event detail use the same semantic dimensions as player analysis, but event metrics are descriptive and not normalized player scores. Reliability (steel blue, #7F97BC) comprises requirement met, active scoring share and quest completion. Contribution (gold, #E8C66D) comprises average points per valid entry, quest efficiency and requirement attainment. Event outcome (white) includes reported alliance points and placement. Median points and concentration remain neutral supplementary statistics; their historical trends are retained in the Contribution view. The Overview trend view contains four charts; the history view has independent Overview, Reliability and Contribution selectors. Metric identity colors apply to headings, values and historical chart series including their hover markers, not generic controls. Reference values remain purple and outcome deltas retain green/red semantics. Active scoring share is not membership participation. No composite event performance score or new benchmark is introduced. Original Events routes remain unchanged.
