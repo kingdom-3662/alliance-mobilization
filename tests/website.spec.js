@@ -1462,7 +1462,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await page.goto('/');
  const source=await page.evaluate(()=>{
   const players=D.players.filter(p=>Number.isFinite(historicalProfileFor(p).dnaScore)).slice(0,2);
-  return players.map(p=>({id:String(p.id),name:p.currentName,all:profileSelectedPeriod(p,'all').dnaScore,recent:profileSelectedPeriod(p,'recent').dnaScore}));
+  return players.map(p=>({id:String(p.id),name:p.currentName,all:profileSelectedPeriod(p,'all').dnaScore,recent:profileSelectedPeriod(p,'recent').dnaScore,axes:Object.fromEntries(['all','recent'].map(period=>[period,profileSelectedPeriod(p,period).axes.map(axis=>({key:axis.key,label:axis.label,score:axis.score}))]))}));
  });
  test.skip(source.length<2,'Two rated governors required');
  const [a,b]=source,format=v=>Number.isFinite(v)?v.toFixed(1):'—';
@@ -1477,23 +1477,51 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(page.locator('#compareResults')).toBeVisible();
  await expect(page.locator('[data-compare-score="a"]')).toContainText(format(a.all));
  await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.all));
- await expect(page.locator('section[aria-labelledby="compareMetrics"] .compare-metric-row')).toHaveCount(6);
- await page.locator('[data-compare-key="period"][data-compare-value="recent"]').click();
+ const metrics=page.locator('section[aria-labelledby="compareMetrics"]');
+ const periodControls=page.locator('section[aria-labelledby="compareOverview"] .compare-period-control');
+ await expect(periodControls.getByRole('group',{name:'Shared player assessment period'})).toBeVisible();
+ await expect(page.locator('.compare-setup [data-compare-key="period"]')).toHaveCount(0);
+ await expect(metrics.locator('.compare-radar')).toBeVisible();
+ await expect(metrics.locator('.compare-metric-row,table,[data-compare-key="visual"]')).toHaveCount(0);
+ await expect(metrics.locator('[data-compare-axis]')).toHaveCount(6);
+ const checkAxes=async (selected,reference,period)=>{
+  for(const [i,axis] of selected.axes[period].entries()){
+   const target=metrics.locator('[data-compare-axis="'+axis.key+'"]');
+   await expect(target).toHaveAttribute('tabindex','0');
+   await expect(target).toHaveAttribute('data-tip-title',axis.label);
+   const pct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
+   await expect(target.locator('[data-compare-value-side="a"]')).toHaveText(pct(axis.score));
+   await expect(target.locator('[data-compare-value-side="b"]')).toHaveText(pct(reference.axes[period][i].score));
+  }
+ };
+ await checkAxes(a,b,'all');
+ await expect(metrics.locator('.compare-radar-value.b').first()).toHaveCSS('fill','rgb(177, 156, 236)');
+ await expect(metrics.locator('.compare-radar-dot.b').first()).toHaveCSS('fill','none');
+ await expect(metrics.locator('.compare-radar-dot.b').first()).toHaveCSS('stroke','rgb(177, 156, 236)');
+ await expect(metrics.locator('[data-compare-axis]').first()).toHaveAttribute('data-chart-tip','');
+ await periodControls.locator('[data-compare-value="recent"]').click();
  await expect(page.locator('[data-compare-score="a"]')).toContainText(format(a.recent));
  await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.recent));
+ await checkAxes(a,b,'recent');
  await page.locator('#compareSwap').click();
  await expect(page.locator('#compare-a')).toHaveValue(b.id);
  await expect(page.locator('#compare-b')).toHaveValue(a.id);
- await page.locator('[data-compare-key="visual"][data-compare-value="radar"]').click();
- await expect(page.locator('.compare-radar')).toBeVisible();
- await expect(page.locator('section[aria-labelledby="compareMetrics"] tbody tr')).toHaveCount(6);
+ await checkAxes(b,a,'recent');
+ await expect(metrics.locator('.compare-radar')).toBeVisible();
+ await expect(metrics.locator('table')).toHaveCount(0);
+ await expect(page.locator('section[aria-labelledby="compareRecorded"] table')).toBeVisible();
  const saved=page.url();
+ expect(new URLSearchParams(new URL(saved).hash.split('?')[1]).has('visual')).toBe(false);
  await page.reload();
  await expect(page).toHaveURL(saved);
  await expect(page.locator('#compare-a')).toHaveValue(b.id);
  await expect(page.locator('[data-compare-key="period"][data-compare-value="recent"]')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('.compare-radar')).toBeVisible();
- await page.locator('[data-compare-key="visual"][data-compare-value="bars"]').click();
+ await checkAxes(b,a,'recent');
+ await page.goto(saved+'&visual=bars');
+ await expect(metrics.locator('.compare-radar')).toBeVisible();
+ await expect(metrics.locator('.compare-metric-row,table')).toHaveCount(0);
+ await checkAxes(b,a,'recent');
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
  await page.screenshot({path:path.join(output,'compare-players.png'),fullPage:true,animations:'disabled'});
@@ -1517,6 +1545,7 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await page.locator('.compare-entry').click();
  await expect(page.locator('#compare-a')).toHaveValue(a.id);
  await expect(page.locator('[data-compare-key="mode"][data-compare-value="events"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('[data-compare-key="period"]')).toHaveCount(0);
  await page.locator('#compare-b').selectOption(b.id);
  await expect(page.locator('[data-compare-points="a"]')).toHaveText(Number.isFinite(a.points)?a.points.toLocaleString('en-US'):'—');
  await expect(page.locator('[data-compare-points="b"]')).toHaveText(Number.isFinite(b.points)?b.points.toLocaleString('en-US'):'—');
