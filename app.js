@@ -517,7 +517,7 @@ function signalsCta(){
 }
 
 
-let dashboardPeriod='all',dashboardExpanded=false,dashboardSort={col:2,dir:'desc'};
+let dashboardPeriod='all',dashboardSort={col:2,dir:'desc'};
 function dashboardPerformancePool(period,report=buildPerformanceSignals(D)){
  const signalEntries=new Map(report.entries.map(e=>[String(e.player.id),e]));
  const meets=category=>['elite','strong','reliable'].includes(category);
@@ -537,13 +537,13 @@ function dashboardMetricLeader(pool,key){
  return first?{...first,ties:sorted.filter(e=>Math.abs(e.profile[key]-first.profile[key])<1e-9).length}:null;
 }
 function dashboardTopRows(pool){
- const rows=pool.slice(0,25),sort=dashboardSort;
+ const rows=pool.slice(0,10),sort=dashboardSort;
  const val=e=>[e.rank,e.p.currentName.toLocaleLowerCase(),e.profile.dnaScore,e.profile.reliabilityScore,e.profile.contributionScore,transitionRanks[dashboardPeriod==='recent'?e.transition.to:e.transition.from]][sort.col];
  return rows.sort((a,b)=>{
   const x=val(a),y=val(b);
   if(x==null||y==null)return x==null?(y==null?a.rank-b.rank:1):-1;
   return (x<y?-1:x>y?1:0)*(sort.dir==='asc'?1:-1)||a.rank-b.rank;
- }).slice(0,dashboardExpanded?25:10).map(({p,profile,transition,rank})=>{
+ }).map(({p,profile,transition,rank})=>{
   const category=dashboardPeriod==='recent'?transition.to:transition.from;
   return '<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(p.id)+'\'"><td data-value="'+rank+'">'+rankPill(rank)+'</td><td><button class="player-link">'+esc(p.currentName)+'</button></td><td class="num dashboard-dna">'+profile.dnaScore.toFixed(1)+'</td><td class="num dashboard-reliability">'+profile.reliabilityScore.toFixed(1)+'</td><td class="num dashboard-contribution">'+profile.contributionScore.toFixed(1)+'</td><td class="dashboard-classification-cell">'+transitionBadge(category)+'</td></tr>';
  }).join('')||'<tr><td colspan="6" class="muted">No governors meet the selected period’s eligibility criteria.</td></tr>';
@@ -556,9 +556,7 @@ function refreshDashboardTop(){
  const pool=dashboardPerformancePool(dashboardPeriod);
  const tbody=document.querySelector('#dashboardTopTable tbody');if(tbody)tbody.innerHTML=dashboardTopRows(pool);
  document.querySelectorAll('#dashboardTopTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===dashboardSort.col)th.classList.add('sort-'+dashboardSort.dir)});
- const toggle=document.getElementById('dashboardTopToggle');if(toggle){toggle.textContent=dashboardExpanded?'Show first 10':'Show all '+Math.min(25,pool.length)+' performers';toggle.setAttribute('aria-expanded',String(dashboardExpanded))}
 }
-function toggleDashboardTop(){dashboardExpanded=!dashboardExpanded;refreshDashboardTop()}
 function sortDashboardTop(col){dashboardSort={col,dir:dashboardSort.col===col&&dashboardSort.dir==='desc'?'asc':'desc'};refreshDashboardTop()}
 function dashboard(){
  nav("dashboard");
@@ -593,9 +591,9 @@ function dashboard(){
  ${leaderCard('Contribution leader',contributionLeader,'contributionScore','Relative alliance value','bars','contribution')}
  </div></div>
  <div class="dashboard-ranking">
-   <div class="card table-card dashboard-top-card"><div class="table-head"><div><h3>Top 25 performers</h3><span class="muted">${dashboardPeriod==='recent'?'Ranked by recent overall score · recent Reliable or better':'Ranked by historical overall score · historical and recent Reliable or better'} · minimum 3 historical eligible events</span></div></div>
+   <div class="card table-card dashboard-top-card"><div class="table-head"><div><h3>Top 10 overall performers</h3><span class="muted">${dashboardPeriod==='recent'?'Ranked by recent overall score · recent Reliable or better':'Ranked by historical overall score · historical and recent Reliable or better'} · minimum 3 historical eligible events</span></div></div>
     <div class="table-scroll"><table id="dashboardTopTable" data-sort-col="2" data-sort-dir="desc"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Overall","dashboardTopTable",2,"number")}${sortHead("Reliability","dashboardTopTable",3,"number")}${sortHead("Contribution","dashboardTopTable",4,"number")}${sortHead("Performance classification","dashboardTopTable",5,"number")}</tr></thead><tbody>${dashboardTopRows(pool)}</tbody></table></div>
-    <div class="dashboard-top-footer"><span class="muted">Scores and classification reflect the selected period.</span>${pool.length>10?`<button id="dashboardTopToggle" type="button" class="watchlist-filter" aria-expanded="${dashboardExpanded}" onclick="toggleDashboardTop()">${dashboardExpanded?'Show first 10':'Show all '+Math.min(25,pool.length)+' performers'}</button>`:''}</div>
+    <div class="dashboard-top-footer"><span class="muted">Scores and classification reflect the selected period.</span></div>
    </div>
 
  </div></section>
