@@ -9,20 +9,20 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#dashboard" aria-label="Last of 300 Spartan – Startseite">
+    <a class="brand" href="#dashboard" aria-label="Last of 300 Spartan – Dashboard">
       <div class="brand-mark">3662</div>
       <div><strong>Last of 300 Spartan</strong><span>Alliance Mobilization · Kingdom 3662</span></div>
     </a>
     <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainNavigation"><span></span><span></span><span></span></button>
-    <nav id="mainNavigation">
-      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+    <nav id="mainNavigation" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="dashboard" aria-current="location">Dashboard</button>
       <button class="nav-btn" data-view="events">Events</button>
       <button class="nav-btn events-beta-nav" data-view="events-beta">Events <span class="events-beta-label">Beta</span></button>
       <button class="nav-btn" data-view="players">Players</button>
       <button class="nav-btn" data-view="signals">Signals</button>
     </nav>
     <div class="search-wrap">
-      <input id="globalSearch" type="search" placeholder="Search player…" autocomplete="off">
+      <input id="globalSearch" type="search" placeholder="Search player…" aria-label="Search governors" autocomplete="off">
     </div>
   </header>
 

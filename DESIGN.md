@@ -1,0 +1,75 @@
+# Design system · Alliance Mobilization
+
+This document defines the visual and interaction language for Kingdom 3662. README describes functionality; METHODOLOGY describes calculations. Keep all three aligned with implementation. Standards below are the direction for incremental consolidation, not a claim that every legacy component has already been migrated.
+
+## Principles
+- Neutral by default. Color by meaning. Neutral surfaces, semantic headings, colorful signals.
+- Make the result visible first, interpretation second, calculation details available on demand.
+- Preserve familiar navigation, readable labels, accessible focus and predictable controls.
+- Avoid redundant cards, decorative icons, and new colors without a clear semantic purpose.
+
+## Information architecture
+Dashboard: alliance summary and entry points. Events: collective results and development. Players: discovery and individual performance. Signals: change and attention. Keep the temporary Events Beta route until approved. Detail pages retain their parent navigation context. Compare is a future feature, not current navigation.
+
+## Semantic colors
+| Role | Token | Value |
+|---|---|---|
+| Background | --bg | #0D1014 |
+| Panel | --panel | #1D2026 |
+| Border / selected | --line / --ui-selected | #353B43 |
+| Primary | --ui-primary | #F7F8FB |
+| Secondary | --ui-secondary | #A1A8B7 |
+| Interaction | --ui-interaction | #B8C2D0 |
+| Overall | --performance-overall | #F7F8FB |
+| Reliability | --performance-reliability | #7F97BC |
+| Contribution | --performance-contribution | #E8C66D |
+| Positive | --outcome-positive | #93E7BD |
+| Negative | --outcome-negative | #F4A6A6 |
+| Stable | --outcome-stable | #A1A8B7 |
+| Unavailable | --outcome-unavailable | #59606A |
+| Reference | --comparison-secondary | #C5B4E7 |
+| Brand | --brand-gold | #E8C66D |
+
+Navigation and selection are neutral. Green/red indicate outcomes, never arbitrary metric identity. Use labels or shapes as well as color. Missing data must not be interpreted as zero. Check contrast on the actual surface, particularly subdued unavailable marks.
+
+## Typography and spacing
+Target hierarchy: page title approximately 32–34px (28px on narrow screens), section heading 20px, card heading 16px, body 14px, supporting labels 12px. Use tabular numerals for comparable values; retain readable units and precision. Existing responsive numeric tokens remain in use. Shared spacing tokens: --space-xs 4px, --space-sm 8px, --space-md 12px, --space-lg 16px, --space-section 24px, --space-major 32px. Apply progressively; avoid changing unrelated layouts without visual review.
+
+## Icon vocabulary
+Use the shared signalMetricIcons registry and signalMetricIcon renderer in app.js, including optional contextual CSS class. Outline SVGs use a 24×24 viewBox, rounded stroke caps/joins, and inherit semantic color where appropriate. Navigation icons are 17px, section headings 18px, card headings 16px, disclosure icons 20px; target stroke is 1.75. Decorative icons are hidden from assistive technology; text or accessible names identify actions.
+
+| Meaning | Registry key |
+|---|---|
+| Dashboard | dashboard |
+| Events / calendar | calendar |
+| Governors | users |
+| Signals / development | signal |
+| Overall / assessment | gauge |
+| Reliability | target |
+| Contribution | bars |
+| Profile | radar |
+| Distribution | distribution |
+| Signal matrix | matrix |
+| Attention centre | attention |
+| Recorded results | results |
+| History | history |
+| Ranking / achievement | rank |
+| Data quality | database |
+| Search | search |
+| Information | info |
+
+Retain specialized metric and classification symbols. Do not add icons to every KPI. Use section icons to support navigation and recognition, not replace text.
+
+## Components and interaction
+- Navigation: neutral selected surface, visible focus, icon plus text, aria-current for active section. Mobile menu retains labeled controls.
+- Section headings: reuse semantic-heading with shared icon and text; supporting descriptions remain secondary.
+- Cards: distinguish standard content, interactive links/selectors, and expandable supplementary content. Prefer understated boundaries and consistent hover/focus; avoid unnecessary nested surfaces.
+- Disclosures: native details/summary, icon, title, optional description, rotating chevron and 44px minimum target (48px on mobile). Keep existing disclosure state and content.
+- Information: reuse profile-signals-info and the existing tooltip mechanism. Do not rely on hover alone; preserve focus/touch behavior.
+- Segmented controls: shared graphite track, selected segment, aria-pressed, predictable independent assessment periods.
+- Tables: readable numeric alignment, stable sorting/filtering, clear result counts, contained horizontal scrolling. Sticky columns and compact views are future improvements.
+- Charts: chronological lines, distribution bars, consistent marker/axis treatment; no interpolation of missing observations. Explicit units, period and reference for deltas. White primary / purple reference for comparisons.
+- Status: real zero, stable signal (=), unavailable (—), and Not rated are distinct. Signals matrix uses neutral surfaces, colored directional symbols, and dimension-colored group headings.
+
+## Responsive and quality requirements
+Review desktop 1440×900, tablet 768×1024, mobile 390×844; verify no unintended document overflow, clear focus, meaningful labels, keyboard and touch interactions. Use Validate website CI screenshots and reports to review changes before merge. Keep analytical calculations unchanged in visual-only PRs. Record unverified behavior and update documentation with each functional or visual change.

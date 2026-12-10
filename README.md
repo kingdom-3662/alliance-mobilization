@@ -159,6 +159,8 @@ README-only changes do not trigger deployment. Normal data maintenance consists 
 
 ## Design and implementation
 
+See [DESIGN.md](DESIGN.md) for the shared visual language, icon vocabulary, component standards and responsive review guidelines. Navigation now uses neutral outline icons and retains parent-section highlighting on detail pages. Section headings, search and event disclosures reuse shared icon definitions; analytical calculations and existing routes are unchanged.
+
 Period selectors and the event-results requirement filter use a shared graphite segmented control (`.watchlist-filters` / `.watchlist-filter`): a recessed outer track, neutral solid selected segment, muted inactive text, visible keyboard focus and responsive wrapping. Selected buttons expose `aria-pressed`. Standalone actions, dropdowns, navigation, analytical cards and chart-based filters retain their own component treatments. The original and Beta event details share the same explicit All players / Below requirement selection and preserve the existing filter state on in-app Back navigation.
 
 ### Expandable content
