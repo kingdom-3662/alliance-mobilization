@@ -234,10 +234,22 @@ test('event results search, sorting, pagination and route state', async ({page},
   if(testInfo.project.name!=='desktop'){
    const scroll=page.locator('.event-results-scroll');
    await expect(table.locator('th:nth-child(2)')).toHaveCSS('position','sticky');
-   await scroll.evaluate(el=>el.scrollLeft=el.scrollWidth);
-   const geometry=await scroll.evaluate(el=>({left:el.getBoundingClientRect().left,header:el.querySelector('th:nth-child(2)').getBoundingClientRect().left,scroll:el.scrollLeft}));
+   const geometry=await scroll.evaluate(el=>{
+    el.scrollLeft=0;
+    const edge=el.getBoundingClientRect().left+el.clientLeft;
+    const header=el.querySelector('th:nth-child(2)');
+    const cell=el.querySelector('tbody tr:not([hidden]) td:nth-child(2)');
+    const initial=header.getBoundingClientRect().left-edge;
+    el.scrollLeft=el.scrollWidth;
+    return {initial,scroll:el.scrollLeft,header:header.getBoundingClientRect().left-edge,cell:cell.getBoundingClientRect().left-edge};
+   });
    expect(geometry.scroll).toBeGreaterThan(0);
-   expect(Math.abs(geometry.left-geometry.header)).toBeLessThan(3);
+   // A sticky second column reaches the left edge only after scrolling
+   // consumes the preceding rank column. Tablets may have less overflow.
+   const expected=Math.max(0,geometry.initial-geometry.scroll);
+   expect(Math.abs(geometry.header-expected)).toBeLessThan(3);
+   expect(Math.abs(geometry.cell-expected)).toBeLessThan(3);
+   if(testInfo.project.name==='mobile')expect(geometry.scroll).toBeGreaterThan(geometry.initial);
   }
  }
 });
