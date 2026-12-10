@@ -29,13 +29,13 @@ Dashboard: alliance summary and entry points. Events: collective results and dev
 | Negative outcome | `--outcome-negative` | `#F4A6A6` | Soft red |
 | Stable outcome | `--outcome-stable` | `#A1A8B7` | Cool gray |
 | Unavailable | `--outcome-unavailable` | `#8993A2` | Muted gray |
-| Analytical reference / threshold | `--chart-reference` | `#C5B4E7` | Lavender |
+| Analytical reference / threshold | `--chart-reference` | `#B19CEC` (alias of subject B) | Violet |
 | Compare subject A | `--compare-subject-a` | `#F7F8FB` | Off-white |
 | Compare subject B | `--compare-subject-b` | `#B19CEC` | Violet |
 | Compare subject C | `--compare-subject-c` | `#53C8C5` | Turquoise |
 | Brand primary | `--brand-primary` | `#E8C66D` | Gold |
 
-Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Reference thresholds use `--chart-reference`; Compare subject slots A/B/C use independent tokens even when their current HEX matches another role. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
+Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Reference thresholds use `--chart-reference`, which aliases `--compare-subject-b` so all purple references share one color definition. Compare subject slots A/B/C retain semantic tokens. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
 
 Navigation and selection are neutral. Green/red indicate outcomes, never arbitrary metric identity. Use labels or shapes as well as color. Missing data must not be interpreted as zero. Check contrast on the actual surface, particularly subdued unavailable marks.
 
@@ -124,7 +124,7 @@ Normalize radar labels and values to a target of 11 screen pixels at standard vi
 
 ## Analytical clarity and editorial conventions
 
-Use Requirement attainment for an individual points/minimum ratio, Requirement met for the share meeting the minimum, Quest completion for completed/started quests, and Quest efficiency for points per completed quest. Use Average rather than Ø in analytical headings; label record highlights by what was highest or best. Name the comparison event and distinguish selected-period KPIs from full historical trends. Player attainment charts use a subtle purple dashed 100% reference line and an explicit key; chronological points represent recorded event sequence. Show neutral assessment coverage with the denominator, assessed and unavailable counts, not a new performance score. Qualify affected event metrics with excluded-record counts near the value. Keep the existing semantic colors and do not infer missing data.
+Use Requirement attainment for an individual points/minimum ratio, Requirement met for the share meeting the minimum, Quest completion for completed/started quests, and Quest efficiency for points per completed quest. Use Average rather than Ø in analytical headings; label record highlights by what was highest or best. Name the comparison event and distinguish selected-period KPIs from full historical trends. Player attainment charts use a violet dashed 100% reference line and an explicit key; chronological points represent recorded event sequence. Show neutral assessment coverage with the denominator, assessed and unavailable counts, not a new performance score. Qualify affected event metrics with excluded-record counts near the value. Keep the existing semantic colors and do not infer missing data.
 
 ## Mobile-first analytical listings
 
