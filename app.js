@@ -117,8 +117,29 @@ function playerTableRow(p){
  const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
  return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition??''}">${p.originalPosition===null?'—':rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num players-overall">${display(p.overall)}</td><td class="num players-reliability">${display(p.reliability)}</td><td class="num players-contribution">${display(p.contribution)}</td><td class="num">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num">${p.eventsParticipated}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;
 }
-function playerPagination(page,pages){return Array.from({length:pages},(_,i)=>`<button class="${i===page?'active':''}" onclick="sessionStorage.setItem('playerPage',${i});filterPlayersLive(document.getElementById('playerFilter').value)">${i+1}</button>`).join('')}
-function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');if(Number(th.dataset.col)===sort.col)th.classList.add(sort.dir==='asc'?'sort-asc':'sort-desc')})}
+function playerPagination(page,pages){return listingPagination(page,pages,'setPlayerListingPage')}
+function setPlayerListingPage(page){
+ sessionStorage.setItem('playerPage',String(page));filterPlayersLive(document.getElementById('playerFilter')?.value||'');
+ document.querySelector('#playersPagination [aria-current="page"]')?.focus({preventScroll:true});
+}
+function clearPlayerListingFilters(){
+ const input=document.getElementById('playerFilter');if(input)input.value='';
+ setPlayersCategoryFilter('all');input?.focus({preventScroll:true});
+}
+function playerListingCount(list){
+ const total=playersPeriod==='recent'?recentPerformancePlayers().length:D.players.length;
+ return list.length+' of '+total+' matching governors';
+}
+function listingPageInfo(page,size,total){
+ return total?'Showing '+(page*size+1)+'–'+Math.min((page+1)*size,total)+' of '+total:'No results';
+}
+function listingSearch(id,query,handler,label){
+ return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(label)+'" placeholder="Search governors…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
+}
+function listingFooter(infoId,paginationId,label,info,buttons){
+ return '<div class="listing-footer"><span class="muted" id="'+infoId+'">'+esc(info)+'</span><div class="pagination" id="'+paginationId+'" role="navigation" aria-label="'+esc(label)+'">'+buttons+'</div></div>';
+}
+function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');const active=Number(th.dataset.col)===sort.col;th.setAttribute('aria-sort',active?(sort.dir==='asc'?'ascending':'descending'):'none');if(active)th.classList.add(sort.dir==='asc'?'sort-asc':'sort-desc')})}
 function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===col&&sort.dir==='asc'?'desc':'asc';sort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
 
 function nav(view){
@@ -888,19 +909,18 @@ function sortAggregateSignal(){
 function signalTableRows(rows){
  return rows.map(e=>'<tr class="clickable signal-row" onclick="if(!event.target.closest(\'a,button\'))location.hash=this.querySelector(\'a\').hash"><td><a class="player-link" href="#player/'+encodeURIComponent(e.player.id)+'">'+esc(e.player.currentName)+'</a></td>'+signalMetrics.map(m=>signalCell(e,m)).join('')+aggregateSignalCell(e)+signalAlertCell(e)+'</tr>').join('')||'<tr><td colspan="9" class="muted">No matching performance signals.</td></tr>';
 }
-function signalPagination(page,pages){
- return pages>1?Array.from({length:pages},(_,i)=>'<button type="button" class="'+(i===page?'active':'')+'" '+(i===page?'aria-current="page"':'')+' onclick="setSignalPage('+i+')">'+(i+1)+'</button>').join(''):'';
-}
+function signalPagination(page,pages){return listingPagination(page,pages,'setSignalPage')}
+
 function signalTableContent(report,state){
  const rows=performanceSignalRows(report,state),pages=Math.max(1,Math.ceil(rows.length/signalPageSize)),page=Math.min(Math.max(0,state.page),pages-1);
- return {rows:signalTableRows(rows.slice(page*signalPageSize,(page+1)*signalPageSize)),pagination:signalPagination(page,pages),count:rows.length+' matching governors',page};
+ return {rows:signalTableRows(rows.slice(page*signalPageSize,(page+1)*signalPageSize)),pagination:signalPagination(page,pages),count:rows.length+' of '+report.entries.length+' matching governors',info:listingPageInfo(page,signalPageSize,rows.length),page};
 }
 function signalControls(){
  const options=[['all','All metrics'],...signalMetrics.map(m=>[m.key,m.label]),['aggregate','Performance signal'],['zero','Zero-point result']];
  return '<div class="signal-controls"><label>Metric<select id="signalMetric" onchange="setSignalFilter(\'metric\',this.value)">'+options.map(([key,label])=>'<option value="'+key+'"'+(signalState.metric===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
   +'<label>Direction<select id="signalDirection" onchange="setSignalFilter(\'direction\',this.value)">'+[['all','All directions'],['up','Positive'],['down','Negative'],['stable','Stable'],['neutral','Missing']].map(([key,label])=>'<option value="'+key+'"'+(signalState.direction===key?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'
   +'<label>Show<select id="signalScope" onchange="setSignalFilter(\'scope\',this.value)"><option value="signals"'+(signalState.scope==='signals'?' selected':'')+'>Signals only</option><option value="assessed"'+(signalState.scope==='assessed'?' selected':'')+'>All baseline-qualified governors</option></select></label>'
-  +'<label>Governor<input id="signalQuery" value="'+esc(signalState.query)+'" placeholder="Filter players…" oninput="setSignalFilter(\'query\',this.value)"></label></div>';
+  +'</div><div class="listing-toolbar">'+listingSearch('signalQuery',signalState.query,"setSignalFilter('query',this.value)",'Search signal governors')+'<button type="button" class="watchlist-filter listing-reset" id="signalListingReset" onclick="clearSignalListingFilters()" '+(signalListingIsDefault()?'disabled':'')+'>Clear filters</button></div>';
 }
 function performanceSignalsSection(report){
  if(report.events.length<4)return '';
@@ -910,9 +930,9 @@ function performanceSignalsSection(report){
  return '<section class="section-heading trend-section-title"><h2>Performance signals</h2><span class="muted">Latest event vs. previous 3</span></section>'
   +'<p class="muted trend-method">'+esc(latest)+' vs. '+esc(baseline)+'. Same six performance metrics. Continuous changes of at least 10 percentage points are significant; requirement and participation status changes use any difference. Three eligible baseline results required. Aggregate signal thresholds: ±5 pp; '+fmt(counts.unavailable)+' baseline-qualified governors lack a comparable aggregate signal.</p>'
   +'<section class="card dashboard-overview-strip signal-overview-strip" aria-label="Performance signals overview">'+summaries.map(([label,value,note,tone])=>recordedKpi(label,fmt(value),note,tone)).join('')+'</section>'
-  +'<section class="card table-card signal-matrix"><div class="table-head watchlist-table-head"><div><h2 class="semantic-heading">'+signalMetricIcon('matrix')+'Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
+  +'<section class="card table-card signal-matrix shared-listing"><div class="table-head watchlist-table-head"><div><h2 class="semantic-heading">'+signalMetricIcon('matrix')+'Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
   +signalControls()+'<p class="muted signal-note">Select or hover a marker for values and thresholds. Contribution changes use uncapped performance scores; capped values remain visible in tooltips. Points and attainment count as one signal per direction. Aggregate signals use the same calculation as player profiles. Exceptions provide context, not extra counts.</p>'
-  +'<div class="table-scroll"><table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability"><span class="signal-dimension-heading">'+signalMetricIcon('target')+'Reliability</span></th><th colspan="3" scope="colgroup" class="contribution"><span class="signal-dimension-heading">'+signalMetricIcon('bars')+'Contribution</span></th>'+aggregateSignalHeading()+'<th rowspan="2" scope="col">Exceptions</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
+  +'<p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll signal-listing-scroll" tabindex="0" role="region" aria-label="Scrollable performance signal matrix"><table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability"><span class="signal-dimension-heading">'+signalMetricIcon('target')+'Reliability</span></th><th colspan="3" scope="colgroup" class="contribution"><span class="signal-dimension-heading">'+signalMetricIcon('bars')+'Contribution</span></th>'+aggregateSignalHeading()+'<th rowspan="2" scope="col">Exceptions</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div>'+listingFooter('signalPageInfo','signalPagination','Performance signal pages',content.info,content.pagination)+'</section>';
 }
 function signalsView(){
  nav('signals');
@@ -931,6 +951,8 @@ function refreshPerformanceSignals(){
  const head=document.querySelector('.aggregate-signal-heading');if(head){head.outerHTML=aggregateSignalHeading();}
  document.getElementById('signalCount').textContent=content.count;
  document.getElementById('signalPagination').innerHTML=content.pagination;
+ document.getElementById('signalPageInfo').textContent=content.info;
+ document.getElementById('signalListingReset').disabled=signalListingIsDefault();
 }
 function setSignalFilter(key,value){
  const allowed={metric:['all',...signalMetrics.map(m=>m.key),'aggregate','zero'],direction:['all','up','down','stable','neutral'],scope:['signals','assessed']};
@@ -944,7 +966,13 @@ function setSignalFilter(key,value){
  }
  signalState.page=0;refreshPerformanceSignals();
 }
-function setSignalPage(page){signalState.page=page;refreshPerformanceSignals()}
+function setSignalPage(page){signalState.page=page;refreshPerformanceSignals();document.querySelector('#signalPagination [aria-current="page"]')?.focus({preventScroll:true})}
+function signalListingIsDefault(){return signalState.metric==='all'&&signalState.direction==='all'&&signalState.scope==='signals'&&!signalState.query.trim()}
+function clearSignalListingFilters(){
+ Object.assign(signalState,{metric:'all',direction:'all',scope:'signals',query:'',page:0});
+ for(const [id,value] of [['signalMetric','all'],['signalDirection','all'],['signalScope','signals'],['signalQuery','']]){const el=document.getElementById(id);if(el)el.value=value;}
+ refreshPerformanceSignals();document.getElementById('signalQuery')?.focus({preventScroll:true});
+}
 
 function playersView(query=''){
  nav('players');
@@ -959,10 +987,10 @@ function playersView(query=''){
  </div>
  <section class="section-heading trend-section-title"><h2 class="semantic-heading">${signalMetricIcon("users")}${recent?'Recent':'All-time'} player performance</h2><span class="muted">${recent?'Last three alliance events':eventWindow.length+' recorded alliance events'}</span></section>
  ${performanceMixChart(entries,playersPeriod)}
- <section class="card table-card players-period-table-card"><div class="table-head watchlist-table-head"><div><h2 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])}</h2><span class="muted">${recent?'Statistics and classification reflect the last three alliance events':'Statistics and classification reflect all recorded events'}</span></div>
+ <section class="card table-card players-period-table-card shared-listing"><div class="table-head watchlist-table-head"><div><h2 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])}</h2><span class="muted">${recent?'Statistics and classification reflect the last three alliance events':'Statistics and classification reflect all recorded events'}</span></div>
  </div>
- <div class="filter-row player-filter-row"><input id="playerFilter" value="${esc(query)}" placeholder="Filter players…" oninput="sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)"></div>
- <div class="table-scroll"><table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div><div class="pagination" id="playersPagination">${playerPagination(page,pages)}</div></section>`;
+ <div class="listing-toolbar">${listingSearch('playerFilter',query,"sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)",'Search player directory')}<button type="button" class="watchlist-filter listing-reset" id="playersListingReset" onclick="clearPlayerListingFilters()" ${!query.trim()&&playersCategoryFilter==='all'?'disabled':''}>Clear filters</button><span class="muted listing-count" id="playersListingCount" aria-live="polite">${playerListingCount(list)}</span></div>
+ <p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll directory-listing-scroll" tabindex="0" role="region" aria-label="Scrollable player directory"><table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div>${listingFooter('playersPageInfo','playersPagination','Player directory pages',listingPageInfo(page,size,list.length),playerPagination(page,pages))}</section>`;
  updatePlayerSortHeaders();
 }
 function filterPlayersLive(query=''){
@@ -972,6 +1000,10 @@ function filterPlayersLive(query=''){
  if(tbody)tbody.innerHTML=playersListRows(list,page,size);
  if(pagination)pagination.innerHTML=playerPagination(page,pages);
  if(count)count.textContent=`${list.length} matching unique identities`;
+ sessionStorage.setItem('playerPage',String(page));
+ const listingCount=document.getElementById('playersListingCount');if(listingCount)listingCount.textContent=playerListingCount(list);
+ const info=document.getElementById('playersPageInfo');if(info)info.textContent=listingPageInfo(page,size,list.length);
+ const reset=document.getElementById('playersListingReset');if(reset)reset.disabled=!query.trim()&&playersCategoryFilter==='all';
  updatePlayerSortHeaders();
 }
 

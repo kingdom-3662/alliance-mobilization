@@ -85,3 +85,7 @@ Use recordedKpi for recorded-result strips and chartSummary for chart headline v
 ## Event results listing
 
 Use the shared eventResultsTable renderer for original and Beta event details. The toolbar combines governor search, clear filters and live matching count; the existing segmented requirement control remains in the header. Pagination uses 25 rows, numbered controls and previous/next actions with accessible names and current-page state. Sort before pagination and retain actual event ranks. Keep horizontal scrolling inside the table region; at widths up to 900px the governor column is sticky, with an opaque surface and wrapping names. Show a scroll hint on compact screens. Preserve distinct original and Beta requirement styling until legacy Events is retired. Empty results show a recovery hint rather than fabricated rows.
+
+### Directory and signal matrix listings
+
+Reuse listingSearch, listingFooter, listingPageInfo and listingPagination for Players and Signals. Keep search, reset, matching counts and page ranges consistent with event results. Clear filters restores each listing's default filter scope but preserves sort and, for Players, the assessment period. Make the governor column sticky on compact screens, with an opaque background and wrapping names. Preserve grouped signal headers, marker interactions, classification filters and semantic colors. Use the existing accessible scroll regions and pagination labels.
