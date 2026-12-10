@@ -2171,3 +2171,9 @@ main{padding-top:var(--space-major)}
  .topbar .brand>div:last-child{display:none}
  .topbar .search-wrap{flex:1 1 auto;min-width:0}
 }
+
+/* Signal card: every section and its divider share the card's content edges. */
+.profile-development-signal{align-items:stretch}
+.profile-development-signal>.profile-signal-heading,
+.profile-development-signal>.profile-signal-dimensions,
+.profile-development-signal>.profile-signal-scope{align-self:stretch;min-width:0;box-sizing:border-box}
