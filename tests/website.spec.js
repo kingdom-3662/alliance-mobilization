@@ -253,3 +253,71 @@ test('event results search, sorting, pagination and route state', async ({page},
   }
  }
 });
+
+
+test('shared Players and Signals listing controls', async ({page},testInfo)=>{
+ await page.goto('/#players');
+ const data=await page.evaluate(()=>({total:window.ALLIANCE_DATA.players.length,former:window.ALLIANCE_DATA.players.find(p=>(p.names||[]).length>1)?.names[0]}));
+ const directory=page.locator('.players-period-table-card'),search=directory.locator('#playerFilter'),rows=directory.locator('tbody tr.clickable');
+ await expect(directory.locator('#playersListingCount')).toHaveText(data.total+' of '+data.total+' matching governors');
+ await expect(rows).toHaveCount(Math.min(25,data.total));
+ if(data.total>25){
+  await directory.getByRole('button',{name:'Next page',exact:true}).click();
+  await expect(directory.locator('#playersPageInfo')).toContainText('Showing 26–');
+  await rows.first().locator('.player-link').click();
+  await expect(page).toHaveURL(/#player\//);
+  await page.getByRole('button',{name:'← Back',exact:true}).click();
+  await expect(directory.locator('#playersPageInfo')).toContainText('Showing 26–');
+ }
+ if(data.former){await search.fill(data.former);expect(await rows.count()).toBeGreaterThan(0);}
+ await search.fill('no-such-governor-000000');
+ await expect(rows).toHaveCount(0);
+ await expect(directory.locator('#playersPageInfo')).toHaveText('No results');
+ await directory.getByRole('button',{name:'Clear filters',exact:true}).click();
+ await expect(rows).toHaveCount(Math.min(25,data.total));
+ const category=page.locator('.classification-filter-row').first();
+ await category.click();
+ await expect(category).toHaveAttribute('aria-pressed','true');
+ await directory.getByRole('button',{name:'Clear filters',exact:true}).click();
+ await expect(category).toHaveAttribute('aria-pressed','false');
+ await expect(directory.locator('#playersListingReset')).toBeDisabled();
+ await page.locator('.players-period-toggle [data-period="recent"]').click();
+ await expect(directory.locator('#playersListingCount')).toContainText('matching governors');
+ await page.locator('.players-period-toggle [data-period="all"]').click();
+ if(testInfo.project.name!=='desktop')await checkListingSticky(directory.locator('.directory-listing-scroll'),'th:nth-child(2)','tbody tr.clickable td:nth-child(2)');
+
+ await page.goto('/#signals');
+ const matrix=page.locator('.signal-matrix');
+ if(!await matrix.count())return;
+ const query=matrix.locator('#signalQuery'),signalRows=matrix.locator('tbody tr.signal-row');
+ const original=await matrix.locator('#signalCount').textContent();
+ await matrix.locator('#signalScope').selectOption('assessed');
+ await expect(matrix.locator('#signalListingReset')).toBeEnabled();
+ const next=matrix.getByRole('button',{name:'Next page',exact:true});
+ if(await next.count()){await next.click();await expect(matrix.locator('#signalPageInfo')).toContainText('Showing 26–');}
+ await query.fill('no-such-governor-000000');
+ await expect(signalRows).toHaveCount(0);
+ await expect(matrix.locator('#signalPageInfo')).toHaveText('No results');
+ await matrix.getByRole('button',{name:'Clear filters',exact:true}).click();
+ await expect(matrix.locator('#signalScope')).toHaveValue('signals');
+ await expect(query).toHaveValue('');
+ await expect(matrix.locator('#signalCount')).toHaveText(original);
+ await expect(matrix.locator('#signalListingReset')).toBeDisabled();
+ if(testInfo.project.name!=='desktop'&&await signalRows.count())await checkListingSticky(matrix.locator('.signal-listing-scroll'),'.signal-group-head th:first-child','tbody tr.signal-row td:first-child');
+});
+
+async function checkListingSticky(scroll,headSelector,cellSelector){
+ await expect(scroll.locator(headSelector)).toHaveCSS('position','sticky');
+ const g=await scroll.evaluate((el,{headSelector,cellSelector})=>{
+  el.scrollLeft=0;
+  const edge=el.getBoundingClientRect().left+el.clientLeft;
+  const head=el.querySelector(headSelector),cell=el.querySelector(cellSelector);
+  const initial=head.getBoundingClientRect().left-edge;
+  el.scrollLeft=el.scrollWidth;
+  return {initial,scroll:el.scrollLeft,head:head.getBoundingClientRect().left-edge,cell:cell.getBoundingClientRect().left-edge};
+ },{headSelector,cellSelector});
+ expect(g.scroll).toBeGreaterThan(0);
+ const expected=Math.max(0,g.initial-g.scroll);
+ expect(Math.abs(g.head-expected)).toBeLessThan(3);
+ expect(Math.abs(g.cell-expected)).toBeLessThan(3);
+}
