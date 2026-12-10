@@ -1,0 +1,195 @@
+# Calculation methodology
+
+Companion to [README.md](README.md). This reference describes the current implementation and the new event analytics foundation. Worked examples are illustrative unless identified as recorded data. All calculations use unrounded intermediate values unless the source workbook or generated data already contains rounded values.
+
+## 1. Reading the statistics
+
+| Layer | Question | Unit |
+| --- | --- | --- |
+| Recorded result | What happened? | Points, quests, rank, counts |
+| Performance score | How well did a governor perform? | 0–100 |
+| Classification | Were expectations met? | Five tiers or Not rated |
+| Performance signal | How did performance change? | Percentage points (pp) |
+| Attention group | What might leadership do? | Action category |
+
+A percentage is a ratio multiplied by 100. A percentage-point change subtracts two percentages: 60% to 75% is +15 pp, or +25% relative growth. Score changes are differences on a normalized scale and may exceed the display cap when calculated on uncapped values.
+
+**Scopes:** individual statistics use included canonical player rows after identity matching and scoring exceptions. Collective event statistics use original account-level rows, including excluded individual results. An account entry is not necessarily a unique governor. Historical membership rosters are not available.
+
+## 2. Player scores: step by step
+
+### Eligibility and notation
+
+Let E be the eligible results in the assessment period (nonnegative points and positive event minimum). Let W be the applicable participation window. For each event i, P_i is player points, M_i is minimum requirement, A_i is the mean points of valid recorded alliance rows, and Q_i is player completed quests.
+
+All-time requires at least three eligible results and W begins at the first eligible result. Recent requires at least three historical eligible results and two within the fixed last three alliance events; W is those three events. Governors with no eligible recent result are excluded from the recent list.
+
+Quest completion requires at least 15 valid started quests; quest efficiency requires at least 15 comparable completed quests. All six metrics must be comparable for Overall. No missing result is imputed as a zero score.
+
+### Raw metrics and normalization
+
+| Metric | Raw calculation (%) | Example | Score |
+| --- | --- | --- | --- |
+| Requirement met | 100 × count(P_i ≥ M_i) / count(E) | 4 of 5 = 80% | 80 |
+| Event participation | 100 × eligible results in W / count(W) | 5 of 6 = 83.33% | 83.33 |
+| Quest completion | 100 × sum(valid completed) / sum(valid started) | 48 of 50 = 96% | 96 |
+| Points contribution | 100 × sum(P_i) / sum(A_i) | 12,000 / 10,000 = 120% | 80 |
+| Quest efficiency | 100 × sum(P_i for comparable quest rows) / sum(Q_i × alliance PPQ_i) | 9,600 / 8,000 = 120% | 80 |
+| Requirement attainment | 100 × mean(P_i / M_i) / mean(A_i / M_i) | 144% / 120% = 120% | 80 |
+
+Alliance PPQ_i is the sum of points divided by the sum of completed quests on valid nonnegative-point rows with positive completed quests. For player quest completion, started and completed must both be nonnegative and completed must not exceed started. Quest efficiency has its own comparable-row rule, and does not require the started count to be valid.
+
+Reliability metric scores = clamp(raw percentage, 0, 100).
+Contribution metric scores = clamp(raw percentage × 100 / 150, 0, 100).
+
+The benchmark itself (100%) yields 66.67 points; 150% yields 100; 180% also displays 100. Aggregate the raw metric across matched events before applying the cap.
+
+### Worked combined score
+
+Using the six example scores above:
+
+- Reliability = (80 + 83.3333 + 96) / 3 = 86.4444.
+- Contribution = (80 + 80 + 80) / 3 = 80.
+- Overall = (86.4444 + 80) / 2 = 83.2222 (display 83.2).
+
+All six metrics have equal weight in Overall. Absolute average requirement attainment is a separate percentage: for event attainments 90%, 110%, 120%, 180%, 220%, the mean is 144%. Do not confuse that value with the relative requirement-attainment score of 80 in the example.
+
+### Classification decision tree
+
+1. If eligibility or any of the six scores is missing: Not rated.
+2. Check the Reliable baseline: Reliability ≥80, absolute average attainment ≥100%, requirements met ≥2/3.
+3. If baseline passes, check Elite first (R ≥95, C ≥90, met ≥90%), then Strong (R ≥90, C ≥75, met ≥80%), otherwise Reliable.
+4. If baseline fails, check severe thresholds: R <60 OR absolute attainment <60% OR met <1/3. If any apply, Underperformer; otherwise Inconsistent.
+
+The worked combined example meets the Reliable baseline (R 86.44, absolute attainment 144%, met 80%) but not Strong (R <90), so it is Reliable. A high Contribution score cannot compensate for failure of the absolute baseline. Low relative Contribution alone cannot produce a below-expectations classification.
+
+## 3. Descriptive KPI glossary
+
+| KPI | Formula / interpretation |
+| --- | --- |
+| Player total | Sum of included points in selected period |
+| Events participated | Count of included result rows, including recorded zero points |
+| Average / event | Total / included result count; recent calculation uses valid nonnegative points |
+| Ø points / quest (player) | Arithmetic mean of recorded per-event PPQ, including zero; recent calculation ignores invalid/negative PPQ. Not the pooled efficiency score. |
+| Best event rank | Lowest recorded numeric rank; recent uses positive valid ranks |
+| Ø Req. (%) | Mean of 100 × P_i / M_i over eligible results; historical display requires three eligible results |
+| Placement achievements | Counts of mutually exclusive ranks 1, 2–3, 4–5, 6–10 |
+| Recorded events | Count of event sheets |
+| Ø alliance points | Mean of reported event point totals |
+| Ø alliance placement | Mean of valid recorded ordinal ranks, lower is better |
+| Ø requirement met | Mean of event-level completion rates, each event equally weighted |
+| Alliance quest efficiency (existing Events UI) | Generated event PPQ: recorded points / recorded completed quests, rounded to one decimal; overview averages event PPQ values |
+| Requirement completion (existing Events UI) | 100 × rows meeting event minimum / all recorded event rows |
+| Latest points change | 100 × (latest reported points − previous reported points) / previous reported points; unavailable if denominator zero |
+| Latest requirement-rate change | Latest rate minus previous rate, in pp |
+
+Example: a player has event PPQ values 150, 180 and 0. Descriptive average = (150+180+0)/3 = 110, not 165. An included zero-point result counts; a missing event does not. This rule is now used in both period listings for valid recorded values. Existing all-time source rounding remains unchanged.
+
+For collective averages, two events with 80% and 60% completion have mean 70%, even if their recorded row counts differ. This is intentionally different from pooling all rows.
+
+## 4. Performance signals and attention
+
+Baseline = previous three recorded alliance events, all three eligible for the governor. Latest = the latest recorded alliance event. Compare each raw metric on its normalized scale before capping Contribution; baseline quest thresholds are 15, latest thresholds five. Missing latest result can generate an exception, not an aggregate score.
+
+For each metric, delta = latest normalized value − baseline normalized value. Continuous changes ≥10 pp in magnitude are significant, 5 to <10 minor; any binary requirement/participation status change is significant.
+
+| Metric | Overall weight | Aggregate signal weight | Example delta |
+| --- | ---: | ---: | ---: |
+| Requirement met | 1/6 | 1/6 | +20 |
+| Participation | 1/6 | 1/6 | 0 |
+| Quest completion | 1/6 | 1/6 | −5 |
+| Points contribution | 1/6 | 1/8 | +12 |
+| Quest efficiency | 1/6 | 1/4 | +8 |
+| Requirement attainment | 1/6 | 1/8 | +12 |
+
+Reliability delta = (20 + 0 − 5)/3 = +5 pp.
+Volume delta = (12 + 12)/2 = +12 pp.
+Contribution delta = (12 + 8)/2 = +10 pp.
+Aggregate = (5 + 10)/2 = +7.5 pp.
+
+This is Improving for a governor meeting expectations, or Recovering for one below expectations. At ≤−5 pp the corresponding labels are Declining or Deteriorating; strictly between −5 and +5 they are Stable or Below expectations. All six deltas must be finite. **The signal is not the difference between two displayed Overall scores**, because weights and capping differ.
+
+The four Signals KPIs count every comparable aggregate independent of classification: assessed = improving + stable + declining. The attention centre additionally requires a recent classification; stable and unavailable are separately disclosed. Its four groups combine direction with meets/below expectations as specified in the README. A zero-point exception is a recorded zero result; a missed-event exception requires prior eligible results and no latest recorded result. Exceptions are context, not extra metric counts.
+
+## 5. Event analytics foundation
+
+The shared `eventAnalytics(event)` function supplies the following metrics for future event views. It does not yet replace the existing Events UI calculations. There is deliberately no composite event score or membership participation estimate.
+
+### Event outcome
+
+Reported points, placement, levels, reward and minimum requirement are source metadata (reward remains on the event object). Reconstructed recorded points are the sum of valid nonnegative account-row points. Reported minus reconstructed points is a diagnostic, not a correction. Placement depends on opponents and must not be interpreted as a pure internal performance metric.
+
+### Engagement
+
+| Metric | Calculation |
+| --- | --- |
+| Recorded entries | All original result rows |
+| Valid point entries | Rows with finite nonnegative points |
+| Active scoring entries | Valid rows with points >0 |
+| Zero-point entries | Valid rows with points =0 |
+| Active / zero share | Respective count / valid point entries ×100 |
+| Requirement met count | Valid rows with points ≥ positive event minimum |
+| Requirement completion | Met count / valid point entries ×100; unavailable without positive minimum |
+
+Active share is the share of **recorded valid entries**, not the share of all alliance members. Invalid point records are counted separately.
+
+### Execution
+
+| Metric | Calculation |
+| --- | --- |
+| Valid started / completed quests | Sums across rows where both values are nonnegative and completed ≤ started |
+| Quest completion | 100 × valid completed / valid started; unavailable if denominator zero |
+| Quest efficiency | Sum of points / sum of completed quests on valid point rows with positive completed counts |
+| Efficiency quest volume | Sum of completed quests in that same efficiency population |
+| Invalid quest rows | Rows excluded from quest-completion calculation |
+
+Efficiency is independent of the validity of the started field; positive completed counts can still provide useful efficiency evidence. It is not necessarily derived from the same population as quest completion. Preserve original values and flag exclusions rather than repairing inconsistent records by assumption.
+
+### Contribution
+
+| Metric | Calculation |
+| --- | --- |
+| Average points | Reconstructed points / valid point entries |
+| Median points | Middle of sorted valid points (mean of middle two for even count) |
+| Requirement attainment | 100 × average points / positive event minimum |
+| Top 10 share | Sum of largest 10 valid row scores / reconstructed points ×100 (all available if fewer than 10) |
+| Top 20% share | Sum of largest ceil(0.20 × valid point entries) scores / reconstructed points ×100 |
+
+Both concentration measures include zero entries in the population denominator where applicable. Concentration uses account rows, not merged identities; ties at the boundary have equal points and do not change the share. A zero total makes shares unavailable. Do not equate lower concentration automatically with better performance.
+
+### Attainment distribution
+
+Each recorded row belongs to exactly one band; calculate both entry counts and recorded point sums per band. Use unrounded point-to-minimum comparisons.
+
+| Band | Rule |
+| --- | --- |
+| Zero points | P = 0 |
+| Below 75% | 0 < P < 0.75 × M |
+| 75–<100% | 0.75 × M ≤ P < M |
+| 100–<150% | M ≤ P < 1.5 × M |
+| 150–<200% | 1.5 × M ≤ P < 2 × M |
+| 200% or more | P ≥ 2 × M |
+| Unavailable | Invalid points, or positive points without a valid positive minimum |
+
+All bands sum to recorded row count; band point totals sum to reconstructed valid points. Invalid point values do not contribute to any band point sum. Zero remains identifiable even when minimum is unavailable.
+
+### Worked event example: November 2026 (recorded data)
+
+- Reported and reconstructed points: 274,910; discrepancy 0.
+- 135 recorded entries, 120 active, 15 zero; active share 88.89%.
+- 90 met the 1,800-point minimum; completion 90/135 ×100 = 66.67%.
+- Average points = 274,910/135 = 2,036.37; median 2,150.
+- Mean requirement attainment = 2,036.37/1,800 ×100 = 113.13%.
+- Top 10 share 15.72%; top 20% (27 entries) share 34.76%.
+- Bands in ascending order: 15, 16, 14, 63, 19, 8, 0 (unavailable), totaling 135.
+- Four quest rows are inconsistent and excluded from completion; valid-row completion is 100%, which is not evidence that the excluded rows were completed correctly. Efficiency on the separate completed-quest population is 176.79 points/quest.
+
+### Data quality and future comparisons
+
+The current nine events contain 16 inconsistent quest rows; January 2026 has a +90-point reported-versus-reconstructed discrepancy. Every event has level 18, and validated completion is 100% in every current event. Thus completion currently has little discriminatory power; coverage must accompany it.
+
+For future event comparison, use absolute count differences, percentage-point differences for shares, relative changes for points when the baseline is nonzero, and rank improvement as baseline rank minus selected rank. Compare reported totals with reported totals and reconstructed with reconstructed. No causal inference or waterfall attribution is implemented yet. A future mathematical decomposition must use a consistent row population, disclose residuals and reconcile to the selected points total.
+
+## 6. Maintenance
+
+Update this file and the README in the same functional pull request whenever calculations, eligibility, display semantics or workflows change. Keep worked examples aligned with implementation; distinguish proposed features from shipped interface behavior. Preserve source evidence and never invent results for missing months.
