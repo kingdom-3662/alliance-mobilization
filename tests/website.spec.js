@@ -653,15 +653,21 @@ test('final review: readable radar, accessible sort state and compact table cont
  await expect(scroll).toHaveAttribute('aria-label','Scrollable alliance event history');
  const eventSort=scroll.locator('[data-event-history-sort="0"]');
  await expect(scroll.locator('th').first()).toHaveAttribute('aria-sort','descending');
- if(testInfo.project.name!=='desktop'){
-  await checkListingSticky(scroll,'thead th:first-child','tbody tr:first-child td:first-child');
-  const previous=await scroll.evaluate(el=>el.scrollLeft);
-  await eventSort.click();
-  await expect(scroll.locator('th').first()).toHaveAttribute('aria-sort','ascending');
-  expect(Math.abs(await scroll.evaluate(el=>el.scrollLeft)-previous)).toBeLessThan(3);
+ const overflow=await scroll.evaluate(el=>el.scrollWidth>el.clientWidth+2);
+ const hint=page.locator('.event-beta-history>.listing-scroll-hint');
+ if(testInfo.project.name==='mobile')expect(overflow).toBe(true);
+ if(overflow){
+  await expect(hint).toBeVisible();
+  if(testInfo.project.name!=='desktop')await checkListingSticky(scroll,'thead th:first-child','tbody tr:first-child td:first-child');
  }else{
-  await eventSort.click();
-  await expect(scroll.locator('th').first()).toHaveAttribute('aria-sort','ascending');
+  await expect(hint).toBeHidden();
+  const geometry=await scroll.evaluate(el=>({width:el.clientWidth,table:el.querySelector('table').getBoundingClientRect().width}));
+  expect(geometry.table).toBeLessThanOrEqual(geometry.width+2);
+  if(testInfo.project.name!=='desktop')await expect(scroll.locator('thead th:first-child')).toHaveCSS('position','sticky');
  }
+ const previous=await scroll.evaluate(el=>el.scrollLeft);
+ await eventSort.click();
+ await expect(scroll.locator('th').first()).toHaveAttribute('aria-sort','ascending');
+ expect(Math.abs(await scroll.evaluate(el=>el.scrollLeft)-previous)).toBeLessThan(3);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
