@@ -1233,13 +1233,18 @@ test('shared in-page navigation focuses every section without changing route or 
    }
   });
  }
- // Scroll without jumping: the nav stays below the primary header and tracks the section.
- await page.goto('/#dashboard');
- await page.evaluate(()=>{
+ // Scroll without jumping: use a fresh document, not a same-document hash transition
+ // whose route handler may still restore/reset the scroll position.
+ await page.goto('/?qa=section-scroll#dashboard');
+ await expect(page.locator('#dashboardPlayerHeading')).toBeVisible();
+ await page.evaluate(async ()=>{
+  await document.fonts.ready;
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const heading=document.getElementById('dashboardPlayerHeading');
   const nav=document.querySelector('#app>.in-page-navigation');
-  window.scrollTo(0,scrollY+heading.getBoundingClientRect().top-sectionNavOffset(nav)+2);
+  window.scrollTo({top:scrollY+heading.getBoundingClientRect().top-sectionNavOffset(nav)+24,behavior:'instant'});
  });
+ await expect.poll(()=>page.locator('#dashboardPlayerHeading').evaluate(el=>el.getBoundingClientRect().top-sectionNavOffset(document.querySelector('#app>.in-page-navigation')))).toBeLessThanOrEqual(2);
  await expect(page.locator('[data-page-section="dashboardPlayerHeading"]')).toHaveAttribute('aria-current','location');
  const sticky=await page.evaluate(()=>{
   const nav=document.querySelector('#app>.in-page-navigation').getBoundingClientRect();
@@ -1374,9 +1379,23 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
    const image=new Image();image.src=src;await image.decode();
    const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
-   // Inspect the middle of the inset top edge, where the gold frame crosses.
-   const pixel=ctx.getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height*.035),1,1).data;
-   return {expected,w:image.naturalWidth,h:image.naturalHeight,goldEdge:pixel[0]>160&&pixel[1]>130&&pixel[2]<150&&pixel[0]>pixel[2]+40};
+   // A subpixel stroke at 32px necessarily blends gold with graphite.
+   // Sample the frame at the midpoint of each side, allowing only blends of the
+   // exact established foreground/background colors and checking peak coverage.
+   const n=canvas.width,mid=Math.floor(n/2),edge=Math.ceil(n*.07);
+   const bg=[29,32,38],fg=[232,198,109],minimum=n<=32?.40:.85;
+   const sides=[[],[],[],[]];
+   for(let p=0;p<edge;p++){
+    sides[0].push([mid,p]);sides[1].push([mid,n-1-p]);
+    sides[2].push([p,mid]);sides[3].push([n-1-p,mid]);
+   }
+   const peakCoverage=sides.map(side=>Math.max(...side.map(([x,y])=>{
+    const pixel=ctx.getImageData(x,y,1,1).data;
+    const alpha=(pixel[0]-bg[0])/(fg[0]-bg[0]);
+    const consistent=pixel[3]===255&&[1,2].every(c=>Math.abs(pixel[c]-(bg[c]+alpha*(fg[c]-bg[c])))<=5);
+    return consistent?alpha:0;
+   })));
+   return {src,expected,w:image.naturalWidth,h:image.naturalHeight,peakCoverage,minimum};
   }));
   return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images,brandColor,frameColor:frame?.getAttribute('stroke'),frameWidth:Number(frame?.getAttribute('stroke-width'))};
  });
@@ -1388,5 +1407,9 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  expect(asset.brandColor).toBe('#e8c66d');
  expect(asset.frameColor).toBe(asset.brandColor);
  expect(asset.frameWidth).toBeGreaterThan(0);
- for(const item of asset.images){expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);expect(item.goldEdge).toBe(true);if(item.expected)expect(item.w).toBe(item.expected);}
+ for(const item of asset.images){
+  expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);
+  expect(Math.min(...item.peakCoverage),item.src+' gold frame coverage on all four sides: '+item.peakCoverage.join(', ')).toBeGreaterThanOrEqual(item.minimum);
+  if(item.expected)expect(item.w).toBe(item.expected);
+ }
 });
