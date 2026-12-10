@@ -145,3 +145,45 @@ test('responsive visual foundations', async ({ page }, testInfo) => {
   await expect(metrics.nth(1).locator('.kpi-note')).toBeVisible();
   await expect(page.locator('.event-integrated-chart').first()).toBeVisible();
 });
+
+
+test('shared analytical components preserve layout and metric scope', async ({ page }, testInfo) => {
+  await page.goto('/');
+  await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
+  const kpis=page.locator('.dashboard-alliance-overview-strip .analytical-kpi');
+  await expect(kpis).toHaveCount(4);
+  const alignment=await kpis.evaluateAll(nodes=>nodes.map(node=>{
+    const rect=node.getBoundingClientRect();
+    const value=node.querySelector('.dashboard-overview-value').getBoundingClientRect();
+    return { top:rect.top,valueTop:value.top };
+  }));
+  for (const a of alignment) for (const b of alignment) {
+    if(Math.abs(a.top-b.top)<2) expect(Math.abs(a.valueTop-b.valueTop)).toBeLessThan(2);
+  }
+  await expect(page.locator('.alliance-points-summary .analytical-chart-summary')).toBeVisible();
+
+  const player=await page.evaluate(()=>{
+    const d=window.ALLIANCE_DATA;
+    return (d.players.find(p=>p.events?.length>=3)||d.players[0]).id;
+  });
+  await page.goto('/#player/'+encodeURIComponent(player));
+  await expect(page.locator('.profile-recorded-strip .analytical-kpi')).toHaveCount(4);
+  const scores=page.locator('.profile-score-strip .performance-score-value');
+  await expect(scores).toHaveCount(3);
+  const scoreTops=await scores.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));
+  expect(Math.max(...scoreTops)-Math.min(...scoreTops)).toBeLessThan(2);
+
+  await page.goto('/#events-beta');
+  await expect(page.locator('.profile-recorded-strip .analytical-kpi')).toHaveCount(4);
+  const chart=page.locator('.event-integrated-chart .unified-line-chart').first();
+  await expect(chart).toBeVisible();
+  await expect.poll(async()=>chart.locator('.unified-chart-x').first().evaluate(n=>{
+    const svg=n.ownerSVGElement;
+    return parseFloat(getComputedStyle(n).fontSize)*svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;
+  })).toBeGreaterThanOrEqual(9);
+  const original=await chart.getAttribute('aria-label');
+  await page.locator('[data-event-period="all"]').click();
+  await expect(page.locator('[data-event-period="all"]')).toHaveAttribute('aria-pressed','true');
+  await expect(chart).toHaveAttribute('aria-label',original);
+  await expect(page.locator('.event-integrated-chart-heading .muted').first()).toHaveText('All recorded events');
+});

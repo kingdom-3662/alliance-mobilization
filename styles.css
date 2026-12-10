@@ -1899,3 +1899,44 @@ main{padding-top:var(--space-major)}
  .event-integrated-chart{padding-top:var(--space-md)}
 }
 @media(prefers-reduced-motion:reduce){.topbar .mobile-menu-button span{transition:none}}
+
+
+/* Analytical presentation: shared label / value / note rhythm and chart headers. */
+:root{--metric-label-size:12px;--metric-note-size:12px;--metric-row-gap:6px;--chart-axis-color:var(--ui-secondary)}
+.analytical-kpi{gap:var(--metric-row-gap)}
+.analytical-kpi>.kpi-label{font-size:var(--metric-label-size);font-weight:550;line-height:1.35;min-height:2.7em}
+.analytical-kpi>.dashboard-overview-value{font-size:var(--number-primary);line-height:1.18}
+.analytical-kpi>.kpi-note{font-size:var(--metric-note-size);line-height:1.45}
+.profile-score-strip .performance-score-label{min-height:2.7em;align-items:flex-start;font-size:var(--metric-label-size);line-height:1.35}
+.profile-score-strip .performance-score-label svg{margin-top:1px}
+.profile-score-strip .performance-score-value{font-size:var(--number-primary);line-height:1.18;white-space:nowrap}
+.profile-score-strip .kpi-note{font-size:var(--metric-note-size);line-height:1.45}
+.dashboard-metric-leader .leader-label{min-height:2.7em;align-items:flex-start;line-height:1.35}
+.dashboard-metric-leader .leader-identity{flex:0 0 auto;min-height:2.6em}
+.dashboard-metric-leader .leader-name{line-height:1.3}
+.dashboard-metric-leader .leader-achievement-score{margin-top:0;flex:1}
+.dashboard-metric-leader .leader-value{font-size:var(--number-primary)}
+.dashboard-metric-leader .leader-score-row{min-height:calc(var(--number-primary) * 1.18)}
+.event-profile-metrics .kpi-label{font-size:var(--metric-label-size);font-weight:550;line-height:1.35}
+.event-profile-metrics .kpi-note{font-size:var(--metric-note-size);line-height:1.45}
+@media(min-width:481px){
+ .event-profile-metrics>div .kpi-label,.event-integrated-metric .kpi-label{min-height:2.7em}
+}
+.chart-summary.analytical-chart-summary,.chart-metric-head .analytical-chart-summary,.event-overview-charts .chart-metric-head .analytical-chart-summary{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;min-width:0}
+.analytical-chart-summary strong,.chart-metric-head .analytical-chart-summary strong,.event-overview-charts .chart-metric-head .analytical-chart-summary strong{font-size:var(--number-primary);line-height:1.18;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.analytical-chart-summary .muted,.chart-metric-head .analytical-chart-summary .muted,.event-overview-charts .chart-metric-head .analytical-chart-summary .muted{font-size:12px;line-height:1.45}
+.profile-requirement-history .analytical-chart-summary{margin-top:12px}
+.chart-metric-head{align-items:flex-start;gap:12px}
+.chart-metric-foot{font-size:12px;line-height:1.45}
+.event-integrated-chart-heading{align-items:baseline;gap:6px 12px}
+.event-integrated-chart-heading h4{font-size:14px;line-height:1.35}
+.event-integrated-chart-heading .muted{font-size:12px}
+.unified-chart-y,.unified-chart-x,.metric-axis-tick,.metric-axis-event{fill:var(--chart-axis-color)}
+@media(max-width:680px){
+ :root{--metric-note-size:11px}
+ .analytical-kpi>.dashboard-overview-value{font-size:var(--number-secondary)}
+ .profile-score-strip .performance-score-label{min-height:3.1em;display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex-wrap:nowrap}
+ .profile-score-strip .performance-score-value{font-size:clamp(16px,4.7vw,23px)}
+ .profile-score-strip .performance-score-value small{font-size:10px}
+ .dashboard-metric-leader .leader-label,.dashboard-metric-leader .leader-identity{min-height:0}
+}

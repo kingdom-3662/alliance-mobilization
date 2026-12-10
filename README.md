@@ -264,3 +264,7 @@ npm test
 ```
 
 Playwright starts a temporary local HTTP server. The validation workflow uses Node.js 24-compatible setup-node and upload-artifact actions (v6), while the test process runs Node.js 22. Automatic npm caching remains disabled until a verified lockfile is committed. CI pins Ubuntu 24.04 LTS and Playwright 1.56.1 to avoid unsupported operating-system changes from the ubuntu-latest runner alias. Upgrade the runner and browser dependency together after verifying compatibility; a generated npm lockfile should be committed after dependency resolution is verified, then CI switched to npm ci. No test assets are published to Pages. The existing deployment workflow and branch protection are unchanged; enable required checks only after the first successful validation run and review of the generated-data bot workflow.
+
+### Shared analytical presentation
+
+Recorded-results strips on Dashboard, Players' profiles, Events Beta, Beta event details and Signals share the recordedKpi renderer. Chart summaries use a shared value/caption renderer. KPI labels, values and notes align consistently; SVG axis labels compensate for viewport scaling and player event labels are reduced on narrow charts. Assessment periods remain independent of full historical chart scope. Responsive analytical-component tests run at all three standard viewports.
