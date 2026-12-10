@@ -167,20 +167,72 @@ function setMobileListing(key,mode){
  toolbar.querySelector('.mobile-listing-description').textContent=mode==='full'?'All columns shown.':'Essential columns only.';
  syncReviewScrollHint(scroll);
 }
-// Same-page section actions deliberately do not change the SPA route hash.
+// Sticky, scroll-aware section navigation: independent of SPA routing and filter state.
+let sectionNavFrame=0,sectionNavJump=null;
 function inPageNavigation(items){
  if(items.length<2)return '';
- return '<div class="in-page-navigation" role="navigation" aria-label="On this page"><span class="in-page-nav-label" aria-hidden="true">On this page</span><div class="in-page-nav-items">'+items.map(([id,label])=>'<button type="button" class="in-page-nav-action" data-page-section="'+esc(id)+'" aria-controls="'+esc(id)+'" onclick="jumpToSection(this.dataset.pageSection)">'+esc(label)+'</button>').join('')+'</div></div>';
+ sectionNavJump=null;
+ scheduleSectionNavigation();
+ return '<div class="in-page-navigation" role="navigation" aria-label="On this page"><span class="in-page-nav-label" aria-hidden="true">On this page</span><div class="in-page-nav-items">'+items.map(([id,label],i)=>'<button type="button" class="in-page-nav-action" data-page-section="'+esc(id)+'" aria-controls="'+esc(id)+'"'+(i===0?' aria-current="location"':'')+' onclick="jumpToSection(this.dataset.pageSection)">'+esc(label)+'</button>').join('')+'</div></div>';
 }
+function sectionNavOffset(nav){
+ const header=document.querySelector('.topbar');
+ return Math.ceil((header?.getBoundingClientRect().height||0)+(nav?.getBoundingClientRect().height||0)+12);
+}
+function setCurrentSection(nav,id,reveal=true){
+ const items=nav.querySelector('.in-page-nav-items');
+ const previous=nav.querySelector('[aria-current="location"]');
+ const current=Array.from(nav.querySelectorAll('[data-page-section]')).find(b=>b.dataset.pageSection===id);
+ if(!current||current===previous)return;
+ previous?.removeAttribute('aria-current');
+ current.setAttribute('aria-current','location');
+ // Reveal the active button horizontally only. Never scroll the document or steal focus.
+ if(reveal&&items&&!items.contains(document.activeElement)){
+  const a=items.getBoundingClientRect(),b=current.getBoundingClientRect();
+  if(b.left<a.left)items.scrollLeft+=b.left-a.left-4;
+  else if(b.right>a.right)items.scrollLeft+=b.right-a.right+4;
+ }
+}
+function refreshSectionNavigation(){
+ sectionNavFrame=0;
+ const nav=app.querySelector(':scope > .in-page-navigation');
+ if(!nav)return;
+ const buttons=Array.from(nav.querySelectorAll('[data-page-section]'));
+ if(!buttons.length)return;
+ if(sectionNavJump?.nav===nav&&Math.abs(window.scrollY-sectionNavJump.y)<2){
+  setCurrentSection(nav,sectionNavJump.id);return;
+ }
+ sectionNavJump=null;
+ const offset=sectionNavOffset(nav)+2;
+ let active=buttons[0].dataset.pageSection;
+ for(const button of buttons){
+  const target=document.getElementById(button.dataset.pageSection);
+  if(target&&target.getBoundingClientRect().top<=offset)active=button.dataset.pageSection;
+ }
+ const maxScroll=document.documentElement.scrollHeight-innerHeight;
+ if(maxScroll>2&&scrollY>=maxScroll-2){
+  const last=buttons.at(-1),target=document.getElementById(last.dataset.pageSection);
+  if(target&&target.getBoundingClientRect().top<innerHeight)active=last.dataset.pageSection;
+ }
+ setCurrentSection(nav,active);
+}
+function scheduleSectionNavigation(){
+ if(!sectionNavFrame)sectionNavFrame=requestAnimationFrame(refreshSectionNavigation);
+}
+window.addEventListener('scroll',scheduleSectionNavigation,{passive:true});
+window.addEventListener('resize',scheduleSectionNavigation,{passive:true});
 function jumpToSection(id){
- const target=document.getElementById(id);
- if(!target||!app.contains(target))return;
+ const target=document.getElementById(id),nav=app.querySelector(':scope > .in-page-navigation');
+ if(!target||!nav||!app.contains(target))return;
  hideChartTooltip();
  if(!target.matches('a[href],button,summary,input,select,textarea,[tabindex]'))target.setAttribute('tabindex','-1');
  target.dataset.sectionFocus=routeInputModality;
  target.focus({preventScroll:true});
  target.addEventListener('blur',()=>{delete target.dataset.sectionFocus},{once:true});
- target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+ window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-sectionNavOffset(nav)),behavior:'instant'});
+ sectionNavJump={nav,id,y:window.scrollY};
+ setCurrentSection(nav,id);
+ scheduleSectionNavigation();
 }
 function listingSearch(id,query,handler,label){
  return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(label)+'" placeholder="Search governors…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
@@ -610,7 +662,7 @@ function setPlayersCategoryFilter(next){
  filterPlayersLive(document.getElementById('playerFilter')?.value||'');
  syncRecentPerformanceFilters('playersTable',next);
  const clear=document.getElementById('clearClassificationFilter');if(clear)clear.disabled=next==='all';
- const heading=document.getElementById('playersListingHeading');if(heading)heading.innerHTML=signalMetricIcon('results')+esc(next==='all'?(playersPeriod==='recent'?'Recent governors':'All governors'):performanceLabels[next]);
+ const scope=document.getElementById('playersListingScope');if(scope)scope.textContent=(next==='all'?(playersPeriod==='recent'?'Recent governors':'All governors'):performanceLabels[next])+' · '+(playersPeriod==='recent'?'Last 3 events':'All-time');
 }
 
 function setPlayersPeriod(next){
@@ -689,6 +741,16 @@ function refreshDashboardTop(){
  if(table){table.dataset.sortCol=dashboardSort.col;table.dataset.sortDir=dashboardSort.dir;updateTableSortHeaders(table,dashboardSort.col,dashboardSort.dir)}
 }
 function sortDashboardTop(col,direction){dashboardSort={col,dir:direction||(dashboardSort.col===col&&dashboardSort.dir==='desc'?'asc':'desc')};refreshDashboardTop()}
+// A small, zero-based context graphic, not a duplicate of the interactive Events chart.
+function dashboardRecentPoints(records){
+ const recent=records.slice(-5),values=recent.map(r=>allianceDevelopmentValue(r,'points')),max=Math.max(1,...values.filter(Number.isFinite));
+ const compact=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
+ const labels=recent.map((r,i)=>r.event.name+': '+(values[i]===null?'Unavailable':fmt(values[i])+' points'));
+ return '<div class="dashboard-recent-points"><div class="dashboard-recent-heading"><span>Recent alliance points</span><span class="muted">Last '+recent.length+' recorded events</span></div><div class="dashboard-mini-series" role="img" aria-label="'+esc(labels.join('; ')+'; latest event highlighted; zero baseline')+'">'+recent.map((r,i)=>{
+  const v=values[i],latest=i===recent.length-1,short=r.event.name.replace(/^([A-Za-z]{3})[A-Za-z]+ (?=\d{4})/,'$1 ');
+  return '<div class="dashboard-mini-observation'+(latest?' latest':'')+(v===null?' unavailable':'')+'" aria-hidden="true" title="'+esc(labels[i])+'"><span class="dashboard-mini-value">'+(v===null?'—':compact.format(v))+'</span><span class="dashboard-mini-track"><span class="dashboard-mini-stem" style="--mini-height:'+(v===null?0:100*v/max)+'%"></span></span><span class="dashboard-mini-label">'+esc(short)+'</span></div>';
+ }).join('')+'</div><span class="dashboard-mini-caption muted">Zero baseline · latest highlighted</span></div>';
+}
 function dashboardLatestEvent(records){
  const latest=records.at(-1),previous=records.at(-2);
  if(!latest)return '';
@@ -704,7 +766,7 @@ function dashboardLatestEvent(records){
   ['Requirement met',pct(m.requirementRate),'Share of valid point entries'+(m.invalidPointEntries?' · '+fmt(m.invalidPointEntries)+' excluded':''),''],
   ['Quest completion',pct(m.questCompletion),'Completed / started quests'+(m.invalidQuestRows?' · '+fmt(m.invalidQuestRows)+' excluded':''),'']
  ];
- return '<section class="dashboard-section dashboard-latest-event" aria-labelledby="dashboardLatestHeading"><div class="section-heading"><h2 id="dashboardLatestHeading" class="semantic-heading">'+signalMetricIcon('results')+'Latest event</h2><a class="section-action" href="#events-beta">Explore events →</a></div><div class="card dashboard-latest-card"><div class="dashboard-latest-context"><div><a class="player-link" href="#event-beta/'+encodeURIComponent(latest.event.id)+'">'+esc(latest.event.name)+'</a><span class="muted">'+esc(formatEventDateRange(latest.event.start,latest.event.end))+'</span></div></div><div class="dashboard-overview-strip dashboard-latest-strip">'+items.map(([l,v,n,t])=>recordedKpi(l,v,n,'',t)).join('')+'</div></div></section>';
+ return '<section class="dashboard-section dashboard-latest-event" aria-labelledby="dashboardLatestHeading"><div class="section-heading"><h2 id="dashboardLatestHeading" class="semantic-heading">'+signalMetricIcon('results')+'Latest event</h2><a class="section-action" href="#events-beta">Explore events →</a></div><div class="card dashboard-latest-card"><div class="dashboard-latest-context"><div><a class="player-link" href="#event-beta/'+encodeURIComponent(latest.event.id)+'">'+esc(latest.event.name)+'</a><span class="muted">'+esc(formatEventDateRange(latest.event.start,latest.event.end))+'</span></div></div><div class="dashboard-overview-strip dashboard-latest-strip">'+items.map(([l,v,n,t],i)=>recordedKpi(l,v,n,'',t)+(i===0?dashboardRecentPoints(records):'')).join('')+'</div></div></section>';
 }
 function dashboard(){
  nav("dashboard");
@@ -1094,7 +1156,7 @@ function playersView(query=''){
   ${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button type="button" class="watchlist-filter${playersPeriod===key?' active':''}" data-period="${key}" aria-pressed="${playersPeriod===key}" onclick="setPlayersPeriod('${key}')">${label}</button>`).join('')}
  </div></div>
  ${performanceMixChart(entries,playersPeriod)}
- <section class="card table-card players-period-table-card shared-listing"><div class="table-head watchlist-table-head"><div><h3 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}Governor directory</h3><span class="muted">${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])} · ${recent?'Last 3 events':'All-time'}</span></div>
+ <section class="card table-card players-period-table-card shared-listing"><div class="table-head watchlist-table-head"><div><h3 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}Governor directory</h3><span id="playersListingScope" class="muted">${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])} · ${recent?'Last 3 events':'All-time'}</span></div>
  </div>
  <div class="listing-toolbar">${listingSearch('playerFilter',query,"sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)",'Search player directory')}<button type="button" class="watchlist-filter listing-reset" id="playersListingReset" onclick="clearPlayerListingFilters()" ${!query.trim()&&playersCategoryFilter==='all'?'disabled':''}>Clear filters</button><span class="muted listing-count" id="playersListingCount" aria-live="polite">${playerListingCount(list)}</span></div>
  ${mobileListingStart('directory','directory-listing-scroll','Scrollable player directory')}<table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div>${listingFooter('playersPageInfo','playersPagination','Player directory pages',listingPageInfo(page,size,list.length),playerPagination(page,pages))}</section>`;
