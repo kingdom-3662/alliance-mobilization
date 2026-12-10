@@ -160,7 +160,7 @@ test('shared analytical components preserve layout and metric scope', async ({ p
   for (const a of alignment) for (const b of alignment) {
     if(Math.abs(a.top-b.top)<2) expect(Math.abs(a.valueTop-b.valueTop)).toBeLessThan(2);
   }
-  await expect(page.locator('#allianceDevelopment-dashboard .alliance-development-latest .analytical-chart-summary')).toBeVisible();
+  await expect(page.locator('.dashboard-latest-strip .analytical-kpi')).toHaveCount(4);
 
   const player=await page.evaluate(()=>{
     const d=window.ALLIANCE_DATA;
@@ -328,7 +328,7 @@ async function checkListingSticky(scroll,headSelector,cellSelector){
 }
 
 
-test('shared alliance development and Dashboard performance pulse', async ({page})=>{
+test('Dashboard latest-event brief, Events development and performance pulse', async ({page})=>{
  await page.goto('/');
  const data=await page.evaluate(()=>{
   const records=eventDeepRecords(),report=buildPerformanceSignals(D),counts=signalOverviewCounts(report);
@@ -342,38 +342,28 @@ test('shared alliance development and Dashboard performance pulse', async ({page
   return {placement:delta===null?'No comparison':delta===0?'Unchanged':(delta>0?'Up ':'Down ')+Math.abs(delta)+' '+(Math.abs(delta)===1?'place':'places'),tone:delta===null||delta===0?'neutral':delta>0?'positive':'negative',context:previous?'vs. '+previous.event.name:'No preceding event',examples:[[1,3],[3,1],[2,2],[1,2],[2,1]].map(([a,b])=>alliancePlacementChange(a,b))};
  });
  expect(comparison.examples).toEqual(['Up 2 places','Down 2 places','Unchanged','Up 1 place','Down 1 place']);
- const dev=page.locator('#allianceDevelopment-dashboard');
- await expect(dev.locator('.alliance-development-comparison .kpi-label')).toHaveText('Points change');
- await expect(dev.locator('.alliance-development-comparison .kpi-note')).toHaveText(comparison.context);
- await expect(dev.locator('.alliance-development-latest strong')).toHaveText(data.points);
- await expect(dev.locator('.alliance-development-best strong')).toHaveText(data.bestPoints);
- const pointChart=await dev.locator('svg.unified-line-chart').getAttribute('aria-label');
- await dev.getByRole('button',{name:'Alliance placement',exact:true}).click();
- await expect(dev.locator('[data-development-mode="placement"]')).toHaveAttribute('aria-pressed','true');
- await expect(dev.locator('.alliance-development-latest strong')).toHaveText(data.rank);
- await expect(dev.locator('.alliance-development-best strong')).toHaveText(data.bestRank);
- await expect(dev.locator('.alliance-development-comparison .kpi-label')).toHaveText('Placement change');
- await expect(dev.locator('.alliance-development-comparison strong')).toHaveText(comparison.placement);
- await expect(dev.locator('.alliance-development-comparison strong')).toHaveClass(comparison.tone);
- await expect(dev.locator('.alliance-development-comparison .kpi-note')).toHaveText(comparison.context);
- const chart=dev.locator('.alliance-placement-chart');
- await expect(chart).toBeVisible();
- const ticks=await chart.locator('.unified-chart-y').evaluateAll(nodes=>nodes.map(n=>({rank:Number(n.textContent),y:Number(n.getAttribute('y'))})));
- expect(ticks[0].rank).toBe(1);
- expect(ticks.at(-1).y).toBeGreaterThan(ticks[0].y);
+ const brief=page.locator('.dashboard-latest-card');
+ await expect(brief.locator('.kpi-label')).toHaveText(['Alliance points','Alliance placement','Requirement met','Quest completion']);
+ await expect(brief.locator('.dashboard-overview-value').nth(0)).toHaveText(data.points);
+ await expect(brief.locator('.dashboard-overview-value').nth(1)).toHaveText(data.rank);
+ await expect(brief.locator('.kpi-note').nth(1)).toHaveText(comparison.placement+' '+comparison.context);
+ await expect(page.locator('#allianceDevelopment-dashboard')).toHaveCount(0);
+ await expect(brief.locator('svg.unified-line-chart')).toHaveCount(0);
  if(data.hasSignals){
   const pulse=page.locator('.dashboard-pulse-strip .dashboard-overview-value');
   await expect(pulse).toHaveText(data.counts);
   await page.locator('[data-dashboard-period="recent"]').click();
   await expect(pulse).toHaveText(data.counts);
-  await expect(dev.locator('[data-development-mode="placement"]')).toHaveAttribute('aria-pressed','true');
+  await expect(brief.locator('.dashboard-overview-value').nth(0)).toHaveText(data.points);
  }
  await page.goto('/#events-beta');
  const events=page.locator('#allianceDevelopment-events');
  await expect(events.locator('[data-development-mode="points"]')).toHaveAttribute('aria-pressed','true');
  await expect(events.locator('.alliance-development-comparison .kpi-label')).toHaveText('Points change');
  await expect(events.locator('.alliance-development-comparison .kpi-note')).toHaveText(comparison.context);
- await expect(events.locator('svg.unified-line-chart')).toHaveAttribute('aria-label',pointChart);
+ await expect(events.locator('svg.unified-line-chart')).toBeVisible();
+ await expect(events.locator('.alliance-development-latest strong')).toHaveText(data.points);
+ await expect(events.locator('.alliance-development-best strong')).toHaveText(data.bestPoints);
  await events.getByRole('button',{name:'Alliance placement',exact:true}).click();
  await expect(events.locator('.alliance-development-latest strong')).toHaveText(data.rank);
  await expect(events.locator('.alliance-development-best strong')).toHaveText(data.bestRank);
@@ -381,8 +371,13 @@ test('shared alliance development and Dashboard performance pulse', async ({page
  await expect(events.locator('.alliance-development-comparison strong')).toHaveText(comparison.placement);
  await expect(events.locator('.alliance-development-comparison strong')).toHaveClass(comparison.tone);
  await expect(events.locator('.alliance-development-comparison .kpi-note')).toHaveText(comparison.context);
+ const chart=events.locator('.alliance-placement-chart');
+ await expect(chart).toBeVisible();
+ const ticks=await chart.locator('.unified-chart-y').evaluateAll(nodes=>nodes.map(n=>({rank:Number(n.textContent),y:Number(n.getAttribute('y'))})));
+ expect(ticks[0].rank).toBe(1);
+ expect(ticks.at(-1).y).toBeGreaterThan(ticks[0].y);
  await page.goto('/#dashboard');
- await expect(dev.locator('[data-development-mode="placement"]')).toHaveAttribute('aria-pressed','true');
+ await expect(brief.locator('.dashboard-overview-value').nth(1)).toHaveText(data.rank);
  await page.locator('.dashboard-history-card .event-card').first().click();
  await expect(page).toHaveURL(/#event-beta\//);
  await expect(page.locator('#eventPlayersTable')).toBeVisible();
@@ -1240,4 +1235,54 @@ test('shared in-page navigation focuses every section without changing route or 
  await page.locator('[data-page-section="playersListingHeading"]').click();
  await expect(page.locator('#playersListingHeading')).toBeFocused();
  await expect(page.locator('[data-period="recent"]')).toHaveAttribute('aria-pressed','true');
+});
+
+test('neutral ranks, aligned classification and consistent attainment bands',async ({page},testInfo)=>{
+ await page.goto('/#players');
+ const card=page.locator('.interactive-distribution');
+ const geometry=await card.evaluate(el=>{
+  const x=s=>el.querySelector(s).getBoundingClientRect().left;
+  return {coverage:x('.assessment-coverage'),footer:x('.distribution-footer'),header:x('.watchlist-mix-header'),row:x('.classification-filter-row .classification-label'),column:x('.classification-distribution-head>span')};
+ });
+ expect(Math.abs(geometry.coverage-geometry.header)).toBeLessThan(2);
+ expect(Math.abs(geometry.footer-geometry.header)).toBeLessThan(2);
+ expect(Math.abs(geometry.row-geometry.column)).toBeLessThan(2);
+ expect(Math.abs(geometry.row-geometry.header)).toBeLessThan(3);
+ // Rank is deliberately hidden in the default mobile Compact listing.
+ // Check both the compact visibility contract and the typography in Full table.
+ const checkRank=async (key,table)=>{
+  const rank=page.locator(table+' .rank-number').first();
+  const compact=page.locator('[data-mobile-listing="'+key+'"][data-mobile-mode="compact"]');
+  await expect(rank).toBeAttached();
+  if(await compact.count() && (await page.evaluate(()=>matchMedia('(max-width:680px)').matches))){
+   await expect(rank).toBeHidden();
+  }
+  await enableFullMobileTable(page,key);
+  await expect(rank).toBeVisible();
+  await expect(rank).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(rank).toHaveCSS('border-top-width','0px');
+ };
+ await checkRank('directory','#playersTable');
+ const output=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(output,{recursive:true});
+ await card.screenshot({path:path.join(output,'aligned-performance-distribution.png'),animations:'disabled'});
+ await page.goto('/#events-beta');
+ const dist=page.locator('#eventInsights');
+ const ordinary=dist.locator('.event-deep-band:not(.attainment-unavailable) .event-band-fill');
+ await expect(ordinary).toHaveCount(6);
+ const colors=await ordinary.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor));
+ expect(new Set(colors).size).toBe(1);
+ await expect(dist.locator('.attainment-threshold')).toContainText('100–<150%');
+ await expect(dist).toContainText('100% = minimum requirement');
+ await dist.getByRole('button',{name:'Points',exact:true}).click();
+ expect(new Set(await ordinary.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor))).size).toBe(1);
+ const id=await page.evaluate(()=>D.events.at(-1).id);
+ await page.goto('/#event-beta/'+encodeURIComponent(id));
+ await page.locator('#eventAdditionalAnalysis').click();
+ const detail=page.locator('#eventDetailDistribution');
+ expect(await detail.locator('.event-deep-band:not(.attainment-unavailable) .event-band-fill').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor))).toEqual(colors);
+ await checkRank('results','#eventPlayersTable');
+ await page.goto('/#dashboard');
+ await checkRank('dashboard','#dashboardTopTable');
+ await page.locator('.dashboard-latest-card').screenshot({path:path.join(output,'dashboard-latest-event.png'),animations:'disabled'});
 });
