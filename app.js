@@ -325,7 +325,24 @@ function normalizeSvgChartMarkers(svg){
   if(Number.isFinite(radius)&&radius>0)circle.setAttribute('r',String(radius/scale));
  });
 }
+function syncReviewScrollHint(scroll){
+ if(!scroll?.isConnected)return;
+ const overflow=scroll.scrollWidth>scroll.clientWidth+2;
+ const hint=scroll.previousElementSibling;
+ if(hint?.classList.contains('listing-scroll-hint'))hint.classList.toggle('has-horizontal-overflow',overflow);
+}
+const reviewScrollObserver=typeof ResizeObserver!=='undefined'?new ResizeObserver(entries=>{
+ entries.forEach(entry=>syncReviewScrollHint(entry.target.closest('.dashboard-history-scroll,.event-beta-history-scroll')));
+}):null;
+function bindReviewScrollHints(){
+ reviewScrollObserver?.disconnect();
+ app.querySelectorAll('.dashboard-history-scroll,.event-beta-history-scroll').forEach(scroll=>{
+  syncReviewScrollHint(scroll);reviewScrollObserver?.observe(scroll);
+  const table=scroll.querySelector('table');if(table)reviewScrollObserver?.observe(table);
+ });
+}
 function bindSvgChartMarkers(){
+ bindReviewScrollHints();
  svgChartObserver?.disconnect();
  app.querySelectorAll('svg[data-chart-pixel-markers]').forEach(svg=>{
   normalizeSvgChartMarkers(svg);
@@ -1576,6 +1593,7 @@ function sortEventBetaHistory(col){
  const scrollLeft=root.querySelector('.event-beta-history-scroll')?.scrollLeft||0;
  root.innerHTML=eventBetaHistory(eventDeepRecords());
  const scroll=root.querySelector('.event-beta-history-scroll');if(scroll)scroll.scrollLeft=scrollLeft;
+ bindReviewScrollHints();
  root.querySelector('[data-event-history-sort="'+col+'"]')?.focus({preventScroll:true});
 }
 const eventDetailDistributionModes=new Map();
