@@ -1424,7 +1424,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 /* Both Players assessment periods share the same table sizing and scrolling. */
 .players-period-table-card{min-width:0}
 .players-period-table-card .table-scroll{overflow-x:auto}
-.players-period-table-card #playersTable{min-width:900px}
+.players-period-table-card #playersTable{min-width:800px}
 .players-period-table-card #playersTable td:nth-child(2),.players-period-table-card #playersTable .player-link{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 
 
@@ -1485,3 +1485,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .events-beta-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;font-size:12px;color:var(--muted)}
 .events-beta-notice a{color:var(--text);text-decoration:none;font-weight:600}
 .events-beta-notice a:hover,.events-beta-notice a:focus-visible{color:var(--gold)}
+
+/* Players scores use the same semantic colors as Dashboard and profiles. */
+#playersTable .players-overall{color:var(--text);font-weight:750}
+#playersTable .players-reliability,#playersTable th:nth-child(4){color:var(--performance-reliability)}
+#playersTable .players-contribution,#playersTable th:nth-child(5){color:var(--performance-contribution)}
