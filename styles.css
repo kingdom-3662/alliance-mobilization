@@ -1071,9 +1071,13 @@ td.num .requirement-score{vertical-align:middle}
 .disclosure-chevron{transition:transform .15s ease}
 details[open]>.disclosure-row>.disclosure-chevron{transform:rotate(180deg)}
 .disclosure-content{margin:6px 0 10px 9px;padding-left:22px;border-left:1px solid var(--line)}
-.profile-name-history{margin-top:10px;width:100%;max-width:360px;font-size:13px;color:var(--ui-secondary);border-bottom:1px solid var(--line)}
-.profile-name-history .name-history-row{padding:9px 0;min-width:0}
-.profile-name-history .name-history-row strong{overflow-wrap:anywhere;min-width:0}
+.profile-name-history{margin-top:10px;width:100%;max-width:360px;font-size:13px;color:var(--ui-secondary);border:0}
+.profile-name-history .name-history-row{padding:9px 0;min-width:0;border-bottom:0}
+.profile-name-history .name-history-row strong{overflow-wrap:anywhere;min-width:0;font-weight:400}
+.profile-name-history .name-history-row:first-child strong{font-weight:650}
+.profile-name-history .name-history-row .badge{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;flex:0 0 62px;min-height:24px;padding:4px 6px;font-size:11px;line-height:1.35;border-radius:var(--indicator-radius)}
+.profile-name-history .name-history-row .current-name-badge{background:var(--ui-selected);color:var(--ui-primary);border:0;font-weight:650}
+.profile-name-history .name-history-row .former-name-badge{background:transparent;color:var(--ui-secondary);border:0;font-weight:400}
 @media(max-width:680px){.profile-name-history{max-width:none}.disclosure-row{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.disclosure-chevron{transition:none}}
 .profile-name-history strong{color:var(--text)}

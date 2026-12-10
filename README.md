@@ -163,7 +163,7 @@ Period selectors and the event-results requirement filter use a shared graphite 
 
 ### Expandable content
 
-The player profile name history uses a native `details`/`summary` disclosure with a history icon, title, former-name count and rotating chevron. The entire row is interactive, with a minimum 44px touch target (48px on mobile), a compact desktop width, full available width on mobile, visible neutral keyboard focus and reduced-motion support. The expanded list retains current/former labels and chronological presentation. Profiles without recorded name changes retain their explanatory text. Reuse the shared `.disclosure-row`, `.disclosure-copy` and `.disclosure-content` patterns for future expandable content where appropriate.
+The player profile name history uses a native `details`/`summary` disclosure with a history icon, title, former-name count and rotating chevron. The entire row is interactive, with a minimum 44px touch target (48px on mobile), a compact desktop width, full available width on mobile, visible neutral keyboard focus and reduced-motion support. The disclosure has no bottom divider in either state. The expanded list uses a filled neutral Current badge and muted, unboxed Former labels of equal width, with stronger typography for the current name and a subtle vertical guide. Chronological presentation is unchanged. Profiles without recorded name changes retain their explanatory text. Reuse the shared `.disclosure-row`, `.disclosure-copy` and `.disclosure-content` patterns for future expandable content where appropriate.
 
 ### Semantic color system
 
