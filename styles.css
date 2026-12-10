@@ -1670,7 +1670,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-integrated-group .event-profile-metrics{gap:6px;align-items:stretch}
 .event-integrated-metric{appearance:none;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;min-width:0;min-height:84px;position:relative;padding:10px 8px 13px;border:1px solid transparent;border-radius:var(--indicator-radius,6px);background:transparent;color:inherit;font:inherit;cursor:pointer}
 .event-integrated-metric.selected{background:var(--ui-selected);border-color:var(--line)}
-.event-integrated-metric.selected::after{content:"";position:absolute;bottom:5px;left:8px;right:8px;height:2px;background:var(--event-metric-color);border-radius:2px}
+
 .event-integrated-metric:hover{background:var(--ui-selected)}
 .event-integrated-metric:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 .event-integrated-metric .kpi-label{min-height:2.6em;line-height:1.3}
@@ -1686,7 +1686,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-detail-diagnostics-stack .event-intelligence-secondary>.card{background:transparent;box-shadow:none}
 @media(max-width:680px){
  .event-integrated-metric{padding:8px 5px 12px}
- .event-integrated-metric.selected::after{left:5px;right:5px}
+ 
  .event-integrated-metric .kpi-label{min-height:2.6em}
  .event-integrated-metric strong{font-size:clamp(16px,4.7vw,22px)}
  .event-detail-diagnostics-stack>.card{padding:10px 12px}
@@ -1715,3 +1715,18 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
  .beta-event-reward>svg{width:20px;height:20px}
  .beta-event-reward-copy strong{font-size:12px}
 }
+
+/* Semantic headings and quiet, consistent Beta table interaction. */
+.semantic-heading{display:flex;align-items:center;gap:8px}
+.semantic-heading>.signal-metric-icon{width:18px;height:18px;color:inherit;stroke-width:1.75}
+.beta-player-results tr:is(.met-requirement,.below-requirement){background:transparent}
+.beta-player-results tr:is(.met-requirement,.below-requirement) td:first-child{box-shadow:none}
+.beta-player-results tr.clickable:is(:hover,:focus-within),.event-beta-history tr.clickable:is(:hover,:focus-within){background:rgba(var(--ui-interaction-rgb),.055)}
+.beta-points-value{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
+.beta-requirement-indicator{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.beta-requirement-indicator.met{color:var(--positive)}
+.beta-requirement-indicator.unmet{color:var(--negative)}
+.beta-requirement-indicator .signal-metric-icon{width:14px;height:14px;color:inherit;stroke-width:1.8}
+.event-beta-history tr.clickable .event-beta-history-link:hover{text-decoration:none}
+.event-integrated-metric{padding-bottom:10px}
+@media(max-width:680px){.event-integrated-metric{padding-bottom:8px}}
