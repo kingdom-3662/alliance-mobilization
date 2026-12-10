@@ -1373,7 +1373,18 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  await expect(page.locator('figure.dashboard-recent-points figcaption')).toContainText('Recent alliance points');
  await expect(page.locator('.dashboard-mini-caption')).toHaveCount(0);
  await expect(page.locator('.dashboard-mini-track').first()).toHaveCSS('height','88px');
- await expect(page.locator('figure.dashboard-recent-points')).toHaveCSS('row-gap','18px');
+ await expect(page.locator('figure.dashboard-recent-points')).toHaveCSS('row-gap','12px');
+ const miniLayout=await page.locator('.dashboard-recent-points').evaluate(figure=>{
+  const heading=figure.querySelector('figcaption').getBoundingClientRect();
+  const tracks=[...figure.querySelectorAll('.dashboard-mini-track')];
+  const baselines=tracks.map(t=>t.getBoundingClientRect().bottom);
+  const labelTops=tracks.map(t=>t.querySelector('.dashboard-mini-value').getBoundingClientRect().top);
+  const labelGaps=tracks.map(t=>t.querySelector('.dashboard-mini-stem').getBoundingClientRect().top-t.querySelector('.dashboard-mini-value').getBoundingClientRect().bottom);
+  return {baselineSpread:Math.max(...baselines)-Math.min(...baselines),headingClearance:Math.min(...labelTops)-heading.bottom,labelGaps};
+ });
+ expect(miniLayout.baselineSpread).toBeLessThanOrEqual(1);
+ expect(miniLayout.headingClearance).toBeGreaterThanOrEqual(12);
+ for(const gap of miniLayout.labelGaps)expect(gap).toBeGreaterThanOrEqual(6);
  await expect(page.locator('.dashboard-mini-observation.latest')).toHaveCount(1);
  // A fresh load must not steal focus or display a decorative page-title ring.
  await expect(page.locator('#app h1')).not.toBeFocused();
