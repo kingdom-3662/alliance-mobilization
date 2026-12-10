@@ -9,13 +9,13 @@ function sortValue(text,type){
   if(type === "number") { const n=parseFloat(t.replace(/[^0-9.\-]/g,"")); return Number.isNaN(n) ? -Infinity : n; }
   return t.toLocaleLowerCase();
 }
-function sortTable(tableId,col,type){
+function sortTable(tableId,col,type,options={}){
   if(tableId==='dashboardTopTable'){sortDashboardTop(col);return;}
   const table=document.getElementById(tableId); if(!table) return;
   const tbody=table.tBodies[0]; if(!tbody) return;
   const rows=Array.from(tbody.rows);
   const current=table.dataset.sortCol;
-  const direction=(current===String(col) && table.dataset.sortDir==="asc") ? "desc" : "asc";
+  const direction=options.direction||((current===String(col) && table.dataset.sortDir==="asc") ? "desc" : "asc");
   rows.sort((a,b)=>{
     // Unrated requirement scores are missing data, not low scores.
     // Always place them after rated values in either sort direction.
@@ -33,6 +33,12 @@ function sortTable(tableId,col,type){
   table.querySelectorAll("th.sortable").forEach(th=>th.classList.remove("sort-asc","sort-desc"));
   const active=table.querySelector(`th.sortable[data-col="${col}"]`);
   if(active) active.classList.add(direction==="asc"?"sort-asc":"sort-desc");
+  if(tableId==='eventPlayersTable'){
+    const state=eventResultsState();
+    state.sort={col,type,dir:direction};
+    if(!options.preservePage)state.page=0;
+    refreshEventResults();
+  }
 }
 function sortHead(label,table,col,type="text"){
  const alignRight=(table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===7) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
@@ -1327,7 +1333,6 @@ function playerView(id){
 function eventView(id){
  const e=eventById(id); if(!e){dashboard();return}
  nav("events");
- const sorted=e.rows.slice().sort((a,b)=>a.rank-b.rank);
  const index=D.events.findIndex(ev=>ev.id===e.id),prev=D.events[index-1];
  const previousPoints=Number(prev?.alliancePoints)||0;
  const pointsDelta=prev&&previousPoints?100*(Number(e.alliancePoints)-previousPoints)/previousPoints:null;
@@ -1344,9 +1349,8 @@ function eventView(id){
   <div class="card"><div class="kpi-label">Ø points / quest</div><div class="kpi-value">${avg(e.averagePPQ)}</div><div class="kpi-note">all completed quests in this event</div></div>
  </section>
  ${eventComparisonPanel}
-  <section class="card table-card"><div class="table-head event-results-head"><div><h2 class="semantic-heading">${signalMetricIcon("users")}Player results</h2><span class="muted">${sorted.length} players · ${sorted.filter(r=>Number(r.points)>=Number(e.minimumPoints)).length} met requirement · ${sorted.filter(r=>Number(r.points)<Number(e.minimumPoints)).length} below requirement</span></div></div><div class="requirement-legend"><span><i class="legend-dot met"></i> Requirement met</span><span><i class="legend-dot unmet"></i> Below requirement</span></div><div class="requirement-filter-row"><div class="watchlist-filters" role="group" aria-label="Filter event results"><button type="button" class="watchlist-filter active" data-requirement-period="all" aria-pressed="true" onclick="setRequirementFilter('all')">All players</button><button type="button" class="watchlist-filter" data-requirement-period="below" aria-pressed="false" onclick="setRequirementFilter('below')">Below requirement</button></div></div><div class="table-scroll"><table id="eventPlayersTable"><thead><tr>${sortHead("Rank","eventPlayersTable",0,"number")}${sortHead("Governor","eventPlayersTable",1)}${sortHead("Points","eventPlayersTable",2,"number")}${sortHead("Started","eventPlayersTable",3,"number")}${sortHead("Completed","eventPlayersTable",4,"number")}${sortHead("Pts/quest","eventPlayersTable",5,"number")}</tr></thead><tbody>
- ${sorted.map(r=>{const below=Number(r.points)<Number(e.minimumPoints);return `<tr class="clickable ${below?'below-requirement':'met-requirement'}" data-below-requirement="${below?'true':'false'}" onclick="location.hash='player/${encodeURIComponent(r.playerId)}'"><td class="rank" data-value="${r.rank}">${rankPill(r.rank)}</td><td><button class="player-link">${esc(r.name)}</button>${(()=>{const linked=D.players.find(p=>p.id===r.playerId);return linked && linked.currentName!==r.name?` <span class="current-name-note">now: ${esc(linked.currentName)}</span>`:""})()}</td><td class="num">${fmt(r.points)}</td><td class="num">${r.started}</td><td class="num">${r.completed}</td><td class="num">${avg(r.ppq)}</td></tr>`}).join("")}
- </tbody></table></div></section>`;
+  ${eventResultsTable(e,false)}`;
+ initializeEventResults();
 }
 
 /* Beta event overview uses validated event analytics, not legacy trendEvents.
@@ -1495,31 +1499,94 @@ function eventDetailDiagnostics(e){
 function eventBetaView(id){
  const e=eventById(id); if(!e){eventsBetaView();return}
  nav("events-beta");
- const sorted=e.rows.slice().sort((a,b)=>a.rank-b.rank);
  const m=eventAnalytics(e),number=v=>Number.isFinite(v)?fmt(v):'—';
  const outcome=[['Alliance points',number(m.reportedPoints),'Reported total'],['Alliance rank',e.allianceRank??'—','Alliance placement'],['Levels completed',e.level??'—','Event reward level'],['Minimum requirement',number(m.minimum),'Points per entry']];
  app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('events-beta')">← Back</button><div><div class="eyebrow">Event detail · Beta</div><h1>${esc(e.name)} <span class="events-beta-label">Beta</span></h1><p class="sub">${esc(e.start)} → ${esc(e.end)} · <a href="#event/${encodeURIComponent(e.id)}">Original event</a></p></div></section>
  <section class="profile-recorded-overview"><div class="section-heading dashboard-overview-heading"><h2 class="semantic-heading">${signalMetricIcon("results")}Recorded results</h2><div class="beta-event-reward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8H8.5a2.5 2.5 0 1 1 2.2-3.7L12 8Zm0 0h3.5a2.5 2.5 0 1 0-2.2-3.7L12 8Z"/></svg><span class="beta-event-reward-copy"><span class="muted">Reward</span><strong>${esc(e.reward??'—')}</strong></span></div></div><div class="card dashboard-overview-strip profile-recorded-strip">${outcome.map(([l,val,n])=>recordedKpi(l,val,n)).join('')}</div></section>
  ${eventIntelligencePanel(e)}
  <div class="event-detail-diagnostics-stack"><details class="card event-detail-diagnostics"><summary class="disclosure-row">${signalMetricIcon("distribution","disclosure-icon")}<span class="disclosure-copy"><span class="disclosure-title">Additional event analysis</span><span class="disclosure-meta">Contribution profile and requirement attainment distribution</span></span><svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="eventDetailDistribution" class="event-detail-distribution" data-event-id="${esc(String(e.id))}">${eventDistributionOverview([{event:e,metrics:m}],true)}</div></details></div>
-  <section class="card table-card beta-player-results"><div class="table-head event-results-head beta-event-results-head"><div><h2 class="semantic-heading">${signalMetricIcon("users")}Player results</h2><span class="muted">${sorted.length} players · ${sorted.filter(r=>Number(r.points)>=Number(e.minimumPoints)).length} met requirement · ${sorted.filter(r=>Number(r.points)<Number(e.minimumPoints)).length} below requirement</span></div><div class="watchlist-filters" role="group" aria-label="Filter event results"><button type="button" class="watchlist-filter active" data-requirement-period="all" aria-pressed="true" onclick="setRequirementFilter('all')">All players</button><button type="button" class="watchlist-filter" data-requirement-period="below" aria-pressed="false" onclick="setRequirementFilter('below')">Below requirement</button></div></div><div class="requirement-legend"><span><span class="beta-requirement-indicator met"></span> Requirement met</span><span><span class="beta-requirement-indicator unmet"></span> Below requirement</span></div><div class="table-scroll"><table id="eventPlayersTable"><thead><tr>${sortHead("Rank","eventPlayersTable",0,"number")}${sortHead("Governor","eventPlayersTable",1)}${sortHead("Points","eventPlayersTable",2,"number")}${sortHead("Quests started","eventPlayersTable",3,"number")}${sortHead("Quests completed","eventPlayersTable",4,"number")}${sortHead("Points per quest","eventPlayersTable",5,"number")}</tr></thead><tbody>
- ${sorted.map(r=>{const below=Number(r.points)<Number(e.minimumPoints);return `<tr class="clickable ${below?'below-requirement':'met-requirement'}" data-below-requirement="${below?'true':'false'}" onclick="location.hash='player/${encodeURIComponent(r.playerId)}'"><td class="rank" data-value="${r.rank}">${rankPill(r.rank)}</td><td><button class="player-link">${esc(r.name)}</button>${(()=>{const linked=D.players.find(p=>p.id===r.playerId);return linked && linked.currentName!==r.name?` <span class="current-name-note">now: ${esc(linked.currentName)}</span>`:""})()}</td><td class="num" data-value="${esc(r.points)}"><span class="beta-points-value"><span class="beta-requirement-indicator ${below?'unmet':'met'}" role="img" aria-label="${below?'Below requirement':'Requirement met'}" title="${below?'Below requirement':'Requirement met'}"></span>${fmt(r.points)}</span></td><td class="num">${r.started}</td><td class="num">${r.completed}</td><td class="num">${avg(r.ppq)}</td></tr>`}).join("")}
- </tbody></table></div></section>
+  ${eventResultsTable(e,true)}
  <div class="event-detail-diagnostics-stack">${eventDetailDiagnostics(e)}</div>`;
+ initializeEventResults();
 }
 
+// Event listings share rendering and retain independent state for each route.
+const eventResultsStates=new Map();
+const eventResultsPageSize=25;
+function eventResultsState(){
+ const key=location.hash;
+ if(!eventResultsStates.has(key))eventResultsStates.set(key,{query:'',mode:'all',page:0,sort:{col:0,type:'number',dir:'asc'}});
+ return eventResultsStates.get(key);
+}
+function eventResultsTable(e,beta){
+ const state=eventResultsState(),rows=e.rows.slice().sort((a,b)=>a.rank-b.rank);
+ const byId=new Map(D.players.map(p=>[p.id,p]));
+ const met=rows.filter(r=>Number(r.points)>=Number(e.minimumPoints)).length;
+ const belowCount=rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length;
+ const filter='<div class="watchlist-filters" role="group" aria-label="Filter event results">'+[['all','All players'],['below','Below requirement']].map(([key,label])=>'<button type="button" class="watchlist-filter'+(state.mode===key?' active':'')+'" data-requirement-period="'+key+'" aria-pressed="'+(state.mode===key)+'" onclick="setRequirementFilter(\''+key+'\')">'+label+'</button>').join('')+'</div>';
+ const headers=[['Rank','number'],['Governor','text'],['Points','number'],[beta?'Quests started':'Started','number'],[beta?'Quests completed':'Completed','number'],[beta?'Points per quest':'Pts/quest','number']];
+ const body=rows.map(r=>{
+  const below=Number(r.points)<Number(e.minimumPoints),p=byId.get(r.playerId);
+  const names=[r.name,p?.currentName,...(p?.names||[])].filter(Boolean).join('\n').toLowerCase();
+  const note=p&&p.currentName!==r.name?' <span class="current-name-note">now: '+esc(p.currentName)+'</span>':'';
+  const status=below?'Below requirement':'Requirement met';
+  const points=beta?'<span class="beta-points-value"><span class="beta-requirement-indicator '+(below?'unmet':'met')+'" role="img" aria-label="'+status+'" title="'+status+'"></span>'+fmt(r.points)+'</span>':fmt(r.points);
+  return '<tr class="clickable '+(below?'below-requirement':'met-requirement')+'" data-below-requirement="'+below+'" data-search-names="'+esc(names)+'" onclick="location.hash=\'player/'+encodeURIComponent(r.playerId)+'\'"><td class="rank" data-value="'+esc(r.rank)+'">'+rankPill(r.rank)+'</td><td data-value="'+esc(r.name)+'"><button class="player-link">'+esc(r.name)+'</button>'+note+'</td><td class="num" data-value="'+esc(r.points)+'">'+points+'</td><td class="num" data-value="'+esc(r.started)+'">'+esc(r.started)+'</td><td class="num" data-value="'+esc(r.completed)+'">'+esc(r.completed)+'</td><td class="num" data-value="'+esc(r.ppq)+'">'+avg(r.ppq)+'</td></tr>';
+ }).join('');
+ const legend=beta?'<span><span class="beta-requirement-indicator met"></span> Requirement met</span><span><span class="beta-requirement-indicator unmet"></span> Below requirement</span>':'<span><i class="legend-dot met"></i> Requirement met</span><span><i class="legend-dot unmet"></i> Below requirement</span>';
+ return '<section class="card table-card event-results-listing'+(beta?' beta-player-results':'')+'" aria-labelledby="eventResultsHeading"><div class="table-head event-results-head beta-event-results-head"><div><h2 id="eventResultsHeading" class="semantic-heading">'+signalMetricIcon('users')+'Player results</h2><span class="muted">'+rows.length+' players · '+met+' met requirement · '+belowCount+' below requirement</span></div>'+filter+'</div><div class="listing-toolbar"><div class="listing-search">'+signalMetricIcon('search')+'<input id="eventPlayerSearch" type="search" aria-label="Search event governors" placeholder="Search governors…" value="'+esc(state.query)+'" oninput="setEventResultsQuery(this.value)"></div><button type="button" class="watchlist-filter listing-reset" id="eventResultsReset" onclick="resetEventResults()">Clear filters</button><span id="eventResultsCount" class="muted listing-count" aria-live="polite"></span></div><div class="requirement-legend">'+legend+'</div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll event-results-scroll" tabindex="0" role="region" aria-label="Scrollable event player results"><table id="eventPlayersTable" data-requirement-filter="'+state.mode+'"><thead><tr>'+headers.map(([label,type],i)=>sortHead(label,'eventPlayersTable',i,type)).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div><div id="eventResultsEmpty" class="empty" hidden>No matching governors. Try a different name or clear the filters.</div><div class="listing-footer"><span class="muted" id="eventResultsPageInfo"></span><div class="pagination" id="eventResultsPagination" role="navigation" aria-label="Event results pages"></div></div></section>';
+}
+function initializeEventResults(){
+ const state=eventResultsState();
+ sortTable('eventPlayersTable',state.sort.col,state.sort.type,{direction:state.sort.dir,preservePage:true});
+}
+function refreshEventResults(){
+ const table=document.getElementById('eventPlayersTable');
+ if(!table)return;
+ const state=eventResultsState(),query=state.query.trim().toLowerCase();
+ const rows=Array.from(table.tBodies[0].rows);
+ const matches=rows.filter(row=>(state.mode==='all'||row.dataset.belowRequirement==='true')&&(!query||row.dataset.searchNames.includes(query)));
+ const pages=Math.max(1,Math.ceil(matches.length/eventResultsPageSize));
+ state.page=Math.max(0,Math.min(state.page,pages-1));
+ const start=state.page*eventResultsPageSize;
+ const visible=new Set(matches.slice(start,start+eventResultsPageSize));
+ rows.forEach(row=>row.hidden=!visible.has(row));
+ table.dataset.requirementFilter=state.mode;
+ table.querySelectorAll('th.sortable').forEach(th=>th.setAttribute('aria-sort',Number(th.dataset.col)===state.sort.col?(state.sort.dir==='asc'?'ascending':'descending'):'none'));
+ document.querySelectorAll('[data-requirement-period]').forEach(button=>{
+  const selected=button.dataset.requirementPeriod===state.mode;
+  button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));
+ });
+ document.getElementById('eventResultsCount').textContent=matches.length+' of '+rows.length+' matching results';
+ document.getElementById('eventResultsEmpty').hidden=matches.length!==0;
+ document.getElementById('eventResultsReset').disabled=!query&&state.mode==='all';
+ document.getElementById('eventResultsPageInfo').textContent=matches.length?'Showing '+(start+1)+'–'+Math.min(start+eventResultsPageSize,matches.length)+' of '+matches.length:'No results';
+ const pagination=document.getElementById('eventResultsPagination');
+ pagination.innerHTML=listingPagination(state.page,pages,'setEventResultsPage');
+}
+function listingPagination(page,pages,handler){
+ if(pages<=1)return '';
+ const button=(target,label,disabled=false,current=false,ariaLabel='')=>'<button type="button" data-list-page="'+target+'"'+(current?' class="active" aria-current="page"':'')+(disabled?' disabled':'')+(ariaLabel?' aria-label="'+ariaLabel+'"':'')+' onclick="'+handler+'('+target+')">'+label+'</button>';
+ const indices=Array.from({length:pages},(_,i)=>i).filter(i=>pages<=7||i===0||i===pages-1||Math.abs(i-page)<=1);
+ let previous=-1;
+ const numbers=indices.map(i=>{const gap=i-previous>1?'<span class="pagination-gap" aria-hidden="true">…</span>':'';previous=i;return gap+button(i,String(i+1),false,i===page,'Page '+(i+1));}).join('');
+ return button(page-1,'‹',page===0,false,'Previous page')+numbers+button(page+1,'›',page>=pages-1,false,'Next page');
+}
+function setEventResultsPage(page){
+ const state=eventResultsState();state.page=page;refreshEventResults();
+ document.querySelector('#eventResultsPagination [aria-current="page"]')?.focus({preventScroll:true});
+}
+function setEventResultsQuery(query){
+ const state=eventResultsState();state.query=query;state.page=0;refreshEventResults();
+}
+function resetEventResults(){
+ const state=eventResultsState();state.query='';state.mode='all';state.page=0;
+ const input=document.getElementById('eventPlayerSearch');if(input)input.value='';
+ refreshEventResults();input?.focus({preventScroll:true});
+}
 function setRequirementFilter(mode){
- const table=document.getElementById("eventPlayersTable");
- if(!table || !["all","below"].includes(mode)) return;
- table.querySelectorAll("tbody tr").forEach(row=>{
-   row.hidden=mode==="below" && row.dataset.belowRequirement!=="true";
- });
- table.dataset.requirementFilter=mode;
- document.querySelectorAll("[data-requirement-period]").forEach(button=>{
-   const selected=button.dataset.requirementPeriod===mode;
-   button.classList.toggle("active",selected);
-   button.setAttribute("aria-pressed",String(selected));
- });
+ if(!document.getElementById('eventPlayersTable')||!['all','below'].includes(mode))return;
+ const state=eventResultsState();state.mode=mode;state.page=0;refreshEventResults();
 }
 
 // Preserve per-route view state for in-app Back navigation.
@@ -1550,8 +1617,9 @@ function restoreRouteState(key){
  const state=routeState.get(key);
  if(state&&key==='#players'){playersPeriod=state.playersPeriod||'all';playersCategoryFilter=state.playersCategoryFilter||'all';if(state.playerSort)playerSort={...state.playerSort};if(state.playerRecentSort)playerRecentSort={...state.playerRecentSort};sessionStorage.setItem('playerPage',state.playerPage);playersView(state.playerFilter)}
  if(state&&key==='#signals'&&state.signalState){Object.assign(signalState,state.signalState);signalsView()}
- if(state?.requirementFilter==='below'&&document.getElementById('eventPlayersTable'))setRequirementFilter('below');
  for(const sort of state?.tableSorts||[]){
+  // Event listings restore their own query, requirement filter, sort and page.
+  if(sort.id==='eventPlayersTable')continue;
   const table=document.getElementById(sort.id);
   if(!table)continue;
   // Reset the initial sort metadata so restoration is deterministic, even on pre-sorted tables.

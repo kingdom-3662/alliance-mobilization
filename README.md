@@ -268,3 +268,7 @@ Playwright starts a temporary local HTTP server. The validation workflow uses No
 ### Shared analytical presentation
 
 Recorded-results strips on Dashboard, Players' profiles, Events Beta, Beta event details and Signals share the recordedKpi renderer. Chart summaries use a shared value/caption renderer. KPI labels, values and notes align consistently; SVG axis labels compensate for viewport scaling and player event labels are reduced on narrow charts. Assessment periods remain independent of full historical chart scope. Responsive analytical-component tests run at all three standard viewports.
+
+### Event player results
+
+Original and Beta event details share one results renderer. Search matches recorded, current and former governor names; combine it with the requirement filter. Sort the complete row set before showing 25 matching entries per page. Counts distinguish matching results from all recorded entries. Clear filters resets search and requirement selection, not sort order. Search, filter, sort and page are remembered independently per event detail route during the current browser session (in-memory, not across reloads). The governor column remains visible during horizontal scrolling at tablet and mobile widths. Existing original/Beta requirement styling is retained.
