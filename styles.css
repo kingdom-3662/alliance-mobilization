@@ -1692,3 +1692,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
  .event-detail-diagnostics-stack>.card{padding:10px 12px}
  .event-detail-diagnostics-stack .event-intelligence-secondary{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Full Beta listing labels wrap instead of forcing the entire page wider. */
+.event-beta-history th.sortable button{white-space:normal;line-height:1.35;justify-content:flex-end;text-align:right}
+.event-beta-history th.sortable:first-child button{justify-content:flex-start;text-align:left}
+.event-beta-history th.sortable .sort-icon{flex-shrink:0}
