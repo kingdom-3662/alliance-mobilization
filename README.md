@@ -290,3 +290,7 @@ Dashboard, Events, Events Beta, Players and Signals remain primary navigation de
 ### Percentage-point explanations
 
 Every analytical comparison displaying pp uses the shared percentage-point definition via its tooltip or an adjacent circled information control. Dashboard pulse, Signals matrix, attention list and player Performance signal provide contextual help; chart marker tooltips and pp change badges explain the unit directly. A change from 60% to 75% is +15 pp (relative increase +25%), not +15%. The player signal components retain their existing values and dimension colors: Reliability steel blue, Contribution gold. Help is available on hover, keyboard focus and touch.
+
+### Final review: readable charts and table interaction
+
+Radar metric labels and values compensate for SVG scaling, targeting at least 11 screen pixels at supported desktop, tablet and mobile widths, with adjusted label spacing and measured icon placement. The accessible chart description includes all six metric values and unavailable states. The existing radar-first composition and assessment data remain unchanged. The Dashboard Top 10 and Events Beta history use named keyboard-accessible scroll regions and sticky governor/event columns on compact screens (up to 900px). Sort headers expose the active direction; Dashboard and profile history restore the saved direction explicitly on return, and sorting Events Beta history retains its horizontal scroll position. Both event implementations remain available.
