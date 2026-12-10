@@ -2194,3 +2194,19 @@ main{padding-top:var(--space-major)}
 /* Only advertise horizontal scrolling when it is actually available. */
 .dashboard-top-card>.listing-scroll-hint,.event-beta-history>.listing-scroll-hint{display:none}
 .dashboard-top-card>.listing-scroll-hint.has-horizontal-overflow,.event-beta-history>.listing-scroll-hint.has-horizontal-overflow{display:block}
+
+/* Analytical clarity: neutral coverage, explicit reference, readable scope. */
+.assessment-coverage{display:grid;gap:7px;min-width:0;padding:14px 0 0;border-top:1px solid var(--line);margin-top:14px}
+.assessment-coverage-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.assessment-coverage-heading strong{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ui-primary)}
+.assessment-coverage-track{height:5px;border-radius:4px;background:var(--ui-selected);overflow:hidden}
+.assessment-coverage-track>span{display:block;height:100%;background:var(--ui-secondary);border-radius:4px}
+.assessment-coverage-note{font-size:12px;line-height:1.5;margin:0}
+.interactive-distribution>.assessment-coverage{margin-inline:var(--card-padding)}
+.signal-coverage-card{padding:14px var(--card-padding);margin-top:12px}
+.signal-coverage-card .assessment-coverage{padding:0;margin:0;border:0}
+.attainment-reference-line{stroke:var(--comparison-secondary);stroke-width:1.25;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.attainment-reference-key{display:inline-block;width:16px;border-top:2px dashed var(--comparison-secondary);margin-right:6px;vertical-align:middle}
+.analytical-scope-note{font-size:13px;margin:0 0 12px;line-height:1.5}
+.trend-metric-badge[data-chart-tip]{cursor:help}
+@media(max-width:680px){.interactive-distribution>.assessment-coverage{margin-inline:var(--card-padding-compact)}.signal-coverage-card{padding-inline:var(--card-padding-compact)}}
