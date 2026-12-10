@@ -2497,7 +2497,7 @@ figure.dashboard-recent-points{margin:0}
 .compare-period-control .watchlist-filters{margin:0}
 .compare-radar-legend{justify-content:flex-start;gap:8px 24px}
 .compare-radar-legend .compare-swatch.a,.compare-player-summary .compare-swatch.a{border-radius:50%}
-.compare-radar-legend .compare-swatch.b,.compare-player-summary .compare-swatch.b{background:none;border:2px solid var(--compare-reference);border-radius:50%;box-sizing:border-box}
+.compare-radar-legend .compare-swatch.b,.compare-player-summary .compare-swatch.b{background:none;border:2px solid var(--compare-reference);border-radius:1px;box-sizing:border-box}
 .compare-radar-values{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .compare-radar-value.a{fill:var(--ui-primary)}
 .compare-radar-value.b{fill:var(--compare-reference)}
@@ -2567,10 +2567,8 @@ figure.dashboard-recent-points{margin:0}
 .compare-radar-dot.c{fill:none;stroke:var(--compare-tertiary);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .compare-radar-value.c{fill:var(--compare-tertiary)}
 .compare-radar-three .compare-radar-values{font-size:11px}
-.compare-series-hidden{display:none}
 .compare-series-toggle{min-height:44px;display:inline-flex;align-items:center;gap:5px;font-size:12px}
 .compare-series-toggle .signal-metric-icon{width:14px;height:14px}
-.compare-series-toggle[aria-pressed="false"] .signal-metric-icon{visibility:hidden}
 .compare-series-toggle[aria-pressed="false"]{color:var(--muted)}
 .compare-table-value{background:transparent;border:0;color:inherit;padding:5px 0;cursor:help;font:inherit;min-height:32px}
 .compare-table-three th.num{white-space:normal}
