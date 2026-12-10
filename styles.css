@@ -2493,11 +2493,10 @@ figure.dashboard-recent-points{margin:0}
    Keep the existing minimum-requirement reference and semantic colors intact. */
 :root{--compare-reference:#b19cec}
 .compare-period-control{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0}
-.compare-period-control>.muted{font-size:11px}
 .compare-period-control .watchlist-filters{margin:0}
-.compare-player-radar-card .compare-radar-legend{justify-content:center;gap:8px 24px}
-.compare-radar-legend .compare-swatch.a{border-radius:50%}
-.compare-radar-legend .compare-swatch.b{background:none;border:2px solid var(--compare-reference);border-radius:50%;box-sizing:border-box}
+.compare-radar-legend{justify-content:flex-start;gap:8px 24px}
+.compare-radar-legend .compare-swatch.a,.compare-player-summary .compare-swatch.a{border-radius:50%}
+.compare-radar-legend .compare-swatch.b,.compare-player-summary .compare-swatch.b{background:none;border:2px solid var(--compare-reference);border-radius:50%;box-sizing:border-box}
 .compare-radar-values{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .compare-radar-value.a{fill:var(--ui-primary)}
 .compare-radar-value.b{fill:var(--compare-reference)}
@@ -2512,4 +2511,33 @@ figure.dashboard-recent-points{margin:0}
  .compare-period-control .watchlist-filters{width:100%}
  .compare-player-radar-card{padding-inline:10px}
  .compare-radar .profile-dna-label,.compare-radar-values{font-size:13px}
+}
+
+/* Player comparison: one score-and-radar surface, with a named subject legend. */
+.compare-player-summaries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:0}
+.compare-player-summary{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto auto;justify-items:center;align-items:center;text-align:center;gap:7px;min-width:0;padding:4px 16px 12px}
+.compare-player-summary+.compare-player-summary{border-left:1px solid var(--line)}
+.compare-player-summary .compare-subject-label{display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.compare-player-summary h3{margin:0;align-self:start;line-height:1.35;font-size:clamp(16px,2vw,22px);min-width:0;max-width:100%;overflow-wrap:anywhere}
+.compare-player-summary h3 a{color:inherit;text-decoration:none}
+.compare-player-summary h3 a:hover{text-decoration:underline}
+.compare-player-summary.b h3,.compare-player-summary.b .compare-player-overall,.compare-player-summary.b .compare-subject-label{color:var(--compare-reference)}
+.compare-player-classification{display:flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:4px 8px;border:0;border-radius:var(--indicator-radius);background:transparent;color:var(--ui-primary);font:inherit;font-size:12px;line-height:1.35;cursor:help}
+.compare-player-classification .classification-label{white-space:normal;overflow-wrap:anywhere;justify-content:center;text-align:left}
+.compare-player-classification .classification-icon{flex-shrink:0}
+.compare-player-classification:hover{background:var(--surface-recessed)}
+.compare-player-overall{font-size:clamp(28px,4vw,44px);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ui-primary)}
+.compare-player-overall small{font-size:12px;font-weight:400;color:var(--muted)}
+.compare-coverage{font-size:12px}
+.compare-inline-difference{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:12px;border-top:1px solid var(--line);padding:10px 0 0;margin-top:8px}
+.compare-inline-difference strong{font-variant-numeric:tabular-nums;font-size:14px}
+.compare-player-radar-card .compare-assessment-note{text-align:center;font-size:12px;margin:6px 0 0}
+@media(max-width:680px){
+ .compare-player-summary{padding:4px 6px 10px;gap:5px}
+ .compare-player-summary h3{font-size:14px}
+ .compare-player-overall{font-size:clamp(25px,7vw,34px)}
+ .compare-player-classification{font-size:11px;padding-inline:2px}
+ .compare-player-classification .classification-label{gap:4px}
+ .compare-player-classification .classification-icon{width:18px;height:20px}
+ .compare-coverage,.compare-player-summary .compare-subject-label{font-size:11px}
 }

@@ -1462,7 +1462,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await page.goto('/');
  const source=await page.evaluate(()=>{
   const players=D.players.filter(p=>Number.isFinite(historicalProfileFor(p).dnaScore)).slice(0,2);
-  return players.map(p=>({id:String(p.id),name:p.currentName,all:profileSelectedPeriod(p,'all').dnaScore,recent:profileSelectedPeriod(p,'recent').dnaScore,axes:Object.fromEntries(['all','recent'].map(period=>[period,profileSelectedPeriod(p,period).axes.map(axis=>({key:axis.key,label:axis.label,score:axis.score}))]))}));
+  return players.map(p=>({id:String(p.id),name:p.currentName,all:profileSelectedPeriod(p,'all').dnaScore,recent:profileSelectedPeriod(p,'recent').dnaScore,classification:{all:performanceLabels[playerRequirementScore(p).category],recent:performanceLabels[recentPlayerPerformance(p)?.category||'unavailable']},coverage:{all:profileSelectedPeriod(p,'all').count,recent:profileSelectedPeriod(p,'recent').count},axes:Object.fromEntries(['all','recent'].map(period=>[period,profileSelectedPeriod(p,period).axes.map(axis=>({key:axis.key,label:axis.label,score:axis.score}))]))}));
  });
  test.skip(source.length<2,'Two rated governors required');
  const [a,b]=source,format=v=>Number.isFinite(v)?v.toFixed(1):'—';
@@ -1478,8 +1478,23 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(page.locator('[data-compare-score="a"]')).toContainText(format(a.all));
  await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.all));
  const metrics=page.locator('section[aria-labelledby="compareMetrics"]');
- const periodControls=page.locator('section[aria-labelledby="compareOverview"] .compare-period-control');
+ const periodControls=metrics.locator('.compare-period-control');
  await expect(periodControls.getByRole('group',{name:'Shared player assessment period'})).toBeVisible();
+ await expect(page.locator('#compareOverview,[data-page-section="compareOverview"],#compareResults .compare-score-card,#compareResults .compare-difference')).toHaveCount(0);
+ await expect(metrics.locator('.compare-player-radar-card')).toHaveCount(1);
+ await expect(metrics.locator('.compare-player-summary')).toHaveCount(2);
+ await expect(page.locator('.in-page-navigation [data-page-section]')).toHaveCount(3);
+ const checkSummaries=async (selected,reference,period)=>{
+  for(const [side,p] of [['a',selected],['b',reference]]){
+   const subject=metrics.locator('[data-compare-subject="'+side+'"]');
+   await expect(subject.locator('h3 a')).toHaveText(p.name);
+   await expect(subject.locator('[data-compare-classification]')).toHaveText(p.classification[period]);
+   await expect(subject.locator('[data-compare-classification]')).toHaveAttribute('data-tip-value',p.classification[period]);
+   await expect(subject.locator('[data-compare-score]')).toContainText(format(p[period]));
+   await expect(subject.locator('.compare-coverage')).toHaveText(p.coverage[period]+' eligible events');
+  }
+ };
+ await checkSummaries(a,b,'all');
  await expect(page.locator('.compare-setup [data-compare-key="period"]')).toHaveCount(0);
  await expect(metrics.locator('.compare-radar')).toBeVisible();
  await expect(metrics.locator('.compare-metric-row,table,[data-compare-key="visual"]')).toHaveCount(0);
@@ -1503,10 +1518,12 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(page.locator('[data-compare-score="a"]')).toContainText(format(a.recent));
  await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.recent));
  await checkAxes(a,b,'recent');
+ await checkSummaries(a,b,'recent');
  await page.locator('#compareSwap').click();
  await expect(page.locator('#compare-a')).toHaveValue(b.id);
  await expect(page.locator('#compare-b')).toHaveValue(a.id);
  await checkAxes(b,a,'recent');
+ await checkSummaries(b,a,'recent');
  await expect(metrics.locator('.compare-radar')).toBeVisible();
  await expect(metrics.locator('table')).toHaveCount(0);
  await expect(page.locator('section[aria-labelledby="compareRecorded"] table')).toBeVisible();
@@ -1526,7 +1543,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await fs.mkdir(output,{recursive:true});
  await page.screenshot({path:path.join(output,'compare-players.png'),fullPage:true,animations:'disabled'});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
- await page.locator('.compare-score-card.a h3 a').click();
+ await page.locator('.compare-player-summary.a h3 a').click();
  await expect(page.locator('#app h1')).toHaveText(b.name);
  await page.getByRole('button',{name:'Back to Compare'}).click();
  await expect(page.locator('#compare-a')).toHaveValue(b.id);
