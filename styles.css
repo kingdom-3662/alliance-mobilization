@@ -2410,9 +2410,9 @@ figure.dashboard-recent-points{margin:0}
 .compare-chart-header :is(h2,h3){margin:0}
 .compare-selector-grid{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:end;gap:12px}
 .compare-selector{display:grid;min-width:0;gap:8px;padding:12px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface-recessed)}
-.compare-selector.b{border-color:color-mix(in srgb,var(--comparison-secondary) 40%,var(--line))}
+.compare-selector.b{border-color:color-mix(in srgb,var(--compare-reference) 40%,var(--line))}
 .compare-selector label{font-size:13px;font-weight:650;color:var(--ui-primary)}
-.compare-selector.b label{color:var(--comparison-secondary)}
+.compare-selector.b label{color:var(--compare-reference)}
 .compare-selector :is(input,select){width:100%;min-width:0;max-width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;padding:8px 10px}
 .compare-swap{height:44px;width:44px;display:grid;place-items:center;align-self:center;padding:0}
 .compare-setup-footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
@@ -2423,7 +2423,7 @@ figure.dashboard-recent-points{margin:0}
 .compare-score-card h3{margin:0;font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere}
 .compare-score-card h3 a{text-decoration:none;color:var(--ui-primary)}
 .compare-score-card h3 a:hover{text-decoration:underline}
-.compare-score-card.b h3 a,.compare-score-card.b .compare-subject-label,.compare-score-card.b .compare-overall strong,.compare-reference{color:var(--comparison-secondary)}
+.compare-score-card.b h3 a,.compare-score-card.b .compare-subject-label,.compare-score-card.b .compare-overall strong,.compare-reference{color:var(--compare-reference)}
 .compare-subject-label{font-size:12px;font-weight:650;color:var(--ui-secondary)}
 .compare-score-card .watchlist-status{max-width:100%;white-space:normal}
 .compare-overall{margin-top:8px;width:100%;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:4px}
@@ -2439,10 +2439,8 @@ figure.dashboard-recent-points{margin:0}
 .compare-legend>span{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .compare-swatch{display:inline-block;width:10px;height:10px;border-radius:2px;flex:0 0 10px}
 .compare-swatch.a,.compare-fill.a{background:var(--ui-primary)}
-.compare-swatch.b,.compare-fill.b{background:var(--comparison-secondary)}
-.compare-metric-group{margin:16px 0}
-.compare-metric-group+ .compare-metric-group{border-top:1px solid var(--line);padding-top:16px}
-.compare-metric-group h3,.compare-event-group h3,.compare-subheading{font-size:16px;margin:0 0 12px}
+.compare-swatch.b,.compare-fill.b{background:var(--compare-reference)}
+.compare-event-group h3,.compare-subheading{font-size:16px;margin:0 0 12px}
 .compare-section .reliability{color:var(--performance-reliability)}
 .compare-section .contribution{color:var(--performance-contribution)}
 .compare-metric-rows{display:grid;gap:16px}
@@ -2455,15 +2453,12 @@ figure.dashboard-recent-points{margin:0}
 .compare-bar-track{height:8px;background:var(--surface-recessed);border-radius:4px;overflow:hidden}
 .compare-fill{display:block;height:100%;border-radius:4px}
 .compare-band-threshold{border-top:1px dashed var(--line);padding-top:16px}
-.compare-radar{display:block;max-width:480px;width:100%;height:auto;margin:12px auto}
-.compare-radar-label{font-size:12px;fill:var(--ui-secondary)}
-.compare-radar-label.reliability{fill:var(--performance-reliability)}
-.compare-radar-label.contribution{fill:var(--performance-contribution)}
+.compare-radar{display:block;max-width:600px;width:100%;height:auto;margin:12px auto;overflow:visible}
 .compare-radar-shape,.compare-radar-line{stroke-width:2;stroke:var(--ui-primary);fill:var(--ui-primary);fill-opacity:.07}
-.compare-radar-shape.b,.compare-radar-line.b{stroke:var(--comparison-secondary);fill:var(--comparison-secondary)}
+.compare-radar-shape.b,.compare-radar-line.b{stroke:var(--compare-reference);fill:var(--compare-reference);stroke-dasharray:5 3}
 .compare-radar-line{fill:none}
 .compare-radar-dot.a{fill:var(--ui-primary)}
-.compare-radar-dot.b{fill:var(--comparison-secondary)}
+.compare-radar-dot.b{fill:none;stroke:var(--compare-reference);stroke-width:1.9;vector-effect:non-scaling-stroke}
 .compare-table-card{padding:0;overflow:hidden;margin:0 0 12px;min-width:0}
 .compare-table-scroll{overflow-x:auto;max-width:100%;scrollbar-width:thin}
 .compare-table-scroll:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
@@ -2492,4 +2487,29 @@ figure.dashboard-recent-points{margin:0}
  .compare-table tbody th{font-size:11px}
  .compare-setup-footer #compareCopy{margin-left:0}
  .compare-legend{gap:6px 12px}
+}
+
+/* Comparison-specific purple: between the original lavender and vivid violet.
+   Keep the existing minimum-requirement reference and semantic colors intact. */
+:root{--compare-reference:#b19cec}
+.compare-period-control{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0}
+.compare-period-control>.muted{font-size:11px}
+.compare-period-control .watchlist-filters{margin:0}
+.compare-player-radar-card .compare-radar-legend{justify-content:center;gap:8px 24px}
+.compare-radar-legend .compare-swatch.a{border-radius:50%}
+.compare-radar-legend .compare-swatch.b{background:none;border:2px solid var(--compare-reference);border-radius:50%;box-sizing:border-box}
+.compare-radar-values{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.compare-radar-value.a{fill:var(--ui-primary)}
+.compare-radar-value.b{fill:var(--compare-reference)}
+.compare-radar-separator{fill:var(--ui-secondary);font-weight:400}
+.compare-radar-target{cursor:help;outline:none}
+.compare-radar-target:is(:hover,:focus-visible,.is-chart-hovered) .compare-radar-dot.a{stroke:var(--ui-primary);stroke-width:1.5}
+.compare-radar-target:is(:hover,:focus-visible,.is-chart-hovered) .compare-radar-dot.b{stroke-width:3}
+.compare-radar-target:focus-visible .profile-dna-label{text-decoration:underline}
+.compare-player-radar-card .profile-dna-caption{text-align:center}
+@media(max-width:680px){
+ .compare-period-control{align-items:flex-start;width:100%}
+ .compare-period-control .watchlist-filters{width:100%}
+ .compare-player-radar-card{padding-inline:10px}
+ .compare-radar .profile-dna-label,.compare-radar-values{font-size:13px}
 }
