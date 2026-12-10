@@ -2541,3 +2541,8 @@ figure.dashboard-recent-points{margin:0}
  .compare-player-classification .classification-icon{width:18px;height:20px}
  .compare-coverage,.compare-player-summary .compare-subject-label{font-size:11px}
 }
+
+/* Compare methodology uses the same tooltip control as player profiles. */
+.compare-heading-with-info{display:flex;align-items:center;gap:6px;min-width:0}
+.compare-heading-with-info h2{margin:0}
+.compare-heading-with-info .compare-radar-info{min-width:44px;min-height:44px;flex-shrink:0}
