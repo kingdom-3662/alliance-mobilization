@@ -875,7 +875,6 @@ function signalsView(){
  nav('signals');
  const report=buildPerformanceSignals(D);
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">Performance intelligence</div><h1>Signals</h1><p class="sub">Identify significant changes in the six performance metrics across Reliability and Contribution.</p></div></section>
- ${classificationTransitionsSection()}
  ${report.events.length<4?'<section class="card"><h2>Performance signals</h2><p class="muted">At least four recorded alliance events are required for performance signal analysis.</p></section>':performanceSignalsSection(report)}
   ${performanceMatrix(report)}`;
 }
@@ -1154,7 +1153,7 @@ function performanceMomentumLabel(value,category){
 }
 function performanceScoreCards(profile,period){
  const items=[
-  {label:'Overall',value:profile?.dnaScore,tone:'dna',note:'Combined Reliability and Contribution',icon:'gauge'},
+  {label:'Overall',value:profile?.dnaScore,tone:'dna',note:'Combined assessment of Reliability and Contribution',icon:'gauge'},
   {label:'Reliability',value:profile?.reliabilityScore,tone:'reliability',note:'Requirement fulfillment, participation and quest completion',icon:'target'},
   {label:'Contribution',value:profile?.contributionScore,tone:'contribution',note:'Contribution relative to alliance benchmarks',icon:'bars'}
  ];
