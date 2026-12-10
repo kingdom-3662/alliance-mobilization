@@ -211,7 +211,7 @@ The overview separates factual all-time recorded results, period-selected Reliab
 
 ### Deeper event analysis (Beta)
 
-Contribution distribution uses an independent event selector (latest by default). It combines median and average points, top 20% share, 150%-or-more share and requirement-attainment bands with an Entries / Points selector. Top 10 share and event-specific comparisons remain in Beta event details. Account entries are not historical membership rosters.
+Contribution distribution uses an independent event selector (latest by default). Its Contribution profile card explains typical scores and concentration through four concise KPI descriptions and per-metric information tooltips, including the selected event's top-20% population and 150% threshold where available. It combines median and average points, top 20% share, 150%-or-more share and requirement-attainment bands with an Entries / Points selector. Top 10 share and event-specific comparisons remain in Beta event details. Account entries are not historical membership rosters.
 
 ### Events Beta: progressive disclosure
 
