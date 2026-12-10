@@ -715,7 +715,7 @@ test('analytical clarity: scope, attainment reference and coverage match existin
  await expect(page.locator('.dashboard-pulse .assessment-coverage')).toContainText(data.coverage);
  await expect(page.locator('.dashboard-pulse .assessment-coverage')).toContainText(data.unavailable+' unavailable');
  await page.goto('/#signals');
- await expect(page.locator('.signal-coverage-card .assessment-coverage')).toContainText(data.coverage);
+ await expect(page.locator('.signal-summary-card .assessment-coverage')).toContainText(data.coverage);
  await page.goto('/#players');
  await expect(page.locator('.watchlist-mix-card .assessment-coverage')).toContainText('not rated');
  await expect(page.locator('#playersTable th[data-col="5"]')).toContainText('Attainment (%)');
@@ -987,7 +987,7 @@ test('analytical tables: separated signal cards, explicit view choices and clean
  const stack=page.locator('.signal-analysis-stack');
  if(await stack.count()){
   const gap=await stack.evaluate(el=>{
-   const coverage=el.querySelector('.signal-coverage-card').getBoundingClientRect();
+   const coverage=el.querySelector('.signal-summary-card').getBoundingClientRect();
    const matrix=el.querySelector('.signal-matrix').getBoundingClientRect();
    return {actual:matrix.top-coverage.bottom,declared:parseFloat(getComputedStyle(el).rowGap)};
   });
@@ -1067,4 +1067,103 @@ test('both event experiences retain reciprocal routes, accessible history and re
  await expect(page.getByRole('button',{name:'Below requirement',exact:true})).toHaveAttribute('aria-pressed','true');
  expect(await values()).toEqual(betaBelow);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
+
+test('shared performance summary has identical metrics and one coverage boundary',async ({page},testInfo)=>{
+ await page.goto('/#dashboard');
+ const hasSignals=await page.evaluate(()=>D.events.length>=4);
+ test.skip(!hasSignals,'Comparable aggregate signals require four recorded events');
+ const card=page.locator('.dashboard-pulse-card');
+ await expect(card).toHaveClass(/performance-summary-card/);
+ const metricSnapshot=async root=>root.locator('.performance-summary-strip .analytical-kpi').allTextContents();
+ const dashboardMetrics=await metricSnapshot(card);
+ expect(dashboardMetrics).toHaveLength(4);
+ const dashboardCoverage=await card.locator('.assessment-coverage-heading strong').textContent();
+ const dashboardCount=await card.locator('.assessment-coverage-note').first().textContent();
+ await page.goto('/#signals');
+ const summary=page.locator('.signal-summary-card');
+ await expect(summary).toHaveClass(/performance-summary-card/);
+ await expect(summary.locator('.performance-summary-strip > .analytical-kpi')).toHaveCount(4);
+ expect(await metricSnapshot(summary)).toEqual(dashboardMetrics);
+ await expect(summary.locator('.assessment-coverage')).toHaveCount(1);
+ await expect(summary.locator('.assessment-coverage-heading strong')).toHaveText(dashboardCoverage);
+ await expect(summary.locator('.assessment-coverage-note').first()).toHaveText(dashboardCount);
+ await expect(summary.locator('.assessment-coverage')).toContainText('three eligible baseline results');
+ await expect(summary.locator('.performance-summary-strip')).toHaveCSS('border-bottom-width','0px');
+ await expect(summary.locator('.assessment-coverage')).toHaveCSS('border-top-width','1px');
+ await expect(summary.locator('.assessment-coverage')).toHaveCSS('margin-top','0px');
+ await expect(page.locator('.signal-coverage-card')).toHaveCount(0);
+ const geometry=await summary.evaluate(el=>{
+  const card=el.getBoundingClientRect(),metrics=el.querySelector('.performance-summary-strip').getBoundingClientRect(),coverage=el.querySelector('.assessment-coverage').getBoundingClientRect(),matrix=document.querySelector('.signal-matrix').getBoundingClientRect();
+  return {left:Math.abs(metrics.left-coverage.left),right:Math.abs(metrics.right-coverage.right),boundary:coverage.top-metrics.bottom,gap:matrix.top-card.bottom,columns:getComputedStyle(el.querySelector('.performance-summary-strip')).gridTemplateColumns.split(' ').length};
+ });
+ expect(geometry.left).toBeLessThanOrEqual(1);
+ expect(geometry.right).toBeLessThanOrEqual(1);
+ expect(Math.abs(geometry.boundary)).toBeLessThanOrEqual(1);
+ expect(geometry.gap).toBeGreaterThanOrEqual(15);
+ expect(geometry.columns).toBe(testInfo.project.name==='mobile'?2:4);
+ const output=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(output,{recursive:true});
+ await summary.screenshot({path:path.join(output,'signal-summary-card.png'),animations:'disabled'});
+ await page.goto('/#dashboard');
+ await page.locator('.dashboard-pulse-card').screenshot({path:path.join(output,'dashboard-pulse-card.png'),animations:'disabled'});
+});
+
+test('final QA: extended viewport reflow, semantics and reduced-motion contrast',async ({page},testInfo)=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>({event:D.events.at(-1),player:D.players.find(p=>p.events.length>=3)||D.players[0]}));
+ const routes=['dashboard','events','events-beta','players','signals','event/'+encodeURIComponent(data.event.id),'event-beta/'+encodeURIComponent(data.event.id),'player/'+encodeURIComponent(data.player.id)];
+ const widths=testInfo.project.name==='mobile'?[320,680]:testInfo.project.name==='tablet'?[900,901]:[1024,1920];
+ const output=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(output,{recursive:true});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const width of widths){
+  await page.setViewportSize({width,height:900});
+  for(const route of routes){
+   await test.step(width+'px / '+route,async()=>{
+    await page.goto('/#'+route);
+    await expect(page.locator('#app h1')).toBeVisible();
+    await expect(page.locator('#app h1')).toHaveCount(1);
+    const layout=await page.evaluate(async()=>{
+     await document.fonts.ready;
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     const app=document.getElementById('app'),main=app.getBoundingClientRect();
+     const topbar=document.querySelector('.topbar');
+     return {overflow:document.documentElement.scrollWidth-innerWidth,mainLeft:main.left,mainRight:main.right,topbar:topbar.scrollWidth-topbar.clientWidth,viewport:innerWidth,scrollBehavior:getComputedStyle(document.documentElement).scrollBehavior};
+    });
+    expect.soft(layout.overflow,'document reflow: '+route+' @ '+width).toBeLessThanOrEqual(2);
+    expect.soft(layout.mainLeft).toBeGreaterThanOrEqual(-1);
+    expect.soft(layout.mainRight).toBeLessThanOrEqual(width+1);
+    expect.soft(layout.topbar,'header reflow: '+width).toBeLessThanOrEqual(2);
+    expect(layout.scrollBehavior).toBe('auto');
+    // Named table scroll regions and mutually exclusive sorting semantics.
+    for(const table of await page.locator('#app [data-mobile-listing]').all()){
+     await expect(table).toHaveAttribute('role','region');
+     await expect(table).toHaveAttribute('aria-label',/\S+/);
+     await expect(table).toHaveAttribute('tabindex','0');
+     expect(await table.locator('th[aria-sort="ascending"],th[aria-sort="descending"]').count()).toBeLessThanOrEqual(1);
+     if(width<=900){
+      const mode=await table.getAttribute('data-mobile-mode');
+      const key=await table.getAttribute('data-mobile-listing');
+      const group=page.locator('[data-mobile-toolbar="'+key+'"]');
+      await expect(group.locator('[aria-pressed="true"]')).toHaveCount(1);
+      await expect(group.locator('[aria-pressed="true"]')).toHaveAttribute('data-listing-mode',mode);
+     }
+    }
+    if(width===widths[0]&&['dashboard','signals','events-beta','players'].includes(route)){
+     await page.screenshot({path:path.join(output,'qa-'+width+'-'+route+'.png'),fullPage:true,animations:'disabled'});
+    }
+   });
+  }
+ }
+ // Check the principal text palette on its intended opaque surfaces;
+ // not a substitute for complete rendered WCAG contrast testing.
+ const ratios=await page.evaluate(()=>{
+  const style=getComputedStyle(document.documentElement);
+  const channel=s=>{const v=parseInt(s,16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+  const luminance=token=>{const hex=style.getPropertyValue(token).trim().replace('#','');return .2126*channel(hex.slice(0,2))+.7152*channel(hex.slice(2,4))+.0722*channel(hex.slice(4,6))};
+  const pairs=[['--ui-primary','--bg'],['--ui-secondary','--panel'],['--ui-secondary','--surface-recessed'],['--performance-reliability','--surface-recessed'],['--performance-contribution','--surface-recessed'],['--outcome-positive','--panel'],['--outcome-negative','--panel'],['--outcome-unavailable','--panel']];
+  return pairs.map(([foreground,background])=>{const a=luminance(foreground),b=luminance(background);return {foreground,background,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}});
+ });
+ for(const pair of ratios)expect(pair.ratio,pair.foreground+' on '+pair.background).toBeGreaterThanOrEqual(4.5);
 });
