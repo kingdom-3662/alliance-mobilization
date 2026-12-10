@@ -216,13 +216,13 @@ The player profile name history uses a native `details`/`summary` disclosure wit
 | Negative outcome | `--outcome-negative` | `#F4A6A6` | Soft red |
 | Stable outcome | `--outcome-stable` | `#A1A8B7` | Cool gray |
 | Unavailable | `--outcome-unavailable` | `#8993A2` | Muted gray |
-| Analytical reference / threshold | `--chart-reference` | `#C5B4E7` | Lavender |
+| Analytical reference / threshold | `--chart-reference` | `#B19CEC` (alias of subject B) | Violet |
 | Compare subject A | `--compare-subject-a` | `#F7F8FB` | Off-white |
 | Compare subject B | `--compare-subject-b` | `#B19CEC` | Violet |
 | Compare subject C | `--compare-subject-c` | `#53C8C5` | Turquoise |
 | Brand primary | `--brand-primary` | `#E8C66D` | Gold |
 
-Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Reference thresholds use `--chart-reference`; Compare subject slots A/B/C use independent tokens even when their current HEX matches another role. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
+Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Reference thresholds use `--chart-reference`, which aliases `--compare-subject-b` so all purple references share one color definition. Compare subject slots A/B/C retain semantic tokens. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
 
 Navigation, sorting, pagination, links, focus and selection are neutral and never recolor analytical values. Ordinary ranks and records use labels and hierarchy rather than an achievement palette. Descriptive charts default to white; chart hover halos inherit series colors. Overall and reference tokens distinguish analytical series; Compare has separate subject A/B/C tokens. Green/red communicate outcomes only. Branding and Contribution share a HEX but have independent tokens. New components use semantic tokens and document any changes here. Check contrast, keyboard focus and desktop/mobile rendering before merging.
 
