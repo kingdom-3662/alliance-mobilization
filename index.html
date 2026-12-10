@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css?v=__ASSET_VERSION__">
 </head>
 <body>
+  <button type="button" class="skip-link" id="skipToContent">Skip to content</button>
   <header class="topbar">
     <a class="brand" href="#dashboard" aria-label="Last of 300 Spartan – Dashboard">
       <div class="brand-mark">3662</div>
@@ -22,11 +23,15 @@
       <button class="nav-btn" data-view="signals">Signals</button>
     </nav>
     <div class="search-wrap">
-      <input id="globalSearch" type="search" placeholder="Search player…" aria-label="Search governors" autocomplete="off">
+      <input id="globalSearch" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="globalSearchResults" placeholder="Search governors…" aria-label="Search governors" autocomplete="off" spellcheck="false">
+      <div class="global-search-popup" id="globalSearchPopup" hidden>
+        <p id="globalSearchStatus" class="global-search-status muted" role="status" aria-live="polite"></p>
+        <div id="globalSearchResults" role="listbox" aria-label="Matching governors"></div>
+      </div>
     </div>
   </header>
 
-  <main id="app"></main>
+  <main id="app" tabindex="-1"></main>
 
   <footer>
     <span>Rise of Kingdoms · Kingdom 3662</span>

@@ -781,3 +781,71 @@ test('mobile priority listings expose the essential values and retain full data 
   await expect(page.locator('.original-chart-latest')).toContainText('Latest event:');
  }
 });
+
+test('accessible search, keyboard navigation and meaningful recovery',async ({page},testInfo)=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const p=D.players.find(p=>(p.names||[]).some(n=>n!==p.currentName&&governorSearchMatches(n).some(m=>m.player.id===p.id&&m.former)))||D.players[0];
+  const former=(p.names||[]).find(n=>n!==p.currentName&&governorSearchMatches(n).some(m=>m.player.id===p.id&&m.former));
+  const q=former||p.currentName;
+  return {id:p.id,name:p.currentName,query:q,former:former||null,matchCount:governorSearchMatches(q).length,first:governorSearchMatches(q)[0]?.player.id,eventId:D.events.at(-1).id};
+ });
+ await page.keyboard.press('Tab');
+ await expect(page.locator('#skipToContent')).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(page.locator('#app h1')).toBeFocused();
+ const input=page.locator('#globalSearch'),popup=page.locator('#globalSearchPopup');
+ await input.fill(data.query);
+ await expect(popup).toBeVisible();
+ await expect(input).toHaveAttribute('aria-expanded','true');
+ await expect(page.locator('#globalSearchStatus')).toContainText(data.matchCount+' matching governor');
+ if(data.former){
+  const option=popup.locator('[role="option"]').filter({hasText:'Former name: '+data.former});
+  if(await option.count())await expect(option.first()).toBeVisible();
+ }
+ await input.press('ArrowDown');
+ await expect(input).toHaveAttribute('aria-activedescendant','globalSearchOption-0');
+ await expect(page.locator('#globalSearchOption-0')).toHaveAttribute('aria-selected','true');
+ await input.press('Escape');
+ await expect(popup).toBeHidden();
+ await expect(input).toBeFocused();
+ await input.press('ArrowDown');
+ await input.press('Enter');
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.first)+'$'));
+ await expect(page.locator('#app h1')).toBeFocused();
+ await expect(popup).toBeHidden();
+ await input.fill('no-such-governor-000000');
+ await expect(page.locator('#globalSearchStatus')).toHaveText('No matching governors');
+ await input.press('Enter');
+ await expect(page).toHaveURL(/#players$/);
+ await expect(page.locator('#playerFilter')).toHaveValue('no-such-governor-000000');
+ await expect(page.locator('#playersPageInfo')).toHaveText('No results');
+ await page.locator('.players-period-toggle [data-period="recent"]').click();
+ await input.fill(data.query);
+ await popup.getByRole('option',{name:/View all matching governors/}).click();
+ await expect(page.locator('.players-period-toggle [data-period="all"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#playerFilter')).toHaveValue(data.query);
+ await expect(page.locator('#playersListingCount')).toContainText(data.matchCount+' of ');
+ await input.fill(data.name);
+ await popup.getByRole('option').first().click();
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.id)+'$'));
+ await page.goto('/#player/%E0%A4%A');
+ await expect(page.locator('#app h1')).toHaveText('Governor not found');
+ await page.getByRole('link',{name:'Go to Players'}).click();
+ await expect(page.locator('#app h1')).toHaveText('Players');
+ await page.goto('/#unknown-route');
+ await expect(page.locator('#app h1')).toHaveText('Page not found');
+ await page.getByRole('link',{name:'Go to Dashboard'}).click();
+ await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
+ for(const route of ['event','event-beta']){
+  await page.goto('/#'+route+'/'+encodeURIComponent(data.eventId));
+  await enableFullMobileTable(page,'results');
+  const met=page.locator('#eventPlayersTable tbody tr.met-requirement:visible .beta-requirement-indicator'),below=page.locator('#eventPlayersTable tbody tr.below-requirement:visible .beta-requirement-indicator');
+  if(await met.count()){await expect(met.first()).toHaveAttribute('aria-label','Requirement met');await expect(met.first().locator('path')).toHaveAttribute('d','m3 8 3 3 7-7')}
+  if(await below.count()){await expect(below.first()).toHaveAttribute('aria-label','Below requirement');await expect(below.first().locator('path')).toHaveAttribute('d','m4 4 8 8m0-8-8 8')}
+ }
+ await page.goto('/#events-beta');
+ const selected=page.locator('.event-integrated-metric.selected').first();
+ await expect(selected).toHaveCSS('background-color','rgb(23, 26, 31)');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});

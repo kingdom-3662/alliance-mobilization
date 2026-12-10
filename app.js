@@ -174,7 +174,7 @@ function nav(view){
   if(active)b.setAttribute("aria-current","location");else b.removeAttribute("aria-current");
  });
 }
-function playerById(id){return D.players.find(p=>p.id===decodeURIComponent(id));}
+function playerById(id){try{return D.players.find(p=>String(p.id)===decodeURIComponent(id));}catch{return undefined;}}
 function eventById(id){return D.events.find(e=>e.id===id);}
 function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));return p.events.slice().sort((a,b)=>(order.get(b.event)??-1)-(order.get(a.event)??-1)).map(x=>`<tr><td data-value="${order.get(x.event)??-1}">${esc(x.event)}</td><td class="num" data-value="${x.rank}">${rankPill(x.rank)}</td><td class="num">${fmt(x.points)}</td><td class="num">${x.started}</td><td class="num">${x.completed}</td><td class="num">${avg(x.ppq)}</td></tr>`).join("")}
 
@@ -189,15 +189,17 @@ const tipTitle=document.createElement('div'),tipValue=document.createElement('st
 tipTitle.className='chart-tip-title';tipValue.className='chart-tip-value';tipDetail.className='chart-tip-detail';
 chartTip.append(tipTitle,tipValue,tipDetail);
 document.body.appendChild(chartTip);
-let chartTipTarget=null,chartTouchTarget=null,lastChartTouch=0;
+let chartTipTarget=null,chartTouchTarget=null,lastChartTouch=0,chartTipDismissTimer=0;
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')lastChartTouch=Date.now()});
 function hideChartTooltip(){
+ clearTimeout(chartTipDismissTimer);
  chartTip.hidden=true;
  chartTipTarget?.classList.remove('is-chart-hovered');
  chartTipTarget=null;
 }
 function showChartTooltip(target){
  if(!target||!target.isConnected)return;
+ clearTimeout(chartTipDismissTimer);
  if(chartTipTarget!==target){
   chartTipTarget?.classList.remove('is-chart-hovered');
   chartTipTarget=target;target.classList.add('is-chart-hovered');
@@ -228,8 +230,13 @@ document.addEventListener('pointerout',e=>{
  if(chartTipTarget.contains(e.relatedTarget))return;
  const next=e.relatedTarget?.closest?.('[data-chart-tip]');
  if(next){showChartTooltip(next);return}
- if(document.activeElement!==chartTipTarget)hideChartTooltip();
+ if(document.activeElement!==chartTipTarget){
+  clearTimeout(chartTipDismissTimer);
+  chartTipDismissTimer=setTimeout(()=>{if(!chartTip.matches(':hover')&&document.activeElement!==chartTipTarget)hideChartTooltip()},240);
+ }
 });
+chartTip.addEventListener('pointerenter',()=>clearTimeout(chartTipDismissTimer));
+chartTip.addEventListener('pointerleave',e=>{if(!chartTipTarget?.contains(e.relatedTarget)&&document.activeElement!==chartTipTarget)hideChartTooltip()});
 document.addEventListener('focusin',e=>{const t=e.target.closest?.('[data-chart-tip]');if(t)showChartTooltip(t)});
 document.addEventListener('focusout',e=>{
  if(chartTipTarget&&chartTipTarget.contains(e.target)&&!chartTipTarget.contains(e.relatedTarget))hideChartTooltip();
@@ -1659,10 +1666,11 @@ function eventResultsTable(e,beta){
   const names=[r.name,p?.currentName,...(p?.names||[])].filter(Boolean).join('\n').toLowerCase();
   const note=p&&p.currentName!==r.name?' <span class="current-name-note">now: '+esc(p.currentName)+'</span>':'';
   const status=below?'Below requirement':'Requirement met';
-  const points=beta?'<span class="beta-points-value"><span class="beta-requirement-indicator '+(below?'unmet':'met')+'" role="img" aria-label="'+status+'" title="'+status+'"></span>'+fmt(r.points)+'</span>':fmt(r.points);
+  const mark='<span class="beta-requirement-indicator '+(below?'unmet':'met')+'" role="img" aria-label="'+status+'" title="'+status+'"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">'+(below?'<path d="m4 4 8 8m0-8-8 8"/>':'<path d="m3 8 3 3 7-7"/>')+'</svg></span>';
+  const points='<span class="beta-points-value">'+mark+fmt(r.points)+'</span>';
   return '<tr class="clickable '+(below?'below-requirement':'met-requirement')+'" data-below-requirement="'+below+'" data-search-names="'+esc(names)+'" onclick="location.hash=\'player/'+encodeURIComponent(r.playerId)+'\'"><td class="rank" data-value="'+esc(r.rank)+'">'+rankPill(r.rank)+'</td><td data-value="'+esc(r.name)+'"><button class="player-link">'+esc(r.name)+'</button>'+note+'</td><td class="num" data-value="'+esc(r.points)+'">'+points+'<span class="mobile-listing-meta mobile-requirement-status '+(below?'negative':'positive')+'">'+status+'</span></td><td class="num" data-value="'+esc(r.started)+'">'+esc(r.started)+'</td><td class="num" data-value="'+esc(r.completed)+'">'+esc(r.completed)+'</td><td class="num" data-value="'+esc(r.ppq)+'">'+avg(r.ppq)+'</td></tr>';
  }).join('');
- const legend=beta?'<span><span class="beta-requirement-indicator met"></span> Requirement met</span><span><span class="beta-requirement-indicator unmet"></span> Below requirement</span>':'<span><i class="legend-dot met"></i> Requirement met</span><span><i class="legend-dot unmet"></i> Below requirement</span>';
+ const legend='<span><span class="beta-requirement-indicator met" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span> Requirement met</span><span><span class="beta-requirement-indicator unmet" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8"/></svg></span> Below requirement</span>';
  return '<section class="card table-card event-results-listing'+(beta?' beta-player-results':'')+'" aria-labelledby="eventResultsHeading"><div class="table-head event-results-head beta-event-results-head"><div><h2 id="eventResultsHeading" class="semantic-heading">'+signalMetricIcon('users')+'Player results</h2><span class="muted">'+rows.length+' players · '+met+' met requirement · '+belowCount+' below requirement</span></div>'+filter+'</div><div class="listing-toolbar"><div class="listing-search">'+signalMetricIcon('search')+'<input id="eventPlayerSearch" type="search" aria-label="Search event governors" placeholder="Search governors…" value="'+esc(state.query)+'" oninput="setEventResultsQuery(this.value)"></div><button type="button" class="watchlist-filter listing-reset" id="eventResultsReset" onclick="resetEventResults()">Clear filters</button><span id="eventResultsCount" class="muted listing-count" aria-live="polite"></span></div><div class="requirement-legend">'+legend+'</div>'+ mobileListingStart('results','event-results-scroll','Scrollable event player results') +'<table id="eventPlayersTable" data-requirement-filter="'+state.mode+'"><thead><tr>'+headers.map(([label,type],i)=>sortHead(label,'eventPlayersTable',i,type)).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div><div id="eventResultsEmpty" class="empty" hidden>No matching governors. Try a different name or clear the filters.</div><div class="listing-footer"><span class="muted" id="eventResultsPageInfo"></span><div class="pagination" id="eventResultsPagination" role="navigation" aria-label="Event results pages"></div></div></section>';
 }
 function initializeEventResults(){
@@ -1779,27 +1787,39 @@ function goBack(fallback){
 }
 function closeMobileMenu(){document.querySelector('.topbar')?.classList.remove('menu-open');document.getElementById('mobileMenuButton')?.setAttribute('aria-expanded','false')}
 function setPageTitle(label){document.title=label+' · Alliance Mobilization · Kingdom 3662';}
+function missingRoute(kind,destination){
+ nav(destination);
+ const label=destination==='players'?'Players':destination==='events-beta'?'Events Beta':destination==='events'?'Events':'Dashboard';
+ app.innerHTML='<section class="hero"><div><div class="eyebrow">Navigation</div><h1>'+esc(kind)+' not found</h1><p class="sub">This link may be outdated, incomplete or no longer available.</p></div></section><section class="card route-recovery"><h2>Find your way back</h2><p class="muted">Use governor search or return to '+esc(label)+' to continue.</p><a class="watchlist-filter" href="#'+destination+'">Go to '+esc(label)+'</a></section>';
+ setPageTitle(kind+' not found');
+}
+function focusRouteHeading(){
+ const heading=app.querySelector('h1');
+ if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+ else app.focus({preventScroll:true});
+}
 function route(){
- hideChartTooltip();chartTouchTarget=null;
+ hideChartTooltip();chartTouchTarget=null;closeGlobalSearch();
  const h=location.hash.replace(/^#/,'');
  if(h.startsWith('player/')){
   const id=h.slice(7),player=playerById(id);
   if(player){playerView(id);setPageTitle('Player: '+player.currentName);}
-  else{dashboard();setPageTitle('Dashboard');}
+  else missingRoute('Governor','players');
  }else if(h.startsWith('event-beta/')){
   const id=h.slice(11),event=eventById(id);
   if(event){eventBetaView(id);setPageTitle('Event Beta: '+event.name);}
-  else{eventsBetaView();setPageTitle('Events Beta');}
+  else missingRoute('Event','events-beta');
  }else if(h.startsWith('event/')){
   const id=h.slice(6),event=eventById(id);
   if(event){eventView(id);setPageTitle('Event: '+event.name);}
-  else{dashboard();setPageTitle('Dashboard');}
+  else missingRoute('Event','events');
  }else if(h==='players'){playersView();setPageTitle('Players');}
  else if(h==='events'){eventsView();setPageTitle('Events');}
  else if(h==='events-beta'){eventsBetaView();setPageTitle('Events Beta');}
 
  else if(h==='signals'){signalsView();setPageTitle('Signals');}
- else{dashboard();setPageTitle('Dashboard');}
+ else if(!h||h==='dashboard'){dashboard();setPageTitle('Dashboard');}
+ else missingRoute('Page','dashboard');
  closeMobileMenu();
  // Chart nodes were just replaced by view rendering; observe the fresh SVGs.
  requestAnimationFrame(bindSvgChartMarkers);
@@ -1824,13 +1844,71 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if(document.querySelector('.topbar')?.classList.contains('menu-open')&&!e.target.closest('.topbar'))closeMobileMenu();
 });
-document.getElementById('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){
- saveRouteState();
- const query=e.target.value;sessionStorage.setItem('playerPage','0');
- if(location.hash==='#players'){playersView(query);window.scrollTo(0,0)}
- else{location.hash='players';setTimeout(()=>{playersView(query);window.scrollTo(0,0)},0)}
- e.target.blur();closeMobileMenu();
-}});
+// Search every canonical identity, independently of the directory's filters.
+const globalSearch=document.getElementById('globalSearch'),globalSearchPopup=document.getElementById('globalSearchPopup'),globalSearchResults=document.getElementById('globalSearchResults'),globalSearchStatus=document.getElementById('globalSearchStatus');
+let globalSearchMatches=[],globalSearchActive=-1,pendingGlobalQuery=null;
+function governorSearchMatches(query){
+ const q=query.trim().toLowerCase();if(!q)return [];
+ return D.players.flatMap(p=>{
+  const name=String(p.currentName),current=name.toLowerCase(),former=(p.names||[]).filter(n=>n!==name).find(n=>String(n).toLowerCase().includes(q));
+  const score=current===q?0:current.startsWith(q)?1:current.includes(q)?2:former?3:4;
+  return score===4?[]:[{player:p,former:score===3?former:null,score}];
+ }).sort((a,b)=>a.score-b.score||a.player.currentName.localeCompare(b.player.currentName)||String(a.player.id).localeCompare(String(b.player.id)));
+}
+function closeGlobalSearch(){
+ globalSearchPopup.hidden=true;globalSearch.setAttribute('aria-expanded','false');globalSearch.removeAttribute('aria-activedescendant');globalSearchActive=-1;
+}
+function setGlobalSearchActive(index){
+ const options=[...globalSearchResults.querySelectorAll('[role="option"]')];
+ globalSearchActive=index<0?-1:Math.min(index,options.length-1);
+ options.forEach((option,i)=>option.setAttribute('aria-selected',String(i===globalSearchActive)));
+ if(globalSearchActive>=0){
+  globalSearch.setAttribute('aria-activedescendant',options[globalSearchActive].id);
+  options[globalSearchActive].scrollIntoView({block:'nearest'});
+ }else globalSearch.removeAttribute('aria-activedescendant');
+}
+function renderGlobalSearch(){
+ const query=globalSearch.value.trim();if(!query){closeGlobalSearch();return}
+ const matches=governorSearchMatches(query);globalSearchMatches=matches.slice(0,6);
+ globalSearchStatus.textContent=matches.length?fmt(matches.length)+' matching governor'+(matches.length===1?'':'s'):'No matching governors';
+ globalSearchResults.innerHTML=globalSearchMatches.map(({player,former},i)=>'<div id="globalSearchOption-'+i+'" role="option" aria-selected="false" class="global-search-option" data-global-option="'+i+'"><span class="global-search-identity"><strong>'+esc(player.currentName)+'</strong>'+(former?'<small>Former name: '+esc(former)+'</small>':'')+'</span><span aria-hidden="true">›</span></div>').join('')+'<div id="globalSearchOption-'+globalSearchMatches.length+'" role="option" aria-selected="false" class="global-search-option global-search-all" data-global-option="'+globalSearchMatches.length+'">View all matching governors <span aria-hidden="true">→</span></div>';
+ globalSearchPopup.hidden=false;globalSearch.setAttribute('aria-expanded','true');setGlobalSearchActive(-1);
+}
+function showGlobalDirectory(query){
+ playersPeriod='all';playersCategoryFilter='all';sessionStorage.setItem('playerPage','0');
+ playerSort={col:2,dir:'desc'};playersView(query);setPageTitle('Players');window.scrollTo(0,0);focusRouteHeading();
+}
+function chooseGlobalSearch(index){
+ const match=globalSearchMatches[index],query=globalSearch.value.trim();
+ closeGlobalSearch();closeMobileMenu();saveRouteState();
+ if(match){
+  const destination='#player/'+encodeURIComponent(match.player.id);
+  if(location.hash===destination){focusRouteHeading();window.scrollTo(0,0)}
+  else location.hash=destination;
+ }else{
+  if(location.hash==='#players')showGlobalDirectory(query);
+  else{pendingGlobalQuery=query;location.hash='players'}
+ }
+}
+globalSearch.addEventListener('input',renderGlobalSearch);
+globalSearch.addEventListener('focus',renderGlobalSearch);
+globalSearch.addEventListener('keydown',e=>{
+ if(e.isComposing)return;
+ if(e.key==='Escape'){if(!globalSearchPopup.hidden){e.preventDefault();e.stopPropagation();closeGlobalSearch()}return}
+ if(e.key==='Tab'){closeGlobalSearch();return}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  if(!globalSearch.value.trim())return;
+  e.preventDefault();if(globalSearchPopup.hidden)renderGlobalSearch();
+  const length=globalSearchMatches.length+1,step=e.key==='ArrowDown'?1:-1;
+  setGlobalSearchActive(globalSearchActive<0?(step===1?0:length-1):(globalSearchActive+step+length)%length);return;
+ }
+ if(e.key==='Enter'){e.preventDefault();if(globalSearchPopup.hidden&&globalSearch.value.trim())renderGlobalSearch();chooseGlobalSearch(globalSearchActive<0?globalSearchMatches.length:globalSearchActive)}
+});
+globalSearchResults.addEventListener('pointerdown',e=>{if(e.target.closest('[data-global-option]'))e.preventDefault()});
+globalSearchResults.addEventListener('click',e=>{const option=e.target.closest('[data-global-option]');if(option)chooseGlobalSearch(Number(option.dataset.globalOption))});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-wrap'))closeGlobalSearch()});
+globalSearch.addEventListener('blur',closeGlobalSearch);
+document.getElementById('skipToContent').addEventListener('click',()=>{focusRouteHeading();window.scrollTo(0,0)});
 document.getElementById('footerUpdated').textContent='Source: alliance-mobilization.xlsx · '+D.updatedFromWorkbook;
 document.addEventListener('click',e=>{
  const th=e.target.closest('th.sortable');
@@ -1849,6 +1927,9 @@ window.addEventListener('hashchange',()=>{
   routeTrail.splice(routeTrailPosition+1);routeTrail.push(key);routeTrailPosition++;
  }
  markRouteHistory();
- currentRouteKey=key;route();if(!redirected)restoreRouteState(key);else window.scrollTo(0,0);
+ currentRouteKey=key;route();
+ if(key==='#players'&&pendingGlobalQuery!==null){const query=pendingGlobalQuery;pendingGlobalQuery=null;showGlobalDirectory(query)}
+ else if(!redirected){const returning=routeState.has(key);restoreRouteState(key);if(returning)app.focus({preventScroll:true});else focusRouteHeading()}
+ else{window.scrollTo(0,0);focusRouteHeading()}
 });
 route();
