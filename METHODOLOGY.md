@@ -1,6 +1,6 @@
 # Calculation methodology
 
-Companion to [README.md](README.md). This reference describes the current implementation and the new event analytics foundation. Worked examples are illustrative unless identified as recorded data. All calculations use unrounded intermediate values unless the source workbook or generated data already contains rounded values.
+Companion to [README.md](README.md) and [DESIGN.md](DESIGN.md). This reference describes current calculation and interpretation rules for both supported Events implementations and player analytics. Worked examples are illustrative unless identified as recorded data. All calculations use unrounded intermediate values unless the source workbook or generated data already contains rounded values.
 
 ## 1. Reading the statistics
 
@@ -190,13 +190,11 @@ All bands sum to recorded row count; band point totals sum to reconstructed vali
 
 ### Data quality and future comparisons
 
-The current nine events contain 16 inconsistent quest rows; January 2026 has a +90-point reported-versus-reconstructed discrepancy. Every event has level 18, and validated completion is 100% in every current event. Thus completion currently has little discriminatory power; coverage must accompany it.
+In the recorded dataset through November 2026, nine events contain 16 inconsistent quest rows; January 2026 has a +90-point reported-versus-reconstructed discrepancy. All nine events have level 18, and validated completion is 100% in those events. In that dated snapshot, completion has little discriminatory power; coverage must accompany it. These observations are not invariants of future datasets.
 
 For future event comparison, use absolute count differences, percentage-point differences for shares, relative changes for points when the baseline is nonzero, and rank improvement as baseline rank minus selected rank. Compare reported totals with reported totals and reconstructed with reconstructed. No causal inference or waterfall attribution is implemented yet. A future mathematical decomposition must use a consistent row population, disclose residuals and reconcile to the selected points total.
 
-## 6. Maintenance
-
-Update this file and the README in the same functional pull request whenever calculations, eligibility, display semantics or workflows change. Keep worked examples aligned with implementation; distinguish proposed features from shipped interface behavior. Preserve source evidence and never invent results for missing months.
+## 6. Event metric presentation and comparison scope
 
 ### Beta event detail presentation
 
@@ -222,10 +220,14 @@ The Beta overview and Beta event detail use the same semantic dimensions as play
 
 Recorded-results statistics use all recorded events; average reported points excludes unavailable totals, and best placement is the lowest positive finite recorded placement. The Performance overview uses equal-weighted finite event-level values per metric for All-time or the latest up to three recorded events, with available-event counts displayed separately. Latest event uses only the newest recorded event and does not backfill unavailable values. No metric is normalized into a score. Historical development charts always span the complete event series, including gaps, and are integrated directly into each dimension's metric group. Selecting a metric button changes only the selected historical series, not the assessment period. The fixed results table sorts unrounded values, with unavailable values last and newest-first tie breaks. Contribution and attainment distribution are integrated in Events Beta; the same distribution component and quality diagnostics remain in Beta details. Underlying event metric formulas remain unchanged.
 
-The Events Beta overview and the Additional event analysis disclosure on Beta event details share one distribution renderer. The detail has no event selector and retains an independent Entries / Points preference for each viewed event. Previous-event comparisons are not displayed in either component; dedicated comparison functionality is deferred.
+The Events Beta overview and the Additional event analysis disclosure on Beta event details share one distribution renderer. The detail has no event selector and retains an independent Entries / Points preference for each viewed event. The distribution renderer does not compare events. The shared Alliance development component separately compares the latest and immediately preceding recorded events. Dedicated event-to-event comparison remains deferred.
 
 ### Alliance development and Dashboard pulse
 
-Alliance development uses the reported alliance totals and positive integer placements from eventAnalytics. For points, latest-event change = 100 × (latest − preceding) / preceding, provided both values exist and preceding points are positive. All-time best is the maximum valid nonnegative reported total. For placement, improvement = preceding numerical rank − latest numerical rank; positive is better, negative is worse, and zero is unchanged. Best placement is the minimum valid positive integer rank. If tied, display the most recent tied event and the number of tied events. Latest and previous refer to the actual last two recorded events; missing values are not backfilled. Charts retain chronological gaps. These descriptive results do not contribute to player scores.
+Alliance development uses the reported alliance totals and positive integer placements from eventAnalytics. For points, latest-event change = 100 × (latest − preceding) / preceding, provided both values exist and preceding points are positive. All-time best is the maximum valid nonnegative reported total. For placement, improvement = preceding numerical rank − latest numerical rank; positive is better (Up N places), negative is worse (Down N places), and zero is Unchanged. Best placement is the minimum valid positive integer rank. If tied, display the most recent tied event and the number of tied events. Latest and previous refer to the actual last two recorded events; missing values are not backfilled. Charts retain chronological gaps. These descriptive results do not contribute to player scores.
 
 The Dashboard pulse uses buildPerformanceSignals and signalOverviewCounts without a separate calculation: comparable aggregate signals of at least +5 pp are improving, at most −5 pp declining, and strictly between these limits stable. Assessed is the sum of those three groups; unavailable is the remainder of baseline-qualified entries. The fixed latest-event versus previous-three scope is independent of the Dashboard player assessment selector.
+
+## 7. Maintenance
+
+Update this file and the README in the same functional pull request whenever calculations, eligibility, display semantics or workflows change. Keep worked examples aligned with implementation; distinguish proposed features from shipped interface behavior. Preserve source evidence and never invent results for missing months. Both Events interfaces and their routes remain supported until a separate decision is made.
