@@ -118,7 +118,7 @@ function sortedPlayers(query=''){
 }
 function playerTableRow(p){
  const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
- return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition??''}">${p.originalPosition===null?'—':rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button></td><td class="num players-overall">${display(p.overall)}</td><td class="num players-reliability">${display(p.reliability)}</td><td class="num players-contribution">${display(p.contribution)}</td><td class="num">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num">${p.eventsParticipated}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;
+ return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition??''}">${p.originalPosition===null?'—':rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button><span class="mobile-listing-meta">${classificationLabel(score.category)}</span></td><td class="num players-overall">${display(p.overall)}</td><td class="num players-reliability">${display(p.reliability)}</td><td class="num players-contribution">${display(p.contribution)}</td><td class="num">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num">${p.eventsParticipated}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;
 }
 function playerPagination(page,pages){return listingPagination(page,pages,'setPlayerListingPage')}
 function setPlayerListingPage(page){
@@ -135,6 +135,28 @@ function playerListingCount(list){
 }
 function listingPageInfo(page,size,total){
  return total?'Showing '+(page*size+1)+'–'+Math.min((page+1)*size,total)+' of '+total:'No results';
+}
+// Compact and full views share the same actual table, sorting and pagination.
+const mobileListingModes=new Map();
+function mobileListingStart(key,classes,label){
+ const mode=mobileListingModes.get((location.hash||'#dashboard')+'|'+key)||'compact',full=mode==='full';
+ return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><span class="muted mobile-listing-caption">'+(full?'Full table':'Compact view')+'</span><button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" aria-controls="mobileListing-'+key+'" aria-expanded="'+full+'" onclick="toggleMobileListing(\''+key+'\')">'+(full?'Compact view':'Full table')+'</button></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(label)+'">';
+}
+function toggleMobileListing(key){
+ const scroll=document.getElementById('mobileListing-'+key),button=document.querySelector('[data-mobile-toggle="'+key+'"]');
+ if(!scroll||!button)return;
+ const full=scroll.dataset.mobileMode!=='full';
+ scroll.dataset.mobileMode=full?'full':'compact';
+ mobileListingModes.set((location.hash||'#dashboard')+'|'+key,scroll.dataset.mobileMode);
+ scroll.scrollLeft=0;
+ button.setAttribute('aria-expanded',String(full));button.textContent=full?'Compact view':'Full table';
+ button.parentElement.querySelector('.mobile-listing-caption').textContent=full?'Full table':'Compact view';
+ syncReviewScrollHint(scroll);
+}
+function jumpToListing(id){
+ const target=document.getElementById(id);
+ if(!target)return;
+ target.setAttribute('tabindex','-1');target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
 }
 function listingSearch(id,query,handler,label){
  return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(label)+'" placeholder="Search governors…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
@@ -326,11 +348,11 @@ function syncReviewScrollHint(scroll){
  if(hint?.classList.contains('listing-scroll-hint'))hint.classList.toggle('has-horizontal-overflow',overflow);
 }
 const reviewScrollObserver=typeof ResizeObserver!=='undefined'?new ResizeObserver(entries=>{
- entries.forEach(entry=>syncReviewScrollHint(entry.target.closest('.dashboard-history-scroll,.event-beta-history-scroll')));
+ entries.forEach(entry=>syncReviewScrollHint(entry.target.closest('[data-mobile-listing]')));
 }):null;
 function bindReviewScrollHints(){
  reviewScrollObserver?.disconnect();
- app.querySelectorAll('.dashboard-history-scroll,.event-beta-history-scroll').forEach(scroll=>{
+ app.querySelectorAll('[data-mobile-listing]').forEach(scroll=>{
   syncReviewScrollHint(scroll);reviewScrollObserver?.observe(scroll);
   const table=scroll.querySelector('table');if(table)reviewScrollObserver?.observe(table);
  });
@@ -617,7 +639,7 @@ function dashboardTopRows(pool){
   return (x<y?-1:x>y?1:0)*(sort.dir==='asc'?1:-1)||a.rank-b.rank;
  }).map(({p,profile,transition,rank})=>{
   const category=dashboardPeriod==='recent'?transition.to:transition.from;
-  return '<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(p.id)+'\'"><td data-value="'+rank+'">'+rankPill(rank)+'</td><td><button class="player-link">'+esc(p.currentName)+'</button></td><td class="num dashboard-dna">'+profile.dnaScore.toFixed(1)+'</td><td class="num dashboard-reliability">'+profile.reliabilityScore.toFixed(1)+'</td><td class="num dashboard-contribution">'+profile.contributionScore.toFixed(1)+'</td><td class="dashboard-classification-cell">'+transitionBadge(category)+'</td></tr>';
+  return '<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(p.id)+'\'"><td data-value="'+rank+'">'+rankPill(rank)+'</td><td><button class="player-link">'+esc(p.currentName)+'</button><span class="mobile-listing-meta">'+classificationLabel(category)+'</span></td><td class="num dashboard-dna">'+profile.dnaScore.toFixed(1)+'</td><td class="num dashboard-reliability">'+profile.reliabilityScore.toFixed(1)+'</td><td class="num dashboard-contribution">'+profile.contributionScore.toFixed(1)+'</td><td class="dashboard-classification-cell">'+transitionBadge(category)+'</td></tr>';
  }).join('')||'<tr><td colspan="6" class="muted">No governors meet the selected period’s eligibility criteria.</td></tr>';
 }
 function setDashboardPeriod(period){
@@ -666,7 +688,7 @@ function dashboard(){
  </div></div>
  <div class="dashboard-ranking">
    <div class="card table-card dashboard-top-card"><div class="table-head"><div><h3 class="semantic-heading">${signalMetricIcon("rank")}Top 10 overall performers</h3><span class="muted">${dashboardPeriod==='recent'?'Ranked by recent overall score · recent Reliable or better':'Ranked by historical overall score · historical and recent Reliable or better'} · minimum 3 historical eligible events</span></div></div>
-    <p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll dashboard-history-scroll" tabindex="0" role="region" aria-label="Scrollable top performers"><table id="dashboardTopTable" data-sort-col="${dashboardSort.col}" data-sort-dir="${dashboardSort.dir}"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Overall","dashboardTopTable",2,"number")}${sortHead("Reliability","dashboardTopTable",3,"number")}${sortHead("Contribution","dashboardTopTable",4,"number")}${sortHead("Performance classification","dashboardTopTable",5,"number")}</tr></thead><tbody>${dashboardTopRows(pool)}</tbody></table></div>
+    ${mobileListingStart('dashboard','dashboard-history-scroll','Scrollable top performers')}<table id="dashboardTopTable" data-sort-col="${dashboardSort.col}" data-sort-dir="${dashboardSort.dir}"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Overall","dashboardTopTable",2,"number")}${sortHead("Reliability","dashboardTopTable",3,"number")}${sortHead("Contribution","dashboardTopTable",4,"number")}${sortHead("Performance classification","dashboardTopTable",5,"number")}</tr></thead><tbody>${dashboardTopRows(pool)}</tbody></table></div>
     <div class="dashboard-top-footer"><span class="muted">Scores and classification reflect the selected period.</span><a class="section-action" href="#players">View all players →</a></div>
    </div>
 
@@ -718,7 +740,7 @@ function eventsView(){
    ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','white')}</div>
   <div class="card chart-card event-overview-chart trends-wide trend-metric-card collective-requirement-card"><div class="table-head compact comparison-metric-header"><h2>Requirement completion</h2>${trendMetricBadge(completionRateChange,' pp',1,true,prior?.event.name||'')}</div>
    <div class="chart-metric-head">${chartSummary(rateText,'Average share of entries meeting the minimum per event')}</div>
-   <div class="trend-bar-scroll"><div class="trend-lollipop-chart"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div>${rateBars}</div></div>
+   <p class="muted original-chart-latest">Latest event: ${esc(latest?.event.name||'—')} · ${Number.isFinite(rate)?rate.toFixed(1)+'%':'Unavailable'}</p><div class="trend-bar-scroll" tabindex="0" role="region" aria-label="Requirement completion history, scroll for earlier events"><div class="trend-lollipop-chart"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div>${rateBars}</div></div>
    </div>
   </section>
  <section class="event-list events-overview-list">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
@@ -728,6 +750,8 @@ function eventsView(){
    <div class="event-meta"><span>${esc(e.start)} → ${esc(e.end)}</span><span>Minimum requirement: ${fmt(e.minimumPoints)}</span><span>Levels completed: ${e.level ?? "—"}</span></div>
    <div class="event-top-player"><span class="muted">Top scorer</span><strong>${esc(e.topPlayer||"—")}</strong><span>${fmt(e.topPlayerPoints)} pts</span></div>
  </a>`).join("")}</section>`;
+ const history=app.querySelector('.trend-bar-scroll');
+ if(history&&matchMedia('(max-width:680px)').matches)history.scrollLeft=history.scrollWidth;
 }
 
 
@@ -927,7 +951,7 @@ function sortAggregateSignal(){
  signalState.page=0;refreshPerformanceSignals();
 }
 function signalTableRows(rows){
- return rows.map(e=>'<tr class="clickable signal-row" onclick="if(!event.target.closest(\'a,button\'))location.hash=this.querySelector(\'a\').hash"><td><a class="player-link" href="#player/'+encodeURIComponent(e.player.id)+'">'+esc(e.player.currentName)+'</a></td>'+signalMetrics.map(m=>signalCell(e,m)).join('')+aggregateSignalCell(e)+signalAlertCell(e)+'</tr>').join('')||'<tr><td colspan="9" class="muted">No matching performance signals.</td></tr>';
+ return rows.map(e=>'<tr class="clickable signal-row" onclick="if(!event.target.closest(\'a,button\'))location.hash=this.querySelector(\'a\').hash"><td><a class="player-link" href="#player/'+encodeURIComponent(e.player.id)+'">'+esc(e.player.currentName)+'</a>'+(e.alerts.length?'<span class="mobile-listing-meta mobile-signal-exceptions">'+e.alerts.map(signalAlertBadge).join('')+'</span>':'')+'</td>'+signalMetrics.map(m=>signalCell(e,m)).join('')+aggregateSignalCell(e)+signalAlertCell(e)+'</tr>').join('')||'<tr><td colspan="9" class="muted">No matching performance signals.</td></tr>';
 }
 function signalPagination(page,pages){return listingPagination(page,pages,'setSignalPage')}
 
@@ -962,7 +986,7 @@ function performanceSignalsSection(report){
   +'<section class="card dashboard-overview-strip signal-overview-strip" aria-label="Performance signals overview">'+summaries.map(([label,value,note,tone])=>recordedKpi(label,fmt(value),note,tone)).join('')+'</section><div class="card signal-coverage-card">'+assessmentCoverage(counts.assessed,report.entries.length,'baseline-qualified governors','unavailable','Comparable aggregate signals require all six metric changes.')+'</div>'
   +'<section class="card table-card signal-matrix shared-listing"><div class="table-head watchlist-table-head"><div><h2 id="signalMatrixHeading" class="semantic-heading" tabindex="-1">'+signalMetricIcon('matrix')+'Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
   +signalControls()+'<p class="muted signal-note">Select or hover a marker to see its values and thresholds. Changes are in pp (percentage points). '+percentagePointInfo()+'</p><details class="signal-method"><summary>How to read the signals</summary><div class="muted"><p>Three eligible baseline results are required. Continuous changes of at least 10 percentage points are significant; requirement and participation status changes use any difference. Aggregate signal thresholds are ±5 percentage points (pp).</p><p>Contribution changes use uncapped performance scores; capped values remain visible in tooltips. Points and attainment count as one signal per direction. Aggregate signals use the same calculation as player profiles. Exceptions provide context, not extra counts.</p></div></details>'
-  +'<p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll signal-listing-scroll" tabindex="0" role="region" aria-label="Scrollable performance signal matrix"><table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability"><span class="signal-dimension-heading">'+signalMetricIcon('target')+'Reliability</span></th><th colspan="3" scope="colgroup" class="contribution"><span class="signal-dimension-heading">'+signalMetricIcon('bars')+'Contribution</span></th>'+aggregateSignalHeading()+'<th rowspan="2" scope="col">Exceptions</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div>'+listingFooter('signalPageInfo','signalPagination','Performance signal pages',content.info,content.pagination)+'</section>';
+  +''+ mobileListingStart('signals','signal-listing-scroll','Scrollable performance signal matrix') +'<table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability"><span class="signal-dimension-heading">'+signalMetricIcon('target')+'Reliability</span></th><th colspan="3" scope="colgroup" class="contribution"><span class="signal-dimension-heading">'+signalMetricIcon('bars')+'Contribution</span></th>'+aggregateSignalHeading()+'<th rowspan="2" scope="col">Exceptions</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div>'+listingFooter('signalPageInfo','signalPagination','Performance signal pages',content.info,content.pagination)+'</section>';
 }
 function signalsView(){
  nav('signals');
@@ -1022,8 +1046,9 @@ function playersView(query=''){
  <section class="card table-card players-period-table-card shared-listing"><div class="table-head watchlist-table-head"><div><h2 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])}</h2><span class="muted">${recent?'Statistics and classification reflect the last three alliance events':'Statistics and classification reflect all recorded events'}</span></div>
  </div>
  <div class="listing-toolbar">${listingSearch('playerFilter',query,"sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)",'Search player directory')}<button type="button" class="watchlist-filter listing-reset" id="playersListingReset" onclick="clearPlayerListingFilters()" ${!query.trim()&&playersCategoryFilter==='all'?'disabled':''}>Clear filters</button><span class="muted listing-count" id="playersListingCount" aria-live="polite">${playerListingCount(list)}</span></div>
- <p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll directory-listing-scroll" tabindex="0" role="region" aria-label="Scrollable player directory"><table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div>${listingFooter('playersPageInfo','playersPagination','Player directory pages',listingPageInfo(page,size,list.length),playerPagination(page,pages))}</section>`;
+ ${mobileListingStart('directory','directory-listing-scroll','Scrollable player directory')}<table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div>${listingFooter('playersPageInfo','playersPagination','Player directory pages',listingPageInfo(page,size,list.length),playerPagination(page,pages))}</section>`;
  updatePlayerSortHeaders();
+ bindReviewScrollHints();
 }
 function filterPlayersLive(query=''){
  const list=playersList(query),size=25,pages=Math.max(1,Math.ceil(list.length/size));
@@ -1349,7 +1374,7 @@ let attentionSelection='priority';
 function attentionList(assessment,key){
  const g=attentionGroups.find(g=>g[0]===key),rows=assessment.groups[key]||[];
  if(!g)return '';
- return '<div class="attention-list-head"><div><h3>'+esc(g[1])+'</h3><span class="muted"><strong>Suggested action:</strong> '+esc(g[3])+'</span></div><span class="muted">'+fmt(rows.length)+' governors</span></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll attention-listing-scroll" tabindex="0" role="region" aria-label="Scrollable attention group governors"><table class="attention-table"><thead><tr><th>Governor</th><th>Recent classification</th><th class="num">Overall</th><th class="num">Performance signal '+percentagePointInfo()+'</th></tr></thead><tbody>'+(rows.map(({player,recent,momentum})=>'<tr><td><a class="player-link" href="#player/'+encodeURIComponent(player.id)+'">'+esc(player.currentName)+'</a></td><td>'+transitionBadge(recent.category)+'</td><td class="num">'+(Number.isFinite(recent.dna)?recent.dna.toFixed(1):'—')+'</td><td class="num attention-signal '+(momentum.value>=5?'positive':'negative')+'">'+esc(signalSigned(momentum.value,' pp'))+'</td></tr>').join('')||'<tr><td colspan="4" class="muted">No governors in this group.</td></tr>')+'</tbody></table></div>';
+ return '<div class="attention-list-head"><div><h3>'+esc(g[1])+'</h3><span class="muted"><strong>Suggested action:</strong> '+esc(g[3])+'</span></div><span class="muted">'+fmt(rows.length)+' governors</span></div>'+ mobileListingStart('attention','attention-listing-scroll','Scrollable attention group governors') +'<table class="attention-table"><thead><tr><th>Governor</th><th>Recent classification</th><th class="num">Overall</th><th class="num">Performance signal '+percentagePointInfo()+'</th></tr></thead><tbody>'+(rows.map(({player,recent,momentum})=>'<tr><td><a class="player-link" href="#player/'+encodeURIComponent(player.id)+'">'+esc(player.currentName)+'</a><span class="mobile-listing-meta">'+classificationLabel(recent.category)+'<span class="mobile-attention-overall">Overall '+(Number.isFinite(recent.dna)?recent.dna.toFixed(1):'—')+'</span></span></td><td>'+transitionBadge(recent.category)+'</td><td class="num">'+(Number.isFinite(recent.dna)?recent.dna.toFixed(1):'—')+'</td><td class="num attention-signal '+(momentum.value>=5?'positive':'negative')+'">'+esc(signalSigned(momentum.value,' pp'))+'</td></tr>').join('')||'<tr><td colspan="4" class="muted">No governors in this group.</td></tr>')+'</tbody></table></div>';
 }
 function performanceAttentionCentre(report){
  const assessment=attentionAssessment(report);
@@ -1361,7 +1386,7 @@ function setAttentionGroup(key){
  if(!attentionGroups.some(g=>g[0]===key))return;
  attentionSelection=key;
  document.querySelectorAll('[data-attention-group]').forEach(button=>{const selected=button.dataset.attentionGroup===key;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));});
- const list=document.getElementById('attentionList');if(list)list.innerHTML=attentionList(attentionAssessment(buildPerformanceSignals(D)),key);
+ const list=document.getElementById('attentionList');if(list){list.innerHTML=attentionList(attentionAssessment(buildPerformanceSignals(D)),key);bindReviewScrollHints();}
 }
 
 function profileNameHistory(player){
@@ -1382,7 +1407,7 @@ function playerView(id){
  <section id="profilePeriodOverview" class="card profile-period-overview" aria-label="Player performance overview">${profilePeriodContent(p,period)}</section>
  <section class="profile-development"><div class="section-heading"><h2 class="semantic-heading">${signalMetricIcon("signal")}Performance development</h2><span class="muted">Independent of selected assessment period</span></div><div class="profile-development-grid">${profileSignalCard(p,signalReport.entries.find(e=>String(e.player.id)===String(p.id)),signalReport)}<div class="card">${profileRequirementHistory(requirementHistory)}</div></div></section>
  ${profileRawOverview(p)}
- <section class="card table-card profile-event-history"><div class="table-head"><h2 class="semantic-heading">${signalMetricIcon("history")}Event-by-event results</h2><span class="muted">All recorded results</span></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll profile-history-scroll" tabindex="0" role="region" aria-label="Scrollable player event history"><table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
+ <section class="card table-card profile-event-history"><div class="table-head"><h2 class="semantic-heading">${signalMetricIcon("history")}Event-by-event results</h2><span class="muted">All recorded results</span></div>${mobileListingStart('profile','profile-history-scroll','Scrollable player event history')}<table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
 }
 
 function eventView(id){
@@ -1394,7 +1419,7 @@ function eventView(id){
  const ppqChange=prev?Number(e.averagePPQ)-Number(prev.averagePPQ):null;
  const eventComparisonPanel=prev?`<a href="#events" class="card event-trend-card interactive-card"><div><span class="kpi-label">Change vs. previous recorded event · ${esc(prev.name)}</span><div class="event-trend-metrics"><span>Alliance points ${trendChange(pointsDelta)}</span><span>Points / quest <strong>${ppqChange>=0?'+':''}${avg(ppqChange)}</strong></span></div></div><span class="trend-promo-action">Explore event history →</span></a>`:
  `<a href="#events" class="card event-trend-card interactive-card"><div><span class="kpi-label">Event comparison</span><span class="muted">First recorded event · no earlier event available</span></div><span class="trend-promo-action">Events overview →</span></a>`;
- app.innerHTML=`<section class="detail-head back-first">${detailBackButton('events')}<div><div class="eyebrow">Event detail</div><h1>${esc(e.name)}</h1><p class="sub">${esc(e.start)} → ${esc(e.end)}</p></div></section>
+ app.innerHTML=`<section class="detail-head back-first">${detailBackButton('events')}<div><div class="eyebrow">Event detail</div><h1>${esc(e.name)}</h1><p class="sub">${esc(e.start)} → ${esc(e.end)}</p></div><button type="button" class="watchlist-filter page-jump" onclick="jumpToListing('eventResultsHeading')">Player results ↓</button></section>
  <section class="stat-grid">
   <div class="card"><div class="kpi-label">Alliance points</div><div class="kpi-value">${fmt(e.alliancePoints)}</div></div>
   <div class="card"><div class="kpi-label">Alliance rank</div><div class="kpi-value">${esc(e.allianceRank)}</div></div>
@@ -1528,7 +1553,7 @@ function eventBetaHistory(records){
  const ordered=records.slice().sort((a,b)=>{const x=value(a,sort.col),y=value(b,sort.col);if(!Number.isFinite(x)||!Number.isFinite(y))return Number.isFinite(x)?-1:Number.isFinite(y)?1:records.indexOf(b)-records.indexOf(a);return (sort.dir==='asc'?x-y:y-x)||records.indexOf(b)-records.indexOf(a)});
  const head=(label,i)=>'<th class="sortable'+(i?' num '+eventMetricClass(cols[i-1][1]):'')+(sort.col===i?' sort-'+sort.dir:'')+'" aria-sort="'+(sort.col===i?(sort.dir==='asc'?'ascending':'descending'):'none')+'"><button type="button" data-event-history-sort="'+i+'" onclick="sortEventBetaHistory('+i+')">'+label+'<span class="sort-icon" aria-hidden="true">↕</span></button></th>';
  const rows=ordered.map(({event:e,metrics:m})=>'<tr class="clickable event-history-row" onclick="if(!event.target.closest(\'a\'))location.hash=\'event-beta/'+encodeURIComponent(e.id)+'\'"><td><a class="event-beta-history-link" href="#event-beta/'+encodeURIComponent(e.id)+'">'+esc(e.name)+'</a><span class="muted event-beta-history-date">'+esc(e.start)+' → '+esc(e.end)+'</span></td>'+cols.map(([label,key,type])=>{const v=m[key];return '<td class="num '+eventMetricClass(key)+'">'+(!Number.isFinite(v)?'—':type==='pct'?v.toFixed(1)+'%':type==='dec'?v.toFixed(1):fmt(Math.round(v)))+'</td>'}).join('')+'</tr>').join('');
- return '<section class="card table-card event-beta-history"><div class="table-head"><div><h2 class="semantic-heading">'+signalMetricIcon('history')+'Event-by-event results</h2><span class="muted">All recorded results</span></div></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll event-beta-history-scroll" tabindex="0" role="region" aria-label="Scrollable alliance event history"><table><thead><tr>'+head('Event',0)+cols.map(([l],i)=>head(l,i+1)).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+ return '<section class="card table-card event-beta-history"><div class="table-head"><div><h2 class="semantic-heading">'+signalMetricIcon('history')+'Event-by-event results</h2><span class="muted">All recorded results</span></div></div>'+ mobileListingStart('events','event-beta-history-scroll','Scrollable alliance event history') +'<table><thead><tr>'+head('Event',0)+cols.map(([l],i)=>head(l,i+1)).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
 
 function sortEventBetaHistory(col){
@@ -1576,7 +1601,7 @@ function setEventInsight(key,value,fixedEvent=false){
 
 function eventsBetaView(){
  nav("events-beta");const records=eventDeepRecords();
- app.innerHTML='<section class="detail-head"><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Events <span class="events-beta-label">Beta</span></h1><p class="sub">Collective performance and development · <a href="#events">Original Events</a></p></div></section>'+
+ app.innerHTML='<section class="detail-head"><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Events <span class="events-beta-label">Beta</span></h1><p class="sub">Collective performance and development · <a href="#events">Original Events</a></p></div>'+(records.length?'<button type="button" class="watchlist-filter page-jump" onclick="jumpToListing(\'eventBetaHistory\')">Event history ↓</button>':'')+'</section>'+
  (!records.length?'<div class="card empty">No recorded events available.</div>':eventRecordedOverview(records)+allianceDevelopmentSection('events',records)+
  '<section id="eventProfileOverview" class="card profile-period-overview event-profile-overview">'+eventProfileOverview(records)+'</section>'+
 
@@ -1605,7 +1630,7 @@ function eventBetaView(id){
  nav("events-beta");
  const m=eventAnalytics(e),number=v=>Number.isFinite(v)?fmt(v):'—';
  const outcome=[['Alliance points',number(m.reportedPoints),'Reported total'],['Alliance rank',e.allianceRank??'—','Alliance placement'],['Levels completed',e.level??'—','Event reward level'],['Minimum requirement',number(m.minimum),'Points per entry']];
- app.innerHTML=`<section class="detail-head back-first">${detailBackButton('events-beta')}<div><div class="eyebrow">Event detail · Beta</div><h1>${esc(e.name)} <span class="events-beta-label">Beta</span></h1><p class="sub">${esc(e.start)} → ${esc(e.end)} · <a href="#event/${encodeURIComponent(e.id)}">Original event</a></p></div></section>
+ app.innerHTML=`<section class="detail-head back-first">${detailBackButton('events-beta')}<div><div class="eyebrow">Event detail · Beta</div><h1>${esc(e.name)} <span class="events-beta-label">Beta</span></h1><p class="sub">${esc(e.start)} → ${esc(e.end)} · <a href="#event/${encodeURIComponent(e.id)}">Original event</a></p></div><button type="button" class="watchlist-filter page-jump" onclick="jumpToListing('eventResultsHeading')">Player results ↓</button></section>
  <section class="profile-recorded-overview"><div class="section-heading dashboard-overview-heading"><h2 class="semantic-heading">${signalMetricIcon("results")}Recorded results</h2><div class="beta-event-reward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8H8.5a2.5 2.5 0 1 1 2.2-3.7L12 8Zm0 0h3.5a2.5 2.5 0 1 0-2.2-3.7L12 8Z"/></svg><span class="beta-event-reward-copy"><span class="muted">Reward</span><strong>${esc(e.reward??'—')}</strong></span></div></div><div class="card dashboard-overview-strip profile-recorded-strip">${outcome.map(([l,val,n])=>recordedKpi(l,val,n)).join('')}</div></section>
  ${eventIntelligencePanel(e)}
  <div class="event-detail-diagnostics-stack"><details class="card event-detail-diagnostics"><summary class="disclosure-row">${signalMetricIcon("distribution","disclosure-icon")}<span class="disclosure-copy"><span class="disclosure-title">Additional event analysis</span><span class="disclosure-meta">Contribution profile and requirement attainment distribution</span></span><svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="eventDetailDistribution" class="event-detail-distribution" data-event-id="${esc(String(e.id))}">${eventDistributionOverview([{event:e,metrics:m}],true)}</div></details></div>
@@ -1635,10 +1660,10 @@ function eventResultsTable(e,beta){
   const note=p&&p.currentName!==r.name?' <span class="current-name-note">now: '+esc(p.currentName)+'</span>':'';
   const status=below?'Below requirement':'Requirement met';
   const points=beta?'<span class="beta-points-value"><span class="beta-requirement-indicator '+(below?'unmet':'met')+'" role="img" aria-label="'+status+'" title="'+status+'"></span>'+fmt(r.points)+'</span>':fmt(r.points);
-  return '<tr class="clickable '+(below?'below-requirement':'met-requirement')+'" data-below-requirement="'+below+'" data-search-names="'+esc(names)+'" onclick="location.hash=\'player/'+encodeURIComponent(r.playerId)+'\'"><td class="rank" data-value="'+esc(r.rank)+'">'+rankPill(r.rank)+'</td><td data-value="'+esc(r.name)+'"><button class="player-link">'+esc(r.name)+'</button>'+note+'</td><td class="num" data-value="'+esc(r.points)+'">'+points+'</td><td class="num" data-value="'+esc(r.started)+'">'+esc(r.started)+'</td><td class="num" data-value="'+esc(r.completed)+'">'+esc(r.completed)+'</td><td class="num" data-value="'+esc(r.ppq)+'">'+avg(r.ppq)+'</td></tr>';
+  return '<tr class="clickable '+(below?'below-requirement':'met-requirement')+'" data-below-requirement="'+below+'" data-search-names="'+esc(names)+'" onclick="location.hash=\'player/'+encodeURIComponent(r.playerId)+'\'"><td class="rank" data-value="'+esc(r.rank)+'">'+rankPill(r.rank)+'</td><td data-value="'+esc(r.name)+'"><button class="player-link">'+esc(r.name)+'</button>'+note+'</td><td class="num" data-value="'+esc(r.points)+'">'+points+'<span class="mobile-listing-meta mobile-requirement-status '+(below?'negative':'positive')+'">'+status+'</span></td><td class="num" data-value="'+esc(r.started)+'">'+esc(r.started)+'</td><td class="num" data-value="'+esc(r.completed)+'">'+esc(r.completed)+'</td><td class="num" data-value="'+esc(r.ppq)+'">'+avg(r.ppq)+'</td></tr>';
  }).join('');
  const legend=beta?'<span><span class="beta-requirement-indicator met"></span> Requirement met</span><span><span class="beta-requirement-indicator unmet"></span> Below requirement</span>':'<span><i class="legend-dot met"></i> Requirement met</span><span><i class="legend-dot unmet"></i> Below requirement</span>';
- return '<section class="card table-card event-results-listing'+(beta?' beta-player-results':'')+'" aria-labelledby="eventResultsHeading"><div class="table-head event-results-head beta-event-results-head"><div><h2 id="eventResultsHeading" class="semantic-heading">'+signalMetricIcon('users')+'Player results</h2><span class="muted">'+rows.length+' players · '+met+' met requirement · '+belowCount+' below requirement</span></div>'+filter+'</div><div class="listing-toolbar"><div class="listing-search">'+signalMetricIcon('search')+'<input id="eventPlayerSearch" type="search" aria-label="Search event governors" placeholder="Search governors…" value="'+esc(state.query)+'" oninput="setEventResultsQuery(this.value)"></div><button type="button" class="watchlist-filter listing-reset" id="eventResultsReset" onclick="resetEventResults()">Clear filters</button><span id="eventResultsCount" class="muted listing-count" aria-live="polite"></span></div><div class="requirement-legend">'+legend+'</div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll event-results-scroll" tabindex="0" role="region" aria-label="Scrollable event player results"><table id="eventPlayersTable" data-requirement-filter="'+state.mode+'"><thead><tr>'+headers.map(([label,type],i)=>sortHead(label,'eventPlayersTable',i,type)).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div><div id="eventResultsEmpty" class="empty" hidden>No matching governors. Try a different name or clear the filters.</div><div class="listing-footer"><span class="muted" id="eventResultsPageInfo"></span><div class="pagination" id="eventResultsPagination" role="navigation" aria-label="Event results pages"></div></div></section>';
+ return '<section class="card table-card event-results-listing'+(beta?' beta-player-results':'')+'" aria-labelledby="eventResultsHeading"><div class="table-head event-results-head beta-event-results-head"><div><h2 id="eventResultsHeading" class="semantic-heading">'+signalMetricIcon('users')+'Player results</h2><span class="muted">'+rows.length+' players · '+met+' met requirement · '+belowCount+' below requirement</span></div>'+filter+'</div><div class="listing-toolbar"><div class="listing-search">'+signalMetricIcon('search')+'<input id="eventPlayerSearch" type="search" aria-label="Search event governors" placeholder="Search governors…" value="'+esc(state.query)+'" oninput="setEventResultsQuery(this.value)"></div><button type="button" class="watchlist-filter listing-reset" id="eventResultsReset" onclick="resetEventResults()">Clear filters</button><span id="eventResultsCount" class="muted listing-count" aria-live="polite"></span></div><div class="requirement-legend">'+legend+'</div>'+ mobileListingStart('results','event-results-scroll','Scrollable event player results') +'<table id="eventPlayersTable" data-requirement-filter="'+state.mode+'"><thead><tr>'+headers.map(([label,type],i)=>sortHead(label,'eventPlayersTable',i,type)).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div><div id="eventResultsEmpty" class="empty" hidden>No matching governors. Try a different name or clear the filters.</div><div class="listing-footer"><span class="muted" id="eventResultsPageInfo"></span><div class="pagination" id="eventResultsPagination" role="navigation" aria-label="Event results pages"></div></div></section>';
 }
 function initializeEventResults(){
  const state=eventResultsState();
