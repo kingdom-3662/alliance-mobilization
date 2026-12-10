@@ -959,8 +959,6 @@ td.num .requirement-score{vertical-align:middle}
 }
 
 /* Independent player performance signals: existing card, metric and badge styles. */
-.signal-summary{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 16px}
-.signal-summary>.card{min-width:0}
 .signal-matrix{margin-bottom:18px}
 .signal-matrix .table-head h2{font-size:17px}
 .signal-matrix .table-scroll{overflow-x:auto}
@@ -984,8 +982,8 @@ td.num .requirement-score{vertical-align:middle}
 .signal-alerts{display:flex;flex-wrap:wrap;gap:5px;max-width:250px}
 .signal-alerts .trend-metric-badge{font-size:11px;font-weight:650;white-space:nowrap}
 .signal-matrix .pagination:empty{display:none}
-@media(max-width:680px){.signal-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.signal-controls,.signal-note{padding-left:14px;padding-right:14px}.signal-matrix .table-head h2{font-size:16px}}
-@media(max-width:380px){.signal-summary{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.signal-controls,.signal-note{padding-left:14px;padding-right:14px}.signal-matrix .table-head h2{font-size:16px}}
+
 
 /* Profile diagnostics: shared card hierarchy, metric tokens and signal indicators. */
 .profile-signals-card{margin-bottom:16px}
@@ -1456,3 +1454,14 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .attention-table .player-link:hover,.attention-table .player-link:focus-visible{color:var(--gold)}
 @media(max-width:680px){.attention-group{gap:8px;padding:10px}.attention-group-text strong{font-size:13px}.attention-group-text small{font-size:11px}.attention-count{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.attention-group{transition:none}}
+
+/* Signals shares the neutral overview surface used on Dashboard and profiles. */
+.dashboard-overview-strip.signal-overview-strip{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 16px}
+@media(max-width:680px){
+ .dashboard-overview-strip.signal-overview-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .signal-overview-strip .dashboard-overview-item:last-child{grid-column:1/-1}
+}
+@media(max-width:380px){
+ .dashboard-overview-strip.signal-overview-strip{grid-template-columns:minmax(0,1fr)}
+ .signal-overview-strip .dashboard-overview-item+.dashboard-overview-item{border-left:0;border-top:1px solid var(--line);padding-top:12px}
+}
