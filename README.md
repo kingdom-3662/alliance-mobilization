@@ -32,7 +32,7 @@ The former Events Beta is now the sole Events experience, selected on 10 Decembe
 
 ### Dashboard and Events
 
-Events owns the full Alliance development chart: switch between reported alliance points and numerical alliance placement, with the latest result, change versus the immediately preceding recorded event, all-time best and a full chronological trend. Rank 1 appears at the top. The comparison is labelled Points change or Placement change, describes the latest result relative to the preceding recorded event, and names that reference event. Placement improvements are shown as Up N places and declines as Down N places (a smaller numerical rank is better); equal placements are Unchanged. Unavailable observations remain gaps and Events remembers its metric selection during the current page session. The Dashboard instead opens with the latest event name and date, reported points and numerical placement (with change against the preceding event where available), requirement met among valid point entries and completed/started quests from valid quest records. The latest-event spotlight uses a prominently sized reported points figure and a compact zero-based lollipop series of up to five recorded events (latest highlighted; exact values and zero baseline in the accessible description, without a redundant visible caption). The taller plot uses the freed caption space, with additional separation beneath its heading; lollipops emphasize individual results, while the Events line chart emphasizes chronological development. Three supporting metrics remain subordinate. It links to the matching event detail and Events; its scope is independent of the player assessment period. The Dashboard ends with Player performance; historical alliance analysis and event history live on Events.
+Events owns the full Alliance development chart: switch between reported alliance points and numerical alliance placement, with the latest result, change versus the immediately preceding recorded event, all-time best and a full chronological trend. Rank 1 appears at the top. The comparison is labelled Points change or Placement change, describes the latest result relative to the preceding recorded event, and names that reference event. Placement improvements are shown as Up N places and declines as Down N places (a smaller numerical rank is better); equal placements are Unchanged. Unavailable observations remain gaps and Events remembers its metric selection during the current page session. The Dashboard instead opens with the latest event name and date, reported points and numerical placement (with change against the preceding event where available), requirement met among valid point entries and completed/started quests from valid quest records. The latest-event spotlight uses a prominently sized reported points figure and a compact zero-based lollipop series of up to five recorded events (latest highlighted; exact values and zero baseline in the accessible description, without a redundant visible caption). The chart uses a common baseline, value labels immediately above each marker, a reserved label zone and balanced vertical padding beside the main KPI; lollipops emphasize individual results, while the Events line chart emphasizes chronological development. Three supporting metrics remain subordinate. It links to the matching event detail and Events; its scope is independent of the player assessment period. The Dashboard ends with Player performance; historical alliance analysis and event history live on Events.
 
 The Dashboard Performance pulse reuses the Signals aggregate assessment for the latest event versus the previous three. It reports comparable assessed governors, improving, stable and declining counts, with coverage and unavailable counts. The player assessment period does not change this comparison. Explore signals opens the Signals page; View all players opens the directory. The latest-event spotlight links directly to the event detail and Events overview.
 
@@ -185,7 +185,7 @@ Dashboard, Events, Players, Signals and Compare are the five primary navigation 
 
 ### Percentage-point explanations
 
-Every analytical comparison displaying pp uses the shared percentage-point definition via its tooltip or an adjacent circled information control. Dashboard pulse, Signals matrix, attention list and player Performance signal provide contextual help; chart marker tooltips and pp change badges explain the unit directly. A change from 60% to 75% is +15 pp (relative increase +25%), not +15%. The player signal components retain their existing values and dimension colors: Reliability steel blue, Contribution gold. Help is available on hover, keyboard focus and touch.
+Every analytical comparison displaying pp uses the shared percentage-point definition via its tooltip or an adjacent circled information control. Dashboard pulse, Signals matrix, attention list and player Performance signal provide contextual help; chart marker tooltips and pp change badges explain the unit directly. A change from 60% to 75% is +15 pp (relative increase +25%), not +15%. The player signal components retain their existing values and dimension colors: Reliability slate blue, Contribution gold. Help is available on hover, keyboard focus and touch.
 
 ### Chart readability and table continuity
 
@@ -199,25 +199,32 @@ The player profile name history uses a native `details`/`summary` disclosure wit
 
 **Neutral by default. Color by meaning.** Typography, spacing and labels establish hierarchy; color communicates analytical meaning or brand identity.
 
-| Layer | Token | HEX | Purpose |
+| Semantic role | CSS token | HEX | Descriptive color |
 | --- | --- | --- | --- |
-| Interface | `--bg` | `#0D1014` | Recessed surfaces |
-| Interface | `--panel` | `#1D2026` | Content |
-| Interface | `--ui-selected` | `#353B43` | Selected controls |
-| Interface | `--ui-interaction` | `#B8C2D0` | Hover and focus |
-| Interface | `--ui-primary` | `#F7F8FB` | Primary text |
-| Interface | `--ui-secondary` | `#A1A8B7` | Secondary text |
-| Performance | `--performance-overall` | `#F7F8FB` | Overall and descriptive statistics |
-| Performance | `--performance-reliability` | `#7299D0` | Reliability |
-| Performance | `--performance-contribution` | `#E8C66D` | Contribution |
-| Outcomes | `--outcome-positive` | `#93E7BD` | Positive outcomes |
-| Outcomes | `--outcome-negative` | `#F4A6A6` | Negative outcomes |
-| Outcomes | `--outcome-stable` | `#A1A8B7` | Stable |
-| Outcomes | `--outcome-unavailable` | `#59606A` | Missing-data marks |
-| Comparison | `--comparison-secondary` | `#C5B4E7` | Reference series |
-| Branding | `--brand-gold` | `#E8C66D` | Logo and brand elements |
+| Background | `--bg` | `#0D1014` | Near black |
+| Panel | `--panel` | `#1D2026` | Graphite |
+| Raised panel | `--panel2` | `#252A31` | Charcoal |
+| Recessed analytical surface | `--surface-recessed` | `#171A1F` | Dark graphite |
+| Border / selected | `--line / --ui-selected` | `#353B43` | Dark slate |
+| Primary text | `--ui-primary` | `#F7F8FB` | Off-white |
+| Secondary text | `--ui-secondary` | `#A1A8B7` | Cool gray |
+| Interaction | `--ui-interaction` | `#B8C2D0` | Silver gray |
+| Overall | `--performance-overall` | `#F7F8FB` | Off-white |
+| Reliability | `--performance-reliability` | `#7299D0` | Slate blue |
+| Contribution | `--performance-contribution` | `#E8C66D` | Gold |
+| Positive outcome | `--outcome-positive` | `#93E7BD` | Mint green |
+| Negative outcome | `--outcome-negative` | `#F4A6A6` | Soft red |
+| Stable outcome | `--outcome-stable` | `#A1A8B7` | Cool gray |
+| Unavailable | `--outcome-unavailable` | `#8993A2` | Muted gray |
+| Analytical reference / threshold | `--chart-reference` | `#B19CEC` (alias of subject B) | Violet |
+| Compare subject A | `--compare-subject-a` | `#F7F8FB` | Off-white |
+| Compare subject B | `--compare-subject-b` | `#B19CEC` | Violet |
+| Compare subject C | `--compare-subject-c` | `#53C8C5` | Turquoise |
+| Brand primary | `--brand-primary` | `#E8C66D` | Gold |
 
-Navigation, sorting, pagination, links, focus and selection are neutral and never recolor analytical values. Ordinary ranks and records use labels and hierarchy rather than an achievement palette. Descriptive charts default to white; chart hover halos inherit series colors. White and purple distinguish primary/reference series, including the planned Compare function. Green/red communicate outcomes only. Branding and Contribution share a HEX but have independent tokens. New components use semantic tokens and document any changes here. Check contrast, keyboard focus and desktop/mobile rendering before merging.
+Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Reference thresholds use `--chart-reference`, which aliases `--compare-subject-b` so all purple references share one color definition. Compare subject slots A/B/C retain semantic tokens. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
+
+Navigation, sorting, pagination, links, focus and selection are neutral and never recolor analytical values. Ordinary ranks and records use labels and hierarchy rather than an achievement palette. Descriptive charts default to white; chart hover halos inherit series colors. Overall and reference tokens distinguish analytical series; Compare has separate subject A/B/C tokens. Green/red communicate outcomes only. Branding and Contribution share a HEX but have independent tokens. New components use semantic tokens and document any changes here. Check contrast, keyboard focus and desktop/mobile rendering before merging.
 
 The graphite interface uses shared overview strips, consistent numeric hierarchy, compact classification shields, responsive charts and accessible hover/focus tooltips. Mobile navigation and contained table scrolling keep the page usable on narrow screens. Recorded event intervals may span multiple months; charts do not interpolate missing events.
 
@@ -250,7 +257,7 @@ The separate Event analysis workspace remains retired. Its former route redirect
 
 ### Shared event analytical dimensions
 
-The Events overview and Event detail use the same semantic dimensions as player analysis, but event metrics are descriptive and not normalized player scores. Reliability (steel blue, #7299D0) comprises requirement met, active scoring share and quest completion. Contribution (gold, #E8C66D) comprises average points per valid entry, quest efficiency and requirement attainment. Event outcome (white) includes reported alliance points and placement. Median points and concentration remain neutral supplementary statistics; their selected-event statistics are available in Contribution distribution on Events. The overview has two independent dimension charts and a fixed event-by-event results table. Metric identity colors apply to headings, values and historical chart series including their hover markers, not generic controls. Reference values remain purple and outcome deltas retain green/red semantics. Active scoring share is not membership participation. No composite event performance score is introduced. 
+The Events overview and Event detail use the same semantic dimensions as player analysis, but event metrics are descriptive and not normalized player scores. Reliability (slate blue, #7299D0) comprises requirement met, active scoring share and quest completion. Contribution (gold, #E8C66D) comprises average points per valid entry, quest efficiency and requirement attainment. Event outcome (white) includes reported alliance points and placement. Median points and concentration remain neutral supplementary statistics; their selected-event statistics are available in Contribution distribution on Events. The overview has two independent dimension charts and a fixed event-by-event results table. Metric identity colors apply to headings, values and historical chart series including their hover markers, not generic controls. Reference values remain purple and outcome deltas retain green/red semantics. Active scoring share is not membership participation. No composite event performance score is introduced. 
 
 ### Events: overview and detail
 
@@ -258,7 +265,7 @@ The neutral four-KPI Recorded results strip (all recorded events, without a redu
 
 ### Semantic icons and event table interactions
 
-Reuse the shared outline icon registry for section headings and analytical dimensions: target for Reliability, bars for Contribution, gauge for performance overview, history for recorded event listings, and users for player results. Icons accompany text and inherit the relevant semantic color; neutral headings remain neutral. The Performance signal matrix uses steel blue and gold only for dimension group headings and their icons. Individual metric labels and icons are neutral; transparent signal cells use green/red directional symbols, subdued stable/unavailable marks, neutral row hover and subtle row separators. Exception labels use neutral outlined indicators with outcome-colored directional symbols. Existing signal definitions, tooltips and thresholds are unchanged. Events history uses clickable rows and the common neutral hover/focus treatment, with a keyboard-accessible event link and no redundant arrow beside the name. Event-detail requirement status uses a small green check or red cross next to the points value, with accessible labels and a matching legend, rather than colored row fills or edge stripes. Filters and numeric sorting remain unchanged. The integrated metric selector uses only the shared neutral selected background, without a colored bottom underline.
+Reuse the shared outline icon registry for section headings and analytical dimensions: target for Reliability, bars for Contribution, gauge for performance overview, history for recorded event listings, and users for player results. Icons accompany text and inherit the relevant semantic color; neutral headings remain neutral. The Performance signal matrix uses slate blue and gold only for dimension group headings and their icons. Individual metric labels and icons are neutral; transparent signal cells use green/red directional symbols, subdued stable/unavailable marks, neutral row hover and subtle row separators. Exception labels use neutral outlined indicators with outcome-colored directional symbols. Existing signal definitions, tooltips and thresholds are unchanged. Events history uses clickable rows and the common neutral hover/focus treatment, with a keyboard-accessible event link and no redundant arrow beside the name. Event-detail requirement status uses a small green check or red cross next to the points value, with accessible labels and a matching legend, rather than colored row fills or edge stripes. Filters and numeric sorting remain unchanged. The integrated metric selector uses only the shared neutral selected background, without a colored bottom underline.
 
 The Events overview and the Additional event analysis disclosure on Event details share one distribution renderer. The detail has no event selector and retains an independent Entries / Points preference for each viewed event. The distribution component does not compare events. Alliance development provides the latest-versus-preceding comparison; the dedicated Compare workspace supports event-to-event comparison.
 
