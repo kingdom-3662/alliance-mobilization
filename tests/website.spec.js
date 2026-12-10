@@ -28,6 +28,7 @@ test('all current routes render without runtime errors', async ({ page }, testIn
     ['players', '#players', 'Players', '#playersTable'],
     ['player-profile', '#player/' + encodeURIComponent(data.playerId), data.playerName, '#playerEventsTable'],
     ['signals', '#signals', 'Signals', data.eventCount >= 4 ? '#signalTable' : null],
+    ['compare', '#compare', 'Compare', '#compareSelection'],
   ];
   const output = path.join('screenshots', testInfo.project.name);
   await fs.mkdir(output, { recursive: true });
@@ -523,9 +524,9 @@ test('clean primary navigation and contextual detail Back', async ({page},testIn
   const d=window.ALLIANCE_DATA,p=d.players.find(p=>p.events?.length>=3)||d.players[0],e=d.events.at(-1);
   return {player:p.id,name:p.currentName,event:e.id};
  });
- const primary=['dashboard','events','players','signals'];
- await expect(page.locator('#mainNavigation .nav-btn')).toHaveCount(4);
- await expect(page.locator('#mainNavigation a.nav-btn')).toHaveCount(4);
+ const primary=['dashboard','events','players','signals','compare'];
+ await expect(page.locator('#mainNavigation .nav-btn')).toHaveCount(5);
+ await expect(page.locator('#mainNavigation a.nav-btn')).toHaveCount(5);
  expect(await page.locator('#mainNavigation .nav-btn').evaluateAll(nodes=>nodes.map(n=>n.dataset.view))).toEqual(primary);
  for(const route of primary){
   await page.goto('/#'+route);
@@ -537,11 +538,12 @@ test('clean primary navigation and contextual detail Back', async ({page},testIn
  if(testInfo.project.name!=='desktop'){
   await page.locator('#mobileMenuButton').click();
   await expect(page.locator('#mainNavigation')).toBeVisible();
+  for(const icon of await page.locator('#mainNavigation .nav-btn .signal-metric-icon').all())await expect(icon).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#mainNavigation')).toBeHidden();
   await expect(page.locator('#mobileMenuButton')).toBeFocused();
  }else{
-  await expect(page.locator('#mainNavigation .nav-btn .signal-metric-icon').first()).toBeHidden();
+  for(const icon of await page.locator('#mainNavigation .nav-btn .signal-metric-icon').all())await expect(icon).toBeVisible();
  }
  await page.goto('/#players');
  await page.reload();
@@ -1024,7 +1026,7 @@ test('consolidated Events preserves all recorded results and redirects legacy bo
  const source=await page.evaluate(()=>D.events.map(e=>({id:e.id,name:e.name,range:formatEventDateRange(e.start,e.end),total:e.rows.length,below:e.rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length,rows:e.rows.slice().sort((a,b)=>a.rank-b.rank).map(r=>[String(r.rank),String(r.name),String(r.points),String(r.started),String(r.completed),String(r.ppq)])})));
  test.skip(!source.length,'No recorded events');
  await expect(page.locator('#app h1')).toHaveText('Events');
- await expect(page.locator('#mainNavigation .nav-btn')).toHaveCount(4);
+ await expect(page.locator('#mainNavigation .nav-btn')).toHaveCount(5);
  await expect(page.locator('.event-history-link')).toHaveCount(source.length);
  expect(await page.locator('.event-history-link').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')).sort())).toEqual(source.map(e=>'#event/'+encodeURIComponent(e.id)).sort());
  await page.locator('.in-page-navigation').getByRole('button',{name:'Event history',exact:true}).click();
@@ -1103,7 +1105,7 @@ test('shared performance summary has identical metrics and one coverage boundary
 test('final QA: extended viewport reflow, semantics and reduced-motion contrast',async ({page},testInfo)=>{
  await page.goto('/');
  const data=await page.evaluate(()=>({event:D.events.at(-1),player:D.players.find(p=>p.events.length>=3)||D.players[0]}));
- const routes=['dashboard','events','players','signals','event/'+encodeURIComponent(data.event.id),'player/'+encodeURIComponent(data.player.id)];
+ const routes=['dashboard','events','players','signals','compare','event/'+encodeURIComponent(data.event.id),'player/'+encodeURIComponent(data.player.id)];
  const widths=testInfo.project.name==='mobile'?[320,680]:testInfo.project.name==='tablet'?[900,901]:[1024,1920];
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
@@ -1453,4 +1455,85 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   expect(Math.min(...item.peakCoverage),item.src+' gold frame coverage on all four sides: '+item.peakCoverage.join(', ')).toBeGreaterThanOrEqual(item.minimum);
   if(item.expected)expect(item.w).toBe(item.expected);
  }
+});
+
+
+test('Compare workspace: contextual links, profile parity, swap, period and shareable routes',async ({page},testInfo)=>{
+ await page.goto('/');
+ const source=await page.evaluate(()=>{
+  const players=D.players.filter(p=>Number.isFinite(historicalProfileFor(p).dnaScore)).slice(0,2);
+  return players.map(p=>({id:String(p.id),name:p.currentName,all:profileSelectedPeriod(p,'all').dnaScore,recent:profileSelectedPeriod(p,'recent').dnaScore}));
+ });
+ test.skip(source.length<2,'Two rated governors required');
+ const [a,b]=source,format=v=>Number.isFinite(v)?v.toFixed(1):'—';
+ await page.goto('/#player/'+encodeURIComponent(a.id));
+ await page.locator('.compare-entry').click();
+ await expect(page.locator('#app h1')).toHaveText('Compare');
+ await expect(page.locator('#compare-a')).toHaveValue(a.id);
+ await expect(page.locator('#compare-b')).toHaveValue('');
+ await expect(page.locator('#compare-b option[value="'+a.id+'"]')).toHaveCount(0);
+ await page.locator('#compare-b-search').fill(b.name);
+ await page.locator('#compare-b').selectOption(b.id);
+ await expect(page.locator('#compareResults')).toBeVisible();
+ await expect(page.locator('[data-compare-score="a"]')).toContainText(format(a.all));
+ await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.all));
+ await expect(page.locator('section[aria-labelledby="compareMetrics"] .compare-metric-row')).toHaveCount(6);
+ await page.locator('[data-compare-key="period"][data-compare-value="recent"]').click();
+ await expect(page.locator('[data-compare-score="a"]')).toContainText(format(a.recent));
+ await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.recent));
+ await page.locator('#compareSwap').click();
+ await expect(page.locator('#compare-a')).toHaveValue(b.id);
+ await expect(page.locator('#compare-b')).toHaveValue(a.id);
+ await page.locator('[data-compare-key="visual"][data-compare-value="radar"]').click();
+ await expect(page.locator('.compare-radar')).toBeVisible();
+ await expect(page.locator('section[aria-labelledby="compareMetrics"] tbody tr')).toHaveCount(6);
+ const saved=page.url();
+ await page.reload();
+ await expect(page).toHaveURL(saved);
+ await expect(page.locator('#compare-a')).toHaveValue(b.id);
+ await expect(page.locator('[data-compare-key="period"][data-compare-value="recent"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.compare-radar')).toBeVisible();
+ await page.locator('[data-compare-key="visual"][data-compare-value="bars"]').click();
+ const output=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(output,{recursive:true});
+ await page.screenshot({path:path.join(output,'compare-players.png'),fullPage:true,animations:'disabled'});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ await page.locator('.compare-score-card.a h3 a').click();
+ await expect(page.locator('#app h1')).toHaveText(b.name);
+ await page.getByRole('button',{name:'Back to Compare'}).click();
+ await expect(page.locator('#compare-a')).toHaveValue(b.id);
+ await expect(page.locator('#compare-b')).toHaveValue(a.id);
+ await page.goto('/#compare?mode=players&a='+encodeURIComponent(a.id)+'&b='+encodeURIComponent(a.id));
+ await expect(page.locator('#compare-b')).toHaveValue('');
+ await expect(page.locator('#compareResults')).toHaveCount(0);
+});
+
+test('Compare events: reported totals, descriptive metrics, distribution and reference direction',async ({page},testInfo)=>{
+ await page.goto('/');
+ const source=await page.evaluate(()=>D.events.slice(-2).map(e=>({id:String(e.id),name:e.name,points:eventAnalytics(e).reportedPoints})).reverse());
+ test.skip(source.length<2,'Two recorded events required');
+ const [a,b]=source;
+ await page.goto('/#event/'+encodeURIComponent(a.id));
+ await page.locator('.compare-entry').click();
+ await expect(page.locator('#compare-a')).toHaveValue(a.id);
+ await expect(page.locator('[data-compare-key="mode"][data-compare-value="events"]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#compare-b').selectOption(b.id);
+ await expect(page.locator('[data-compare-points="a"]')).toHaveText(Number.isFinite(a.points)?a.points.toLocaleString('en-US'):'—');
+ await expect(page.locator('[data-compare-points="b"]')).toHaveText(Number.isFinite(b.points)?b.points.toLocaleString('en-US'):'—');
+ await expect(page.locator('section[aria-labelledby="compareMetrics"] tbody tr')).toHaveCount(6);
+ await expect(page.locator('section[aria-labelledby="compareDistribution"] .compare-metric-row')).toHaveCount(7);
+ await page.locator('[data-compare-key="measure"][data-compare-value="points"]').click();
+ await expect(page.locator('section[aria-labelledby="compareDistribution"]')).toContainText('Share of reconstructed valid points');
+ await page.locator('#compareSwap').click();
+ await expect(page.locator('#compare-a')).toHaveValue(b.id);
+ await expect(page.locator('#compare-b')).toHaveValue(a.id);
+ await expect(page.locator('section[aria-labelledby="compareQuality"] tbody tr')).toHaveCount(6);
+ const output=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(output,{recursive:true});
+ await page.screenshot({path:path.join(output,'compare-events.png'),fullPage:true,animations:'disabled'});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ await page.locator('[data-compare-key="mode"][data-compare-value="players"]').click();
+ await expect(page.locator('#compare-a')).toHaveValue('');
+ await expect(page.locator('#compare-b')).toHaveValue('');
+ await expect(page.locator('#compareResults')).toHaveCount(0);
 });
