@@ -705,8 +705,7 @@ function signalMetricHeading(metric){
 }
 function signalAlertBadge(alert){
  const style=alert.direction==='up'?'positive':alert.direction==='down'?'negative':'neutral';
- const icon=alert.kind==='threshold'?'threshold':alert.kind==='missing'?'missing':'participation';
- return '<span class="trend-metric-badge '+style+' signal-alert-badge">'+signalMetricIcon(icon)+esc(alert.label)+'</span>';
+ return '<span class="trend-metric-badge '+style+' signal-alert-badge">'+signalIcon(alert.direction)+'<span>'+esc(alert.label)+'</span></span>';
 }
 
 const signalState={metric:'all',direction:'all',scope:'signals',query:'',page:0,sort:'default'};
@@ -872,7 +871,7 @@ function performanceSignalsSection(report){
   +'<section class="card dashboard-overview-strip signal-overview-strip" aria-label="Performance signals overview">'+summaries.map(([label,value,note,tone])=>'<div class="dashboard-overview-item"><div class="kpi-label">'+esc(label)+'</div><strong class="dashboard-overview-value '+tone+'">'+fmt(value)+'</strong><span class="kpi-note">'+esc(note)+'</span></div>').join('')+'</section>'
   +'<section class="card table-card signal-matrix"><div class="table-head watchlist-table-head"><div><h2>Performance signal matrix</h2><span id="signalCount" class="muted" aria-live="polite">'+content.count+'</span></div><div class="signal-legend"><span>↑ Improved</span><span>↓ Declined</span><span>= No significant change</span><span>— Unavailable</span></div></div>'
   +signalControls()+'<p class="muted signal-note">Select or hover a marker for values and thresholds. Contribution changes use uncapped performance scores; capped values remain visible in tooltips. Points and attainment count as one signal per direction. Aggregate signals use the same calculation as player profiles. Exceptions provide context, not extra counts.</p>'
-  +'<div class="table-scroll"><table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability">Reliability</th><th colspan="3" scope="colgroup" class="contribution">Contribution</th>'+aggregateSignalHeading()+'<th rowspan="2" scope="col">Exceptions</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
+  +'<div class="table-scroll"><table id="signalTable"><thead><tr class="signal-group-head"><th rowspan="2" scope="col">Governor</th><th colspan="3" scope="colgroup" class="reliability"><span class="signal-dimension-heading">'+signalMetricIcon('target')+'Reliability</span></th><th colspan="3" scope="colgroup" class="contribution"><span class="signal-dimension-heading">'+signalMetricIcon('bars')+'Contribution</span></th>'+aggregateSignalHeading()+'<th rowspan="2" scope="col">Exceptions</th></tr><tr>'+signalMetrics.map(signalMetricHeading).join('')+'</tr></thead><tbody id="signalTbody">'+content.rows+'</tbody></table></div><div class="pagination" id="signalPagination">'+content.pagination+'</div></section>';
 }
 function signalsView(){
  nav('signals');

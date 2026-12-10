@@ -1778,3 +1778,22 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 /* Shared distribution inside event detail disclosure. */
 .event-detail-distribution{margin-top:14px;min-width:0}
 .event-detail-distribution .event-distribution-layout>.card{background:transparent;box-shadow:none}
+
+/* Signals matrix: dimension identity at group level; outcome color at data level. */
+.signal-matrix .signal-dimension-heading{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.signal-matrix .signal-dimension-heading .signal-metric-icon{width:17px;height:17px;color:inherit;stroke-width:1.75}
+.signal-matrix .signal-metric-heading,.signal-matrix .signal-metric-heading .signal-metric-icon{color:var(--ui-secondary)}
+.signal-matrix .signal-metric-heading:hover,.signal-matrix .signal-metric-heading:focus-visible{color:var(--ui-primary)}
+.signal-matrix .signal-marker.trend-metric-badge{background:transparent;border-color:transparent;border-radius:var(--indicator-radius);width:28px;height:28px}
+.signal-matrix .signal-marker svg{width:15px;height:15px;stroke-width:1.8}
+.signal-matrix .signal-marker.signal-up{color:var(--outcome-positive)}
+.signal-matrix .signal-marker.signal-down{color:var(--outcome-negative)}
+.signal-matrix .signal-marker.signal-stable{color:var(--ui-secondary);opacity:.72}
+.signal-matrix .signal-marker.signal-unavailable{color:var(--ui-secondary);opacity:.52}
+.signal-matrix .signal-marker:is(:hover,:focus-visible,.is-chart-hovered){background:rgba(var(--ui-interaction-rgb),.08);filter:none;opacity:1}
+.signal-matrix tbody td{border-bottom:1px solid var(--line)}
+.signal-matrix tbody tr:last-child td{border-bottom:0}
+.signal-matrix .signal-alerts .signal-alert-badge{background:transparent;border-color:var(--line);color:var(--ui-secondary);font-weight:550;text-align:left;justify-content:flex-start;padding:3px 7px;gap:5px}
+.signal-matrix .signal-alert-badge svg{width:13px;height:13px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signal-matrix .signal-alert-badge.positive svg{color:var(--outcome-positive)}
+.signal-matrix .signal-alert-badge.negative svg{color:var(--outcome-negative)}
