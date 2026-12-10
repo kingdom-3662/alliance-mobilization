@@ -1610,3 +1610,22 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
  .event-beta-history-link{min-height:44px}
  .event-beta-workspace .event-deep-controls label{flex-basis:100%}
 }
+
+/* Event analytical identity: independent from interaction and outcome colors. */
+.event-metric-white{--event-metric-color:var(--performance-overall)}
+.event-metric-steel-blue{--event-metric-color:var(--performance-reliability)}
+.event-metric-contribution{--event-metric-color:var(--performance-contribution)}
+.event-beta-snapshot .kpi-label,.event-beta-snapshot>strong,.event-beta-trend-head h3,.event-beta-trend-value strong{color:var(--event-metric-color,var(--performance-overall))}
+.event-beta-history :is(th,td)[class*="event-metric-"]{color:var(--event-metric-color)}
+.event-beta-history th.sortable:hover{color:var(--event-metric-color,var(--ui-primary))}
+.event-beta-trend-svg.tone-contribution{--chart-line-color:var(--performance-contribution)}
+.event-beta-trend-svg.tone-steel-blue{--chart-line-color:var(--performance-reliability)}
+.event-intelligence-grid:not(.event-intelligence-secondary){grid-template-columns:repeat(2,minmax(0,1fr))}
+.event-intelligence-group[class*="event-metric-"] h3,.event-intelligence-group[class*="event-metric-"] .event-intelligence-metric :is(.kpi-label,strong){color:var(--event-metric-color)}
+.event-intelligence-group[class*="event-metric-"]{border-color:color-mix(in srgb,var(--event-metric-color) 45%,var(--line))}
+@media(max-width:680px){
+ .event-beta-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .event-beta-workspace .event-beta-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .event-beta-tabs>.watchlist-filter{padding-inline:6px;min-width:0}
+ .event-intelligence-grid:not(.event-intelligence-secondary){grid-template-columns:minmax(0,1fr)}
+}
