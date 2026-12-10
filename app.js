@@ -1336,7 +1336,6 @@ function eventOverviewTrend(records,key,unit){
 }
 /* Interactive deeper analysis is isolated to the Beta overview. */
 const eventDeepState={selected:null,reference:'previous',custom:null,distribution:'entries',view:'comparison'};
-const eventBetaState={trend:'overview',history:'overview',sorts:{}};
 function eventDeepRecords(){return D.events.map(event=>({event,metrics:eventAnalytics(event)}))}
 function eventDeepFactors(record){
  if(!record)return null;
