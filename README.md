@@ -159,6 +159,8 @@ README-only changes do not trigger deployment. Normal data maintenance consists 
 
 ## Design and implementation
 
+Period selectors and the event-results requirement filter use a shared graphite segmented control (`.watchlist-filters` / `.watchlist-filter`): a recessed outer track, neutral solid selected segment, muted inactive text, visible keyboard focus and responsive wrapping. Selected buttons expose `aria-pressed`. Standalone actions, dropdowns, navigation, analytical cards and chart-based filters retain their own component treatments. The original and Beta event details share the same explicit All players / Below requirement selection and preserve the existing filter state on in-app Back navigation.
+
 - **White:** Overall scores and collective statistics.
 - **Steel blue:** Reliability and its three metrics.
 - **Gold:** Contribution and its three metrics; established selection and achievement accents remain separate uses of gold.
