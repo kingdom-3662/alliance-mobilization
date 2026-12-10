@@ -353,7 +353,7 @@ test('Dashboard latest-event brief, Events development and performance pulse', a
  const mini=brief.locator('.dashboard-mini-series');
  await expect(mini.locator('.dashboard-mini-observation')).toHaveCount(recent.length);
  await expect(mini.locator('.dashboard-mini-observation.latest')).toHaveCount(1);
- for(const item of recent)await expect(mini).toHaveAttribute('aria-label',new RegExp(item.formatted.replace(/[.*+?^${}()|[\]\\]/g,'\\ await expect(brief.locator('svg.unified-line-chart')).toHaveCount(0);')));
+ for(const item of recent)expect(await mini.getAttribute('aria-label')).toContain(item.name+': '+item.formatted);
  const typeSizes=await brief.locator('.dashboard-overview-value').evaluateAll(nodes=>nodes.map(el=>parseFloat(getComputedStyle(el).fontSize)));
  expect(typeSizes[0]).toBeGreaterThan(Math.max(...typeSizes.slice(1)));
  if(data.hasSignals){
