@@ -1360,6 +1360,10 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   const link=rel=>document.querySelector('link[rel="'+rel+'"]').href;
   const manifestUrl=link('manifest'),response=await fetch(manifestUrl);
   const manifest=await response.json();
+  const svgUrl=document.querySelector('link[rel="icon"][type="image/svg+xml"]').href;
+  const vector=new DOMParser().parseFromString(await (await fetch(svgUrl)).text(),'image/svg+xml');
+  const frame=vector.querySelector('rect[stroke]');
+  const brandColor=getComputedStyle(document.documentElement).getPropertyValue('--brand-gold').trim().toLowerCase();
   const sources=[
    [link('apple-touch-icon'),180],
    [document.querySelector('link[rel="icon"][type="image/png"]').href,32],
@@ -1368,14 +1372,21 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   ];
   const images=await Promise.all(sources.map(async ([src,expected])=>{
    const image=new Image();image.src=src;await image.decode();
-   return {expected,w:image.naturalWidth,h:image.naturalHeight};
+   const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+   const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+   // Inspect the middle of the inset top edge, where the gold frame crosses.
+   const pixel=ctx.getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height*.035),1,1).data;
+   return {expected,w:image.naturalWidth,h:image.naturalHeight,goldEdge:pixel[0]>160&&pixel[1]>130&&pixel[2]<150&&pixel[0]>pixel[2]+40};
   }));
-  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images};
+  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images,brandColor,frameColor:frame?.getAttribute('stroke'),frameWidth:Number(frame?.getAttribute('stroke-width'))};
  });
  expect(asset.ok).toBe(true);
  expect(asset.display).toBe('standalone');
  expect(asset.start).toBe('./#dashboard');
  expect(asset.scope).toBe('./');
  expect(asset.name).toBe('3662 AM');
- for(const item of asset.images){expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);if(item.expected)expect(item.w).toBe(item.expected);}
+ expect(asset.brandColor).toBe('#e8c66d');
+ expect(asset.frameColor).toBe(asset.brandColor);
+ expect(asset.frameWidth).toBeGreaterThan(0);
+ for(const item of asset.images){expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);expect(item.goldEdge).toBe(true);if(item.expected)expect(item.w).toBe(item.expected);}
 });
