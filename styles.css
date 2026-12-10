@@ -1726,7 +1726,6 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .beta-requirement-indicator{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .beta-requirement-indicator.met{color:var(--positive)}
 .beta-requirement-indicator.unmet{color:var(--negative)}
-.beta-requirement-indicator .signal-metric-icon{width:14px;height:14px;color:inherit;stroke-width:1.8}
 .event-beta-history tr.clickable .event-beta-history-link:hover{text-decoration:none}
 .event-integrated-metric{padding-bottom:10px}
 @media(max-width:680px){.event-integrated-metric{padding-bottom:8px}}
@@ -1745,9 +1744,6 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-insight-card .event-deep-band{grid-template-columns:minmax(85px,1.3fr) minmax(35px,2fr) minmax(30px,auto) minmax(40px,auto);gap:8px}
 .event-band-fill.band-positive{background:var(--positive)}
 .event-band-fill.band-negative{background:var(--negative)}
-.event-driver{margin:16px 0}
-.event-driver h4{color:var(--event-metric-color)}
-.event-profile-history+.event-deep-card{margin-top:16px}
 @media(max-width:680px){
  .event-insight-card .event-deep-band{gap:5px;font-size:11px}
 }
@@ -1761,3 +1757,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-detail-diagnostics-stack{margin:16px 0}
 @media(max-width:850px){.event-distribution-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){.event-insight-card{padding:12px}.event-insight-event-select{width:100%}.event-insight-event-select select{flex:1;min-height:44px}}
+
+.event-insight-event-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.event-insight-event-select select{max-width:100%;min-width:0;min-height:36px;padding:7px 10px;background:var(--panel);color:var(--ui-primary);border:1px solid var(--line);border-radius:8px;font:inherit}
+.event-insight-event-select select:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+@media(max-width:680px){.event-insight-event-select select{min-height:44px}}
