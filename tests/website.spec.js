@@ -308,8 +308,8 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
 });
 
 async function enableFullMobileTable(page,key){
- const button=page.locator('[data-mobile-toggle="'+key+'"]');
- if(await button.isVisible()&&await button.getAttribute('aria-expanded')==='false')await button.click();
+ const button=page.locator('[data-mobile-toggle="'+key+'"][data-listing-mode="full"]');
+ if(await button.isVisible()&&await button.getAttribute('aria-pressed')==='false')await button.click();
 }
 async function checkListingSticky(scroll,headSelector,cellSelector){
  await expect(scroll.locator(headSelector)).toHaveCSS('position','sticky');
@@ -735,12 +735,14 @@ test('mobile priority listings expose the essential values and retain full data 
  const mobile=testInfo.project.name==='mobile';
  for(const [route,key,identity,priority,secondary] of cases){
   await page.goto(route);
-  const scroll=page.locator('[data-mobile-listing="'+key+'"]'),toggle=page.locator('[data-mobile-toggle="'+key+'"]');
+  const scroll=page.locator('[data-mobile-listing="'+key+'"]'),full=page.locator('[data-mobile-toggle="'+key+'"][data-listing-mode="full"]'),compact=page.locator('[data-mobile-toggle="'+key+'"][data-listing-mode="compact"]');
   await expect(scroll).toBeVisible();
-  if(testInfo.project.name==='desktop'){await expect(toggle).toBeHidden();continue}
-  await expect(toggle).toBeVisible();
-  if(!mobile){await expect(toggle).toHaveAttribute('aria-expanded','true');await toggle.click()}
-  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  if(testInfo.project.name==='desktop'){await expect(full).toBeHidden();await expect(compact).toBeHidden();continue}
+  await expect(full).toBeVisible();await expect(compact).toBeVisible();
+  if(!mobile){await expect(full).toHaveAttribute('aria-pressed','true');await compact.click()}
+  await expect(compact).toHaveAttribute('aria-pressed','true');
+  await expect(full).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('[data-mobile-toolbar="'+key+'"] .mobile-listing-description')).toHaveText('Essential columns only.');
   if(await scroll.locator(priority).count()){
    await expect(scroll.locator(identity).first()).toBeVisible();
    await expect(scroll.locator(priority).first()).toBeVisible();
@@ -754,12 +756,15 @@ test('mobile priority listings expose the essential values and retain full data 
    for(const cell of geometry.cells){expect(cell.left).toBeGreaterThanOrEqual(-1);expect(cell.right).toBeLessThanOrEqual(geometry.width+1)}
    const rowCount=await scroll.locator('tbody tr:visible').count();
    const priorityValue=await scroll.locator(priority).first().textContent();
-   await toggle.click();
-   await expect(toggle).toHaveAttribute('aria-expanded','true');
+   await full.click();
+   await expect(full).toHaveAttribute('aria-pressed','true');
+   await expect(compact).toHaveAttribute('aria-pressed','false');
+   await expect(page.locator('[data-mobile-toolbar="'+key+'"] .mobile-listing-description')).toHaveText('All columns shown.');
    await expect(scroll.locator(secondary).first()).toBeVisible();
    expect(await scroll.locator('tbody tr:visible').count()).toBe(rowCount);
    expect(await scroll.locator(priority).first().textContent()).toBe(priorityValue);
-   await toggle.click();
+   await compact.click();
+   await expect(compact).toHaveAttribute('aria-pressed','true');
    await expect(scroll.locator(secondary).first()).toBeHidden();
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
@@ -775,7 +780,7 @@ test('mobile priority listings expose the essential values and retain full data 
   await enableFullMobileTable(page,'results');
   await page.locator('#eventPlayersTable tbody tr:visible .player-link').first().click();
   await page.getByRole('button',{name:/^Back to /}).click();
-  await expect(page.locator('[data-mobile-toggle="results"]')).toHaveAttribute('aria-expanded','true');
+  await expect(page.locator('[data-mobile-toggle="results"][data-listing-mode="full"]')).toHaveAttribute('aria-pressed','true');
   await page.goto('/#events');
   const chart=page.locator('.trend-bar-scroll');
   const latest=await chart.evaluate(el=>({offset:el.scrollLeft,max:el.scrollWidth-el.clientWidth}));
@@ -951,5 +956,50 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
  await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.playerId)+'$'));
  await expect(page.locator('#app')).toBeFocused();
  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
+
+test('analytical tables: separated signal cards, explicit view choices and clean sorting',async ({page},testInfo)=>{
+ await page.goto('/#signals');
+ const stack=page.locator('.signal-analysis-stack');
+ if(await stack.count()){
+  const gap=await stack.evaluate(el=>{
+   const coverage=el.querySelector('.signal-coverage-card').getBoundingClientRect();
+   const matrix=el.querySelector('.signal-matrix').getBoundingClientRect();
+   return {actual:matrix.top-coverage.bottom,declared:parseFloat(getComputedStyle(el).rowGap)};
+  });
+  expect(gap.actual).toBeGreaterThanOrEqual(15);
+  expect(Math.abs(gap.actual-gap.declared)).toBeLessThanOrEqual(1);
+ }
+ await page.goto('/#players');
+ const table=page.locator('#playersTable'),toolbar=page.locator('[data-mobile-toolbar="directory"]');
+ const full=toolbar.locator('[data-listing-mode="full"]'),compact=toolbar.locator('[data-listing-mode="compact"]');
+ const active=table.locator('th[aria-sort="ascending"],th[aria-sort="descending"]');
+ await expect(active).toHaveCount(1);
+ await expect(active.locator('button')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await expect(active.locator('button')).toHaveCSS('box-shadow','none');
+ if(testInfo.project.name!=='desktop'){
+  await expect(full).toBeVisible();await expect(compact).toBeVisible();
+  await compact.click();
+  const values=await table.locator('tbody tr.clickable').allTextContents();
+  await expect(compact).toHaveAttribute('aria-pressed','true');
+  await expect(full).toHaveAttribute('aria-pressed','false');
+  await compact.click();
+  await expect(compact).toHaveAttribute('aria-pressed','true');
+  await full.click();
+  await expect(full).toHaveAttribute('aria-pressed','true');
+  await expect(compact).toHaveAttribute('aria-pressed','false');
+  expect(await table.locator('tbody tr.clickable').allTextContents()).toEqual(values);
+  const output=path.join('screenshots',testInfo.project.name);
+  await fs.mkdir(output,{recursive:true});
+  await toolbar.scrollIntoViewIfNeeded();
+  await page.screenshot({path:path.join(output,'full-table-control.png'),animations:'disabled'});
+  await compact.click();
+  await page.screenshot({path:path.join(output,'compact-table-control.png'),animations:'disabled'});
+ }
+ await table.locator('thead th:nth-child(2) button').click();
+ await expect(table.locator('th:nth-child(2)')).toHaveAttribute('aria-sort','ascending');
+ await expect(table.locator('th:nth-child(2) button')).toHaveCSS('box-shadow','none');
+ await expect(table.locator('th:nth-child(2) button')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
