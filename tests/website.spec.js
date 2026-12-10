@@ -1371,6 +1371,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  await expect(page.locator('figure.dashboard-recent-points figcaption')).toContainText('Recent alliance points');
  await expect(page.locator('.dashboard-mini-caption')).toHaveCount(0);
  await expect(page.locator('.dashboard-mini-track').first()).toHaveCSS('height','88px');
+ await expect(page.locator('figure.dashboard-recent-points')).toHaveCSS('row-gap','18px');
  await expect(page.locator('.dashboard-mini-observation.latest')).toHaveCount(1);
  // A fresh load must not steal focus or display a decorative page-title ring.
  await expect(page.locator('#app h1')).not.toBeFocused();
