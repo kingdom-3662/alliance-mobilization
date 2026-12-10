@@ -10,13 +10,25 @@ The website helps governors understand their results and helps kingdom leadershi
 | --- | --- |
 | **Dashboard** | Alliance overview, shared points and placement development, recent performance pulse, period-specific player leaders and Top 10 overall performers, and the five most recent events. |
 | **Events** | Alliance points, quest efficiency and requirement completion across recorded events; event history, best-event highlight and individual event details. |
+| **Events Beta** | Shared alliance development, descriptive Reliability and Contribution, contribution distribution, sortable event history and event intelligence details. |
 | **Players** | Searchable governor directory, interactive performance classification distribution and a consistent statistics table for All-time and Last 3 events. |
 | **Player details** | Recorded results, current and former names, placement achievements, period-specific scores and six-metric profile, strengths and improvement areas, performance development and individual event history. |
 | **Signals** | Aggregate performance development, detailed six-metric signal matrix, exceptional results and an actionable Performance attention centre. |
 
-### Temporary Events Beta
+### Navigation and event versions
 
-Events (Beta) (`#events-beta`) and Beta event details (`#event-beta/{id}`) provide a parallel alliance-level performance experience using the same dataset and design system. The former Event analysis route (`#events-beta-analysis`) redirects to Events Beta. Original `#events` and `#event/{id}` remain unchanged. Once approved, consolidate routes and remove temporary navigation.
+| Destination | Route |
+| --- | --- |
+| Dashboard | `#dashboard` |
+| Events | `#events` |
+| Event detail | `#event/{id}` |
+| Events Beta | `#events-beta` |
+| Beta event detail | `#event-beta/{id}` |
+| Players | `#players` |
+| Player profile | `#player/{id}` |
+| Signals | `#signals` |
+
+Both Events versions are intentionally supported using the same dataset and design system. The former Event analysis route (`#events-beta-analysis`) redirects to Events Beta. Original and Beta links remain supported. Consolidating routes or removing either implementation requires a separate decision.
 
 ### Dashboard and Events
 
@@ -165,9 +177,21 @@ README-only changes do not trigger deployment. Normal data maintenance consists 
 
 ## Design and implementation
 
-See [DESIGN.md](DESIGN.md) for the shared visual language, icon vocabulary, component standards and responsive review guidelines. Navigation now uses neutral outline icons and retains parent-section highlighting on detail pages. Section headings, search and event disclosures reuse shared icon definitions; analytical calculations and existing routes are unchanged.
+See [DESIGN.md](DESIGN.md) for the shared visual language, icon vocabulary, component standards and responsive review guidelines. Desktop navigation uses flat text labels; the tablet/mobile menu uses neutral outline icons with text. Detail pages retain parent-section highlighting. Section headings, search and event disclosures reuse shared icon definitions; analytical calculations and existing routes are unchanged.
 
 Period selectors and the event-results requirement filter use a shared graphite segmented control (`.watchlist-filters` / `.watchlist-filter`): a recessed outer track, neutral solid selected segment, muted inactive text, visible keyboard focus and responsive wrapping. Selected buttons expose `aria-pressed`. Standalone actions, dropdowns, navigation, analytical cards and chart-based filters retain their own component treatments. The original and Beta event details share the same explicit All players / Below requirement selection and preserve the existing filter state on in-app Back navigation.
+
+### Navigation and contextual Back actions
+
+Dashboard, Events, Events Beta, Players and Signals remain primary navigation destinations; both event implementations stay available for comparison. The header uses a single-line alliance identity, flat desktop text navigation with one neutral selected state and visible governor search. Tablet/mobile retain an icon-and-text hamburger menu with 44px targets, Escape dismissal and outside-click dismissal. Primary pages no longer render redundant Back buttons. Player and event details retain a contextual text Back action above the heading, labelled for the actual preceding internal route, or Players / the corresponding Events overview for a direct bookmark. In-page history entries carry a session-specific position to distinguish ordinary navigation from browser Back/Forward, including repeat visits to the same route. Search, filters, sorting, pagination and scroll restoration retain their existing mechanisms; browser Back/Forward also captures outgoing view state. No event routes, calculation methods or assessment data change.
+
+### Percentage-point explanations
+
+Every analytical comparison displaying pp uses the shared percentage-point definition via its tooltip or an adjacent circled information control. Dashboard pulse, Signals matrix, attention list and player Performance signal provide contextual help; chart marker tooltips and pp change badges explain the unit directly. A change from 60% to 75% is +15 pp (relative increase +25%), not +15%. The player signal components retain their existing values and dimension colors: Reliability steel blue, Contribution gold. Help is available on hover, keyboard focus and touch.
+
+### Chart readability and table continuity
+
+Radar metric labels and values compensate for SVG scaling, targeting at least 11 screen pixels at supported desktop, tablet and mobile widths, with adjusted label spacing and measured icon placement. The accessible chart description includes all six metric values and unavailable states. The existing radar-first composition and assessment data remain unchanged. The Dashboard Top 10 and Events Beta history use named keyboard-accessible scroll regions and sticky governor/event columns on compact screens (up to 900px). Tables that fit the available space do not require horizontal scrolling; the scroll hint appears only when the region actually overflows. Sort headers expose the active direction; Dashboard and profile history restore the saved direction explicitly on return, and sorting Events Beta history retains its horizontal scroll position. Both event implementations remain available.
 
 ### Expandable content
 
@@ -206,6 +230,8 @@ The graphite interface uses shared overview strips, consistent numeric hierarchy
 | `data.js` | Generated browser data |
 | `app.js` | Routing, rendering, scoring, classification, filtering, signals and event analytics |
 | `METHODOLOGY.md` | Detailed formulas, worked examples, KPI glossary and event analytics definitions |
+| `DESIGN.md` | Visual system, layout and interaction standards |
+| `tests/website.spec.js`, `tests/validate-data.cjs` | Browser and generated-data regression checks |
 | `styles.css` | Shared design tokens, components and responsive layout |
 | `index.html` | Static page shell and navigation |
 | `requirements.txt` | Python dependency specification |
@@ -213,17 +239,13 @@ The graphite interface uses shared overview strips, consistent numeric hierarchy
 
 The README and linked methodology document current behavior rather than historical release notes. Each functional pull request must review and update relevant documentation alongside the implementation. The Git commit history and pull requests retain the change history.
 
-### Beta Events overview
-
-The overview separates factual all-time recorded results, period-selected Reliability and Contribution with integrated historical trends, Contribution distribution and event-by-event results. Trends use zero baselines, gaps for unavailable observations and 0–100% axes for bounded shares; attainment can exceed 100%. The results table links to Beta event details.
-
 ### Deeper event analysis (Beta)
 
 Contribution distribution uses an independent event selector (latest by default). Its Contribution profile card explains typical scores and concentration through four concise KPI descriptions and per-metric information tooltips, including the selected event's top-20% population and 150% threshold where available. It combines median and average points, top 20% share, 150%-or-more share and requirement-attainment bands with an Entries / Points selector. Beta event details reuse the same four contribution profile metrics, tooltips and attainment bands, fixed to the viewed event. The previous-event comparison and separate Top 10 share display are removed; comparisons are reserved for a future dedicated feature. Account entries are not historical membership rosters.
 
 ### Events Beta: progressive disclosure
 
-The separate Event analysis workspace remains retired. Its former route redirects to Events Beta. The overview intentionally omits benchmark controls, performance drivers, additional historical distribution charts, overview quality table and the large alliance-points chart. Alliance points remain in the recorded-results strip and event listing. Event-level quality diagnostics remain available.
+The separate Event analysis workspace remains retired. Its former route redirects to Events Beta. The overview omits benchmark controls, driver decomposition, additional historical distribution charts and the overview quality table. Reported alliance points and placement are available through the shared Alliance development chart, recorded-results strip and event listing. Event-level quality diagnostics remain available.
 
 **Chart convention:** chronological development uses line charts; distributions use bars. Missing historical observations remain gaps.
 
@@ -231,15 +253,27 @@ The separate Event analysis workspace remains retired. Its former route redirect
 
 The Beta overview and Beta event detail use the same semantic dimensions as player analysis, but event metrics are descriptive and not normalized player scores. Reliability (steel blue, #7F97BC) comprises requirement met, active scoring share and quest completion. Contribution (gold, #E8C66D) comprises average points per valid entry, quest efficiency and requirement attainment. Event outcome (white) includes reported alliance points and placement. Median points and concentration remain neutral supplementary statistics; their selected-event statistics are available in Contribution distribution on Events Beta. The overview has two independent dimension charts and a fixed event-by-event results table. Metric identity colors apply to headings, values and historical chart series including their hover markers, not generic controls. Reference values remain purple and outcome deltas retain green/red semantics. Active scoring share is not membership participation. No composite event performance score is introduced. Original Events routes remain unchanged.
 
-### Events Beta: alliance-level performance profile
+### Events Beta: overview and detail
 
-The neutral four-KPI Recorded results strip (all recorded events, without a redundant All-time heading label) is followed by Performance overview with two integrated dimension charts and six clickable period KPIs, defaulting to Latest event; All-time and Last 3 events remain available. Contribution distribution and requirement attainment share an independent event selector. The five-column sortable history defaults newest first. Beta event details retain the four-KPI strip, reward icon, six performance metrics, top-right player filter and full column headings. Collapsed Additional event analysis appears before Player results; Data quality and methodology stays below the table. In-app selections persist in memory. Original Events routes remain unchanged.
+The neutral four-KPI Recorded results strip (all recorded events, without a redundant All-time heading label) is followed by Alliance development and Performance overview with two integrated dimension charts and six clickable period KPIs, defaulting to Latest event; All-time and Last 3 events remain available. Contribution distribution and requirement attainment share an independent event selector. Historical lines use zero baselines for points and shares, gaps for unavailable observations and 0–100% axes for bounded shares; attainment can exceed 100%. The five-column sortable history defaults newest first and links to Beta event details. Beta event details retain the four-KPI strip, reward icon, six performance metrics, top-right player filter and full column headings. Collapsed Additional event analysis appears before Player results; Data quality and methodology stays below the table. In-app selections persist in memory. Original Events routes remain unchanged.
 
 ### Semantic icons and Beta table interactions
 
 Reuse the shared outline icon registry for section headings and analytical dimensions: target for Reliability, bars for Contribution, gauge for performance overview, history for recorded event listings, and users for player results. Icons accompany text and inherit the relevant semantic color; neutral headings remain neutral. The Performance signal matrix uses steel blue and gold only for dimension group headings and their icons. Individual metric labels and icons are neutral; transparent signal cells use green/red directional symbols, subdued stable/unavailable marks, neutral row hover and subtle row separators. Exception labels use neutral outlined indicators with outcome-colored directional symbols. Existing signal definitions, tooltips and thresholds are unchanged. Events Beta history uses clickable rows and the common neutral hover/focus treatment, with a keyboard-accessible event link and no redundant arrow beside the name. Beta event-detail requirement status uses a small green or red traffic-light dot next to the points value, with accessible labels and a matching legend, rather than colored row fills or edge stripes. Filters and numeric sorting remain unchanged. The integrated metric selector uses only the shared neutral selected background, without a colored bottom underline.
 
-The Events Beta overview and the Additional event analysis disclosure on Beta event details share one distribution renderer. The detail has no event selector and retains an independent Entries / Points preference for each viewed event. Previous-event comparisons are not displayed in either component; dedicated comparison functionality is deferred.
+The Events Beta overview and the Additional event analysis disclosure on Beta event details share one distribution renderer. The detail has no event selector and retains an independent Entries / Points preference for each viewed event. The distribution component does not compare events. Alliance development provides the latest-versus-preceding comparison; dedicated event-to-event comparison functionality is deferred.
+
+### Shared analytical presentation
+
+Recorded-results strips on Dashboard, Players' profiles, Events Beta, Beta event details and Signals share the recordedKpi renderer. Chart summaries use a shared value/caption renderer. KPI labels, values and notes align consistently; SVG axis labels compensate for viewport scaling and player event labels are reduced on narrow charts. Assessment periods remain independent of full historical chart scope. Responsive analytical-component tests run at all three standard viewports.
+
+### Event player results
+
+Original and Beta event details share one results renderer. Search matches recorded, current and former governor names; combine it with the requirement filter. Sort the complete row set before showing 25 matching entries per page. Counts distinguish matching results from all recorded entries. Clear filters resets search and requirement selection, not sort order. Search, filter, sort and page are remembered independently per event detail route during the current browser session (in-memory, not across reloads). The governor column remains visible during horizontal scrolling at tablet and mobile widths. Existing original/Beta requirement styling is retained.
+
+### Players and Signals listings
+
+The Players directory and Signals matrix use the shared governor search and pagination presentation established on event details. Both show matching counts and a visible result range, provide clear filters, and retain 25-row pagination and existing global sorting. Players reset clears the name query and classification filter without changing the assessment period or sort. Signals reset restores All metrics, All directions and Signals only, clearing the name query without changing sort. At widths up to 900px, the governor column is sticky within a horizontally scrollable table. Existing assessment and signal calculations remain unchanged.
 
 ### JavaScript validation
 
@@ -254,7 +288,7 @@ The shared page canvas is solid graphite, with an explicit dark root background 
 
 The **Validate website** workflow runs on pull requests targeting main and can be launched manually in Actions once it is on the default branch. It checks JavaScript syntax, rebuilds the workbook data without committing it, validates basic event/governor identity integrity, and runs Chromium smoke tests with Playwright at desktop (1440×900), tablet (768×1024) and mobile (390×844) sizes.
 
-The tests cover all eight current routes (including original and Beta event details), check page headings, key content, browser errors and horizontal document overflow, and exercise navigation, independent event distribution controls and the requirement filter. Additional responsive assertions verify the dark canvas, hamburger behavior and search width, equal-width leader cards on desktop/tablet, stacked mobile leaders and event metrics, and metric chart selection with visible notes. Full-page screenshot appearance still requires visual inspection. Representative event and governor IDs are selected from the current dataset rather than hardcoded. Full-page screenshots are written to screenshots/<viewport>/ (up to 24 PNGs), and HTML reports and failure traces are uploaded as Actions artifacts for seven days, including on failed runs where available. These are review screenshots, not pixel-comparison baselines.
+The 36 browser tests (12 per viewport) cover all eight current page types (including original and Beta event details), check page headings, key content, browser errors and horizontal document overflow, and exercise navigation, independent event distribution controls and the requirement filter. Additional responsive assertions verify the dark canvas, hamburger behavior and search width, equal-width leader cards on desktop/tablet, stacked mobile leaders and event metrics, and metric chart selection with visible notes. Full-page screenshot appearance still requires visual inspection. Representative event and governor IDs are selected from the current dataset rather than hardcoded. Full-page screenshots are written to screenshots/<viewport>/ (up to 24 PNGs), and HTML reports and failure traces are uploaded as Actions artifacts for seven days, including on failed runs where available. These are review screenshots, not pixel-comparison baselines.
 
 To run locally with Node.js 22 and Python installed:
 
@@ -269,28 +303,4 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright starts a temporary local HTTP server. The validation workflow uses Node.js 24-compatible setup-node and upload-artifact actions (v6), while the test process runs Node.js 22. Automatic npm caching remains disabled until a verified lockfile is committed. CI pins Ubuntu 24.04 LTS and Playwright 1.56.1 to avoid unsupported operating-system changes from the ubuntu-latest runner alias. Upgrade the runner and browser dependency together after verifying compatibility; a generated npm lockfile should be committed after dependency resolution is verified, then CI switched to npm ci. No test assets are published to Pages. The existing deployment workflow and branch protection are unchanged; enable required checks only after the first successful validation run and review of the generated-data bot workflow.
-
-### Shared analytical presentation
-
-Recorded-results strips on Dashboard, Players' profiles, Events Beta, Beta event details and Signals share the recordedKpi renderer. Chart summaries use a shared value/caption renderer. KPI labels, values and notes align consistently; SVG axis labels compensate for viewport scaling and player event labels are reduced on narrow charts. Assessment periods remain independent of full historical chart scope. Responsive analytical-component tests run at all three standard viewports.
-
-### Event player results
-
-Original and Beta event details share one results renderer. Search matches recorded, current and former governor names; combine it with the requirement filter. Sort the complete row set before showing 25 matching entries per page. Counts distinguish matching results from all recorded entries. Clear filters resets search and requirement selection, not sort order. Search, filter, sort and page are remembered independently per event detail route during the current browser session (in-memory, not across reloads). The governor column remains visible during horizontal scrolling at tablet and mobile widths. Existing original/Beta requirement styling is retained.
-
-### Players and Signals listings
-
-The Players directory and Signals matrix use the shared governor search and pagination presentation established on event details. Both show matching counts and a visible result range, provide clear filters, and retain 25-row pagination and existing global sorting. Players reset clears the name query and classification filter without changing the assessment period or sort. Signals reset restores All metrics, All directions and Signals only, clearing the name query without changing sort. At widths up to 900px, the governor column is sticky within a horizontally scrollable table. Existing assessment and signal calculations remain unchanged.
-
-### Navigation and contextual Back actions
-
-Dashboard, Events, Events Beta, Players and Signals remain primary navigation destinations; both event implementations stay available for comparison. The header uses a single-line alliance identity, flat desktop text navigation with one neutral selected state and visible governor search. Tablet/mobile retain an icon-and-text hamburger menu with 44px targets, Escape dismissal and outside-click dismissal. Primary pages no longer render redundant Back buttons. Player and event details retain a contextual text Back action above the heading, labelled for the actual preceding internal route, or Players / the corresponding Events overview for a direct bookmark. In-page history entries carry a session-specific position to distinguish ordinary navigation from browser Back/Forward, including repeat visits to the same route. Search, filters, sorting, pagination and scroll restoration retain their existing mechanisms; browser Back/Forward also captures outgoing view state. No event routes, calculation methods or assessment data change.
-
-### Percentage-point explanations
-
-Every analytical comparison displaying pp uses the shared percentage-point definition via its tooltip or an adjacent circled information control. Dashboard pulse, Signals matrix, attention list and player Performance signal provide contextual help; chart marker tooltips and pp change badges explain the unit directly. A change from 60% to 75% is +15 pp (relative increase +25%), not +15%. The player signal components retain their existing values and dimension colors: Reliability steel blue, Contribution gold. Help is available on hover, keyboard focus and touch.
-
-### Final review: readable charts and table interaction
-
-Radar metric labels and values compensate for SVG scaling, targeting at least 11 screen pixels at supported desktop, tablet and mobile widths, with adjusted label spacing and measured icon placement. The accessible chart description includes all six metric values and unavailable states. The existing radar-first composition and assessment data remain unchanged. The Dashboard Top 10 and Events Beta history use named keyboard-accessible scroll regions and sticky governor/event columns on compact screens (up to 900px). Tables that fit the available space do not require horizontal scrolling; the scroll hint appears only when the region actually overflows. Sort headers expose the active direction; Dashboard and profile history restore the saved direction explicitly on return, and sorting Events Beta history retains its horizontal scroll position. Both event implementations remain available.
+Playwright starts a temporary local HTTP server. The validation workflow uses Node.js 24-compatible setup-node and upload-artifact actions (v6), while the test process runs Node.js 22. Automatic npm caching remains disabled until a verified lockfile is committed. CI pins Ubuntu 24.04 LTS and Playwright 1.56.1 to avoid unsupported operating-system changes from the ubuntu-latest runner alias. Upgrade the runner and browser dependency together after verifying compatibility; a generated npm lockfile should be committed after dependency resolution is verified, then CI switched to npm ci. No test assets are published to Pages. The existing deployment workflow and branch protection are unchanged; review required-check and branch-protection settings separately before changing them, including compatibility with the generated-data bot workflow.
