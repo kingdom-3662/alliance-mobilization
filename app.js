@@ -602,14 +602,15 @@ function sortDashboardTop(col){dashboardSort={col,dir:dashboardSort.col===col&&d
 function dashboard(){
  nav("dashboard");
  const latest=D.events[D.events.length-1];
- const latestStats=trendEvents().at(-1);
- const pointsChange=alliancePointsChange();
+ const eventStats=trendEvents();
+ const meanPoints=eventMetricMean(eventStats.map(st=>signalNumber(st.event.alliancePoints)));
+ const meanRank=eventMetricMean(eventStats.map(st=>Number.isFinite(st.rank)&&st.rank>0?st.rank:null));
+ const meanRequirement=eventMetricMean(eventStats.map(st=>st.requirementRate));
  const overviewItems=[
   {label:'Recorded events',value:fmt(D.events.length),note:'All-time'},
-  {label:'Active governors',value:fmt(latestStats.active),note:'Scored points in latest event'},
-  {label:'Alliance points',value:fmt(latest.alliancePoints),note:Number.isFinite(pointsChange)?(pointsChange>0?'+':'')+pointsChange.toFixed(1)+'% vs. previous event':'Latest event',tone:Number.isFinite(pointsChange)?pointsChange>0?'positive':pointsChange<0?'negative':'neutral':'neutral'},
-  {label:'Alliance placement',value:latest.allianceRank??'—',note:'Latest event'},
-  {label:'Requirement met',value:Number.isFinite(latestStats.requirementRate)?latestStats.requirementRate.toFixed(1)+'%':'—',note:Number.isFinite(latestStats.requirementRate)?fmt(latestStats.qualifying)+' of '+fmt(latestStats.total)+' recorded entries':'No eligible requirement'}
+  {label:'Ø alliance points',value:Number.isFinite(meanPoints)?fmt(Math.round(meanPoints)):'—',note:'Average per event'},
+  {label:'Ø alliance placement',value:Number.isFinite(meanRank)?meanRank.toFixed(1):'—',note:'Average event rank'},
+  {label:'Ø requirement met',value:Number.isFinite(meanRequirement)?meanRequirement.toFixed(1)+'%':'—',note:'Average event completion rate'}
  ];
  const pool=dashboardPerformancePool(dashboardPeriod);
  const history=D.events.slice(-5).reverse();
@@ -622,7 +623,7 @@ function dashboard(){
  app.innerHTML=`
  <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
  </section>
- <section class="dashboard-overview" aria-labelledby="dashboardOverviewHeading"><div class="section-heading dashboard-overview-heading"><h2 id="dashboardOverviewHeading">Alliance overview</h2><span class="muted">${esc(latest.name)}</span></div><div class="card dashboard-overview-strip">${overviewItems.map(item=>`<div class="dashboard-overview-item"><div class="kpi-label">${esc(item.label)}</div><strong class="dashboard-overview-value">${esc(item.value)}</strong><span class="kpi-note ${item.tone||''}">${esc(item.note)}</span></div>`).join('')}</div></section>
+ <section class="dashboard-overview" aria-labelledby="dashboardOverviewHeading"><div class="section-heading dashboard-overview-heading"><h2 id="dashboardOverviewHeading">Alliance overview</h2><span class="muted">All recorded events</span></div><div class="card dashboard-overview-strip dashboard-alliance-overview-strip">${overviewItems.map(item=>`<div class="dashboard-overview-item"><div class="kpi-label">${esc(item.label)}</div><strong class="dashboard-overview-value">${esc(item.value)}</strong><span class="kpi-note ${item.tone||''}">${esc(item.note)}</span></div>`).join('')}</div></section>
  ${signalsCta()}
  <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading"><div class="dashboard-period-heading"><div class="section-heading"><h2 id="dashboardPlayerHeading">Player performance</h2><span class="muted">${pool.length} eligible governors</span></div><div class="watchlist-filters" role="group" aria-label="Dashboard assessment period">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
  <div class="leader-section"><div class="grid leader-grid" aria-label="Player leaders">
