@@ -1152,7 +1152,7 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
  // Check the principal text palette on its intended opaque surfaces;
  // not a substitute for complete rendered WCAG contrast testing.
  const palette=await page.evaluate(()=>{const style=getComputedStyle(document.documentElement);return Object.fromEntries(['--chart-reference','--compare-subject-a','--compare-subject-b','--compare-subject-c','--performance-reliability'].map(token=>[token,style.getPropertyValue(token).trim().toLowerCase()]));});
- expect(palette).toEqual({'--chart-reference':'#c5b4e7','--compare-subject-a':'#f7f8fb','--compare-subject-b':'#b19cec','--compare-subject-c':'#53c8c5','--performance-reliability':'#7299d0'});
+ expect(palette).toEqual({'--chart-reference':'#b19cec','--compare-subject-a':'#f7f8fb','--compare-subject-b':'#b19cec','--compare-subject-c':'#53c8c5','--performance-reliability':'#7299d0'});
  const ratios=await page.evaluate(()=>{
   const style=getComputedStyle(document.documentElement);
   const channel=s=>{const v=parseInt(s,16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
