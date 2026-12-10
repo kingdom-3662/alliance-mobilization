@@ -405,10 +405,22 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await expect(attention.locator('.attention-count')).toHaveText(data.counts);
  await expect(overview.locator('.dashboard-overview-value')).toHaveText(data.overview);
  const groups=attention.locator('[data-attention-group]');
+ const selectedGroup=attention.locator('.attention-groups [data-attention-group][aria-pressed="true"]');
+ const modeControls=attention.locator('[data-mobile-toolbar="attention"]');
+ const selectedMode=modeControls.locator('[data-listing-mode][aria-pressed="true"]');
+ const modeTable=attention.locator('[data-mobile-listing="attention"]');
+ const initialMode=await modeTable.getAttribute('data-mobile-mode');
+ await expect(groups).toHaveCount(4);
+ await expect(selectedMode).toHaveCount(1);
+ await expect(selectedMode).toHaveAttribute('data-listing-mode',initialMode);
  for(let i=0;i<4;i++){
   await groups.nth(i).click();
   await expect(groups.nth(i)).toHaveAttribute('aria-pressed','true');
-  await expect(attention.locator('[aria-pressed="true"]')).toHaveCount(1);
+  // Attention group and table view are independent single-choice controls.
+  await expect(selectedGroup).toHaveCount(1);
+  await expect(selectedMode).toHaveCount(1);
+  await expect(selectedMode).toHaveAttribute('data-listing-mode',initialMode);
+  await expect(modeTable).toHaveAttribute('data-mobile-mode',initialMode);
   await expect(attention.locator('.attention-list-head')).toContainText('Suggested action:');
   const expected=await page.evaluate(key=>attentionAssessment(buildPerformanceSignals(D)).groups[key].length,await groups.nth(i).getAttribute('data-attention-group'));
   await expect(attention.locator('.attention-table tbody a.player-link')).toHaveCount(expected);
@@ -426,9 +438,20 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await expect(details).not.toHaveAttribute('open','');
  const compact=await page.evaluate(()=>innerWidth<=900);
  if(compact){
+  const previousGroup=await selectedGroup.getAttribute('data-attention-group');
+  await modeControls.locator('[data-listing-mode="compact"]').click();
+  await expect(selectedGroup).toHaveCount(1);
+  await expect(selectedGroup).toHaveAttribute('data-attention-group',previousGroup);
+  await expect(selectedMode).toHaveAttribute('data-listing-mode','compact');
   await enableFullMobileTable(page,'attention');
+  await expect(selectedGroup).toHaveAttribute('data-attention-group',previousGroup);
+  await expect(selectedMode).toHaveAttribute('data-listing-mode','full');
   for(let i=0;i<4;i++){
    await groups.nth(i).click();
+   await expect(selectedGroup).toHaveCount(1);
+   await expect(selectedMode).toHaveCount(1);
+   await expect(selectedMode).toHaveAttribute('data-listing-mode','full');
+   await expect(modeTable).toHaveAttribute('data-mobile-mode','full');
    const table=attention.locator('.attention-table');
    if(await table.locator('tbody a.player-link').count()){
     const width=await table.locator('tbody tr:first-child td:first-child').evaluate(el=>el.getBoundingClientRect().width);
