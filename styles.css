@@ -1797,3 +1797,30 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .signal-matrix .signal-alert-badge svg{width:13px;height:13px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .signal-matrix .signal-alert-badge.positive svg{color:var(--outcome-positive)}
 .signal-matrix .signal-alert-badge.negative svg{color:var(--outcome-negative)}
+
+
+/* Visual language: shared outline icons and neutral interactive navigation. */
+:root{--space-xs:4px;--space-sm:8px;--space-md:12px;--space-lg:16px;--space-section:24px;--space-major:32px;--icon-stroke:1.75}
+.topbar .nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:40px;padding-inline:12px}
+.topbar .nav-btn>.signal-metric-icon{width:17px;height:17px;stroke-width:var(--icon-stroke);color:inherit}
+.topbar .nav-btn.active{box-shadow:none}
+.search-wrap{position:relative}
+.search-wrap>.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:none;stroke:var(--ui-secondary);stroke-width:var(--icon-stroke);stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.search-wrap input{padding-left:34px}
+.semantic-heading{gap:var(--space-sm);min-width:0}
+.semantic-heading>.signal-metric-icon{stroke-width:var(--icon-stroke);width:18px;height:18px}
+h3.semantic-heading>.signal-metric-icon{width:16px;height:16px}
+.disclosure-icon,.disclosure-chevron{fill:none;stroke:currentColor;stroke-width:var(--icon-stroke);stroke-linecap:round;stroke-linejoin:round}
+.profile-signals-info>.signal-metric-icon{color:inherit}
+@media(min-width:681px) and (max-width:1100px){
+ .topbar{gap:var(--space-md);padding-inline:var(--space-lg)}
+ .topbar .nav-btn{padding-inline:8px;gap:5px}
+ .topbar .brand{min-width:0}
+ .topbar .brand>div:last-child{display:none}
+ .search-wrap{min-width:0;flex:0 1 200px}
+ .search-wrap input{width:100%;min-width:0}
+}
+@media(max-width:680px){
+ .topbar #mainNavigation .nav-btn{display:flex;justify-content:flex-start;gap:var(--space-md);min-height:44px;padding:12px}
+ .search-wrap input{max-width:none;padding-left:34px}
+}
