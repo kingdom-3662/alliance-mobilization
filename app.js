@@ -1328,6 +1328,60 @@ function eventOverviewTrend(records,key,unit){
  const labels=[0,Math.floor((records.length-1)/2),records.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>'<text class="unified-chart-x" x="'+x(i)+'" y="'+(h-10)+'" text-anchor="'+(i===0?'start':i===records.length-1?'end':'middle')+'">'+esc(shortEventLabel(records[i].event.name))+'</text>').join('');
  return '<svg class="unified-line-chart tone-white event-beta-trend-svg" data-chart-pixel-markers viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(records.map((r,i)=>r.event.name+': '+(Number.isFinite(values[i])?exact(values[i]):'unavailable')).join('; '))+'">'+grid+'<line class="unified-chart-x-axis" x1="'+left+'" x2="'+(w-right)+'" y1="'+bottom+'" y2="'+bottom+'"/>'+lines+marks+labels+'</svg>';
 }
+/* Interactive deeper analysis is isolated to the Beta overview. */
+const eventDeepState={selected:null,reference:'previous',custom:null,distribution:'entries'};
+function eventDeepRecords(){return D.events.map(event=>({event,metrics:eventAnalytics(event)}))}
+function eventDeepFactors(record){
+ if(!record)return null;
+ const rows=(record.event.rows||[]).filter(r=>profileNonnegative(r.points)&&Number(r.points)>0&&profileNonnegative(r.completed)&&Number(r.completed)>0);
+ const entries=rows.length,quests=rows.reduce((s,r)=>s+Number(r.completed),0),points=rows.reduce((s,r)=>s+Number(r.points),0);
+ return {entries,quests,points,questsPerEntry:signalRatio(quests,entries),pointsPerQuest:signalRatio(points,quests)};
+}
+function eventDeepAnalysis(records){
+ if(!records.length)return '';
+ const selected=records.find(r=>String(r.event.id)===String(eventDeepState.selected))||records.at(-1),idx=records.indexOf(selected);
+ const others=records.filter(r=>r!==selected);
+ const custom=others.find(r=>String(r.event.id)===String(eventDeepState.custom))||others.at(-1);
+ const highest=others.filter(r=>Number.isFinite(r.metrics.reportedPoints)).sort((a,b)=>b.metrics.reportedPoints-a.metrics.reportedPoints)[0];
+ const previous=records[idx-1];
+ const preceding=records.slice(Math.max(0,idx-3),idx);
+ const refSets={previous:previous?[previous]:[],historical:others,three:preceding.length===3?preceding:[],highest:highest?[highest]:[],custom:custom?[custom]:[]};
+ const refs=refSets[eventDeepState.reference]||[];
+ const referenceName=eventDeepState.reference==='historical'?'Other recorded events average':eventDeepState.reference==='three'?'Preceding 3 events average':refs[0]?.event.name||'Unavailable';
+ const fmtValue=(v,type)=>!Number.isFinite(v)?'—':type==='pct'?v.toFixed(1)+'%':type==='dec'?v.toFixed(1):fmt(Math.round(v));
+ const mean=key=>eventMetricMean(refs.map(r=>r.metrics[key]));
+ const metrics=[['Alliance points','reportedPoints','num'],['Active scoring share','activeShare','pct'],['Requirement met','requirementRate','pct'],['Quest completion','questCompletion','pct'],['Points / completed quest','questEfficiency','dec'],['Requirement attainment','requirementAttainment','pct'],['Median points','medianPoints','num'],['Top 10 share','top10Share','pct'],['Top 20% share','top20PercentShare','pct']];
+ const compareRows=metrics.map(([label,key,type])=>{const v=selected.metrics[key],b=mean(key),d=Number.isFinite(v)&&Number.isFinite(b)?v-b:null;const delta=Number.isFinite(d)?(d>0?'+':'')+(type==='num'?fmt(Math.round(d)):d.toFixed(1))+(type==='pct'?' pp':''):'—';return '<tr><td>'+label+'</td><td class="num event-deep-primary">'+fmtValue(v,type)+'</td><td class="num event-deep-reference">'+fmtValue(b,type)+'</td><td class="num">'+delta+'</td></tr>'}).join('');
+ const option=(value,label,current)=>'<option value="'+esc(String(value))+'"'+(String(value)===String(current)?' selected':'')+'>'+esc(label)+'</option>';
+ const eventOptions=records.slice().reverse().map(r=>option(r.event.id,r.event.name,selected.event.id)).join('');
+ const referenceOptions=[['previous','Previous event'],['historical','Historical average (other events)'],['three','Preceding 3 events'],['highest','Highest-scoring other event'],['custom','Custom event']].map(([v,l])=>option(v,l,eventDeepState.reference)).join('');
+ const customOptions=others.slice().reverse().map(r=>option(r.event.id,r.event.name,custom?.event.id)).join('');
+ const m=selected.metrics,mode=eventDeepState.distribution;
+ const bandKeys=[['zero','Zero points'],['below75','Below 75%'],['below100','75–<100%'],['below150','100–<150%'],['below200','150–<200%'],['atLeast200','200% or more'],['unavailable','Unavailable']];
+ const bandRows=bandKeys.map(([key,label])=>{const band=m.bands[key],v=mode==='points'?band.points:band.count,den=mode==='points'?m.recordedPoints:m.recordedEntries,share=signalRatio(v,den,100);return '<div class="event-deep-band"><span>'+label+'</span><div class="event-band-track"><div class="event-band-fill" style="width:'+(share??0)+'%"></div></div><strong>'+fmtValue(v,'num')+'</strong><span class="muted">'+fmtValue(share,'pct')+'</span></div>'}).join('');
+ const high=m.minimum>0?signalRatio(m.bands.below200.count+m.bands.atLeast200.count,m.validPointEntries,100):null;
+ const tile=(label,value,note)=>'<div class="event-intelligence-metric"><span class="kpi-label">'+label+'</span><strong>'+value+'</strong><span class="muted">'+note+'</span></div>';
+ const f=eventDeepFactors(selected),p=eventDeepFactors(previous);
+ const factors=[['Active comparable entries','entries','num'],['Quests / comparable entry','questsPerEntry','dec'],['Points / comparable quest','pointsPerQuest','dec'],['Comparable points','points','num']];
+ const factorRows=factors.map(([label,key,type])=>'<tr><td>'+label+'</td><td class="num event-deep-primary">'+fmtValue(f?.[key],type)+'</td><td class="num event-deep-reference">'+fmtValue(p?.[key],type)+'</td></tr>').join('');
+ const quality=records.slice().reverse().map(r=>'<tr><td><a class="event-beta-history-link" href="#event-beta/'+encodeURIComponent(r.event.id)+'">'+esc(r.event.name)+'</a></td><td class="num">'+fmtValue(r.metrics.minimum,'num')+'</td><td class="num">'+fmtValue(r.metrics.reportedPoints,'num')+'</td><td class="num">'+fmtValue(r.metrics.recordedPoints,'num')+'</td><td class="num">'+fmtValue(r.metrics.pointsDiscrepancy,'num')+'</td><td class="num">'+fmtValue(r.metrics.invalidPointEntries,'num')+'</td><td class="num">'+fmtValue(r.metrics.invalidQuestRows,'num')+'</td></tr>').join('');
+ return '<div class="section-heading"><h2>Explore event performance</h2><span class="muted">Select an event and benchmark</span></div><section class="card event-deep-card"><h2>Event comparison</h2><div class="event-deep-controls"><label>Selected event<select data-event-deep="selected" onchange="setEventDeepOption(\'selected\',this.value)">'+eventOptions+'</select></label><label>Compare with<select data-event-deep="reference" onchange="setEventDeepOption(\'reference\',this.value)">'+referenceOptions+'</select></label>'+(eventDeepState.reference==='custom'?'<label>Reference event<select data-event-deep="custom" onchange="setEventDeepOption(\'custom\',this.value)">'+customOptions+'</select></label>':'')+'</div><p class="muted">Reference: '+esc(referenceName)+' · '+refs.length+' event(s). Averages exclude unavailable metrics; differences are selected minus reference.</p><div class="table-scroll"><table class="event-deep-table"><thead><tr><th>Metric</th><th class="num event-deep-primary">Selected</th><th class="num event-deep-reference">Reference</th><th class="num">Difference</th></tr></thead><tbody>'+compareRows+'</tbody></table></div></section>'+
+ '<div class="event-deep-grid"><section class="card event-deep-card"><div class="event-deep-heading"><div><h2>Requirement attainment distribution</h2><p class="muted">'+esc(selected.event.name)+'</p></div><div class="watchlist-filters" role="group" aria-label="Distribution measure">'+[['entries','Entries'],['points','Points']].map(([v,l])=>'<button type="button" class="watchlist-filter'+(mode===v?' active':'')+'" data-event-deep="distribution-'+v+'" aria-pressed="'+(mode===v)+'" onclick="setEventDeepOption(\'distribution\',\''+v+'\')">'+l+'</button>').join('')+'</div></div><p class="muted">'+(mode==='points'?'Share of reconstructed valid points':'Share of all recorded entries')+' · mutually exclusive bands</p>'+bandRows+'</section>'+
+ '<section class="card event-deep-card"><h2>Contribution concentration</h2><p class="muted">'+esc(selected.event.name)+' · distribution, not an outcome rating</p><div class="event-intelligence-metrics">'+tile('Top 10 share',fmtValue(m.top10Share,'pct'),'Up to 10 highest-scoring entries')+tile('Top 20% share',fmtValue(m.top20PercentShare,'pct'),fmtValue(m.top20PercentEntries,'num')+' entries')+tile('Median points',fmtValue(m.medianPoints,'num'),'Middle valid point entry')+tile('150% or more',fmtValue(high,'pct'),'Share of valid point entries')+'</div></section></div>'+
+ '<section class="card event-deep-card"><h2>Performance drivers</h2><p class="muted">Comparable positive-point entries with positive completed quests only. Entries × quests per entry × points per quest = comparable points. This does not decompose the reported total.</p><div class="event-deep-equation"><strong>'+fmtValue(f?.entries,'num')+'</strong><span>×</span><strong>'+fmtValue(f?.questsPerEntry,'dec')+'</strong><span>×</span><strong>'+fmtValue(f?.pointsPerQuest,'dec')+'</strong><span>≈</span><strong>'+fmtValue(f?.points,'num')+'</strong></div><div class="table-scroll"><table class="event-deep-table"><thead><tr><th>Driver</th><th class="num event-deep-primary">Selected</th><th class="num event-deep-reference">'+esc(previous?.event.name||'No previous event')+'</th></tr></thead><tbody>'+factorRows+'</tbody></table></div><p class="muted">Factors use unrounded values; displayed rounded factors are approximate. Comparable points exclude other recorded points.</p></section>'+
+ '<details class="card event-deep-card"><summary class="disclosure-row"><span class="disclosure-copy"><span class="disclosure-title">Data quality and comparability</span><span class="disclosure-meta">Recorded totals, invalid rows and varying requirements</span></span><svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p class="muted">Historical membership rosters are unavailable. Account entries are not necessarily unique governors. Invalid quest and point rows are separate populations; differences are not automatically corrected.</p><div class="table-scroll"><table class="event-deep-table event-deep-quality"><thead><tr><th>Event</th><th class="num">Minimum</th><th class="num">Reported</th><th class="num">Recorded</th><th class="num">Difference</th><th class="num">Invalid points</th><th class="num">Invalid quests</th></tr></thead><tbody>'+quality+'</tbody></table></div></details>';
+}
+function setEventDeepOption(key,value){
+ if(!['selected','reference','custom','distribution'].includes(key))return;
+ eventDeepState[key]=value;
+ const root=document.getElementById('eventDeepAnalysis');if(!root)return;
+ const opened=root.querySelector('details')?.open;
+ root.innerHTML=eventDeepAnalysis(eventDeepRecords());
+ if(opened&&root.querySelector('details'))root.querySelector('details').open=true;
+ const focusKey=key==='distribution'?'distribution-'+value:key;
+ root.querySelector('[data-event-deep="'+focusKey+'"]')?.focus({preventScroll:true});
+}
+
 function eventsBetaView(){
  nav("events-beta");
  const records=D.events.map(event=>({event,metrics:eventAnalytics(event)}));
@@ -1348,6 +1402,7 @@ function eventsBetaView(){
  group('Engagement','Activity and requirement fulfillment among valid recorded entries.',[trend('Active scoring share','activeShare','%',pct,'Share with positive points'),trend('Requirement met','requirementRate','%',pct,'Share meeting the minimum')])+
  group('Execution','Quest completion and efficiency use their respective validated populations.',[trend('Quest completion','questCompletion','%',pct,'Completed / started quests'),trend('Points per completed quest','questEfficiency','ppq',dec,'Comparable points / quests')])+
  group('Contribution','Collective output and distribution of recorded points.',[trend('Alliance points','reportedPoints','points',num,'Reported event totals'),trend('Requirement attainment','requirementAttainment','%',pct,'Average relative to event minimum'),trend('Median points','medianPoints','points',num,'Middle valid point entry'),trend('Top 20% share','top20PercentShare','%',pct,'Concentration · not a success or failure signal')])+'</section>'+
+ '<section id="eventDeepAnalysis" class="event-beta-section">'+eventDeepAnalysis(records)+'</section>'+
  '<section class="card table-card event-beta-history"><div class="table-head"><div><h2>Event history</h2><span class="muted">Latest first · select an event to inspect its results</span></div></div><div class="table-scroll"><table><thead><tr><th>Event</th><th class="num">Points</th><th class="num">Rank</th><th class="num">Active</th><th class="num">Req. met</th><th class="num">Quest completion</th><th class="num">Pts/quest</th><th class="num">Req. attainment</th><th class="num">Top 20% share</th></tr></thead><tbody>'+history+'</tbody></table></div></section>'+
  '<p class="muted event-beta-method">Metrics use recorded account entries, not a membership roster. Missing values are excluded from event averages and shown as gaps. No composite event score is calculated.</p>');
 }
