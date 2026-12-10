@@ -705,8 +705,7 @@ function signalMetricHeading(metric){
 }
 function signalAlertBadge(alert){
  const style=alert.direction==='up'?'positive':alert.direction==='down'?'negative':'neutral';
- const icon=alert.kind==='threshold'?'threshold':alert.kind==='missing'?'missing':'participation';
- return '<span class="trend-metric-badge '+style+' signal-alert-badge">'+signalMetricIcon(icon)+esc(alert.label)+'</span>';
+ return '<span class="trend-metric-badge '+style+' signal-alert-badge">'+signalIcon(alert.direction)+'<span>'+esc(alert.label)+'</span></span>';
 }
 
 const signalState={metric:'all',direction:'all',scope:'signals',query:'',page:0,sort:'default'};
