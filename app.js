@@ -1462,6 +1462,33 @@ function alliancePlacementTrend(records){
  const labels=[0,Math.floor((records.length-1)/2),records.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>'<text class="unified-chart-x" x="'+x(i)+'" y="'+(h-10)+'" text-anchor="'+(i===0?'start':i===records.length-1?'end':'middle')+'">'+esc(shortEventLabel(records[i].event.name))+'</text>').join('');
  return '<svg class="unified-line-chart tone-white event-beta-trend-svg alliance-placement-chart" data-chart-pixel-markers viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc('Alliance placement by event, rank 1 is best; '+records.map((r,i)=>r.event.name+': '+(values[i]??'unavailable')).join('; '))+'">'+grid+'<line class="unified-chart-x-axis" x1="'+left+'" x2="'+(w-right)+'" y1="'+bottom+'" y2="'+bottom+'"/>'+lines+marks+labels+'</svg>';
 }
+function allianceDevelopmentContent(scope,records){
+ const mode=allianceDevelopmentModes[scope],placement=mode==='placement',latest=records.at(-1),previous=records.at(-2);
+ const values=records.map(r=>allianceDevelopmentValue(r,mode)),valid=values.filter(Number.isFinite);
+ const current=allianceDevelopmentValue(latest,mode),prior=allianceDevelopmentValue(previous,mode);
+ const best=valid.length?(placement?Math.min(...valid):Math.max(...valid)):null;
+ const bestRecords=best===null?[]:records.filter((r,i)=>values[i]===best);
+ const delta=current!==null&&prior!==null?(placement?prior-current:prior>0?100*(current-prior)/prior:null):null;
+ const deltaText=delta===null?'No comparison':placement?alliancePlacementChange(current,prior):(delta>0?'+':'')+delta.toFixed(1)+'%';
+ const format=v=>v===null?'—':fmt(v);
+ const caption=(placement?'Alliance placement':'Reported alliance points')+' · '+(latest?.event.name||'No recorded event');
+ const context=previous?'vs. '+previous.event.name:'No preceding event';
+ const tone=delta===null||delta===0?'neutral':delta>0?'positive':'negative';
+ const bestNote=bestRecords.length?(bestRecords.at(-1).event.name+(bestRecords.length>1?' · '+bestRecords.length+' tied events':'')):'No valid record';
+ const cleanRecords=records.map(r=>({event:r.event,metrics:{...r.metrics,reportedPoints:allianceDevelopmentValue(r,'points')}}));
+ return '<div class="alliance-development-header"><div class="watchlist-filters" role="group" aria-label="Alliance development metric">'+[['points','Alliance points'],['placement','Alliance placement']].map(([key,label])=>'<button type="button" class="watchlist-filter'+(mode===key?' active':'')+'" data-development-mode="'+key+'" aria-pressed="'+(mode===key)+'" onclick="setAllianceDevelopment(\''+scope+'\',\''+key+'\')">'+label+'</button>').join('')+'</div><span class="muted">All recorded events</span></div><div class="alliance-development-summary"><div class="alliance-development-latest">'+chartSummary(format(current),caption,'alliance-points-summary')+'</div><div class="alliance-development-comparison"><span class="kpi-label">Previous event</span><strong class="'+tone+'">'+esc(deltaText)+'</strong><span class="kpi-note">'+esc(context)+'</span></div><div class="alliance-development-best"><span class="kpi-label">All-time best</span><strong>'+format(best)+'</strong><span class="kpi-note">'+esc(bestNote)+'</span></div></div><div class="alliance-development-chart">'+(placement?alliancePlacementTrend(records):eventOverviewTrend(cleanRecords,'reportedPoints','points'))+'</div><p class="muted alliance-development-note">'+(placement?'Rank 1 is best · lower numerical placements appear higher on the chart.':'Reported alliance totals · not reconstructed from governor rows.')+' Missing observations remain gaps.</p>';
+}
+function allianceDevelopmentSection(scope,records){
+ const id='allianceDevelopment-'+scope;
+ return '<section class="dashboard-section alliance-development-section" aria-labelledby="'+id+'-heading"><div class="section-heading"><h2 id="'+id+'-heading" class="semantic-heading">'+signalMetricIcon('bars')+'Alliance development</h2>'+(scope==='dashboard'?'<a class="section-action" href="#events-beta">Explore events →</a>':'')+'</div><div id="'+id+'" class="card alliance-development-card">'+allianceDevelopmentContent(scope,records)+'</div></section>';
+}
+function setAllianceDevelopment(scope,mode){
+ if(!Object.hasOwn(allianceDevelopmentModes,scope)||!['points','placement'].includes(mode))return;
+ const root=document.getElementById('allianceDevelopment-'+scope);if(!root)return;
+ allianceDevelopmentModes[scope]=mode;hideChartTooltip();
+ root.innerHTML=allianceDevelopmentContent(scope,eventDeepRecords());
+ root.querySelector('[data-development-mode="'+mode+'"]')?.focus({preventScroll:true});requestAnimationFrame(bindSvgChartMarkers);
+}
 function eventRecordedOverview(records){
  const latest=records.at(-1),ranks=records.map(r=>r.metrics.placement).filter(v=>Number.isFinite(v)&&v>0),mean=eventMetricMean(records.map(r=>r.metrics.reportedPoints));
  const items=[['Recorded events',fmt(records.length),'Total recorded events'],['Average points',Number.isFinite(mean)?fmt(mean):'—','Reported points / event'],['Best placement',ranks.length?fmt(Math.min(...ranks)):'—','Highest alliance placement'],['Latest placement',Number.isFinite(latest.metrics.placement)?fmt(latest.metrics.placement):'—',latest.event.name]];
@@ -1534,7 +1561,7 @@ function setEventInsight(key,value,fixedEvent=false){
 function eventsBetaView(){
  nav("events-beta");const records=eventDeepRecords();
  app.innerHTML='<section class="detail-head back-first"><button class="back" onclick="goBack(\'events\')">← Back</button><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Events <span class="events-beta-label">Beta</span></h1><p class="sub">Collective performance and development · <a href="#events">Original Events</a></p></div></section>'+
- (!records.length?'<div class="card empty">No recorded events available.</div>':eventRecordedOverview(records)+
+ (!records.length?'<div class="card empty">No recorded events available.</div>':eventRecordedOverview(records)+allianceDevelopmentSection('events',records)+
  '<section id="eventProfileOverview" class="card profile-period-overview event-profile-overview">'+eventProfileOverview(records)+'</section>'+
 
  '<section id="eventInsights" class="event-beta-section">'+eventDistributionOverview(records)+'</section>'+
