@@ -91,6 +91,8 @@ Signals compare the latest recorded alliance event with the preceding three reco
 - Contribution changes use uncapped normalized values so improvements above the 100-point display cap are not hidden.
 - A comparable aggregate Performance signal requires all six metric deltas. Reliability change is their Reliability-group mean; Contribution change averages the mean of points and attainment changes with efficiency change. The aggregate equally weights those two dimensions. Points and attainment therefore do not double-count volume in the aggregate.
 
+The Signals page opens with the explicit latest-event and three-event baseline scope, followed by the Performance attention centre for leadership review. The aggregate overview and detailed matrix follow; Explore signal matrix jumps to the matrix without changing navigation or filter state. The matrix's methodology is available in an expandable explanation, and the attention groups display their suggested leadership action before selection. No calculation, threshold or assessment eligibility changes.
+
 ### Overview and signal matrix
 
 The four overview KPIs are **Governors assessed**, **Improving**, **Stable** and **Declining**. They count comparable aggregate signals independently of classification availability. Improving is ≥+5 pp, Declining is ≤−5 pp, and Stable is strictly between those thresholds. The three direction counts sum to Governors assessed. Unavailable aggregates are disclosed separately.
