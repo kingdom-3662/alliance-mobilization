@@ -1730,3 +1730,52 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-beta-history tr.clickable .event-beta-history-link:hover{text-decoration:none}
 .event-integrated-metric{padding-bottom:10px}
 @media(max-width:680px){.event-integrated-metric{padding-bottom:8px}}
+
+/* Consolidated Events Beta insights: compact, shared semantic styling. */
+.event-recorded-container{padding:0;min-width:0}
+.event-recorded-trend{border-top:1px solid var(--line);padding:14px 18px 10px}
+.event-recorded-trend h3{margin:0;font-size:14px}
+.event-recorded-trend .event-beta-trend-svg{max-height:200px}
+.event-benchmark-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.event-benchmark-controls label,.event-insight-event-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.event-benchmark-controls select,.event-insight-event-select select,.event-insight-trend select{max-width:100%;min-width:0;min-height:36px;padding:7px 10px;background:var(--panel);color:var(--ui-primary);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12px}
+.event-benchmark-controls select:focus-visible,.event-insight-event-select select:focus-visible,.event-insight-trend select:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.event-reference-note{color:var(--comparison-secondary);font-size:12px}
+.event-comparison-delta{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.event-comparison-delta.positive{color:var(--positive)}
+.event-comparison-delta.negative{color:var(--negative)}
+.event-comparison-delta.neutral{color:var(--muted)}
+.event-insights-heading{flex-wrap:wrap;gap:12px}
+.event-insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.event-insight-card{min-width:0;padding:16px}
+.event-insight-card h3{margin:0 0 12px;font-size:16px}
+.event-insight-card h4{margin:0;font-size:13px;font-weight:650}
+.event-insight-card p.muted{font-size:12px}
+.event-insight-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.event-insight-stats>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.event-insight-stats strong{font-size:21px;font-variant-numeric:tabular-nums;color:var(--ui-primary)}
+.event-insight-stats .kpi-note{font-size:11px}
+.event-insight-card .event-deep-heading{align-items:center;flex-wrap:wrap;gap:8px}
+.event-insight-card .event-deep-band{grid-template-columns:minmax(85px,1.3fr) minmax(35px,2fr) minmax(30px,auto) minmax(40px,auto);gap:8px}
+.event-band-fill.band-positive{background:var(--positive)}
+.event-band-fill.band-negative{background:var(--negative)}
+.event-insight-trend{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.event-driver{margin:16px 0}
+.event-driver h4{color:var(--event-metric-color)}
+.event-driver-values{display:flex;align-items:baseline;gap:10px;margin:6px 0 8px;flex-wrap:wrap}
+.event-driver-values strong,.event-driver-total strong{font-size:22px;font-variant-numeric:tabular-nums;color:var(--ui-primary)}
+.event-driver-values .event-comparison-delta{margin-left:auto}
+.event-driver-track{height:6px;background:var(--ui-selected);border-radius:3px;overflow:hidden;margin:5px 0}
+.event-driver-track>span{display:block;height:100%;border-radius:3px;background:var(--event-metric-color)}
+.event-driver-track.reference>span{background:var(--comparison-secondary)}
+.event-driver-total{border-top:1px solid var(--line);padding-top:12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.event-driver-method{font-size:12px;margin-top:12px;color:var(--muted)}
+.event-driver-method summary{cursor:pointer}
+.event-profile-history+.event-deep-card{margin-top:16px}
+@media(max-width:850px){.event-insights-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){
+ .event-recorded-trend,.event-insight-card{padding:12px}
+ .event-benchmark-controls label,.event-insight-event-select{width:100%}
+ .event-benchmark-controls select,.event-insight-event-select select{flex:1;min-height:44px}
+ .event-insight-card .event-deep-band{gap:5px;font-size:11px}
+}
