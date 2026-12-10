@@ -1389,60 +1389,71 @@ function setEventDeepOption(key,value){
  root.querySelector('[data-event-deep="'+focusKey+'"]')?.focus({preventScroll:true});
 }
 
-const eventBetaDimensions=[['overview','Overview'],['reliability','Reliability'],['contribution','Contribution']];
-function eventBetaTabs(kind,current){
- return '<div class="watchlist-filters event-beta-tabs" role="group" aria-label="'+(kind==='trend'?'Performance dimension':'History dimension')+'">'+eventBetaDimensions.map(([v,l])=>'<button type="button" class="watchlist-filter'+(current===v?' active':'')+'" data-event-beta="'+kind+'-'+v+'" aria-pressed="'+(current===v)+'" onclick="setEventBetaDimension(\''+kind+'\',\''+v+'\')">'+l+'</button>').join('')+'</div>';
+const eventProfileState={period:'latest',reliability:'requirementRate',contribution:'requirementAttainment',extra:'reportedPoints',sort:{col:0,dir:'desc'}};
+const eventProfileMetrics={
+ requirementRate:['Requirement met','%','Share meeting the minimum'],
+ activeShare:['Active scoring share','%','Share with positive points'],
+ questCompletion:['Quest completion','%','Completed / started quests'],
+ averagePoints:['Average points','points','Per valid point entry'],
+ questEfficiency:['Quest efficiency','ppq','Points / completed quest'],
+ requirementAttainment:['Requirement attainment','%','Average relative to minimum'],
+ reportedPoints:['Alliance points','points','Reported event totals'],
+ medianPoints:['Median points','points','Middle valid entry'],
+ top20PercentShare:['Top 20% share','%','Share of reconstructed points']
+};
+const eventProfileGroups=[['reliability','Reliability',['requirementRate','activeShare','questCompletion']],['contribution','Contribution',['averagePoints','questEfficiency','requirementAttainment']]];
+function eventProfileValue(v,key){return !Number.isFinite(v)?'—':eventProfileMetrics[key][1]==='%'?v.toFixed(1)+'%':eventProfileMetrics[key][1]==='ppq'?v.toFixed(1):fmt(Math.round(v))}
+function eventRecordedOverview(records){
+ const latest=records.at(-1),ranks=records.map(r=>r.metrics.placement).filter(v=>Number.isFinite(v)&&v>0),mean=eventMetricMean(records.map(r=>r.metrics.reportedPoints));
+ const items=[['Recorded events',fmt(records.length),'Total recorded events'],['Average points',Number.isFinite(mean)?fmt(mean):'—','Reported points / event'],['Best placement',ranks.length?fmt(Math.min(...ranks)):'—','Highest alliance placement'],['Latest placement',Number.isFinite(latest.metrics.placement)?fmt(latest.metrics.placement):'—',latest.event.name]];
+ return '<section class="profile-recorded-overview"><div class="section-heading dashboard-overview-heading"><h2>Recorded results</h2><span class="muted">All-time</span></div><div class="card dashboard-overview-strip profile-recorded-strip">'+items.map(([l,v,n])=>'<div class="dashboard-overview-item"><span class="kpi-label">'+esc(l)+'</span><strong class="dashboard-overview-value">'+esc(v)+'</strong><span class="kpi-note">'+esc(n)+'</span></div>').join('')+'</div></section>';
 }
-function eventBetaTrends(records){
- const num=v=>Number.isFinite(v)?fmt(Math.round(v)):'—',pct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—',dec=v=>Number.isFinite(v)?v.toFixed(1):'—';
- const metrics={points:['Alliance points','reportedPoints','points',num,'Reported event totals'],active:['Active scoring share','activeShare','%',pct,'Share with positive points'],requirement:['Requirement met','requirementRate','%',pct,'Share meeting the minimum'],completion:['Quest completion','questCompletion','%',pct,'Completed / started quests'],efficiency:['Points per completed quest','questEfficiency','ppq',dec,'Comparable points / quests'],attainment:['Requirement attainment','requirementAttainment','%',pct,'Average relative to event minimum'],average:['Average points','averagePoints','points',num,'Per valid point entry'],median:['Median points','medianPoints','points',num,'Middle valid point entry'],concentration:['Top 20% share','top20PercentShare','%',pct,'Concentration · descriptive']};
- const groups={overview:['points','requirement','completion','attainment'],reliability:['requirement','active','completion'],contribution:['average','efficiency','attainment','median','concentration']};
- const chart=([title,key,unit,format,desc])=>'<div class="event-beta-trend '+eventMetricClass(key)+'"><div class="event-beta-trend-head"><div><h3>'+title+'</h3><span class="muted">'+desc+'</span></div><div class="event-beta-trend-value"><strong>'+format(eventMetricMean(records.map(r=>r.metrics[key])))+'</strong><span class="muted">Event average</span></div></div>'+eventOverviewTrend(records,key,unit)+'</div>';
- return '<div class="section-heading"><h2>Performance development</h2><span class="muted">'+records.length+' recorded events · equal-weighted averages</span></div><section class="card event-beta-dimension">'+eventBetaTabs('trend',eventBetaState.trend)+'<div class="event-beta-trend-grid">'+groups[eventBetaState.trend].map(k=>chart(metrics[k])).join('')+'</div></section>';
+function eventProfileOverview(records){
+ const period=eventProfileState.period,chosen=period==='all'?records:period==='recent'?records.slice(-3):records.slice(-1),latest=records.at(-1);
+ const label=period==='all'?'All-time':period==='recent'?'Last 3 events':'Latest event';
+ const groups=eventProfileGroups.map(([tone,title,keys])=>'<section class="event-profile-metric-group '+eventMetricClass(keys[0])+'"><h3>'+title+'</h3><div class="event-profile-metrics">'+keys.map(key=>{const values=chosen.map(r=>r.metrics[key]),n=values.filter(Number.isFinite).length;return '<div><span class="kpi-label">'+eventProfileMetrics[key][0]+'</span><strong>'+eventProfileValue(eventMetricMean(values),key)+'</strong><span class="kpi-note">'+(period==='latest'?eventProfileMetrics[key][2]:n+' / '+chosen.length+' events available')+'</span></div>'}).join('')+'</div></section>').join('');
+ return '<div class="profile-period-header"><div><h2>Performance overview</h2><span class="muted">'+(period==='latest'?esc(latest.event.name):chosen.length+' recorded events · '+label)+'</span></div><div class="watchlist-filters" role="group" aria-label="Event assessment period">'+[['all','All-time'],['recent','Last 3 events'],['latest','Latest event']].map(([v,l])=>'<button type="button" class="watchlist-filter'+(period===v?' active':'')+'" data-event-period="'+v+'" aria-pressed="'+(period===v)+'" onclick="setEventProfilePeriod(\''+v+'\')">'+l+'</button>').join('')+'</div></div><div class="event-profile-groups">'+groups+'</div><p class="muted event-profile-note">'+(period==='latest'?'Recorded account-level results. <a href="#event-beta/'+encodeURIComponent(latest.event.id)+'">Latest event details →</a>':'Equal-weighted event averages · missing metric values excluded.')+'</p>';
+}
+function setEventProfilePeriod(period){
+ if(!['all','recent','latest'].includes(period))return;eventProfileState.period=period;
+ const root=document.getElementById('eventProfileOverview');if(!root)return;root.innerHTML=eventProfileOverview(eventDeepRecords());root.querySelector('[data-event-period="'+period+'"]')?.focus({preventScroll:true});
+}
+function eventProfileChart(records,group,title,keys){
+ const key=eventProfileState[group],meta=eventProfileMetrics[key],latest=records.at(-1);
+ return '<div class="card event-profile-chart '+eventMetricClass(key)+'"><div class="event-profile-chart-header"><h3>'+title+'</h3><select aria-label="'+title+' metric" data-event-chart="'+group+'" onchange="setEventProfileChart(\''+group+'\',this.value)">'+keys.map(k=>'<option value="'+k+'"'+(key===k?' selected':'')+'>'+eventProfileMetrics[k][0]+'</option>').join('')+'</select></div><div class="chart-metric-head"><div class="chart-summary"><strong>'+eventProfileValue(latest?.metrics[key],key)+'</strong><span class="muted">Latest recorded event · '+meta[2]+'</span></div></div>'+eventOverviewTrend(records,key,meta[1])+'</div>';
+}
+function eventProfileTrends(records){return '<div class="section-heading"><h2>Performance development</h2><span class="muted">Across all recorded events</span></div><div class="profile-development-grid event-profile-development">'+eventProfileGroups.map(([g,t,k])=>eventProfileChart(records,g,t,k)).join('')+'</div>'}
+function setEventProfileChart(group,key){
+ const allowed=group==='extra'?['reportedPoints','medianPoints','top20PercentShare']:eventProfileGroups.find(g=>g[0]===group)?.[2];
+ if(!allowed?.includes(key))return;eventProfileState[group]=key;
+ const root=document.getElementById(group==='extra'?'eventExtraTrends':'eventBetaTrends');if(!root)return;root.innerHTML=group==='extra'?eventProfileChart(eventDeepRecords(),'extra','Additional historical trends',allowed):eventProfileTrends(eventDeepRecords());root.querySelector('[data-event-chart="'+group+'"]')?.focus({preventScroll:true});requestAnimationFrame(bindSvgChartMarkers);
 }
 function eventBetaHistory(records){
- const groups={overview:[['Points','reportedPoints','num'],['Rank','placement','num'],['Req. met','requirementRate','pct']],reliability:[['Req. met','requirementRate','pct'],['Active','activeShare','pct'],['Quest completion','questCompletion','pct']],contribution:[['Ø Points','averagePoints','num'],['Pts/quest','questEfficiency','dec'],['Req. attainment','requirementAttainment','pct']]};
- const cols=groups[eventBetaState.history],sort=eventBetaState.sorts[eventBetaState.history]||{col:0,dir:'desc'};
+ const cols=[['Rank','placement','num'],['Points','reportedPoints','num'],['Req. met','requirementRate','pct'],['Attainment','requirementAttainment','pct']],sort=eventProfileState.sort;
  const value=(r,i)=>i===0?records.indexOf(r):r.metrics[cols[i-1][1]];
  const ordered=records.slice().sort((a,b)=>{const x=value(a,sort.col),y=value(b,sort.col);if(!Number.isFinite(x)||!Number.isFinite(y))return Number.isFinite(x)?-1:Number.isFinite(y)?1:records.indexOf(b)-records.indexOf(a);return (sort.dir==='asc'?x-y:y-x)||records.indexOf(b)-records.indexOf(a)});
  const head=(label,i)=>'<th class="sortable'+(i?' num '+eventMetricClass(cols[i-1][1]):'')+(sort.col===i?' sort-'+sort.dir:'')+'" aria-sort="'+(sort.col===i?(sort.dir==='asc'?'ascending':'descending'):'none')+'"><button type="button" data-event-history-sort="'+i+'" onclick="sortEventBetaHistory('+i+')">'+label+'<span class="sort-icon" aria-hidden="true">↕</span></button></th>';
  const rows=ordered.map(({event:e,metrics:m})=>'<tr><td><a class="event-beta-history-link" href="#event-beta/'+encodeURIComponent(e.id)+'">'+esc(e.name)+' <span aria-hidden="true">→</span></a><span class="muted event-beta-history-date">'+esc(e.start)+' → '+esc(e.end)+'</span></td>'+cols.map(([label,key,type])=>{const v=m[key];return '<td class="num '+eventMetricClass(key)+'">'+(!Number.isFinite(v)?'—':type==='pct'?v.toFixed(1)+'%':type==='dec'?v.toFixed(1):fmt(Math.round(v)))+'</td>'}).join('')+'</tr>').join('');
- return '<section class="card table-card event-beta-history"><div class="table-head"><div><h2>Event history</h2><span class="muted">Select an event to inspect its results</span></div></div><div class="event-beta-history-controls">'+eventBetaTabs('history',eventBetaState.history)+'</div><div class="table-scroll"><table><thead><tr>'+head('Event',0)+cols.map(([l],i)=>head(l,i+1)).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
-}
-function setEventBetaDimension(kind,value){
- if(!['trend','history'].includes(kind)||!eventBetaDimensions.some(([k])=>k===value))return;
- eventBetaState[kind]=value;
- const root=document.getElementById(kind==='trend'?'eventBetaTrends':'eventBetaHistory');if(!root)return;
- root.innerHTML=kind==='trend'?eventBetaTrends(eventDeepRecords()):eventBetaHistory(eventDeepRecords());
- root.querySelector('[data-event-beta="'+kind+'-'+value+'"]')?.focus({preventScroll:true});
- if(kind==='trend')requestAnimationFrame(bindSvgChartMarkers);
-}
-function sortEventBetaHistory(col){
- const prev=eventBetaState.sorts[eventBetaState.history]||{col:0,dir:'desc'};
- eventBetaState.sorts[eventBetaState.history]={col,dir:prev.col===col&&prev.dir==='desc'?'asc':'desc'};
- const root=document.getElementById('eventBetaHistory');if(!root)return;
- root.innerHTML=eventBetaHistory(eventDeepRecords());
- root.querySelector('[data-event-history-sort="'+col+'"]')?.focus({preventScroll:true});
+ return '<section class="card table-card event-beta-history"><div class="table-head"><div><h2>Event-by-event results</h2><span class="muted">All recorded results</span></div></div><div class="table-scroll"><table><thead><tr>'+head('Event',0)+cols.map(([l],i)=>head(l,i+1)).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
 
+function sortEventBetaHistory(col){
+ const prev=eventProfileState.sort;eventProfileState.sort={col,dir:prev.col===col&&prev.dir==='desc'?'asc':'desc'};
+ const root=document.getElementById('eventBetaHistory');if(!root)return;root.innerHTML=eventBetaHistory(eventDeepRecords());root.querySelector('[data-event-history-sort="'+col+'"]')?.focus({preventScroll:true});
+}
 function eventsBetaView(){
- nav("events-beta");
- const records=D.events.map(event=>({event,metrics:eventAnalytics(event)}));
- const latest=records.at(-1),prior=records.at(-2);
- const num=v=>Number.isFinite(v)?fmt(Math.round(v)):'—';
- const pct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
- const dec=v=>Number.isFinite(v)?v.toFixed(1):'—';
- const change=(key,unit)=>{const a=latest?.metrics[key],b=prior?.metrics[key];if(!Number.isFinite(a)||!Number.isFinite(b))return '<span class="muted">No comparison</span>';const d=unit==='relative'?(b>0?100*(a-b)/b:null):a-b;return trendMetricBadge(d,unit==='relative'?'%':unit,1,false)};
- const snapshot=(label,key,format,unit,note)=>'<div class="card event-beta-snapshot '+eventMetricClass(key)+'"><span class="kpi-label">'+label+'</span><strong>'+format(latest?.metrics[key])+'</strong><div class="event-beta-snapshot-foot">'+change(key,unit)+'<span class="muted">'+note+'</span></div></div>';
- app.innerHTML='<section class="hero back-first"><button class="back" onclick="goBack(\'events\')">← Back</button><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Events <span class="events-beta-label">Beta</span></h1><p class="sub">Understand collective performance across recorded events.</p></div></section>'+
- '<div class="card events-beta-notice"><span>Experimental overview · original Events remains available.</span><a href="#events">Open original Events →</a></div>'+
- (!latest?'<div class="card empty">No recorded events available.</div>':
- '<section class="event-beta-section"><div class="section-heading"><h2>Latest event</h2><span class="muted">'+esc(latest.event.name)+' · '+esc(latest.event.start)+' → '+esc(latest.event.end)+' · Placement: '+esc(latest.event.allianceRank??'—')+(prior?' · change vs '+esc(prior.event.name):'')+'</span></div><div class="event-beta-snapshot-grid">'+snapshot('Alliance points','reportedPoints',num,'relative','Reported total')+snapshot('Requirement met','requirementRate',pct,' pp','Valid point entries')+snapshot('Quest completion','questCompletion',pct,' pp','Valid started quests')+snapshot('Requirement attainment','requirementAttainment',pct,' pp','Average relative to minimum')+'</div><a class="event-beta-detail-cta" href="#event-beta/'+encodeURIComponent(latest.event.id)+'">Explore latest event →</a></section>'+
- '<section id="eventBetaTrends" class="event-beta-section">'+eventBetaTrends(records)+'</section>'+
- '<section id="eventBetaHistory" class="event-beta-section">'+eventBetaHistory(records)+'</section>'+
- '<section id="eventDeepAnalysis" class="event-beta-section">'+eventDeepAnalysis(records)+'</section>'+
- eventBetaQuality(records)+
- '<p class="muted event-beta-method">Metrics use recorded account entries, not a membership roster. Missing values are excluded from event averages and shown as gaps. No composite event score is calculated.</p>');
+ nav("events-beta");const records=eventDeepRecords();
+ app.innerHTML='<section class="detail-head back-first"><button class="back" onclick="goBack(\'events\')">← Back</button><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Events <span class="events-beta-label">Beta</span></h1><p class="sub">Collective performance and development · <a href="#events">Original Events</a></p></div></section>'+
+ (!records.length?'<div class="card empty">No recorded events available.</div>':eventRecordedOverview(records)+
+ '<section id="eventProfileOverview" class="card profile-period-overview event-profile-overview">'+eventProfileOverview(records)+'</section>'+
+ '<section id="eventBetaTrends" class="profile-development">'+eventProfileTrends(records)+'</section>'+
+ '<section id="eventBetaHistory" class="event-profile-history">'+eventBetaHistory(records)+'</section>'+
+ '<a href="#events-beta-analysis" class="trend-promo interactive-card card event-profile-promo"><span><strong class="trend-promo-title"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19V5m0 14h18M6 15l5-5 4 3 6-7"/></svg><span>Explore event performance</span></strong><span class="muted">Event comparison, distribution, concentration, performance drivers and historical trends</span></span><span class="trend-promo-action">Explore →</span></a>');
+}
+function eventsBetaAnalysisView(){
+ nav("events-beta");const records=eventDeepRecords();
+ app.innerHTML='<section class="detail-head back-first"><button class="back" onclick="goBack(\'events-beta\')">← Back</button><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Event analysis</h1><p class="sub">Explore collective performance in depth.</p></div></section>'+
+ (!records.length?'<div class="card empty">No recorded events available.</div>':'<section id="eventDeepAnalysis" class="event-beta-section">'+eventDeepAnalysis(records)+'</section><section id="eventExtraTrends" class="event-beta-section">'+eventProfileChart(records,'extra','Additional historical trends',['reportedPoints','medianPoints','top20PercentShare'])+'</section>'+eventBetaQuality(records)+'<p class="muted event-beta-method">Metrics use recorded account entries, not a membership roster. No composite event score is calculated.</p>');
 }
 
 function eventIntelligencePanel(e){
@@ -1562,6 +1573,7 @@ function route(){
  }else if(h==='players'){playersView();setPageTitle('Players');}
  else if(h==='events'){eventsView();setPageTitle('Events');}
  else if(h==='events-beta'){eventsBetaView();setPageTitle('Events Beta');}
+ else if(h==='events-beta-analysis'){eventsBetaAnalysisView();setPageTitle('Event analysis Beta');}
  else if(h==='signals'){signalsView();setPageTitle('Signals');}
  else{dashboard();setPageTitle('Dashboard');}
  closeMobileMenu();
