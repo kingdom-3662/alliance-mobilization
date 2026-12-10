@@ -1770,7 +1770,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 function saveRouteState(){
  routeState.set(currentRouteKey,{scrollY:window.scrollY,playerFilter:document.getElementById('playerFilter')?.value||'',playerPage:sessionStorage.getItem('playerPage')||'0',playersPeriod,playersCategoryFilter,signalState:{...signalState},playerSort:{...playerSort},playerRecentSort:{...playerRecentSort},requirementFilter:document.getElementById('eventPlayersTable')?.dataset.requirementFilter||'all',tableSorts:Array.from(document.querySelectorAll('table[data-sort-col]')).map(t=>({id:t.id,col:Number(t.dataset.sortCol),dir:t.dataset.sortDir,type:t.querySelector('th.sortable[data-col="'+t.dataset.sortCol+'"]')?.dataset.type||'text'}))});
 }
-function restoreRouteState(key){
+function restoreRouteState(key,restoreScroll=true){
  const state=routeState.get(key);
  if(state&&key==='#players'){playersPeriod=state.playersPeriod||'all';playersCategoryFilter=state.playersCategoryFilter||'all';if(state.playerSort)playerSort={...state.playerSort};if(state.playerRecentSort)playerRecentSort={...state.playerRecentSort};sessionStorage.setItem('playerPage',state.playerPage);playersView(state.playerFilter)}
  if(state&&key==='#signals'&&state.signalState){Object.assign(signalState,state.signalState);signalsView()}
@@ -1782,7 +1782,12 @@ function restoreRouteState(key){
   // Restore the saved direction explicitly, rather than toggling the current sort.
   sortTable(sort.id,sort.col,sort.type,{direction:sort.dir})
  }
- requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,state?.scrollY||0)));
+ // Only actual history traversal restores the old scroll position. Guard the
+ // deferred scroll against a newer navigation occurring before the next frame.
+ const position=routeTrailPosition;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(currentRouteKey===key&&routeTrailPosition===position)window.scrollTo(0,restoreScroll?(state?.scrollY||0):0);
+ }));
 }
 function routeBackLabel(key){
  const name=String(key||'').replace(/^#/,'');
@@ -1941,7 +1946,8 @@ window.addEventListener('hashchange',()=>{
  const redirected=redirectLegacyRoutes();
  const key=location.hash||'#dashboard',state=history.state;
  const position=state?.amRoutePosition;
- if(state?.amRouteSession===routeSession&&Number.isInteger(position)&&routeTrail[position]===key){
+ const historyTraversal=state?.amRouteSession===routeSession&&Number.isInteger(position)&&position!==routeTrailPosition&&routeTrail[position]===key;
+ if(historyTraversal){
   routeTrailPosition=position;
  }else{
   routeTrail.splice(routeTrailPosition+1);routeTrail.push(key);routeTrailPosition++;
@@ -1949,7 +1955,11 @@ window.addEventListener('hashchange',()=>{
  markRouteHistory();
  currentRouteKey=key;route();
  if(key==='#players'&&pendingGlobalQuery!==null){const query=pendingGlobalQuery;pendingGlobalQuery=null;showGlobalDirectory(query)}
- else if(!redirected){const returning=routeState.has(key);restoreRouteState(key);if(returning)app.focus({preventScroll:true});else focusRouteHeading()}
+ else if(!redirected){
+  restoreRouteState(key,historyTraversal);
+  if(historyTraversal&&routeState.has(key))app.focus({preventScroll:true});
+  else{window.scrollTo(0,0);focusRouteHeading()}
+ }
  else{window.scrollTo(0,0);focusRouteHeading()}
 });
 route();
