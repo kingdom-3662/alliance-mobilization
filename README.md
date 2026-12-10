@@ -272,3 +272,7 @@ Recorded-results strips on Dashboard, Players' profiles, Events Beta, Beta event
 ### Event player results
 
 Original and Beta event details share one results renderer. Search matches recorded, current and former governor names; combine it with the requirement filter. Sort the complete row set before showing 25 matching entries per page. Counts distinguish matching results from all recorded entries. Clear filters resets search and requirement selection, not sort order. Search, filter, sort and page are remembered independently per event detail route during the current browser session (in-memory, not across reloads). The governor column remains visible during horizontal scrolling at tablet and mobile widths. Existing original/Beta requirement styling is retained.
+
+### Players and Signals listings
+
+The Players directory and Signals matrix use the shared governor search and pagination presentation established on event details. Both show matching counts and a visible result range, provide clear filters, and retain 25-row pagination and existing global sorting. Players reset clears the name query and classification filter without changing the assessment period or sort. Signals reset restores All metrics, All directions and Signals only, clearing the name query without changing sort. At widths up to 900px, the governor column is sticky within a horizontally scrollable table. Existing assessment and signal calculations remain unchanged.
