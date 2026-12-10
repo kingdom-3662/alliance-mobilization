@@ -1439,6 +1439,29 @@ const eventProfileMetrics={
 };
 const eventProfileGroups=[['reliability','Reliability',['requirementRate','activeShare','questCompletion']],['contribution','Contribution',['averagePoints','questEfficiency','requirementAttainment']]];
 function eventProfileValue(v,key){return !Number.isFinite(v)?'—':eventProfileMetrics[key][1]==='%'?v.toFixed(1)+'%':eventProfileMetrics[key][1]==='ppq'?v.toFixed(1):fmt(Math.round(v))}
+// Descriptive alliance development; no composite event score.
+const allianceDevelopmentModes={dashboard:'points',events:'points'};
+function allianceDevelopmentValue(record,mode){
+ const value=record?.metrics[mode==='placement'?'placement':'reportedPoints'];
+ return Number.isFinite(value)&&(mode==='placement'?Number.isInteger(value)&&value>0:value>=0)?value:null;
+}
+function alliancePlacementChange(current,previous){
+ const delta=previous-current;
+ return delta===0?'Unchanged':Math.abs(delta)+' '+(Math.abs(delta)===1?'place':'places')+' '+(delta>0?'better':'worse');
+}
+function alliancePlacementTrend(records){
+ const values=records.map(r=>allianceDevelopmentValue(r,'placement')),valid=values.filter(Number.isFinite);
+ if(!valid.length)return '<p class="muted event-overview-empty">No recorded alliance placements available.</p>';
+ const w=620,h=166,left=57,right=16,top=16,bottom=129;
+ const ceiling=Math.max(2,...valid),x=i=>left+i*(w-left-right)/Math.max(1,records.length-1),y=v=>top+(v-1)/(ceiling-1)*(bottom-top);
+ const ticks=[1,Math.round((ceiling+1)/2),ceiling].filter((v,i,a)=>a.indexOf(v)===i);
+ const grid=ticks.map(v=>'<line class="unified-chart-grid" x1="'+left+'" x2="'+(w-right)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text class="unified-chart-y" x="'+(left-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>').join('');
+ const segments=[];let segment=[];values.forEach((v,i)=>{if(Number.isFinite(v))segment.push(x(i)+','+y(v));else if(segment.length){segments.push(segment);segment=[]}});if(segment.length)segments.push(segment);
+ const lines=segments.filter(p=>p.length>1).map(p=>'<polyline class="chart-series-line" points="'+p.join(' ')+'" fill="none" stroke="var(--chart-line-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>').join('');
+ const marks=values.map((v,i)=>Number.isFinite(v)?'<g class="chart-tooltip-target" tabindex="0" focusable="true" role="img" '+chartTooltipAttributes(records[i].event.name,'Placement '+v,i&&Number.isFinite(values[i-1])?alliancePlacementChange(v,values[i-1])+' vs. previous event':'')+'>'+chartMarkerSvg(x(i),y(v),i===values.length-1,'line')+'</g>':'').join('');
+ const labels=[0,Math.floor((records.length-1)/2),records.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>'<text class="unified-chart-x" x="'+x(i)+'" y="'+(h-10)+'" text-anchor="'+(i===0?'start':i===records.length-1?'end':'middle')+'">'+esc(shortEventLabel(records[i].event.name))+'</text>').join('');
+ return '<svg class="unified-line-chart tone-white event-beta-trend-svg alliance-placement-chart" data-chart-pixel-markers viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc('Alliance placement by event, rank 1 is best; '+records.map((r,i)=>r.event.name+': '+(values[i]??'unavailable')).join('; '))+'">'+grid+'<line class="unified-chart-x-axis" x1="'+left+'" x2="'+(w-right)+'" y1="'+bottom+'" y2="'+bottom+'"/>'+lines+marks+labels+'</svg>';
+}
 function eventRecordedOverview(records){
  const latest=records.at(-1),ranks=records.map(r=>r.metrics.placement).filter(v=>Number.isFinite(v)&&v>0),mean=eventMetricMean(records.map(r=>r.metrics.reportedPoints));
  const items=[['Recorded events',fmt(records.length),'Total recorded events'],['Average points',Number.isFinite(mean)?fmt(mean):'—','Reported points / event'],['Best placement',ranks.length?fmt(Math.min(...ranks)):'—','Highest alliance placement'],['Latest placement',Number.isFinite(latest.metrics.placement)?fmt(latest.metrics.placement):'—',latest.event.name]];
