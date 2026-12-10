@@ -221,7 +221,19 @@ document.addEventListener('click',e=>{
  }else if(!target.closest('a[href]'))showChartTooltip(target);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){chartTouchTarget=null;hideChartTooltip()}});
-window.addEventListener('scroll',()=>hideChartTooltip(),{passive:true});
+window.addEventListener('scroll',()=>{
+ // Keyboard focus can scroll a help button into view. Preserve its open
+ // tooltip while the focused control is visible; ordinary chart hover
+ // tooltips still dismiss on scroll, and Escape never reopens a tooltip.
+ const target=chartTipTarget;
+ if(target?.matches('.pp-info,[data-chart-tip].trend-metric-badge')&&document.activeElement===target&&target.isConnected){
+  const r=target.getBoundingClientRect();
+  if(r.bottom>0&&r.top<window.innerHeight&&r.right>0&&r.left<window.innerWidth){
+   placeChartTooltip(target);return;
+  }
+ }
+ hideChartTooltip();
+},{passive:true});
 window.addEventListener('resize',()=>hideChartTooltip());
 function shortEventLabel(name){
  return String(name||'').replace(/^([A-Za-z]{3})[A-Za-z]* (\d{4})$/,(_match,month,year)=>month+" '"+year.slice(2));
