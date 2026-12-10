@@ -397,7 +397,7 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await details.locator('summary').click();
  await expect(details).toHaveAttribute('open','');
  await expect(details).toContainText('10 percentage points');
- await expect(details).toContainText('±5 pp');
+ await expect(details).toContainText('±5 percentage points (pp)');
  await details.locator('summary').click();
  await expect(details).not.toHaveAttribute('open','');
  const compact=await page.evaluate(()=>innerWidth<=900);
@@ -543,12 +543,27 @@ test('percentage point help and semantic signal dimension icons', async ({page})
  }
  await page.goto('/#player/'+encodeURIComponent(data.id));
  const card=page.locator('.profile-development-signal');
- const info=card.locator('.pp-info');
- await info.focus();
+ const info=card.locator('.pp-info'),tooltip=page.locator('.chart-hover-tooltip');
  await expect(info).toHaveAttribute('data-tip-detail',/relative change is \+25%/);
+ // Let route scroll restoration complete before interacting with the
+ // offscreen help control; exercise actual keyboard and pointer behavior.
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await info.scrollIntoViewIfNeeded();
+ await info.focus();
+ await expect(info).toBeFocused();
+ await expect(tooltip).toBeVisible();
+ await expect(tooltip).toContainText('60% to 75% is +15 pp');
  await expect(info).toHaveClass(/is-chart-hovered/);
  await page.keyboard.press('Escape');
+ await expect(tooltip).toBeHidden();
  await expect(info).not.toHaveClass(/is-chart-hovered/);
+ // Reopen using the actual input method on each device.
+ if(await page.evaluate(()=>navigator.maxTouchPoints>0))await info.tap();
+ else await info.click();
+ await expect(tooltip).toBeVisible();
+ await expect(tooltip).toContainText('relative change is +25%');
+ await page.keyboard.press('Escape');
+ await expect(tooltip).toBeHidden();
  for(const key of ['reliability','contribution']){
   const dimension=card.locator('.profile-signal-dimension.'+key);
   const colors=await dimension.evaluate(el=>({label:getComputedStyle(el).color,icon:getComputedStyle(el.querySelector('svg')).color,value:getComputedStyle(el.querySelector('strong')).color}));
