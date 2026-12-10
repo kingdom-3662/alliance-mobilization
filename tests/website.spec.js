@@ -492,6 +492,7 @@ test('player profile prioritizes assessment and preserves independent developmen
  const values=await rows.locator('td:first-child').evaluateAll(nodes=>nodes.map(el=>Number(el.dataset.value)));
  expect(values).toEqual(values.slice().sort((a,b)=>b-a));
  if(testInfo.project.name!=='desktop'&&data.historyCount){
+  await enableFullMobileTable(page,'profile');
   const scroll=history.locator('.profile-history-scroll');
   const width=await rows.first().locator('td:first-child').evaluate(el=>el.getBoundingClientRect().width);
   expect(width).toBeGreaterThanOrEqual(142);
@@ -736,8 +737,9 @@ test('mobile priority listings expose the essential values and retain full data 
   await page.goto(route);
   const scroll=page.locator('[data-mobile-listing="'+key+'"]'),toggle=page.locator('[data-mobile-toggle="'+key+'"]');
   await expect(scroll).toBeVisible();
-  if(!mobile){await expect(toggle).toBeHidden();continue}
+  if(testInfo.project.name==='desktop'){await expect(toggle).toBeHidden();continue}
   await expect(toggle).toBeVisible();
+  if(!mobile){await expect(toggle).toHaveAttribute('aria-expanded','true');await toggle.click()}
   await expect(toggle).toHaveAttribute('aria-expanded','false');
   if(await scroll.locator(priority).count()){
    await expect(scroll.locator(identity).first()).toBeVisible();
@@ -847,5 +849,107 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await page.goto('/#events-beta');
  const selected=page.locator('.event-integrated-metric.selected').first();
  await expect(selected).toHaveCSS('background-color','rgb(23, 26, 31)');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
+
+test('premium polish: single pulse divider, concise dates, stable axis and keyboard focus',async ({page},testInfo)=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const e=D.events.at(-1),p=D.players.find(p=>p.events.length>=3)||D.players[0];
+  return {eventId:e.id,playerId:p.id,query:p.currentName,range:formatEventDateRange(e.start,e.end),examples:[
+   formatEventDateRange('9th of November 2026','15th of November 2026'),
+   formatEventDateRange('29th of November 2026','5th of December 2026'),
+   formatEventDateRange('29th of December 2026','5th of January 2027'),
+   formatEventDateRange('unknown','recorded')],hasSignals:D.events.length>=4};
+ });
+ expect(data.examples).toEqual(['9–15 Nov 2026','29 Nov – 5 Dec 2026','29 Dec 2026 – 5 Jan 2027','unknown → recorded']);
+ if(data.hasSignals){
+  const pulse=page.locator('.dashboard-pulse-card');
+  await expect(pulse.locator('.dashboard-pulse-strip')).toHaveCSS('border-bottom-width','0px');
+  await expect(pulse.locator('.assessment-coverage')).toHaveCSS('border-top-width','1px');
+  await expect(pulse.locator('.assessment-coverage')).toHaveCSS('margin-top','0px');
+ }
+ const card=page.locator('.dashboard-history-card .event-card').first();
+ await expect(card).toHaveCSS('background-image','none');
+ await expect(card).toHaveCSS('box-shadow','none');
+ await expect(card).toContainText(data.range);
+ await card.click();
+ await expect(page.locator('#app h1')).toBeFocused();
+ await expect(page.locator('#app h1')).toHaveAttribute('data-route-focus','pointer');
+ await expect(page.locator('#app h1')).toHaveCSS('outline-style','none');
+ await expect(page.locator('.detail-head .sub')).toContainText(data.range);
+ await page.goto('/#player/'+encodeURIComponent(data.playerId));
+ const profile=page.locator('.player-performance-profile');
+ await expect(profile).toHaveCount(1);
+ await expect(profile).toHaveAttribute('aria-labelledby','playerPerformanceProfileHeading');
+ const heading=profile.getByRole('heading',{name:'Performance profile',exact:true,level:3});
+ await expect(heading).toHaveCount(1);
+ await expect(heading).toBeVisible();
+ await expect(heading).toHaveAttribute('id','playerPerformanceProfileHeading');
+ await expect(profile.locator('.profile-dna-heading')).toHaveCount(0);
+ await expect(profile.locator('.profile-signals-header .muted')).toHaveCount(0);
+ await expect(profile.locator('.profile-metric-detail')).toBeVisible();
+ await page.goto('/#events');
+ const plot=page.locator('.requirement-history-plot');
+ const positions=await plot.evaluate(el=>{
+  const axis=el.querySelector('.trend-lollipop-y-axis'),scroll=el.querySelector('.trend-bar-scroll'),track=el.querySelector('.trend-lollipop-plot');
+  const before=axis.getBoundingClientRect();
+  scroll.scrollLeft=0;const start=axis.getBoundingClientRect().left;
+  scroll.scrollLeft=scroll.scrollWidth;const end=axis.getBoundingClientRect().left;
+  return {start,end,axisTop:before.top,plotTop:track?.getBoundingClientRect().top??before.top,axisBottom:before.bottom,plotBottom:track?.getBoundingClientRect().bottom??before.bottom,overflow:scroll.scrollWidth-scroll.clientWidth};
+ });
+ expect(Math.abs(positions.start-positions.end)).toBeLessThan(1);
+ expect(Math.abs(positions.axisTop-positions.plotTop)).toBeLessThanOrEqual(2);
+ expect(Math.abs(positions.axisBottom-positions.plotBottom)).toBeLessThanOrEqual(2);
+ if(testInfo.project.name==='mobile')expect(positions.overflow).toBeGreaterThan(0);
+ await page.goto('/#signals');
+ if(data.hasSignals){
+  const groups=page.locator('.attention-group');
+  for(const group of await groups.all()){
+   await group.click();
+   await expect(group).toHaveAttribute('aria-pressed','true');
+   await expect(group).toHaveCSS('background-color','rgb(23, 26, 31)');
+   await expect(group).toHaveCSS('border-top-color','rgb(184, 194, 208)');
+   await expect(page.locator('.attention-group[aria-pressed="true"]')).toHaveCount(1);
+  }
+ }
+ await page.goto('/#events-beta');
+ for(const group of await page.locator('.event-integrated-group').all()){
+  const metrics=group.locator('.event-integrated-metric');
+  for(let i=0;i<await metrics.count();i++){
+   const metric=metrics.nth(i);
+   await metric.click();
+   await expect(metric).toHaveAttribute('aria-pressed','true');
+   await expect(metric).toHaveCSS('background-color','rgb(23, 26, 31)');
+   await expect(metric).toHaveCSS('border-top-color','rgb(184, 194, 208)');
+   await expect(group.locator('.event-integrated-metric[aria-pressed="true"]')).toHaveCount(1);
+  }
+ }
+ const input=page.locator('#globalSearch');
+ await input.fill(data.query);
+ await expect(page.locator('#globalSearchPopup')).toBeVisible();
+ await input.press('ArrowDown');
+ const output=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(output,{recursive:true});
+ await page.screenshot({path:path.join(output,'global-search-open.png'),animations:'disabled'});
+ // The profile was already visited above: a new search is not history traversal.
+ const previousScroll=await page.evaluate(()=>window.scrollY);
+ await input.press('Enter');
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.playerId)+'$'));
+ await expect(page.locator('#app h1')).toBeFocused();
+ await expect(page.locator('#app h1')).toHaveText(data.query);
+ await expect(page.locator('#app h1')).toHaveAttribute('tabindex','-1');
+ await expect(page.locator('#app h1')).toHaveAttribute('data-route-focus','keyboard');
+ await expect(page.locator('#app h1')).toHaveCSS('outline-style','solid');
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+ // Back and Forward retain the saved position and focus the main landmark.
+ await page.goBack();
+ await expect(page).toHaveURL(/#events-beta$/);
+ await expect(page.locator('#app')).toBeFocused();
+ await expect.poll(async()=>Math.abs(await page.evaluate(()=>window.scrollY)-previousScroll)).toBeLessThanOrEqual(2);
+ await page.goForward();
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.playerId)+'$'));
+ await expect(page.locator('#app')).toBeFocused();
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
