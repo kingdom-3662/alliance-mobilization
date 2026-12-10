@@ -330,7 +330,16 @@ test('shared alliance development and Dashboard performance pulse', async ({page
   const pts=records.map(r=>allianceDevelopmentValue(r,'points')),ranks=records.map(r=>allianceDevelopmentValue(r,'placement'));
   return {points:fmt(pts.at(-1)),bestPoints:fmt(Math.max(...pts.filter(Number.isFinite))),rank:fmt(ranks.at(-1)),bestRank:fmt(Math.min(...ranks.filter(Number.isFinite))),counts:[counts.assessed,counts.up,counts.stable,counts.down].map(fmt),hasSignals:report.events.length>=4};
  });
+ const comparison=await page.evaluate(()=>{
+  const records=eventDeepRecords(),latest=records.at(-1),previous=records.at(-2);
+  const current=allianceDevelopmentValue(latest,'placement'),prior=allianceDevelopmentValue(previous,'placement');
+  const delta=current!==null&&prior!==null?prior-current:null;
+  return {placement:delta===null?'No comparison':delta===0?'Unchanged':(delta>0?'Up ':'Down ')+Math.abs(delta)+' '+(Math.abs(delta)===1?'place':'places'),tone:delta===null||delta===0?'neutral':delta>0?'positive':'negative',context:previous?'vs. '+previous.event.name:'No preceding event',examples:[[1,3],[3,1],[2,2],[1,2],[2,1]].map(([a,b])=>alliancePlacementChange(a,b))};
+ });
+ expect(comparison.examples).toEqual(['Up 2 places','Down 2 places','Unchanged','Up 1 place','Down 1 place']);
  const dev=page.locator('#allianceDevelopment-dashboard');
+ await expect(dev.locator('.alliance-development-comparison .kpi-label')).toHaveText('Points change');
+ await expect(dev.locator('.alliance-development-comparison .kpi-note')).toHaveText(comparison.context);
  await expect(dev.locator('.alliance-development-latest strong')).toHaveText(data.points);
  await expect(dev.locator('.alliance-development-best strong')).toHaveText(data.bestPoints);
  const pointChart=await dev.locator('svg.unified-line-chart').getAttribute('aria-label');
@@ -338,6 +347,10 @@ test('shared alliance development and Dashboard performance pulse', async ({page
  await expect(dev.locator('[data-development-mode="placement"]')).toHaveAttribute('aria-pressed','true');
  await expect(dev.locator('.alliance-development-latest strong')).toHaveText(data.rank);
  await expect(dev.locator('.alliance-development-best strong')).toHaveText(data.bestRank);
+ await expect(dev.locator('.alliance-development-comparison .kpi-label')).toHaveText('Placement change');
+ await expect(dev.locator('.alliance-development-comparison strong')).toHaveText(comparison.placement);
+ await expect(dev.locator('.alliance-development-comparison strong')).toHaveClass(comparison.tone);
+ await expect(dev.locator('.alliance-development-comparison .kpi-note')).toHaveText(comparison.context);
  const chart=dev.locator('.alliance-placement-chart');
  await expect(chart).toBeVisible();
  const ticks=await chart.locator('.unified-chart-y').evaluateAll(nodes=>nodes.map(n=>({rank:Number(n.textContent),y:Number(n.getAttribute('y'))})));
@@ -353,10 +366,16 @@ test('shared alliance development and Dashboard performance pulse', async ({page
  await page.goto('/#events-beta');
  const events=page.locator('#allianceDevelopment-events');
  await expect(events.locator('[data-development-mode="points"]')).toHaveAttribute('aria-pressed','true');
+ await expect(events.locator('.alliance-development-comparison .kpi-label')).toHaveText('Points change');
+ await expect(events.locator('.alliance-development-comparison .kpi-note')).toHaveText(comparison.context);
  await expect(events.locator('svg.unified-line-chart')).toHaveAttribute('aria-label',pointChart);
  await events.getByRole('button',{name:'Alliance placement',exact:true}).click();
  await expect(events.locator('.alliance-development-latest strong')).toHaveText(data.rank);
  await expect(events.locator('.alliance-development-best strong')).toHaveText(data.bestRank);
+ await expect(events.locator('.alliance-development-comparison .kpi-label')).toHaveText('Placement change');
+ await expect(events.locator('.alliance-development-comparison strong')).toHaveText(comparison.placement);
+ await expect(events.locator('.alliance-development-comparison strong')).toHaveClass(comparison.tone);
+ await expect(events.locator('.alliance-development-comparison .kpi-note')).toHaveText(comparison.context);
  await page.goto('/#dashboard');
  await expect(dev.locator('[data-development-mode="placement"]')).toHaveAttribute('aria-pressed','true');
  await page.locator('.dashboard-history-card .event-card').first().click();
@@ -544,6 +563,19 @@ test('percentage point help and semantic signal dimension icons', async ({page})
  await page.goto('/#player/'+encodeURIComponent(data.id));
  const card=page.locator('.profile-development-signal');
  const info=card.locator('.pp-info'),tooltip=page.locator('.chart-hover-tooltip');
+ const geometry=await card.evaluate(el=>{
+  const bounds=el.getBoundingClientRect(),style=getComputedStyle(el);
+  const left=bounds.left+parseFloat(style.borderLeftWidth)+parseFloat(style.paddingLeft);
+  const right=bounds.right-parseFloat(style.borderRightWidth)-parseFloat(style.paddingRight);
+  const sections=['.profile-signal-heading','.profile-signal-dimensions','.profile-signal-scope'].map(selector=>{const r=el.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right}});
+  const columns=[...el.querySelectorAll('.profile-signal-dimension')].map(e=>e.getBoundingClientRect().width);
+  return {left,right,sections,columns};
+ });
+ for(const section of geometry.sections){
+  expect(Math.abs(section.left-geometry.left)).toBeLessThan(2);
+  expect(Math.abs(section.right-geometry.right)).toBeLessThan(2);
+ }
+ expect(Math.abs(geometry.columns[0]-geometry.columns[1])).toBeLessThan(2);
  await expect(info).toHaveAttribute('data-tip-detail',/relative change is \+25%/);
  // Let route scroll restoration complete before interacting with the
  // offscreen help control; exercise actual keyboard and pointer behavior.
