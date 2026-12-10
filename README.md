@@ -208,3 +208,10 @@ The README and linked methodology document current behavior rather than historic
 ### Beta Events overview
 
 The latest-event snapshot compares reported points (relative percentage change), requirement completion, quest completion and requirement attainment (percentage-point changes) with the immediately preceding recorded event. Historical cards show equal-weighted averages of finite event-level values, not pooled row-level rates. Trends preserve missing observations as gaps and use a zero baseline; bounded shares use a fixed 0–100% axis while requirement attainment may exceed 100%. The latest-first history table links to Beta event details. Contribution concentration is descriptive, not an outcome rating. Original Events routes remain unchanged.
+
+
+### Deeper event analysis (Beta)
+
+The overview includes an interactive **Explore event performance** section. Select any recorded event and compare it with its immediately previous event, the average of all other recorded events, the three immediately preceding recorded events, the highest-scoring other event, or a specific other event. White identifies the selected event; purple identifies its reference. The comparison includes nine descriptive metrics, with percentage-point differences for rates and absolute differences for counts, points and efficiency. Concentration differences remain neutral.
+
+The selected event also drives a switchable requirement-attainment distribution (entry counts/shares versus reconstructed points/shares), a contribution-concentration summary, comparable performance drivers, and an expandable data-quality history. Drivers use positive-point entries with positive completed quests and compare those entries with the immediately previous recorded event, independently of the chosen benchmark. The identity is comparable entries × completed quests per comparable entry × points per comparable quest = comparable points. It does not explain the full reported total or establish causality. Missing values are displayed as unavailable; no composite event score or membership participation estimate is introduced. Original Events routes remain unchanged.
