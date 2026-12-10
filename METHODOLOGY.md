@@ -200,7 +200,7 @@ Update this file and the README in the same functional pull request whenever cal
 
 ### Beta event detail presentation
 
-Reliability and Contribution each show three core descriptive metrics, not normalized dimension scores. Attainment-band percentages use all recorded entries, including unavailable rows. Previous-event comparisons subtract valid corresponding metric values, using percentage points for rates and absolute points per quest for efficiency. If either operand is unavailable or no prior event exists, display a dash. The expandable data-quality panel reports source versus reconstructed totals and excluded rows. Original event routes remain unchanged.
+The Beta detail presents a four-KPI recorded-results strip (reported points, placement, levels completed, minimum requirement), with reward in the section heading, followed by three core descriptive metrics per dimension, not normalized scores. Player results follow immediately. Distribution, concentration, previous-event comparison and data quality are collapsed by default below the table. Attainment-band percentages use all recorded entries, including unavailable rows. Previous-event comparisons subtract valid corresponding metric values, using percentage points for rates and absolute points per quest for efficiency. If either operand is unavailable or no prior event exists, display a dash. The expandable data-quality panel reports source versus reconstructed totals and excluded rows. Original event routes remain unchanged.
 
 ### Beta Events overview presentation
 
@@ -216,7 +216,7 @@ Performance drivers are a separate matched-population description, not a causal 
 
 ### Progressive disclosure and chart interpretation
 
-The Beta overview presents eventAnalytics through a shared assessment-period selector and two independent historical metric selectors. Advanced analysis has a separate route. History sorting uses unrounded values, newest-first tie breaks and missing values last. All chronological trends use line charts with visible markers and gaps at unavailable observations. Bars represent attainment-band distributions.
+The Beta overview presents eventAnalytics through a shared assessment-period selector and two independent historical metric selectors embedded in the six KPI buttons. Advanced analysis has a separate route. History sorting uses unrounded values, newest-first tie breaks and missing values last. All chronological trends use line charts with visible markers and gaps at unavailable observations. Bars represent attainment-band distributions.
 
 ### Shared event analytical dimensions
 
@@ -224,4 +224,4 @@ The Beta overview and Beta event detail use the same semantic dimensions as play
 
 ### Alliance-level profile presentation
 
-Recorded-results statistics use all recorded events; average reported points excludes unavailable totals, and best placement is the lowest positive finite recorded placement. The Performance overview uses equal-weighted finite event-level values per metric for All-time or the latest up to three recorded events, with available-event counts displayed separately. Latest event uses only the newest recorded event and does not backfill unavailable values. No metric is normalized into a score. Historical development charts always span the complete event series, including gaps, and show the latest recorded event's value in the headline. The fixed results table sorts unrounded values, with unavailable values last and newest-first tie breaks. Advanced comparisons, distributions, concentration, comparable performance drivers and quality diagnostics remain available on the separate Event analysis route; their formulas and populations are unchanged.
+Recorded-results statistics use all recorded events; average reported points excludes unavailable totals, and best placement is the lowest positive finite recorded placement. The Performance overview uses equal-weighted finite event-level values per metric for All-time or the latest up to three recorded events, with available-event counts displayed separately. Latest event uses only the newest recorded event and does not backfill unavailable values. No metric is normalized into a score. Historical development charts always span the complete event series, including gaps, and are integrated directly into each dimension's metric group. Selecting a metric button changes only the selected historical series, not the assessment period. The fixed results table sorts unrounded values, with unavailable values last and newest-first tie breaks. Advanced comparisons, distributions, concentration, comparable performance drivers and quality diagnostics remain available on the separate Event analysis route; their formulas and populations are unchanged.
