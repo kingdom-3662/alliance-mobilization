@@ -92,7 +92,7 @@ Reuse listingSearch, listingFooter, listingPageInfo and listingPagination for Pl
 
 ## Alliance development and Dashboard pulse
 
-Use one shared alliance development component on Dashboard and Events Beta, with neutral segmented controls and a white chronological series. Show the latest result, immediately preceding event comparison, and all-time best. Placement reverses the numerical axis so rank 1 is highest; missing observations remain gaps. Positive/negative delta colors describe outcomes, not metric identity. The Dashboard pulse uses the existing recordedKpi pattern and fixed recent signal scope. Keep the player assessment period independent. Section actions provide direct routes to Events Beta, Players and Signals; history uses a three/two/one-column card grid as space permits.
+Use one shared alliance development component on Dashboard and Events Beta, with neutral segmented controls and a white chronological series. Show the latest result, immediately preceding event comparison, and all-time best. Label the comparison Points change or Placement change, name the preceding event as the reference and use Up/Down N places or Unchanged for placement so that the direction always describes the latest result. Placement reverses the numerical axis so rank 1 is highest; missing observations remain gaps. Positive/negative delta colors describe outcomes, not metric identity. The Dashboard pulse uses the existing recordedKpi pattern and fixed recent signal scope. Keep the player assessment period independent. Section actions provide direct routes to Events Beta, Players and Signals; history uses a three/two/one-column card grid as space permits.
 
 ## Signals information hierarchy
 
@@ -109,3 +109,5 @@ Use a 64px graphite header with compact kingdom mark, single-line alliance name 
 ## Percentage-point help and player signal components
 
 Use one shared definition for pp (percentage points), distinguishing absolute differences from relative percentage changes. Add a circled information action once per relevant card or table; existing marker tooltips and comparison badges explain pp directly. Support hover, focus and touch without repeating an icon in every table row. Player Reliability and Contribution change use their semantic steel-blue and gold tokens, including the outline icons, aligned values and a neutral divider. Keep the aggregate signal outcome color independent of dimension identity.
+
+The player Performance signal card uses the same full internal content width for its heading, dimension grid and comparison-scope section. Both horizontal separators align to the card's inner left and right edges at every viewport; the two dimension columns remain equal in width.
