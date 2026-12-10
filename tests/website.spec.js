@@ -897,6 +897,29 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
  expect(Math.abs(positions.axisTop-positions.plotTop)).toBeLessThanOrEqual(2);
  expect(Math.abs(positions.axisBottom-positions.plotBottom)).toBeLessThanOrEqual(2);
  if(testInfo.project.name==='mobile')expect(positions.overflow).toBeGreaterThan(0);
+ await page.goto('/#signals');
+ if(data.hasSignals){
+  const groups=page.locator('.attention-group');
+  for(const group of await groups.all()){
+   await group.click();
+   await expect(group).toHaveAttribute('aria-pressed','true');
+   await expect(group).toHaveCSS('background-color','rgb(23, 26, 31)');
+   await expect(group).toHaveCSS('border-top-color','rgb(184, 194, 208)');
+   await expect(page.locator('.attention-group[aria-pressed="true"]')).toHaveCount(1);
+  }
+ }
+ await page.goto('/#events-beta');
+ for(const group of await page.locator('.event-integrated-group').all()){
+  const metrics=group.locator('.event-integrated-metric');
+  for(let i=0;i<await metrics.count();i++){
+   const metric=metrics.nth(i);
+   await metric.click();
+   await expect(metric).toHaveAttribute('aria-pressed','true');
+   await expect(metric).toHaveCSS('background-color','rgb(23, 26, 31)');
+   await expect(metric).toHaveCSS('border-top-color','rgb(184, 194, 208)');
+   await expect(group.locator('.event-integrated-metric[aria-pressed="true"]')).toHaveCount(1);
+  }
+ }
  const input=page.locator('#globalSearch');
  await input.fill(data.query);
  await expect(page.locator('#globalSearchPopup')).toBeVisible();
