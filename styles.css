@@ -29,9 +29,9 @@ nav{display:flex;gap:4px}
 main{max-width:1240px;margin:0 auto;padding:34px 24px 70px}
 .hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}
 .eyebrow{color:var(--ui-interaction);font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:700}
-h1{font-size:34px;line-height:1.1;margin:5px 0 8px}
-h2{font-size:20px;margin:0 0 14px}
-h3{font-size:16px;margin:0 0 8px}
+h1{font-size:34px;line-height:1.18;font-weight:750;letter-spacing:-.025em;margin:5px 0 8px;overflow-wrap:anywhere}
+h2{font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.012em;margin:0 0 14px}
+h3{font-size:16px;line-height:1.4;font-weight:650;margin:0 0 8px}
 .sub{color:var(--muted);margin:0}
 .grid{display:grid;gap:16px}
 .kpis{grid-template-columns:repeat(5,1fr);margin-bottom:18px}
@@ -104,7 +104,7 @@ th.sortable.sort-asc .sort-icon,th.sortable.sort-desc .sort-icon{font-size:0;opa
 
 body{background:var(--bg);}
 main{max-width:1480px;padding-top:28px}
-.card{background:linear-gradient(155deg,rgba(31,34,40,.98),rgba(25,28,33,.98));border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.card{background:var(--panel);border-radius:var(--card-radius,12px);box-shadow:none}
 .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
 .kpi-value{font-size:30px;letter-spacing:-.03em}
 .accent-kpi{border-color:rgba(var(--ui-interaction-rgb),.45);background:var(--panel2)}
@@ -176,7 +176,9 @@ tr[hidden]{display:none}
 
 /* Refined Spartan navigation and neutral graphite canvas */
 
-body{background:linear-gradient(180deg,#11151a 0%,#0c0f13 48%,#0a0d11 100%);background-attachment:fixed}
+/* Paint the full document, including the area below the viewport. */
+html{background:var(--bg);color-scheme:dark}
+body{background:var(--bg);min-height:100vh}
 .topbar{background:rgba(15,18,23,.94);border-bottom:1px solid rgba(var(--ui-interaction-rgb),.16)}
 .brand-mark{border-color:rgba(var(--brand-gold-rgb),.62);background:var(--panel);color:var(--brand-gold);box-shadow:inset 0 0 0 1px rgba(var(--brand-gold-rgb),.12)}
 .topbar nav{display:flex;align-items:center;gap:5px;padding:5px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025)}
@@ -1632,7 +1634,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 
 /* Alliance-level profile: reuse the player overview strip, period container and development grid. */
 .event-profile-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
-.event-profile-metric-group{min-width:0;border:1px solid color-mix(in srgb,var(--event-metric-color) 45%,var(--line));border-radius:var(--card-radius,12px);padding:16px}
+.event-profile-metric-group{min-width:0;border:1px solid var(--line);border-radius:var(--card-radius,12px);padding:16px;background:var(--surface-recessed)}
 .event-profile-metric-group h3{margin:0 0 14px;color:var(--event-metric-color);font-size:16px}
 .event-profile-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .event-profile-metrics>div{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -1824,3 +1826,76 @@ h3.semantic-heading>.signal-metric-icon{width:16px;height:16px}
  .topbar #mainNavigation .nav-btn{display:flex;justify-content:flex-start;gap:var(--space-md);min-height:44px;padding:12px}
  .search-wrap input{max-width:none;padding-left:34px}
 }
+
+
+/* Visual refinement: quiet surfaces, consistent hierarchy and responsive readability. */
+:root{--surface-recessed:#171a1f;--card-radius:12px;--card-padding:20px;--card-padding-compact:16px;--section-gap:32px}
+main{padding-top:var(--space-major)}
+.hero,.detail-head{margin-bottom:var(--space-section)}
+.eyebrow{letter-spacing:.11em}
+.sub{line-height:1.6}
+.dashboard-section{margin-bottom:var(--section-gap)}
+.dashboard-section>.section-heading,.dashboard-period-heading,.profile-period-header{margin-bottom:var(--space-lg)}
+.dashboard-section .section-heading,.section-heading.event-insights-heading{align-items:center}
+.profile-recorded-overview,.profile-period-overview,.event-profile-history,.event-detail-diagnostics-stack{margin-block:var(--space-section)}
+/* Standard cards are quiet; existing selected, record and outcome treatments remain opt-in. */
+.card:is(.profile-period-overview,.event-insight-card,.dashboard-metric-leader,.player-assessment,.watchlist-mix-card){padding:var(--card-padding)}
+.profile-period-overview .player-performance-profile{padding:0}
+.event-detail-distribution .event-distribution-layout>.card{background:transparent}
+.event-profile-metric-group h3{margin-bottom:var(--space-md)}
+.event-integrated-group h3{margin-bottom:0}
+.event-integrated-metric{gap:6px;border-radius:8px}
+.event-integrated-metric .kpi-label{font-size:12px;font-weight:550;line-height:1.35}
+.event-integrated-metric .kpi-note,.event-profile-metrics .kpi-note,.profile-score-strip .kpi-note{line-height:1.5}
+.event-profile-metrics strong,.profile-score-strip .performance-score-value{letter-spacing:-.025em}
+.profile-score-strip .performance-score-label{line-height:1.35}
+.profile-score-strip .performance-score-card{gap:var(--space-sm)}
+.disclosure-title{line-height:1.4}
+.disclosure-meta{line-height:1.5}
+.topbar .search-wrap input{min-height:40px}
+@media(min-width:681px) and (max-width:900px){
+ .topbar{height:68px;gap:12px;padding-inline:16px}
+ .topbar .brand{flex:0 0 auto}
+ .topbar .brand>div:last-child{display:flex;flex-direction:column}
+ .topbar .brand span{font-size:11px}
+ .topbar .search-wrap{order:2;flex:0 1 300px;min-width:140px;margin-left:auto}
+ .topbar .mobile-menu-button{display:flex;order:3;flex:0 0 44px;width:44px;height:44px;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}
+ .topbar .mobile-menu-button span{width:18px;height:2px;background:currentColor;border-radius:3px;transition:transform .15s,opacity .15s}
+ .topbar.menu-open .mobile-menu-button span:first-child{transform:translateY(7px) rotate(45deg)}
+ .topbar.menu-open .mobile-menu-button span:nth-child(2){opacity:0}
+ .topbar.menu-open .mobile-menu-button span:last-child{transform:translateY(-7px) rotate(-45deg)}
+ .topbar #mainNavigation{display:none;position:absolute;top:calc(100% + 1px);right:16px;width:260px;max-width:calc(100vw - 32px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.28);padding:8px;flex-direction:column;align-items:stretch;gap:4px}
+ .topbar.menu-open #mainNavigation{display:flex}
+ .topbar #mainNavigation .nav-btn{justify-content:flex-start;min-height:44px;padding:12px;gap:12px}
+ .dashboard-section .leader-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .card.dashboard-metric-leader{padding:14px;gap:12px}
+ .dashboard-metric-leader .leader-label{font-size:12px;line-height:1.4;min-height:2.8em;align-items:flex-start}
+ .dashboard-metric-leader .leader-name{font-size:17px;overflow-wrap:anywhere}
+}
+@media(max-width:680px){
+ :root{--card-padding:16px;--section-gap:24px}
+ main{padding-top:var(--space-section)}
+ h1{font-size:28px}
+ h2{font-size:18px}
+ .hero,.detail-head{margin-bottom:var(--space-lg)}
+ .profile-recorded-overview,.profile-period-overview,.event-profile-history,.event-detail-diagnostics-stack{margin-block:var(--space-lg)}
+ .topbar .mobile-menu-button{flex-basis:44px;width:44px;height:44px}
+ .topbar .search-wrap input{min-height:44px}
+ .profile-score-strip .performance-score-label{font-size:12px;gap:4px}
+ .profile-score-strip .performance-score-value{font-size:clamp(18px,5vw,24px)}
+ .profile-score-strip .kpi-note{font-size:11px}
+ .event-profile-metric-group{padding:12px}
+ .event-profile-metrics .kpi-label,.event-profile-metrics .kpi-note{font-size:12px}
+}
+/* Narrow screens: readable metric rows rather than squeezing three text columns. */
+@media(max-width:480px){
+ .event-profile-metric-group .event-profile-metrics{grid-template-columns:minmax(0,1fr);gap:4px}
+ .event-profile-metrics>div,.event-profile-metrics>.event-integrated-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label value" "note value";align-items:center;column-gap:12px;row-gap:2px;padding:10px 8px;min-height:56px}
+ .event-profile-metrics>div+div{border-top:1px solid var(--line)}
+ .event-profile-metrics .kpi-label{grid-area:label;min-height:0;font-weight:550}
+ .event-profile-metrics strong{grid-area:value;font-size:23px;white-space:nowrap;overflow-wrap:normal}
+ .event-profile-metrics .kpi-note{grid-area:note;margin:0}
+ .event-integrated-metric{width:100%;text-align:left}
+ .event-integrated-chart{padding-top:var(--space-md)}
+}
+@media(prefers-reduced-motion:reduce){.topbar .mobile-menu-button span{transition:none}}
