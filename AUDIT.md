@@ -87,4 +87,8 @@ Same screenshot widths and unchanged event dataset; height includes all page con
 2. Accessibility and real-browser verification: automated axe checks plus manual keyboard/zoom/contrast and screen-reader testing, Safari/WebKit and iOS installation; do not claim WCAG 2.2 AA solely from current tests.
 3. Measure runtime performance and payload (app.js 176,332 bytes; styles.css 167,178; data.js 442,499, raw repository sizes only). Establish Lighthouse/Core Web Vitals baselines before prioritizing split/bundle/caching work. Verify task success with representative governors and leadership.
 
-No production modifications made in this assessment. References remain the W3C WAI heading guidance, WCAG 2.2 (including reflow, headings/labels and focus not obscured) and NN/g layer-cake heading scanning guidance above.
+No production modifications were made during the assessment itself. References remain the W3C WAI heading guidance, WCAG 2.2 (including reflow, headings/labels and focus not obscured) and NN/g layer-cake heading scanning guidance above.
+
+### Implementation follow-up (PR #179)
+
+The focused hierarchy/navigation recommendations were implemented on the same audit branch: linked H3 latest-event name and figure caption, consistent Event history labels, labelled Players grouping and first jump, Performance change overview, native event-detail disclosure H2 markup, native primary navigation links, quiet programmatic page-title focus and overflow-only edge cues. The separate historical comparison document was removed on request; the decision and historical audit scores remain here. Automated regression coverage is updated; validation is pending. Actual accessibility-tree behavior, WebKit/physical iOS, comprehensive accessibility audit and runtime performance measurements remain separate follow-up work. The 9.3 score above describes the pre-refinement assessment and is not increased without a subsequent review.
