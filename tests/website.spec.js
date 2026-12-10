@@ -525,11 +525,14 @@ test('clean primary navigation and contextual detail Back', async ({page},testIn
  });
  const primary=['dashboard','events','players','signals'];
  await expect(page.locator('#mainNavigation .nav-btn')).toHaveCount(4);
+ await expect(page.locator('#mainNavigation a.nav-btn')).toHaveCount(4);
  expect(await page.locator('#mainNavigation .nav-btn').evaluateAll(nodes=>nodes.map(n=>n.dataset.view))).toEqual(primary);
  for(const route of primary){
   await page.goto('/#'+route);
   await expect(page.locator('#app .back')).toHaveCount(0);
-  await expect(page.locator('[data-view="'+route+'"]')).toHaveAttribute('aria-current','location');
+  await expect(page.locator('[data-view="'+route+'"]')).toHaveAttribute('aria-current','page');
+  await expect(page.locator('[data-view="'+route+'"]')).toHaveAttribute('href','#'+route);
+  await expect(page.locator('#mainNavigation a[aria-current="page"]')).toHaveCount(1);
  }
  if(testInfo.project.name!=='desktop'){
   await page.locator('#mobileMenuButton').click();
@@ -826,6 +829,8 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await expect(page.locator('#skipToContent')).toBeFocused();
  await page.keyboard.press('Enter');
  await expect(page.locator('#app h1')).toBeFocused();
+ await expect(page.locator('#app h1')).toHaveAttribute('data-route-focus','keyboard');
+ await expect(page.locator('#app h1')).toHaveCSS('outline-style','solid');
  const input=page.locator('#globalSearch'),popup=page.locator('#globalSearchPopup');
  await input.fill(data.query);
  await expect(popup).toBeVisible();
@@ -1179,6 +1184,32 @@ test('shared in-page navigation focuses every section without changing route or 
    await expect(nav).toHaveCSS('border-bottom-width','0px');
    await expect(nav.locator('[aria-current="location"]')).toHaveCSS('box-shadow','rgb(184, 194, 208) 0px -2px 0px 0px inset');
    await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
+   const items=nav.locator('.in-page-nav-items'),startCue=nav.locator('.section-overflow-cue.start'),endCue=nav.locator('.section-overflow-cue.end');
+   await expect(startCue).toHaveAttribute('aria-hidden','true');
+   await expect(endCue).toHaveAttribute('aria-hidden','true');
+   await items.evaluate(el=>el.scrollLeft=0);
+   const max=await items.evaluate(el=>el.scrollWidth-el.clientWidth);
+   if(max>1){
+    await expect(endCue).toBeVisible();
+    await expect(startCue).toBeHidden();
+    await items.evaluate(el=>el.scrollLeft=el.scrollWidth);
+    await expect(startCue).toBeVisible();
+    await expect(endCue).toBeHidden();
+    // Cue gutters must never cover the scrolling labels or keyboard focus.
+    const edges=await nav.evaluate(el=>{
+     const items=el.querySelector('.in-page-nav-items').getBoundingClientRect();
+     const start=el.querySelector('.section-overflow-cue.start').getBoundingClientRect();
+     const end=el.querySelector('.section-overflow-cue.end').getBoundingClientRect();
+     return {left:items.left-start.right,right:end.left-items.right};
+    });
+    expect(edges.left).toBeGreaterThanOrEqual(-1);
+    expect(edges.right).toBeGreaterThanOrEqual(-1);
+    await items.evaluate(el=>el.scrollLeft=0);
+    await expect(endCue).toBeVisible();
+   }else{
+    await expect(startCue).toBeHidden();
+    await expect(endCue).toBeHidden();
+   }
    const buttons=nav.getByRole('button');
    await expect(buttons).toHaveCount(count);
    const before=await page.evaluate(()=>({hash:location.hash,length:history.length,state:JSON.stringify(history.state),filters:Array.from(document.querySelectorAll('#app [aria-pressed],#app select,#app input')).map(e=>[e.getAttribute('aria-pressed'),e.value])}));
@@ -1310,12 +1341,12 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  await page.goto('/#dashboard');
  const ids=await page.evaluate(()=>({event:D.events.at(-1).id,player:(D.players.find(p=>p.events.length>=3)||D.players[0]).id}));
  const routes=[
-  ['dashboard',[['dashboardLeadersHeading',3,'Performance leaders'],['dashboardLatestHeading',2,'Latest event']]],
-  ['players',[['performanceMixHeading',3,'Performance distribution'],['playersListingHeading',3,'Governor directory']]],
-  ['events',[['eventHistoryHeading',2,'Event-by-event results']]],
+  ['dashboard',[['dashboardLeadersHeading',3,'Performance leaders'],['dashboardLatestHeading',2,'Latest event'],['dashboardTopHeading',3,'Top 10 overall performers']]],
+  ['players',[['playersPerformanceHeading',2,'Player performance'],['performanceMixHeading',3,'Performance distribution'],['playersListingHeading',3,'Governor directory']]],
+  ['events',[['eventHistoryHeading',2,'Event history']]],
   ['event/'+encodeURIComponent(ids.event),[['eventRecordedHeading',2,'Recorded results'],['eventDetailPerformanceHeading',2,'Performance overview']]],
-  ['player/'+encodeURIComponent(ids.player),[['playerPerformanceProfileHeading',3,'Performance profile']]],
-  ['signals',[]]
+  ['player/'+encodeURIComponent(ids.player),[['playerPerformanceProfileHeading',3,'Performance profile'],['profileEventHistoryHeading',2,'Event history']]],
+  ['signals',await page.evaluate(()=>D.events.length>=4?[['signalSummaryHeading',2,'Performance change overview']]:[])]
  ];
  for(const [route,headings] of routes){
   await page.goto('/#'+route);
@@ -1330,10 +1361,36 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
+ await page.goto('/?qa=semantic-heading#dashboard');
+ const latestName=await page.evaluate(()=>D.events.at(-1).name);
+ await expect(page.locator('#dashboardLatestEventName')).toHaveText(latestName);
+ await expect(page.locator('#dashboardLatestEventName')).toHaveJSProperty('tagName','H3');
+ await expect(page.locator('#dashboardLatestEventName a')).toHaveAttribute('href','#event/'+encodeURIComponent(ids.event));
+ await expect(page.locator('figure.dashboard-recent-points figcaption')).toContainText('Recent alliance points');
+ // A fresh load must not steal focus or display a decorative page-title ring.
+ await expect(page.locator('#app h1')).not.toBeFocused();
+ await page.evaluate(()=>{location.hash='events'});
+ await expect(page.locator('#app h1')).toBeFocused();
+ await expect(page.locator('#app h1')).toHaveAttribute('data-route-focus','programmatic');
+ await expect(page.locator('#app h1')).toHaveCSS('outline-style','none');
+ await page.goto('/#event/'+encodeURIComponent(ids.event));
+ for(const [id,title] of [['eventAdditionalAnalysis','Additional event analysis'],['eventQualitySummary','Data quality and methodology']]){
+  const summary=page.locator('#'+id);
+  await expect(summary.locator('h2.disclosure-heading .disclosure-title')).toHaveText(title);
+  await expect(summary.locator('..')).not.toHaveAttribute('open','');
+  await summary.press('Enter');
+  await expect(summary.locator('..')).toHaveAttribute('open','');
+  await summary.press('Enter');
+  await expect(summary.locator('..')).not.toHaveAttribute('open','');
+ }
  await page.goto('/#player/'+encodeURIComponent(ids.player));
  await expect(page.getByRole('heading',{name:'Performance signal',exact:true,level:3})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Strengths',exact:true,level:4})).toBeVisible();
  await page.goto('/#players');
+ await expect(page.locator('.players-assessment-section')).toHaveAttribute('aria-labelledby','playersPerformanceHeading');
+ await expect(page.locator('.players-assessment-section [data-period="recent"]')).toBeVisible();
+ await page.locator('[data-page-section="playersPerformanceHeading"]').click();
+ await expect(page.locator('#playersPerformanceHeading')).toBeFocused();
  await page.locator('[data-period="recent"]').click();
  await expect(page.locator('#playersListingHeading')).toHaveText('Governor directory');
  const category=page.locator('.classification-filter-row').first();
