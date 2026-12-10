@@ -161,6 +161,10 @@ README-only changes do not trigger deployment. Normal data maintenance consists 
 
 Period selectors and the event-results requirement filter use a shared graphite segmented control (`.watchlist-filters` / `.watchlist-filter`): a recessed outer track, neutral solid selected segment, muted inactive text, visible keyboard focus and responsive wrapping. Selected buttons expose `aria-pressed`. Standalone actions, dropdowns, navigation, analytical cards and chart-based filters retain their own component treatments. The original and Beta event details share the same explicit All players / Below requirement selection and preserve the existing filter state on in-app Back navigation.
 
+### Expandable content
+
+The player profile name history uses a native `details`/`summary` disclosure with a history icon, title, former-name count and rotating chevron. The entire row is interactive, with a minimum 44px touch target (48px on mobile), a compact desktop width, full available width on mobile, visible neutral keyboard focus and reduced-motion support. The expanded list retains current/former labels and chronological presentation. Profiles without recorded name changes retain their explanatory text. Reuse the shared `.disclosure-row`, `.disclosure-copy` and `.disclosure-content` patterns for future expandable content where appropriate.
+
 ### Semantic color system
 
 **Neutral by default. Color by meaning.** Typography, spacing and labels establish hierarchy; color communicates analytical meaning or brand identity.
