@@ -532,11 +532,11 @@ th.sortable.num button{justify-content:flex-end;text-align:right}
 
 /* Shared title-and-badge positioning across Dashboard, Events and Trends. */
 .comparison-metric-header{gap:8px;min-width:0}
-.comparison-metric-header h2{min-width:0;margin:0}
+.comparison-metric-header :is(h2,h3){min-width:0;margin:0}
 .comparison-metric-header .trend-metric-badge{flex-shrink:0}
 @media(max-width:560px){
  .comparison-metric-header{flex-wrap:nowrap;align-items:center;gap:6px}
- .comparison-metric-header h2{font-size:clamp(12px,3.5vw,17px)}
+ .comparison-metric-header :is(h2,h3){font-size:clamp(12px,3.5vw,17px)}
  .comparison-metric-header .trend-metric-badge{font-size:11px;padding:3px 6px}
  .trend-metric-header:has(.requirement-completion-title){flex-wrap:nowrap;align-items:center;gap:6px}
  .trend-metric-header:has(.requirement-completion-title) .trend-metric-badge{flex-shrink:0;font-size:11px;padding:3px 6px}
@@ -686,7 +686,7 @@ svg[data-chart-pixel-markers] .chart-marker-halo{
 }
 @media(max-width:560px){
  .event-overview-charts .comparison-metric-header{flex-wrap:wrap;justify-content:space-between}
- .event-overview-charts .comparison-metric-header h2{font-size:clamp(12px,3.5vw,17px)}
+ .event-overview-charts .comparison-metric-header :is(h2,h3){font-size:clamp(12px,3.5vw,17px)}
  .event-overview-charts .comparison-metric-header .trend-metric-badge{font-size:10px;padding:3px 6px}
 }
 
@@ -776,7 +776,7 @@ td.num .requirement-score{vertical-align:middle}
 
 /* Same unboxed explanatory treatment as Player momentum on Trends. */
 .watchlist-table-head{align-items:center;gap:12px;flex-wrap:wrap}
-.watchlist-table-head h2{margin-bottom:3px}
+.watchlist-table-head :is(h2,h3){margin-bottom:3px}
 /* Shared segmented control: neutral graphite, no status or accent colouring. */
 .watchlist-filters{
  display:inline-flex;align-items:stretch;flex-wrap:wrap;gap:4px;
@@ -857,7 +857,7 @@ td.num .requirement-score{vertical-align:middle}
 /* Player performance mix: accessible, full-width stacked bars. */
 .watchlist-mix-card{margin-bottom:16px}
 .watchlist-mix-header{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:19px}
-.watchlist-mix-header h2{margin:0 0 3px;font-size:17px}
+.watchlist-mix-header :is(h2,h3){margin:0 0 3px;font-size:17px}
 .watchlist-mix-header p{margin:0;font-size:12px}
 .watchlist-mix-legend{display:flex;flex-wrap:wrap;gap:7px 17px;align-items:center}
 
@@ -929,7 +929,7 @@ td.num .requirement-score{vertical-align:middle}
 .event-overview-charts .comparison-metric-header{
  padding:0 0 12px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap
 }
-.event-overview-charts .comparison-metric-header h2{
+.event-overview-charts .comparison-metric-header :is(h2,h3){
  font-size:17px;font-weight:700;line-height:1.3;letter-spacing:normal;text-transform:none;color:var(--text);margin:0
 }
 .event-overview-charts .chart-metric-head .chart-summary{
@@ -943,7 +943,7 @@ td.num .requirement-score{vertical-align:middle}
 }
 @media(max-width:680px){
  .event-overview-charts>.event-overview-chart{padding:14px}
- .event-overview-charts .comparison-metric-header h2{font-size:16px}
+ .event-overview-charts .comparison-metric-header :is(h2,h3){font-size:16px}
 }
 
 /* Independent player performance signals: existing card, metric and badge styles. */
@@ -2381,4 +2381,73 @@ th.sortable .sort-icon{flex-shrink:0}
  .dashboard-latest-card{padding:var(--card-padding-compact)}
  .dashboard-latest-strip .dashboard-overview-item:nth-child(odd){padding-left:0}
  .dashboard-latest-strip .dashboard-overview-item:nth-child(even){padding-right:0}
+}
+
+/* Audit: semantic heading hierarchy and period grouping. */
+.analytical-subheading{font-size:16px;line-height:1.35;font-weight:700;margin:0 0 var(--space-md)}
+.profile-signal-heading h3.performance-score-label{margin:0}
+.players-assessment-heading .section-heading{min-width:0}
+.players-assessment-heading .watchlist-filters{margin:0}
+@media(max-width:680px){.analytical-subheading{font-size:15px}}
+
+/* Persistent analytical navigation — header remains the higher stacking layer. */
+:root{--section-topbar-height:64px;--section-nav-height:50px}
+body{overflow-x:clip}
+.topbar .brand-mark{display:block;flex:0 0 38px;object-fit:contain;background:none;border:0;border-radius:8px;box-shadow:none}
+#app>.in-page-navigation{position:sticky;top:var(--section-topbar-height);z-index:9;display:flex;align-items:center;flex-wrap:nowrap;gap:16px;padding:0 8px;margin-bottom:var(--space-section);background:var(--bg);border-bottom:1px solid var(--line);min-height:var(--section-nav-height)}
+.in-page-nav-label{flex-shrink:0;padding:0;color:var(--ui-secondary)}
+.in-page-nav-items{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;gap:18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior-inline:contain;scroll-padding-inline:6px;padding:0 4px}
+.in-page-nav-action{flex:0 0 auto;min-height:44px;white-space:nowrap;max-width:none;overflow-wrap:normal;padding:8px 0 6px;border-radius:0;border-bottom:2px solid transparent;color:var(--ui-secondary);font-size:13px;font-weight:550;line-height:1.35}
+.in-page-nav-action[aria-current="location"]{border-bottom-color:var(--ui-interaction);color:var(--ui-primary);font-weight:650}
+.in-page-nav-action:is(:hover,:focus-visible){color:var(--ui-primary);text-decoration:none}
+.in-page-nav-action:focus-visible{outline-offset:-3px}
+html:has(#app>.in-page-navigation){scroll-padding-top:126px}
+#app:has(>.in-page-navigation) :where(a,button,input,select,summary,[tabindex]){scroll-margin-block:8px 14px}
+#app [data-section-focus]{scroll-margin-top:12px}
+@media(max-width:680px){
+ #app>.in-page-navigation{gap:0;padding:0 2px;margin-bottom:var(--space-lg)}
+ .in-page-nav-label{display:none}
+ .in-page-nav-items{gap:16px;padding-inline:4px}
+ .in-page-nav-action{font-size:12px}
+}
+/* Dashboard: latest event points are the visual anchor, followed by context and supporting metrics. */
+.dashboard-latest-card{padding:clamp(16px,2.2vw,28px)}
+.dashboard-latest-context{padding-bottom:16px}
+.dashboard-latest-context .player-link{font-size:clamp(17px,2vw,22px);line-height:1.25}
+.dashboard-latest-strip{grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:0;padding:0}
+.dashboard-latest-strip>.dashboard-overview-item:first-child{grid-column:span 3;justify-content:center;gap:8px;padding:24px 20px 24px 0;border:0}
+.dashboard-latest-strip>.dashboard-overview-item:first-child>.kpi-label{min-height:0;font-size:14px}
+.dashboard-latest-strip>.dashboard-overview-item:first-child>.dashboard-overview-value{font-size:clamp(32px,5vw,56px);letter-spacing:-.045em;line-height:1.05;overflow-wrap:anywhere}
+.dashboard-latest-strip>.dashboard-overview-item:first-child>.kpi-note{font-size:13px}
+.dashboard-latest-strip>.dashboard-overview-item:nth-child(n+3){grid-column:span 2;border-top:1px solid var(--line);padding:16px 16px 0}
+.dashboard-latest-strip>.dashboard-overview-item:nth-child(3){padding-left:0;border-left:0}
+.dashboard-latest-strip>.dashboard-overview-item:nth-child(4),.dashboard-latest-strip>.dashboard-overview-item:nth-child(5){border-left:1px solid var(--line)}
+.dashboard-latest-strip>.dashboard-overview-item:last-child{padding-right:0}
+.dashboard-latest-strip>.dashboard-overview-item:nth-child(n+3)>.kpi-label{min-height:0}
+.dashboard-recent-points{grid-column:span 3;min-width:0;display:grid;gap:6px;align-content:center;padding:16px 0 16px 18px;border-left:1px solid var(--line)}
+.dashboard-recent-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;font-weight:650;font-size:13px}
+.dashboard-recent-heading .muted,.dashboard-mini-caption{font-size:11px;font-weight:400}
+.dashboard-mini-series{display:flex;align-items:end;gap:8px;min-width:0}
+.dashboard-mini-observation{flex:1 1 0;min-width:0;display:grid;grid-template-rows:auto 68px minmax(28px,auto);gap:3px;align-items:end;text-align:center;color:var(--ui-secondary);font-size:11px;font-variant-numeric:tabular-nums}
+.dashboard-mini-observation.latest{color:var(--ui-primary);font-weight:650}
+.dashboard-mini-track{position:relative;display:block;height:68px;border-bottom:1px solid var(--line)}
+.dashboard-mini-stem{position:absolute;bottom:0;left:50%;width:2px;height:var(--mini-height);transform:translateX(-50%);background:currentColor}
+.dashboard-mini-stem:before{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;border-radius:50%;background:currentColor;transform:translate(-50%,-50%)}
+.dashboard-mini-observation.latest .dashboard-mini-stem:before{width:9px;height:9px}
+.dashboard-mini-observation.unavailable .dashboard-mini-stem{visibility:hidden}
+.dashboard-mini-label{line-height:1.2;overflow-wrap:anywhere;align-self:start}
+.dashboard-mini-value{align-self:end}
+@media(max-width:680px){
+ .dashboard-latest-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dashboard-latest-strip>.dashboard-overview-item:first-child{grid-column:1/-1;padding:20px 0 12px}
+ .dashboard-recent-points{grid-column:1/-1;padding:12px 0 16px;border:0}
+ .dashboard-latest-strip>.dashboard-overview-item:nth-child(n+3){grid-column:span 1;padding:12px 8px 0}
+ .dashboard-latest-strip>.dashboard-overview-item:nth-child(3){padding-left:0}
+ .dashboard-latest-strip>.dashboard-overview-item:nth-child(5){padding-right:0}
+ .dashboard-latest-strip>.dashboard-overview-item:nth-child(n+3)>.dashboard-overview-value{font-size:clamp(18px,5vw,24px)}
+ .dashboard-latest-strip>.dashboard-overview-item:nth-child(n+3)>.kpi-label{min-height:2.7em;font-size:12px}
+}
+@media(max-width:370px){
+ .dashboard-mini-observation{font-size:10px}
+ .dashboard-mini-series{gap:4px}
 }

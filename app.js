@@ -167,20 +167,72 @@ function setMobileListing(key,mode){
  toolbar.querySelector('.mobile-listing-description').textContent=mode==='full'?'All columns shown.':'Essential columns only.';
  syncReviewScrollHint(scroll);
 }
-// Same-page section actions deliberately do not change the SPA route hash.
+// Sticky, scroll-aware section navigation: independent of SPA routing and filter state.
+let sectionNavFrame=0,sectionNavJump=null;
 function inPageNavigation(items){
  if(items.length<2)return '';
- return '<div class="in-page-navigation" role="navigation" aria-label="On this page"><span class="in-page-nav-label" aria-hidden="true">On this page</span><div class="in-page-nav-items">'+items.map(([id,label])=>'<button type="button" class="in-page-nav-action" data-page-section="'+esc(id)+'" aria-controls="'+esc(id)+'" onclick="jumpToSection(this.dataset.pageSection)">'+esc(label)+'</button>').join('')+'</div></div>';
+ sectionNavJump=null;
+ scheduleSectionNavigation();
+ return '<div class="in-page-navigation" role="navigation" aria-label="On this page"><span class="in-page-nav-label" aria-hidden="true">On this page</span><div class="in-page-nav-items">'+items.map(([id,label],i)=>'<button type="button" class="in-page-nav-action" data-page-section="'+esc(id)+'" aria-controls="'+esc(id)+'"'+(i===0?' aria-current="location"':'')+' onclick="jumpToSection(this.dataset.pageSection)">'+esc(label)+'</button>').join('')+'</div></div>';
 }
+function sectionNavOffset(nav){
+ const header=document.querySelector('.topbar');
+ return Math.ceil((header?.getBoundingClientRect().height||0)+(nav?.getBoundingClientRect().height||0)+12);
+}
+function setCurrentSection(nav,id,reveal=true){
+ const items=nav.querySelector('.in-page-nav-items');
+ const previous=nav.querySelector('[aria-current="location"]');
+ const current=Array.from(nav.querySelectorAll('[data-page-section]')).find(b=>b.dataset.pageSection===id);
+ if(!current||current===previous)return;
+ previous?.removeAttribute('aria-current');
+ current.setAttribute('aria-current','location');
+ // Reveal the active button horizontally only. Never scroll the document or steal focus.
+ if(reveal&&items&&!items.contains(document.activeElement)){
+  const a=items.getBoundingClientRect(),b=current.getBoundingClientRect();
+  if(b.left<a.left)items.scrollLeft+=b.left-a.left-4;
+  else if(b.right>a.right)items.scrollLeft+=b.right-a.right+4;
+ }
+}
+function refreshSectionNavigation(){
+ sectionNavFrame=0;
+ const nav=app.querySelector(':scope > .in-page-navigation');
+ if(!nav)return;
+ const buttons=Array.from(nav.querySelectorAll('[data-page-section]'));
+ if(!buttons.length)return;
+ if(sectionNavJump?.nav===nav&&Math.abs(window.scrollY-sectionNavJump.y)<2){
+  setCurrentSection(nav,sectionNavJump.id);return;
+ }
+ sectionNavJump=null;
+ const offset=sectionNavOffset(nav)+2;
+ let active=buttons[0].dataset.pageSection;
+ for(const button of buttons){
+  const target=document.getElementById(button.dataset.pageSection);
+  if(target&&target.getBoundingClientRect().top<=offset)active=button.dataset.pageSection;
+ }
+ const maxScroll=document.documentElement.scrollHeight-innerHeight;
+ if(maxScroll>2&&scrollY>=maxScroll-2){
+  const last=buttons.at(-1),target=document.getElementById(last.dataset.pageSection);
+  if(target&&target.getBoundingClientRect().top<innerHeight)active=last.dataset.pageSection;
+ }
+ setCurrentSection(nav,active);
+}
+function scheduleSectionNavigation(){
+ if(!sectionNavFrame)sectionNavFrame=requestAnimationFrame(refreshSectionNavigation);
+}
+window.addEventListener('scroll',scheduleSectionNavigation,{passive:true});
+window.addEventListener('resize',scheduleSectionNavigation,{passive:true});
 function jumpToSection(id){
- const target=document.getElementById(id);
- if(!target||!app.contains(target))return;
+ const target=document.getElementById(id),nav=app.querySelector(':scope > .in-page-navigation');
+ if(!target||!nav||!app.contains(target))return;
  hideChartTooltip();
  if(!target.matches('a[href],button,summary,input,select,textarea,[tabindex]'))target.setAttribute('tabindex','-1');
  target.dataset.sectionFocus=routeInputModality;
  target.focus({preventScroll:true});
  target.addEventListener('blur',()=>{delete target.dataset.sectionFocus},{once:true});
- target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+ window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-sectionNavOffset(nav)),behavior:'instant'});
+ sectionNavJump={nav,id,y:window.scrollY};
+ setCurrentSection(nav,id);
+ scheduleSectionNavigation();
 }
 function listingSearch(id,query,handler,label){
  return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(label)+'" placeholder="Search governors…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
@@ -591,7 +643,7 @@ function performanceMixChart(entries,period='recent'){
  }).join('');
  const scope=period==='recent'?recentPerformanceEventWindow.map(e=>e.name).join(' · ')+'. Established governors require at least two eligible results and all six comparable metrics; missed events reduce participation. Governors who missed all three are excluded.':'All historical governors are included. At least three eligible results and all six comparable metrics are required.';
  const help=chartTooltipAttributes('Performance classification',period==='recent'?'Last 3 events':'All-time',scope+' '+classificationMethod+' Each governor is counted once; incomplete assessments are Not rated.');
- return '<section class="card watchlist-mix-card interactive-distribution" aria-labelledby="performanceMixHeading"><div class="watchlist-mix-header"><div><h2 id="performanceMixHeading" class="semantic-heading">'+signalMetricIcon('distribution')+'Performance distribution</h2><p class="muted">'+fmt(total)+' governors · '+(period==='recent'?'Last 3 events':'All-time')+'</p></div><button type="button" class="profile-signals-info" '+help+'>'+signalMetricIcon('info')+'</button></div><div class="classification-distribution" role="group" aria-label="Filter by performance classification"><div class="classification-distribution-head"><span>Classification</span><span></span><span>Players</span><span>Share</span><span></span></div>'+rows+'</div>'+assessmentCoverage(total-counts.unavailable,total,'governors','not rated','A complete rating requires eligible history and all six comparable metrics.')+'<div class="distribution-footer"><span class="muted">Select a classification to filter the listing.</span><button type="button" class="watchlist-filter" id="clearClassificationFilter" onclick="setPlayersCategoryFilter(\'all\')" '+(playersCategoryFilter==='all'?'disabled':'')+'>Clear filter</button></div></section>';
+ return '<section class="card watchlist-mix-card interactive-distribution" aria-labelledby="performanceMixHeading"><div class="watchlist-mix-header"><div><h3 id="performanceMixHeading" class="semantic-heading">'+signalMetricIcon('distribution')+'Performance distribution</h3><p class="muted">'+fmt(total)+' governors · '+(period==='recent'?'Last 3 events':'All-time')+'</p></div><button type="button" class="profile-signals-info" '+help+'>'+signalMetricIcon('info')+'</button></div><div class="classification-distribution" role="group" aria-label="Filter by performance classification"><div class="classification-distribution-head"><span>Classification</span><span></span><span>Players</span><span>Share</span><span></span></div>'+rows+'</div>'+assessmentCoverage(total-counts.unavailable,total,'governors','not rated','A complete rating requires eligible history and all six comparable metrics.')+'<div class="distribution-footer"><span class="muted">Select a classification to filter the listing.</span><button type="button" class="watchlist-filter" id="clearClassificationFilter" onclick="setPlayersCategoryFilter(\'all\')" '+(playersCategoryFilter==='all'?'disabled':'')+'>Clear filter</button></div></section>';
 }
 function togglePlayersCategoryFilter(key){
  setPlayersCategoryFilter(playersCategoryFilter===key?'all':key);
@@ -610,7 +662,7 @@ function setPlayersCategoryFilter(next){
  filterPlayersLive(document.getElementById('playerFilter')?.value||'');
  syncRecentPerformanceFilters('playersTable',next);
  const clear=document.getElementById('clearClassificationFilter');if(clear)clear.disabled=next==='all';
- const heading=document.getElementById('playersListingHeading');if(heading)heading.innerHTML=signalMetricIcon('results')+esc(next==='all'?(playersPeriod==='recent'?'Recent governors':'All governors'):performanceLabels[next]);
+ const scope=document.getElementById('playersListingScope');if(scope)scope.textContent=(next==='all'?(playersPeriod==='recent'?'Recent governors':'All governors'):performanceLabels[next])+' · '+(playersPeriod==='recent'?'Last 3 events':'All-time');
 }
 
 function setPlayersPeriod(next){
@@ -689,6 +741,16 @@ function refreshDashboardTop(){
  if(table){table.dataset.sortCol=dashboardSort.col;table.dataset.sortDir=dashboardSort.dir;updateTableSortHeaders(table,dashboardSort.col,dashboardSort.dir)}
 }
 function sortDashboardTop(col,direction){dashboardSort={col,dir:direction||(dashboardSort.col===col&&dashboardSort.dir==='desc'?'asc':'desc')};refreshDashboardTop()}
+// A small, zero-based context graphic, not a duplicate of the interactive Events chart.
+function dashboardRecentPoints(records){
+ const recent=records.slice(-5),values=recent.map(r=>allianceDevelopmentValue(r,'points')),max=Math.max(1,...values.filter(Number.isFinite));
+ const compact=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
+ const labels=recent.map((r,i)=>r.event.name+': '+(values[i]===null?'Unavailable':fmt(values[i])+' points'));
+ return '<div class="dashboard-recent-points"><div class="dashboard-recent-heading"><span>Recent alliance points</span><span class="muted">Last '+recent.length+' recorded events</span></div><div class="dashboard-mini-series" role="img" aria-label="'+esc(labels.join('; ')+'; latest event highlighted; zero baseline')+'">'+recent.map((r,i)=>{
+  const v=values[i],latest=i===recent.length-1,short=r.event.name.replace(/^([A-Za-z]{3})[A-Za-z]+ (?=\d{4})/,'$1 ');
+  return '<div class="dashboard-mini-observation'+(latest?' latest':'')+(v===null?' unavailable':'')+'" aria-hidden="true" title="'+esc(labels[i])+'"><span class="dashboard-mini-value">'+(v===null?'—':compact.format(v))+'</span><span class="dashboard-mini-track"><span class="dashboard-mini-stem" style="--mini-height:'+(v===null?0:100*v/max)+'%"></span></span><span class="dashboard-mini-label">'+esc(short)+'</span></div>';
+ }).join('')+'</div><span class="dashboard-mini-caption muted">Zero baseline · latest highlighted</span></div>';
+}
 function dashboardLatestEvent(records){
  const latest=records.at(-1),previous=records.at(-2);
  if(!latest)return '';
@@ -704,7 +766,7 @@ function dashboardLatestEvent(records){
   ['Requirement met',pct(m.requirementRate),'Share of valid point entries'+(m.invalidPointEntries?' · '+fmt(m.invalidPointEntries)+' excluded':''),''],
   ['Quest completion',pct(m.questCompletion),'Completed / started quests'+(m.invalidQuestRows?' · '+fmt(m.invalidQuestRows)+' excluded':''),'']
  ];
- return '<section class="dashboard-section dashboard-latest-event" aria-labelledby="dashboardLatestHeading"><div class="section-heading"><h2 id="dashboardLatestHeading" class="semantic-heading">'+signalMetricIcon('results')+'Latest event</h2><a class="section-action" href="#events-beta">Explore events →</a></div><div class="card dashboard-latest-card"><div class="dashboard-latest-context"><div><a class="player-link" href="#event-beta/'+encodeURIComponent(latest.event.id)+'">'+esc(latest.event.name)+'</a><span class="muted">'+esc(formatEventDateRange(latest.event.start,latest.event.end))+'</span></div></div><div class="dashboard-overview-strip dashboard-latest-strip">'+items.map(([l,v,n,t])=>recordedKpi(l,v,n,'',t)).join('')+'</div></div></section>';
+ return '<section class="dashboard-section dashboard-latest-event" aria-labelledby="dashboardLatestHeading"><div class="section-heading"><h2 id="dashboardLatestHeading" class="semantic-heading">'+signalMetricIcon('results')+'Latest event</h2><a class="section-action" href="#events-beta">Explore events →</a></div><div class="card dashboard-latest-card"><div class="dashboard-latest-context"><div><a class="player-link" href="#event-beta/'+encodeURIComponent(latest.event.id)+'">'+esc(latest.event.name)+'</a><span class="muted">'+esc(formatEventDateRange(latest.event.start,latest.event.end))+'</span></div></div><div class="dashboard-overview-strip dashboard-latest-strip">'+items.map(([l,v,n,t],i)=>recordedKpi(l,v,n,'',t)+(i===0?dashboardRecentPoints(records):'')).join('')+'</div></div></section>';
 }
 function dashboard(){
  nav("dashboard");
@@ -730,15 +792,15 @@ function dashboard(){
  app.innerHTML=`
  <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
  </section>
- ${inPageNavigation([['dashboardLatestHeading','Latest event'],['dashboardPulseHeading','Performance pulse'],['dashboardPlayerHeading','Player performance'],['dashboardOverviewHeading','Alliance overview'],['dashboardAllianceHeading','Event history']])}
+ ${inPageNavigation([['dashboardLatestHeading','Latest event'],['dashboardPulseHeading','Performance pulse'],['dashboardPlayerHeading','Player performance'],['dashboardOverviewHeading','All-time alliance overview'],['dashboardAllianceHeading','Event history']])}
  ${dashboardLatestEvent(eventDeepRecords())}
  ${dashboardPerformancePulse()}
  <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading"><div class="dashboard-period-heading"><div class="section-heading"><h2 id="dashboardPlayerHeading" class="semantic-heading">${signalMetricIcon("users")}Player performance</h2><span class="muted">${pool.length} eligible governors</span></div><div class="watchlist-filters" role="group" aria-label="Dashboard assessment period">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
- <div class="leader-section"><div class="grid leader-grid" aria-label="Player leaders">
+ <section class="leader-section" aria-labelledby="dashboardLeadersHeading"><h3 id="dashboardLeadersHeading" class="semantic-heading analytical-subheading">${signalMetricIcon("rank")}Performance leaders</h3><div class="grid leader-grid" aria-label="Player leaders">
  ${leaderCard('Overall leader',dnaLeader,'dnaScore','Combined Reliability and Contribution','gauge','dna')}
  ${leaderCard('Reliability leader',reliabilityLeader,'reliabilityScore','Dependability','target','reliability')}
  ${leaderCard('Contribution leader',contributionLeader,'contributionScore','Relative alliance value','bars','contribution')}
- </div></div>
+ </div></section>
  <div class="dashboard-ranking">
    <div class="card table-card dashboard-top-card"><div class="table-head"><div><h3 class="semantic-heading">${signalMetricIcon("rank")}Top 10 overall performers</h3><span class="muted">${dashboardPeriod==='recent'?'Ranked by recent overall score · recent Reliable or better':'Ranked by historical overall score · historical and recent Reliable or better'} · minimum 3 historical eligible events</span></div></div>
     ${mobileListingStart('dashboard','dashboard-history-scroll','Scrollable top performers')}<table id="dashboardTopTable" data-sort-col="${dashboardSort.col}" data-sort-dir="${dashboardSort.dir}"><thead><tr>${sortHead("#","dashboardTopTable",0,"number")}${sortHead("Governor","dashboardTopTable",1)}${sortHead("Overall","dashboardTopTable",2,"number")}${sortHead("Reliability","dashboardTopTable",3,"number")}${sortHead("Contribution","dashboardTopTable",4,"number")}${sortHead("Performance classification","dashboardTopTable",5,"number")}</tr></thead><tbody>${dashboardTopRows(pool)}</tbody></table></div>
@@ -746,7 +808,7 @@ function dashboard(){
    </div>
 
  </div></section>
- <section class="dashboard-overview" aria-labelledby="dashboardOverviewHeading"><div class="section-heading dashboard-overview-heading"><h2 id="dashboardOverviewHeading" class="semantic-heading">${signalMetricIcon("gauge")}Alliance overview</h2><span class="muted">All recorded events</span></div><div class="card dashboard-overview-strip dashboard-alliance-overview-strip">${overviewItems.map(item=>recordedKpi(item.label,item.value,item.note,'',item.tone||'')).join('')}</div></section>
+ <section class="dashboard-overview" aria-labelledby="dashboardOverviewHeading"><div class="section-heading dashboard-overview-heading"><h2 id="dashboardOverviewHeading" class="semantic-heading">${signalMetricIcon("gauge")}All-time alliance overview</h2><span class="muted">All recorded events</span></div><div class="card dashboard-overview-strip dashboard-alliance-overview-strip">${overviewItems.map(item=>recordedKpi(item.label,item.value,item.note,'',item.tone||'')).join('')}</div></section>
  <section class="dashboard-section dashboard-history-section" aria-labelledby="dashboardAllianceHeading">
  <div class="section-heading"><h2 id="dashboardAllianceHeading" class="semantic-heading">${signalMetricIcon("history")}Event history</h2><a class="section-action" href="#events-beta">Explore events →</a></div>
  <div class="card dashboard-history-card"><div class="table-head compact"><span class="muted">Latest ${history.length} recorded events</span></div><div class="event-list dashboard-event-list">
@@ -786,19 +848,21 @@ function eventsView(){
  }).join('');
  const bestEvent=D.events.reduce((best,e)=>!best || Number(e.alliancePoints)>Number(best.alliancePoints)?e:best,null);
  app.innerHTML=`<section class="hero"><div><div class="eyebrow">History</div><h1>Events</h1><p class="sub">Every recorded Alliance Mobilization result · <a href="#events-beta">Events Beta</a></p></div></section>
- ${eventStats.length?inPageNavigation([['originalEventCharts','Alliance performance'],['originalEventHistory','Event history']]):''}
+ ${eventStats.length?inPageNavigation([['originalEventChartsHeading','Alliance performance'],['originalEventHistoryHeading','Event history']]):''}
+ <div class="section-heading"><h2 id="originalEventChartsHeading" class="semantic-heading">${signalMetricIcon("bars")}Alliance performance</h2></div>
  <p class="muted analytical-scope-note">Historical averages · Change compares ${esc(latest?.event.name||'the latest event')}${prior?' with '+esc(prior.event.name):''}.</p>
- <section id="originalEventCharts" class="event-overview-charts" role="region" aria-label="Alliance performance charts">
-   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance points</h2>${trendMetricBadge(alliancePointsChange(),'%',1,true,prior?.event.name||'')}</div>${allianceChart(false,'average','white')}</div>
-   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Quest efficiency</h2>${trendMetricBadge(efficiencyChange,'%',1,true,prior?.event.name||'')}</div>
+ <section id="originalEventCharts" class="event-overview-charts" aria-labelledby="originalEventChartsHeading">
+   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h3>Alliance points</h3>${trendMetricBadge(alliancePointsChange(),'%',1,true,prior?.event.name||'')}</div>${allianceChart(false,'average','white')}</div>
+   <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h3>Quest efficiency</h3>${trendMetricBadge(efficiencyChange,'%',1,true,prior?.event.name||'')}</div>
    <div class="chart-metric-head">${chartSummary(averageEfficiency===null?'—':avg(averageEfficiency),'Average points per completed quest across events')}</div>
    ${trendLine(eventStats.map(st=>st.ppq),'Alliance average points per quest','decimal','white')}</div>
-  <div class="card chart-card event-overview-chart trends-wide trend-metric-card collective-requirement-card"><div class="table-head compact comparison-metric-header"><h2>Requirement completion</h2>${trendMetricBadge(completionRateChange,' pp',1,true,prior?.event.name||'')}</div>
+  <div class="card chart-card event-overview-chart trends-wide trend-metric-card collective-requirement-card"><div class="table-head compact comparison-metric-header"><h3>Requirement completion</h3>${trendMetricBadge(completionRateChange,' pp',1,true,prior?.event.name||'')}</div>
    <div class="chart-metric-head">${chartSummary(rateText,'Average share of entries meeting the minimum per event')}</div>
    <p class="muted original-chart-latest">Latest event: ${esc(latest?.event.name||'—')} · ${Number.isFinite(rate)?rate.toFixed(1)+'%':'Unavailable'}</p><div class="requirement-history-plot"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div><div class="trend-bar-scroll" tabindex="0" role="region" aria-label="Requirement completion history, scroll for earlier events"><div class="trend-lollipop-chart">${rateBars}</div></div></div>
    </div>
   </section>
- <section id="originalEventHistory" class="event-list events-overview-list" aria-label="Recorded event history">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
+ <div class="section-heading"><h2 id="originalEventHistoryHeading" class="semantic-heading">${signalMetricIcon("history")}Event history</h2><span class="muted">All recorded events</span></div>
+ <section id="originalEventHistory" class="event-list events-overview-list" aria-labelledby="originalEventHistoryHeading">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
  <a href="#event/${e.id}" class="card event-card interactive-card ${e.id===bestEvent?.id?'best-event':''}">
    <div class="event-title"><strong>${esc(e.name)}</strong>${pointsChange===null?'':`<span title="Points change vs. previous recorded event">${trendMetricBadge(pointsChange,'%',1,false)}</span>`}</div>
    <div class="event-stat"><span class="muted">Alliance rank: ${esc(e.allianceRank??'—')}${e.id===bestEvent?.id?' <span class="badge record-label">Highest points</span>':''}</span><b title="Alliance points">${fmt(e.alliancePoints)}</b></div>
@@ -1088,12 +1152,11 @@ function playersView(query=''){
  const page=Math.min(Math.max(0,Number(sessionStorage.getItem('playerPage')||0)),pages-1);
  app.innerHTML=`<section class="hero"><div><div class="eyebrow">Player index</div><h1>Players</h1><p class="sub" id="playersCount">${list.length} matching unique identities</p></div></section>
  ${inPageNavigation([['performanceMixHeading','Performance distribution'],['playersListingHeading','Governor directory']])}
- <div class="players-period-toggle watchlist-filters" role="group" aria-label="Player performance time period">
+ <div class="dashboard-period-heading players-assessment-heading"><div class="section-heading"><h2 class="semantic-heading">${signalMetricIcon("users")}Player performance</h2><span class="muted">${recent?"Last three alliance events":eventWindow.length+" recorded alliance events"}</span></div><div class="players-period-toggle watchlist-filters" role="group" aria-label="Player performance time period">
   ${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button type="button" class="watchlist-filter${playersPeriod===key?' active':''}" data-period="${key}" aria-pressed="${playersPeriod===key}" onclick="setPlayersPeriod('${key}')">${label}</button>`).join('')}
- </div>
- <section class="section-heading trend-section-title"><h2 class="semantic-heading">${signalMetricIcon("users")}${recent?'Recent':'All-time'} player performance</h2><span class="muted">${recent?'Last three alliance events':eventWindow.length+' recorded alliance events'}</span></section>
+ </div></div>
  ${performanceMixChart(entries,playersPeriod)}
- <section class="card table-card players-period-table-card shared-listing"><div class="table-head watchlist-table-head"><div><h2 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])}</h2><span class="muted">${recent?'Statistics and classification reflect the last three alliance events':'Statistics and classification reflect all recorded events'}</span></div>
+ <section class="card table-card players-period-table-card shared-listing"><div class="table-head watchlist-table-head"><div><h3 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}Governor directory</h3><span id="playersListingScope" class="muted">${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])} · ${recent?'Last 3 events':'All-time'}</span></div>
  </div>
  <div class="listing-toolbar">${listingSearch('playerFilter',query,"sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)",'Search player directory')}<button type="button" class="watchlist-filter listing-reset" id="playersListingReset" onclick="clearPlayerListingFilters()" ${!query.trim()&&playersCategoryFilter==='all'?'disabled':''}>Clear filters</button><span class="muted listing-count" id="playersListingCount" aria-live="polite">${playerListingCount(list)}</span></div>
  ${mobileListingStart('directory','directory-listing-scroll','Scrollable player directory')}<table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div>${listingFooter('playersPageInfo','playersPagination','Player directory pages',listingPageInfo(page,size,list.length),playerPagination(page,pages))}</section>`;
@@ -1331,7 +1394,7 @@ function profilePerformanceProfile(profile,period){
  if(!profile)return '';
  const rated=profile.eligible!==false&&profile.count>=(profile.minimumEvents??profileMinimumEvents);
  const findings=historicalProfileFindings(profile);
- const heading=(tone,label,path)=>'<h3 class="assessment-heading '+tone+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+path+'</svg>'+label+'</h3>';
+ const heading=(tone,label,path)=>'<h4 class="assessment-heading '+tone+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+path+'</svg>'+label+'</h4>';
 
  const help=chartTooltipAttributes('Performance profile',(period==='recent'?'Last 3 events':'All-time')+' · Reliability and Contribution','Reliability: actual requirement fulfillment, recorded participation and quest completion. Contribution: points, quest efficiency and requirement attainment against matched event alliance averages; all three need 150% of the benchmark for a 100% performance metric. Cap after aggregation. All six equally weighted; minimum three historical eligible events, plus at least two of the last three for recent assessment, and 15 valid started or completed quests for the respective quest metric. Missing values are unavailable. Findings use actual reliability and alliance-relative values, not the normalized performance scores: reliability strengths at least 90%, below 90% areas for improvement; contribution strength at least 125%, below 90% area for improvement; efficiency strength at least 100%, below 90% area for improvement. Related contribution findings combined. Each sentence highlights up to two strongest threshold findings; if no weakness is flagged, the largest remaining gap to the metric target is an optional opportunity.');
  const dna=rated?profileDnaChart(profile)+'<p class="muted profile-dna-caption">0–100% · Contribution target: 150% of matched alliance benchmarks. Select or hover a metric for underlying values and calculation details.</p>':'<p class="muted profile-dna-unavailable">The overall score requires '+(period==='recent'?'at least two of the last three eligible results and three historical eligible results':'at least three eligible event results')+' ('+profile.count+' recorded in selected period).</p>';
@@ -1369,7 +1432,7 @@ function profileSignalCard(player,entry,report){
  const momentum=performanceMomentum(entry),valid=Number.isFinite(momentum?.value),tone=!valid?'unavailable':momentum.value>=5?'positive':momentum.value<=-5?'negative':'stable';
  const scope=report.events.length>=4?'<div class="profile-signal-scope"><span class="muted">Latest event</span><strong>'+esc(report.events[3].name)+'</strong><span class="muted">Baseline events</span><span>'+esc(report.events.slice(0,3).map(e=>e.name).join(' · '))+'</span></div>':'<p class="muted profile-signal-scope">At least four recorded alliance events are required.</p>';
  const dimensions=[['Reliability change','reliability','target',momentum?.reliability],['Contribution change','contribution','bars',momentum?.contribution]];
- return '<div class="card performance-score-card signal '+tone+' profile-development-signal"><div class="profile-signal-heading"><span class="performance-score-label">'+signalMetricIcon('signal')+'Performance signal</span>'+percentagePointInfo()+'</div><strong class="performance-score-value">'+(valid?esc(signalSigned(momentum.value,' pp')):'—')+'</strong><span class="kpi-note">'+esc(performanceMomentumLabel(momentum?.value,recentPlayerPerformance(player)?.category))+' · latest vs. previous 3</span><div class="profile-signal-dimensions" aria-label="Performance signal components">'+dimensions.map(([label,key,icon,value])=>'<div class="profile-signal-dimension '+key+'"><span class="profile-signal-dimension-label">'+signalMetricIcon(icon)+'<span>'+esc(label)+'</span></span><strong data-signal-component="'+key+'">'+(Number.isFinite(value)?esc(signalSigned(value,' pp')):'—')+'</strong></div>').join('')+'</div><p class="muted profile-signal-explanation">'+(valid?'Overall change equally weights both dimensions. Points and attainment share one weight within Contribution.':'A comparable signal requires all six metric changes. Missing comparisons are not treated as zero.')+'</p>'+scope+'</div>';
+ return '<div class="card performance-score-card signal '+tone+' profile-development-signal"><div class="profile-signal-heading"><h3 class="performance-score-label">'+signalMetricIcon('signal')+'Performance signal</h3>'+percentagePointInfo()+'</div><strong class="performance-score-value">'+(valid?esc(signalSigned(momentum.value,' pp')):'—')+'</strong><span class="kpi-note">'+esc(performanceMomentumLabel(momentum?.value,recentPlayerPerformance(player)?.category))+' · latest vs. previous 3</span><div class="profile-signal-dimensions" aria-label="Performance signal components">'+dimensions.map(([label,key,icon,value])=>'<div class="profile-signal-dimension '+key+'"><span class="profile-signal-dimension-label">'+signalMetricIcon(icon)+'<span>'+esc(label)+'</span></span><strong data-signal-component="'+key+'">'+(Number.isFinite(value)?esc(signalSigned(value,' pp')):'—')+'</strong></div>').join('')+'</div><p class="muted profile-signal-explanation">'+(valid?'Overall change equally weights both dimensions. Points and attainment share one weight within Contribution.':'A comparable signal requires all six metric changes. Missing comparisons are not treated as zero.')+'</p>'+scope+'</div>';
 }
 function profileSelectedPeriod(player,period){
  if(period!=='recent')return historicalProfileFor(player);
@@ -1455,7 +1518,7 @@ function playerView(id){
  app.innerHTML=`<section class="detail-head back-first">${detailBackButton('players')}<div><div class="eyebrow">Player profile</div><h1>${esc(p.currentName)}</h1>
  ${profileNameHistory(p)}</div></section>
  ${inPageNavigation([['profilePeriodHeading','Performance overview'],['profileDevelopmentHeading','Performance development'],['profileRecordedHeading','Recorded results'],['profileEventHistoryHeading','Event history']])}
- <section id="profilePeriodOverview" class="card profile-period-overview" aria-label="Player performance overview">${profilePeriodContent(p,period)}</section>
+ <section id="profilePeriodOverview" class="card profile-period-overview" aria-labelledby="profilePeriodHeading">${profilePeriodContent(p,period)}</section>
  <section class="profile-development" aria-labelledby="profileDevelopmentHeading"><div class="section-heading"><h2 id="profileDevelopmentHeading" class="semantic-heading">${signalMetricIcon("signal")}Performance development</h2><span class="muted">Independent of selected assessment period</span></div><div class="profile-development-grid">${profileSignalCard(p,signalReport.entries.find(e=>String(e.player.id)===String(p.id)),signalReport)}<div class="card">${profileRequirementHistory(requirementHistory)}</div></div></section>
  ${profileRawOverview(p)}
  <section class="card table-card profile-event-history" aria-labelledby="profileEventHistoryHeading"><div class="table-head"><h2 id="profileEventHistoryHeading" class="semantic-heading">${signalMetricIcon("history")}Event-by-event results</h2><span class="muted">All recorded results</span></div>${mobileListingStart('profile','profile-history-scroll','Scrollable player event history')}<table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
@@ -1469,10 +1532,11 @@ function eventView(id){
  const pointsDelta=prev&&previousPoints?100*(Number(e.alliancePoints)-previousPoints)/previousPoints:null;
  const ppqChange=prev?Number(e.averagePPQ)-Number(prev.averagePPQ):null;
  const eventComparisonPanel=prev?`<a id="originalEventComparison" href="#events" class="card event-trend-card interactive-card"><div><span class="kpi-label">Change vs. previous recorded event · ${esc(prev.name)}</span><div class="event-trend-metrics"><span>Alliance points ${trendChange(pointsDelta)}</span><span>Points / quest <strong>${ppqChange>=0?'+':''}${avg(ppqChange)}</strong></span></div></div><span class="trend-promo-action">Explore event history →</span></a>`:
- `<a id="originalEventComparison" href="#events" class="card event-trend-card interactive-card"><div><span class="kpi-label">Event comparison</span><span class="muted">First recorded event · no earlier event available</span></div><span class="trend-promo-action">Events overview →</span></a>`;
+ `<a id="originalEventComparison" href="#events" class="card event-trend-card interactive-card"><div><span class="muted">First recorded event · no earlier event available</span></div><span class="trend-promo-action">Events overview →</span></a>`;
  app.innerHTML=`<section class="detail-head back-first">${detailBackButton('events')}<div><div class="eyebrow">Event detail</div><h1>${esc(e.name)}</h1><p class="sub">${esc(formatEventDateRange(e.start,e.end))} · <a href="#event-beta/${encodeURIComponent(e.id)}">Beta event</a></p></div></section>
- ${inPageNavigation([['originalEventRecorded','Recorded results'],['originalEventComparison','Event comparison'],['eventResultsHeading','Player results']])}
- <section id="originalEventRecorded" class="stat-grid" aria-label="Recorded results">
+ ${inPageNavigation([['originalEventRecordedHeading','Recorded results'],['originalEventComparisonHeading','Event comparison'],['eventResultsHeading','Player results']])}
+ <div class="section-heading"><h2 id="originalEventRecordedHeading" class="semantic-heading">${signalMetricIcon("results")}Recorded results</h2></div>
+ <section id="originalEventRecorded" class="stat-grid" aria-labelledby="originalEventRecordedHeading">
   <div class="card"><div class="kpi-label">Alliance points</div><div class="kpi-value">${fmt(e.alliancePoints)}</div></div>
   <div class="card"><div class="kpi-label">Alliance rank</div><div class="kpi-value">${esc(e.allianceRank)}</div></div>
   <div class="card"><div class="kpi-label">Levels completed</div><div class="kpi-value">${e.level ?? "—"}</div></div>
@@ -1480,6 +1544,7 @@ function eventView(id){
   <div class="card"><div class="kpi-label">Reward</div><div class="kpi-value" style="font-size:20px">${esc(e.reward)}</div></div>
   <div class="card"><div class="kpi-label">Average points / quest</div><div class="kpi-value">${avg(e.averagePPQ)}</div><div class="kpi-note">all completed quests in this event</div></div>
  </section>
+ <div class="section-heading"><h2 id="originalEventComparisonHeading" class="semantic-heading">${signalMetricIcon("history")}Event comparison</h2></div>
  ${eventComparisonPanel}
   ${eventResultsTable(e,false)}`;
  initializeEventResults();
@@ -1605,7 +1670,7 @@ function eventBetaHistory(records){
  const ordered=records.slice().sort((a,b)=>{const x=value(a,sort.col),y=value(b,sort.col);if(!Number.isFinite(x)||!Number.isFinite(y))return Number.isFinite(x)?-1:Number.isFinite(y)?1:records.indexOf(b)-records.indexOf(a);return (sort.dir==='asc'?x-y:y-x)||records.indexOf(b)-records.indexOf(a)});
  const head=(label,i)=>'<th class="sortable'+(i?' num '+eventMetricClass(cols[i-1][1]):'')+(sort.col===i?' sort-'+sort.dir:'')+'" aria-sort="'+(sort.col===i?(sort.dir==='asc'?'ascending':'descending'):'none')+'"><button type="button" data-event-history-sort="'+i+'" onclick="sortEventBetaHistory('+i+')">'+label+'<span class="sort-icon" aria-hidden="true">↕</span></button></th>';
  const rows=ordered.map(({event:e,metrics:m})=>'<tr class="clickable event-history-row" onclick="if(!event.target.closest(\'a\'))location.hash=\'event-beta/'+encodeURIComponent(e.id)+'\'"><td><a class="event-beta-history-link" href="#event-beta/'+encodeURIComponent(e.id)+'">'+esc(e.name)+'</a><span class="muted event-beta-history-date">'+esc(formatEventDateRange(e.start,e.end))+'</span></td>'+cols.map(([label,key,type])=>{const v=m[key];return '<td class="num '+eventMetricClass(key)+'">'+(!Number.isFinite(v)?'—':type==='pct'?v.toFixed(1)+'%':type==='dec'?v.toFixed(1):fmt(Math.round(v)))+'</td>'}).join('')+'</tr>').join('');
- return '<section class="card table-card event-beta-history"><div class="table-head"><div><h2 class="semantic-heading">'+signalMetricIcon('history')+'Event-by-event results</h2><span class="muted">All recorded results</span></div></div>'+ mobileListingStart('events','event-beta-history-scroll','Scrollable alliance event history') +'<table><thead><tr>'+head('Event',0)+cols.map(([l],i)=>head(l,i+1)).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+ return '<section class="card table-card event-beta-history" aria-labelledby="eventBetaHistoryHeading"><div class="table-head"><div><h2 id="eventBetaHistoryHeading" class="semantic-heading">'+signalMetricIcon('history')+'Event-by-event results</h2><span class="muted">All recorded results</span></div></div>'+ mobileListingStart('events','event-beta-history-scroll','Scrollable alliance event history') +'<table><thead><tr>'+head('Event',0)+cols.map(([l],i)=>head(l,i+1)).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
 
 function sortEventBetaHistory(col){
@@ -1653,12 +1718,12 @@ function setEventInsight(key,value,fixedEvent=false){
 
 function eventsBetaView(){
  nav("events-beta");const records=eventDeepRecords();
- app.innerHTML='<section class="detail-head"><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Events <span class="events-beta-label">Beta</span></h1><p class="sub">Collective performance and development · <a href="#events">Original Events</a></p></div></section>'+(records.length?inPageNavigation([['eventRecordedHeading','Recorded results'],['allianceDevelopment-events-heading','Alliance development'],['eventProfileOverviewHeading','Performance overview'],['eventDistributionHeading','Contribution distribution'],['eventBetaHistory','Event history']]):'')+
+ app.innerHTML='<section class="detail-head"><div><div class="eyebrow">Alliance intelligence · Beta</div><h1>Events <span class="events-beta-label">Beta</span></h1><p class="sub">Collective performance and development · <a href="#events">Original Events</a></p></div></section>'+(records.length?inPageNavigation([['eventRecordedHeading','Recorded results'],['allianceDevelopment-events-heading','Alliance development'],['eventProfileOverviewHeading','Performance overview'],['eventDistributionHeading','Contribution distribution'],['eventBetaHistoryHeading','Event history']]):'')+
  (!records.length?'<div class="card empty">No recorded events available.</div>':eventRecordedOverview(records)+allianceDevelopmentSection('events',records)+
- '<section id="eventProfileOverview" class="card profile-period-overview event-profile-overview">'+eventProfileOverview(records)+'</section>'+
+ '<section id="eventProfileOverview" class="card profile-period-overview event-profile-overview" aria-labelledby="eventProfileOverviewHeading">'+eventProfileOverview(records)+'</section>'+
 
  '<section id="eventInsights" class="event-beta-section">'+eventDistributionOverview(records)+'</section>'+
- '<section id="eventBetaHistory" class="event-profile-history" aria-label="Event-by-event results">'+eventBetaHistory(records)+'</section>');
+ '<section id="eventBetaHistory" class="event-profile-history" aria-labelledby="eventBetaHistoryHeading">'+eventBetaHistory(records)+'</section>');
 }
 function eventIntelligencePanel(e){
  const m=eventAnalytics(e);

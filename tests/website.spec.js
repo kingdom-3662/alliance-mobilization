@@ -349,6 +349,13 @@ test('Dashboard latest-event brief, Events development and performance pulse', a
  await expect(brief.locator('.kpi-note').nth(1)).toHaveText(comparison.placement+' '+comparison.context);
  await expect(page.locator('#allianceDevelopment-dashboard')).toHaveCount(0);
  await expect(brief.locator('svg.unified-line-chart')).toHaveCount(0);
+ const recent=await page.evaluate(()=>eventDeepRecords().slice(-5).map(r=>({name:r.event.name,value:allianceDevelopmentValue(r,'points'),formatted:Number.isFinite(allianceDevelopmentValue(r,'points'))?fmt(allianceDevelopmentValue(r,'points')):'Unavailable'})));
+ const mini=brief.locator('.dashboard-mini-series');
+ await expect(mini.locator('.dashboard-mini-observation')).toHaveCount(recent.length);
+ await expect(mini.locator('.dashboard-mini-observation.latest')).toHaveCount(1);
+ for(const item of recent)expect(await mini.getAttribute('aria-label')).toContain(item.name+': '+item.formatted);
+ const typeSizes=await brief.locator('.dashboard-overview-value').evaluateAll(nodes=>nodes.map(el=>parseFloat(getComputedStyle(el).fontSize)));
+ expect(typeSizes[0]).toBeGreaterThan(Math.max(...typeSizes.slice(1)));
  if(data.hasSignals){
   const pulse=page.locator('.dashboard-pulse-strip .dashboard-overview-value');
   await expect(pulse).toHaveText(data.counts);
@@ -789,7 +796,7 @@ test('mobile priority listings expose the essential values and retain full data 
  }
  await page.goto('/#events-beta');
  await page.locator('.in-page-navigation').getByRole('button',{name:'Event history',exact:true}).click();
- await expect(page.locator('#eventBetaHistory')).toBeFocused();
+ await expect(page.locator('#eventBetaHistoryHeading')).toBeFocused();
  await expect(page).toHaveURL(/#events-beta$/);
  await page.goto('/#event-beta/'+encodeURIComponent(data.eventId));
  await page.locator('.in-page-navigation').getByRole('button',{name:'Player results',exact:true}).click();
@@ -1029,12 +1036,12 @@ test('both event experiences retain reciprocal routes, accessible history and re
  const latest=source.at(-1),href='#event/'+encodeURIComponent(latest.id),betaHref='#event-beta/'+encodeURIComponent(latest.id);
  await expect(page.locator('#originalEventHistory .event-card')).toHaveCount(source.length);
  await page.locator('.in-page-navigation').getByRole('button',{name:'Event history',exact:true}).click();
- await expect(page.locator('#originalEventHistory')).toBeFocused();
+ await expect(page.locator('#originalEventHistoryHeading')).toBeFocused();
  await expect(page).toHaveURL(/#events$/);
  await page.locator('.hero a[href="#events-beta"]').click();
  await expect(page.locator('#app h1')).toHaveText('Events Beta');
  await page.locator('.in-page-navigation').getByRole('button',{name:'Event history',exact:true}).click();
- await expect(page.locator('#eventBetaHistory')).toBeFocused();
+ await expect(page.locator('#eventBetaHistoryHeading')).toBeFocused();
  await expect(page.locator('.event-beta-history-link')).toHaveCount(source.length);
  const betaIds=await page.locator('.event-beta-history-link').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')).sort());
  expect(betaIds).toEqual(source.map(e=>'#event-beta/'+encodeURIComponent(e.id)).sort());
@@ -1185,6 +1192,8 @@ test('shared in-page navigation focuses every section without changing route or 
    await expect(nav).toBeVisible();
    await expect(nav).toHaveAttribute('role','navigation');
    await expect(nav).toHaveAttribute('aria-label','On this page');
+   await expect(nav).toHaveCSS('position','sticky');
+   await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
    const buttons=nav.getByRole('button');
    await expect(buttons).toHaveCount(count);
    const before=await page.evaluate(()=>({hash:location.hash,length:history.length,state:JSON.stringify(history.state),filters:Array.from(document.querySelectorAll('#app [aria-pressed],#app select,#app input')).map(e=>[e.getAttribute('aria-pressed'),e.value])}));
@@ -1204,9 +1213,14 @@ test('shared in-page navigation focuses every section without changing route or 
     await expect(target).toHaveCSS('outline-style','solid');
     const geometry=await target.evaluate(el=>{
      const r=el.getBoundingClientRect(),header=document.querySelector('.topbar').getBoundingClientRect();
-     return {top:r.top,bottom:r.bottom,header:header.bottom,viewport:innerHeight};
+     const sectionNav=document.querySelector('#app>.in-page-navigation').getBoundingClientRect();
+     return {top:r.top,bottom:r.bottom,header:header.bottom,navTop:sectionNav.top,navBottom:sectionNav.bottom,viewport:innerHeight};
     });
-    expect(geometry.top).toBeGreaterThanOrEqual(geometry.header-2);
+    expect(geometry.top).toBeGreaterThanOrEqual(geometry.navBottom-2);
+    expect(geometry.navTop).toBeGreaterThanOrEqual(geometry.header-2);
+    expect(geometry.navBottom).toBeLessThan(geometry.viewport);
+    await expect(button).toHaveAttribute('aria-current','location');
+    await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
     expect(geometry.top).toBeLessThan(geometry.viewport);
     expect(geometry.bottom).toBeGreaterThan(geometry.header);
     expect(await page.evaluate(()=>location.hash)).toBe(before.hash);
@@ -1219,6 +1233,21 @@ test('shared in-page navigation focuses every section without changing route or 
    }
   });
  }
+ // Scroll without jumping: the nav stays below the primary header and tracks the section.
+ await page.goto('/#dashboard');
+ await page.evaluate(()=>{
+  const heading=document.getElementById('dashboardPlayerHeading');
+  const nav=document.querySelector('#app>.in-page-navigation');
+  window.scrollTo(0,scrollY+heading.getBoundingClientRect().top-sectionNavOffset(nav)+2);
+ });
+ await expect(page.locator('[data-page-section="dashboardPlayerHeading"]')).toHaveAttribute('aria-current','location');
+ const sticky=await page.evaluate(()=>{
+  const nav=document.querySelector('#app>.in-page-navigation').getBoundingClientRect();
+  const header=document.querySelector('.topbar').getBoundingClientRect();
+  return {top:nav.top,header:header.bottom,bottom:nav.bottom};
+ });
+ expect(Math.abs(sticky.top-sticky.header)).toBeLessThanOrEqual(2);
+ expect(sticky.bottom).toBeLessThan(200);
  // Native disclosure destinations remain collapsed until deliberately activated.
  await page.goto('/#event-beta/'+encodeURIComponent(data.eventId));
  const additional=page.locator('#eventAdditionalAnalysis');
@@ -1285,4 +1314,68 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
  await page.goto('/#dashboard');
  await checkRank('dashboard','#dashboardTopTable');
  await page.locator('.dashboard-latest-card').screenshot({path:path.join(output,'dashboard-latest-event.png'),animations:'disabled'});
+});
+
+test('audit follow-up: descriptive headings and home-screen brand assets',async ({page},testInfo)=>{
+ await page.goto('/#dashboard');
+ const ids=await page.evaluate(()=>({event:D.events.at(-1).id,player:(D.players.find(p=>p.events.length>=3)||D.players[0]).id}));
+ const routes=[
+  ['dashboard',[['dashboardLeadersHeading',3,'Performance leaders'],['dashboardOverviewHeading',2,'All-time alliance overview']]],
+  ['players',[['performanceMixHeading',3,'Performance distribution'],['playersListingHeading',3,'Governor directory']]],
+  ['events',[['originalEventChartsHeading',2,'Alliance performance'],['originalEventHistoryHeading',2,'Event history']]],
+  ['events-beta',[['eventBetaHistoryHeading',2,'Event-by-event results']]],
+  ['event/'+encodeURIComponent(ids.event),[['originalEventRecordedHeading',2,'Recorded results'],['originalEventComparisonHeading',2,'Event comparison']]],
+  ['player/'+encodeURIComponent(ids.player),[['playerPerformanceProfileHeading',3,'Performance profile']]],
+  ['signals',[]],['event-beta/'+encodeURIComponent(ids.event),[]]
+ ];
+ for(const [route,headings] of routes){
+  await page.goto('/#'+route);
+  await expect(page.locator('#app h1')).toHaveCount(1);
+  await expect(page.locator('.topbar img.brand-mark')).toBeVisible();
+  expect(await page.locator('.topbar img.brand-mark').evaluate(img=>img.complete&&img.naturalWidth>0&&img.src===document.querySelector('link[rel="icon"][type="image/svg+xml"]').href)).toBe(true);
+  for(const [id,level,name] of headings){
+   const heading=page.locator('#'+id);
+   await expect(heading).toBeVisible();
+   expect(await heading.evaluate(el=>el.tagName)).toBe('H'+level);
+   await expect(heading).toHaveText(name);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
+ await page.goto('/#player/'+encodeURIComponent(ids.player));
+ await expect(page.getByRole('heading',{name:'Performance signal',exact:true,level:3})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Strengths',exact:true,level:4})).toBeVisible();
+ await page.goto('/#players');
+ await page.locator('[data-period="recent"]').click();
+ await expect(page.locator('#playersListingHeading')).toHaveText('Governor directory');
+ const category=page.locator('.classification-filter-row').first();
+ await category.click();
+ await expect(page.locator('#playersListingHeading')).toHaveText('Governor directory');
+ await expect(page.locator('#playersListingScope')).toContainText('Last 3 events');
+ const output=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(output,{recursive:true});
+ await page.screenshot({path:path.join(output,'audit-players-hierarchy.png'),animations:'disabled'});
+ await page.goto('/#events');
+ await page.screenshot({path:path.join(output,'audit-original-events-hierarchy.png'),animations:'disabled'});
+ const asset=await page.evaluate(async ()=>{
+  const link=rel=>document.querySelector('link[rel="'+rel+'"]').href;
+  const manifestUrl=link('manifest'),response=await fetch(manifestUrl);
+  const manifest=await response.json();
+  const sources=[
+   [link('apple-touch-icon'),180],
+   [document.querySelector('link[rel="icon"][type="image/png"]').href,32],
+   [document.querySelector('link[rel="icon"][type="image/svg+xml"]').href,null],
+   ...manifest.icons.map(icon=>[new URL(icon.src,manifestUrl).href,Number(icon.sizes.split('x')[0])])
+  ];
+  const images=await Promise.all(sources.map(async ([src,expected])=>{
+   const image=new Image();image.src=src;await image.decode();
+   return {expected,w:image.naturalWidth,h:image.naturalHeight};
+  }));
+  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images};
+ });
+ expect(asset.ok).toBe(true);
+ expect(asset.display).toBe('standalone');
+ expect(asset.start).toBe('./#dashboard');
+ expect(asset.scope).toBe('./');
+ expect(asset.name).toBe('3662 AM');
+ for(const item of asset.images){expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);if(item.expected)expect(item.w).toBe(item.expected);}
 });
