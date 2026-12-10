@@ -83,9 +83,13 @@ The worked combined example meets the Reliable baseline (R 86.44, absolute attai
 | Latest points change | 100 × (latest reported points − previous reported points) / previous reported points; unavailable if denominator zero |
 | Latest requirement-rate change | Latest rate minus previous rate, in pp |
 
-Example: a player has event PPQ values 150, 180 and 0. Descriptive average = (150+180+0)/3 = 110, not 165. An included zero-point result counts; a missing event does not. This rule is now used in both period listings for valid recorded values. Existing all-time source rounding remains unchanged.
+Example: a player has event PPQ values 150, 180 and 0. Descriptive average = (150+180+0)/3 = 110, not 165. An included zero-point result counts; a missing event does not. The Players directory now focuses on performance scores, while descriptive recorded statistics remain on player profiles. The all-time descriptive PPQ uses the recorded event-level average. Existing all-time source rounding remains unchanged.
 
 For collective averages, two events with 80% and 60% completion have mean 70%, even if their recorded row counts differ. This is intentionally different from pooling all rows.
+
+### Players directory ranking
+
+Both periods rank all governors with comparable Overall scores by unrounded Overall descending, then name and ID. Missing Overall scores receive no rank. The directory displays Overall, Reliability, Contribution, absolute average requirement attainment, included event count and classification alongside rank and name. Available dimension scores can still be shown when Overall is unavailable, consistent with the player profile. Filtering and alternative sorting preserve the period-wide rank; unavailable sort values remain last and pagination follows sorting. Classification sorting uses ordinal tier order. No Dashboard eligibility restriction is applied to the directory.
 
 ## 4. Performance signals and attention
 
