@@ -9,7 +9,7 @@ This document defines the visual and interaction language for Kingdom 3662. READ
 - Avoid redundant cards, decorative icons, and new colors without a clear semantic purpose.
 
 ## Information architecture
-Dashboard: alliance summary and entry points. Events: collective results and development. Players: discovery and individual performance. Signals: change and attention. Keep the temporary Events Beta route until approved. Detail pages retain their parent navigation context. Compare is a future feature, not current navigation.
+Dashboard: alliance summary and entry points. Events: collective results and development. Players: discovery and individual performance. Signals: change and attention. Keep Events and Events Beta as separate supported destinations until a decision is made. Detail pages retain their parent navigation context. Compare is a future feature, not current navigation.
 
 ## Semantic colors
 | Role | Token | Value |
@@ -37,7 +37,7 @@ Navigation and selection are neutral. Green/red indicate outcomes, never arbitra
 Target hierarchy: page title approximately 32–34px (28px on narrow screens), section heading 20px, card heading 16px, body 14px, supporting labels 12px. Use tabular numerals for comparable values; retain readable units and precision. Existing responsive numeric tokens remain in use. Page titles use 34px / 28px mobile, with tighter tracking and a 1.18 line height; section headings use 20px / 18px mobile. Supporting labels and notes remain legible on narrow event metrics. Shared spacing tokens: --space-xs 4px, --space-sm 8px, --space-md 12px, --space-lg 16px, --space-section 24px, --space-major 32px. Apply progressively; avoid changing unrelated layouts without visual review.
 
 ## Icon vocabulary
-Use the shared signalMetricIcons registry and signalMetricIcon renderer in app.js, including optional contextual CSS class. Outline SVGs use a 24×24 viewBox, rounded stroke caps/joins, and inherit semantic color where appropriate. Navigation icons are 17px, section headings 18px, card headings 16px, disclosure icons 20px; target stroke is 1.75. Decorative icons are hidden from assistive technology; text or accessible names identify actions.
+Use the shared signalMetricIcons registry and signalMetricIcon renderer in app.js, including optional contextual CSS class. Outline SVGs use a 24×24 viewBox, rounded stroke caps/joins, and inherit semantic color where appropriate. Compact-menu navigation icons are 17px, section headings 18px, card headings 16px, disclosure icons 20px; target stroke is 1.75. Decorative icons are hidden from assistive technology; text or accessible names identify actions.
 
 | Meaning | Registry key |
 |---|---|
@@ -69,7 +69,7 @@ Retain specialized metric and classification symbols. Do not add icons to every 
 - Disclosures: native details/summary, icon, title, optional description, rotating chevron and 44px minimum target (48px on mobile). Keep existing disclosure state and content.
 - Information: reuse profile-signals-info and the existing tooltip mechanism. Do not rely on hover alone; preserve focus/touch behavior.
 - Segmented controls: shared graphite track, selected segment, aria-pressed, predictable independent assessment periods.
-- Tables: readable numeric alignment, stable sorting/filtering, clear result counts, contained horizontal scrolling. Sticky columns and compact views are future improvements.
+- Tables: readable numeric alignment, stable sorting/filtering, clear result counts, contained horizontal scrolling. Use sticky identity columns on compact screens where implemented, accessible scroll regions, and scroll hints when needed. Do not force a fitted table to overflow.
 - Charts: chronological lines, distribution bars, consistent marker/axis treatment; no interpolation of missing observations. Explicit units, period and reference for deltas. White primary / purple reference for comparisons.
 - Status: real zero, stable signal (=), unavailable (—), and Not rated are distinct. Signals matrix uses neutral surfaces, colored directional symbols, and dimension-colored group headings.
 
@@ -84,7 +84,7 @@ Use recordedKpi for recorded-result strips and chartSummary for chart headline v
 
 ## Event results listing
 
-Use the shared eventResultsTable renderer for original and Beta event details. The toolbar combines governor search, clear filters and live matching count; the existing segmented requirement control remains in the header. Pagination uses 25 rows, numbered controls and previous/next actions with accessible names and current-page state. Sort before pagination and retain actual event ranks. Keep horizontal scrolling inside the table region; at widths up to 900px the governor column is sticky, with an opaque surface and wrapping names. Show a scroll hint on compact screens. Preserve distinct original and Beta requirement styling until legacy Events is retired. Empty results show a recovery hint rather than fabricated rows.
+Use the shared eventResultsTable renderer for original and Beta event details. The toolbar combines governor search, clear filters and live matching count; the existing segmented requirement control remains in the header. Pagination uses 25 rows, numbered controls and previous/next actions with accessible names and current-page state. Sort before pagination and retain actual event ranks. Keep horizontal scrolling inside the table region; at widths up to 900px the governor column is sticky, with an opaque surface and wrapping names. Show a scroll hint on compact screens. Preserve distinct original and Beta requirement styling while both versions are supported. Empty results show a recovery hint rather than fabricated rows.
 
 ### Directory and signal matrix listings
 
@@ -112,6 +112,6 @@ Use one shared definition for pp (percentage points), distinguishing absolute di
 
 The player Performance signal card uses the same full internal content width for its heading, dimension grid and comparison-scope section. Both horizontal separators align to the card's inner left and right edges at every viewport; the two dimension columns remain equal in width.
 
-## Final review: chart typography and table continuity
+## Chart typography and table continuity
 
 Normalize radar labels and values to a target of 11 screen pixels at standard viewports, retaining six labels, semantic icons, values, missing-data behavior and existing radar-first layout. Measure icon placement against the rendered text rather than assuming a character width. Give Dashboard Top 10 and Events Beta history the same named keyboard-scrollable regions as other listings, with a readable sticky identity column at widths up to 900px. Do not force the Events Beta history wider than necessary; show the scroll hint only when actual horizontal overflow exists. Keep the active sort state visible and available via aria-sort; restore a saved sort explicitly rather than toggling it. Preserve Events Beta history's horizontal position when rerendering sorted rows. No changes to data or analytical formulas.
