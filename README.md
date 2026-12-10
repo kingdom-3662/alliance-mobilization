@@ -28,7 +28,7 @@ The website helps governors understand their results and helps kingdom leadershi
 | Player profile | `#player/{id}` |
 | Signals | `#signals` |
 
-Both Events versions are intentionally supported using the same dataset and design system. The former Event analysis route (`#events-beta-analysis`) redirects to Events Beta. Original and Beta links remain supported. Consolidating routes or removing either implementation requires a separate decision.
+Both Events versions are intentionally supported using the same dataset and design system. Reciprocal comparison links connect both overviews and matching event details; both overviews provide a direct event-history jump. See [EVENTS-EVALUATION.md](EVENTS-EVALUATION.md) for the phase 5 comparison and recommendation; neither version has been selected for consolidation. The former Event analysis route (`#events-beta-analysis`) redirects to Events Beta. Original and Beta links remain supported. Consolidating routes or removing either implementation requires a separate decision.
 
 ### Dashboard and Events
 
@@ -231,6 +231,7 @@ The graphite interface uses shared overview strips, consistent numeric hierarchy
 | `app.js` | Routing, rendering, scoring, classification, filtering, signals and event analytics |
 | `METHODOLOGY.md` | Detailed formulas, worked examples, KPI glossary and event analytics definitions |
 | `DESIGN.md` | Visual system, layout and interaction standards |
+| `EVENTS-EVALUATION.md` | Task-based comparison of original and Beta Events, decision criteria and remaining quality checks |
 | `tests/website.spec.js`, `tests/validate-data.cjs` | Browser and generated-data regression checks |
 | `styles.css` | Shared design tokens, components and responsive layout |
 | `index.html` | Static page shell and navigation |
@@ -288,7 +289,7 @@ The shared page canvas is solid graphite, with an explicit dark root background 
 
 The **Validate website** workflow runs on pull requests targeting main and can be launched manually in Actions once it is on the default branch. It checks JavaScript syntax, rebuilds the workbook data without committing it, validates basic event/governor identity integrity, and runs Chromium smoke tests with Playwright at desktop (1440×900), tablet (768×1024) and mobile (390×844) sizes.
 
-The 51 browser tests (17 per viewport) cover all eight current page types (including original and Beta event details), check page headings, key content, browser errors and horizontal document overflow, and exercise navigation, independent event distribution controls and the requirement filter. Additional responsive assertions verify the dark canvas, hamburger behavior and search width, equal-width leader cards on desktop/tablet, stacked mobile leaders and event metrics, and metric chart selection with visible notes. Full-page screenshot appearance still requires visual inspection. Representative event and governor IDs are selected from the current dataset rather than hardcoded. Full-page screenshots are written to screenshots/<viewport>/ (up to 24 PNGs), and HTML reports and failure traces are uploaded as Actions artifacts for seven days, including on failed runs where available. These are review screenshots, not pixel-comparison baselines.
+The 54 browser tests (18 per viewport) cover all eight current page types (including original and Beta event details), check page headings, key content, browser errors and horizontal document overflow, and exercise navigation, independent event distribution controls and the requirement filter. Additional responsive assertions verify the dark canvas, hamburger behavior and search width, equal-width leader cards on desktop/tablet, stacked mobile leaders and event metrics, and metric chart selection with visible notes. Full-page screenshot appearance still requires visual inspection. Representative event and governor IDs are selected from the current dataset rather than hardcoded. Full-page screenshots are written to screenshots/<viewport>/ (up to 24 PNGs), and HTML reports and failure traces are uploaded as Actions artifacts for seven days, including on failed runs where available. These are review screenshots, not pixel-comparison baselines.
 
 To run locally with Node.js 22 and Python installed:
 
