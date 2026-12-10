@@ -19,7 +19,7 @@ SITE_NAME = "Alliance Mobilization · Kingdom 3662"
 GOLD, GRAPHITE, CANVAS, WHITE, MUTED, LINE = (
     "#E8C66D", "#1D2026", "#0D1014", "#F7F8FB", "#A1A8B7", "#353B43"
 )
-PURPLE, TURQUOISE, STEEL = "#B19CEC", "#53C8C5", "#7F97BC"
+PURPLE, TURQUOISE, STEEL = "#B19CEC", "#53C8C5", "#7299D0"
 WIDTH, HEIGHT = 1200, 630
 
 # Copy is descriptive rather than time-sensitive: previews do not show scores
