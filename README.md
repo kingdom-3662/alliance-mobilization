@@ -208,7 +208,7 @@ The player profile name history uses a native `details`/`summary` disclosure wit
 | Interface | `--ui-primary` | `#F7F8FB` | Primary text |
 | Interface | `--ui-secondary` | `#A1A8B7` | Secondary text |
 | Performance | `--performance-overall` | `#F7F8FB` | Overall and descriptive statistics |
-| Performance | `--performance-reliability` | `#7F97BC` | Reliability |
+| Performance | `--performance-reliability` | `#7299D0` | Reliability |
 | Performance | `--performance-contribution` | `#E8C66D` | Contribution |
 | Outcomes | `--outcome-positive` | `#93E7BD` | Positive outcomes |
 | Outcomes | `--outcome-negative` | `#F4A6A6` | Negative outcomes |
@@ -250,7 +250,7 @@ The separate Event analysis workspace remains retired. Its former route redirect
 
 ### Shared event analytical dimensions
 
-The Events overview and Event detail use the same semantic dimensions as player analysis, but event metrics are descriptive and not normalized player scores. Reliability (steel blue, #7F97BC) comprises requirement met, active scoring share and quest completion. Contribution (gold, #E8C66D) comprises average points per valid entry, quest efficiency and requirement attainment. Event outcome (white) includes reported alliance points and placement. Median points and concentration remain neutral supplementary statistics; their selected-event statistics are available in Contribution distribution on Events. The overview has two independent dimension charts and a fixed event-by-event results table. Metric identity colors apply to headings, values and historical chart series including their hover markers, not generic controls. Reference values remain purple and outcome deltas retain green/red semantics. Active scoring share is not membership participation. No composite event performance score is introduced. 
+The Events overview and Event detail use the same semantic dimensions as player analysis, but event metrics are descriptive and not normalized player scores. Reliability (steel blue, #7299D0) comprises requirement met, active scoring share and quest completion. Contribution (gold, #E8C66D) comprises average points per valid entry, quest efficiency and requirement attainment. Event outcome (white) includes reported alliance points and placement. Median points and concentration remain neutral supplementary statistics; their selected-event statistics are available in Contribution distribution on Events. The overview has two independent dimension charts and a fixed event-by-event results table. Metric identity colors apply to headings, values and historical chart series including their hover markers, not generic controls. Reference values remain purple and outcome deltas retain green/red semantics. Active scoring share is not membership participation. No composite event performance score is introduced. 
 
 ### Events: overview and detail
 
