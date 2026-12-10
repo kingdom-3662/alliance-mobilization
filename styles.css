@@ -1697,3 +1697,21 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-beta-history th.sortable button{white-space:normal;line-height:1.35;justify-content:flex-end;text-align:right}
 .event-beta-history th.sortable:first-child button{justify-content:flex-start;text-align:left}
 .event-beta-history th.sortable .sort-icon{flex-shrink:0}
+
+/* Beta event detail: shared header alignment and compact reward metadata. */
+.beta-event-results-head{justify-content:space-between;align-items:center;flex-wrap:wrap}
+.beta-event-results-head>.watchlist-filters{margin-left:auto;flex-shrink:0}
+.beta-event-reward{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;margin-left:auto;text-align:left}
+.beta-event-reward>svg{width:24px;height:24px;flex-shrink:0;color:var(--ui-interaction)}
+.beta-event-reward-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.beta-event-reward-copy .muted{font-size:11px;line-height:1.2}
+.beta-event-reward-copy strong{font-size:13px;font-weight:650;color:var(--ui-primary);line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .beta-event-results-head{gap:12px}
+ .beta-event-results-head>.watchlist-filters{margin-left:0}
+}
+@media(max-width:560px){
+ .beta-event-results-head{align-items:stretch}
+ .beta-event-reward>svg{width:20px;height:20px}
+ .beta-event-reward-copy strong{font-size:12px}
+}
