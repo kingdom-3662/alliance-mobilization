@@ -1395,9 +1395,9 @@ function playerView(id){
 }
 
 function eventMetricTone(key){
- if(['activeShare','requirementRate','questCompletion'].includes(key))return 'steel-blue';
+ if(['activeShare','requirementRate','questCompletion'].includes(key))return 'reliability';
  if(['averagePoints','questEfficiency','requirementAttainment'].includes(key))return 'contribution';
- return 'white';
+ return 'overall';
 }
 function eventMetricClass(key){return 'event-metric-'+eventMetricTone(key)}
 function eventOverviewTrend(records,key,unit){
@@ -1455,7 +1455,7 @@ function alliancePlacementTrend(records){
  const lines=segments.filter(p=>p.length>1).map(p=>'<polyline class="chart-series-line" points="'+p.join(' ')+'" fill="none" stroke="var(--chart-line-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>').join('');
  const marks=values.map((v,i)=>Number.isFinite(v)?'<g class="chart-tooltip-target" tabindex="0" focusable="true" role="img" '+chartTooltipAttributes(records[i].event.name,'Placement '+v,i&&Number.isFinite(values[i-1])?alliancePlacementChange(v,values[i-1])+' vs. previous event':'')+'>'+chartMarkerSvg(x(i),y(v),i===values.length-1,'line')+'</g>':'').join('');
  const labels=[0,Math.floor((records.length-1)/2),records.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>'<text class="unified-chart-x" x="'+x(i)+'" y="'+(h-10)+'" text-anchor="'+(i===0?'start':i===records.length-1?'end':'middle')+'">'+esc(shortEventLabel(records[i].event.name))+'</text>').join('');
- return '<svg class="unified-line-chart tone-white event-trend-svg alliance-placement-chart" data-chart-pixel-markers viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc('Alliance placement by event, rank 1 is best; '+records.map((r,i)=>r.event.name+': '+(values[i]??'unavailable')).join('; '))+'">'+grid+'<line class="unified-chart-x-axis" x1="'+left+'" x2="'+(w-right)+'" y1="'+bottom+'" y2="'+bottom+'"/>'+lines+marks+labels+'</svg>';
+ return '<svg class="unified-line-chart tone-overall event-trend-svg alliance-placement-chart" data-chart-pixel-markers viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc('Alliance placement by event, rank 1 is best; '+records.map((r,i)=>r.event.name+': '+(values[i]??'unavailable')).join('; '))+'">'+grid+'<line class="unified-chart-x-axis" x1="'+left+'" x2="'+(w-right)+'" y1="'+bottom+'" y2="'+bottom+'"/>'+lines+marks+labels+'</svg>';
 }
 function allianceDevelopmentContent(scope,records){
  const mode=allianceDevelopmentModes[scope],placement=mode==='placement',latest=records.at(-1),previous=records.at(-2);
@@ -1909,7 +1909,7 @@ function compareSection(id,title,icon,body,note='',controls='',info=''){
 }
 function compareRadarInfo(period,count=2){
  const title=period==='recent'?'Last 3 events':'All-time';
- const detail='The radar compares six normalized scores from 0 to 100%. Reliability (steel blue) measures actual requirement fulfillment, event participation and quest completion. Contribution (gold) measures points, quest efficiency and requirement attainment against matched alliance benchmarks; 150% of the benchmark earns 100%, capped after aggregation. Overall is the equally weighted mean of all six scores. '+(count===3?'Score spread is the highest minus lowest Overall score, available only when all three scores are rated.':'The difference is Player A minus Player B in score points.')+' All players use the same selected period, but eligible event windows may differ. All-time requires at least three eligible results; Last 3 events also requires at least two of the latest three eligible results. Quest metrics require at least 15 valid started or completed quests, respectively. Missing scores remain unavailable. White filled circles identify Player A, violet outlined squares Player B'+(count===3?' and turquoise outlined diamonds Player C':'')+'; select an axis for underlying values and evidence.'+(count===3?' Hiding a player removes that player’s path, markers, axis values and tooltip details from the radar only. Overall scores and recorded results remain available.':'');
+ const detail='The radar compares six normalized scores from 0 to 100%. Reliability measures actual requirement fulfillment, event participation and quest completion. Contribution measures points, quest efficiency and requirement attainment against matched alliance benchmarks; 150% of the benchmark earns 100%, capped after aggregation. Overall is the equally weighted mean of all six scores. '+(count===3?'Score spread is the highest minus lowest Overall score, available only when all three scores are rated.':'The difference is Player A minus Player B in score points.')+' All players use the same selected period, but eligible event windows may differ. All-time requires at least three eligible results; Last 3 events also requires at least two of the latest three eligible results. Quest metrics require at least 15 valid started or completed quests, respectively. Missing scores remain unavailable. Filled circles identify Player A, outlined squares Player B'+(count===3?' and outlined diamonds Player C':'')+'; select an axis for underlying values and evidence.'+(count===3?' Hiding a player removes that player’s path, markers, axis values and tooltip details from the radar only. Overall scores and recorded results remain available.':'');
  return '<button type="button" class="profile-signals-info pp-info compare-radar-info" '+chartTooltipAttributes('Metric comparison methodology',title+' · Six equally weighted metrics',detail)+'>'+signalMetricIcon('info')+'</button>';
 }
 function compareTable(rows,label,subjects=[],mode='events'){
