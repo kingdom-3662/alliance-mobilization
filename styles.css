@@ -2618,3 +2618,5 @@ figure.dashboard-recent-points{margin:0}
  .compare-three-differences .compare-event-difference-group+.compare-event-difference-group{border-top:1px solid var(--line);padding-top:12px}
  .compare-radar-three .compare-radar-values{font-size:11px}
 }
+
+.compare-selector-grid:not(.compare-selector-three) .compare-selector-heading{min-height:0}
