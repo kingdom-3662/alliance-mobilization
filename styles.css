@@ -2094,3 +2094,31 @@ main{padding-top:var(--space-major)}
  .signal-method{margin-left:14px;margin-right:14px}
  .signal-review-scope .watchlist-filter{width:100%}
 }
+
+/* Player profile consolidation: assessment first, independent development, recorded history. */
+.profile-metric-detail{min-width:0}
+.profile-requirement-history .player-requirement-line{display:block;width:100%;height:auto;margin-top:12px;--chart-line-color:var(--performance-overall)}
+.profile-development-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);align-items:stretch}
+.profile-development-signal{min-width:0;gap:8px}
+.profile-signal-dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+.profile-signal-dimension{display:flex;flex-direction:column;gap:8px;min-width:0}
+.profile-signal-dimension>span{display:flex;align-items:flex-start;gap:5px;font-size:12px;line-height:1.35;min-height:2.7em}
+.profile-signal-dimension .signal-metric-icon{flex-shrink:0;width:16px;height:16px}
+.profile-signal-dimension strong{font-size:clamp(16px,2vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+.profile-signal-dimension.reliability{color:var(--performance-reliability)}
+.profile-signal-dimension.contribution{color:var(--performance-contribution)}
+.profile-signal-explanation{font-size:12px;line-height:1.5;margin:8px 0}
+.profile-signal-scope{display:grid;gap:4px;padding-top:12px;margin:0;border-top:1px solid var(--line);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.profile-signal-scope .muted:not(:first-child){margin-top:6px}
+.profile-event-history{margin-top:16px;min-width:0}
+.profile-history-scroll{overflow-x:auto;max-width:100%}
+.profile-history-scroll:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
+@media(max-width:900px){
+ .profile-development-grid{grid-template-columns:minmax(0,1fr)}
+ .profile-history-scroll #playerEventsTable{min-width:720px}
+ .profile-history-scroll #playerEventsTable :is(th,td):first-child{position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:1px 0 0 var(--line);min-width:144px;width:144px;white-space:normal;overflow-wrap:anywhere}
+ .profile-history-scroll #playerEventsTable th:first-child{background:var(--surface-recessed);z-index:3}
+}
+@media(max-width:480px){
+ .profile-signal-dimension>span{min-height:2.7em}
+}

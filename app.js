@@ -1020,7 +1020,7 @@ function filterPlayersLive(query=''){
  updatePlayerSortHeaders();
 }
 
-/* Player results: a zero-based bar plot with named axes and event-value labels. */
+/* Player results: eligible requirement history with a zero-based percentage line chart. */
 function playerRequirementHistory(p){
  return (p.events||[]).flatMap(result=>{
   const minimum=requirementMinimumById.get(String(result.eventId))??requirementMinimumByName.get(String(result.event));
@@ -1033,33 +1033,22 @@ function playerRequirementChart(events){
  if(!events.length)return '<div class="empty">No eligible requirement results yet.</div>';
  const values=events.map(e=>e.percentage);
  const max=Math.max(...values,100),step=Math.max(50,Math.ceil(max/4/50)*50),ceiling=4*step;
- const w=620,h=242,left=65,right=18,top=25,bottom=195;
- const y=v=>bottom-(v/ceiling)*(bottom-top);
- const plotWidth=w-left-right;
- const gap=plotWidth/events.length;
+ const w=620,h=192,left=65,right=18,top=16,bottom=150;
+ const x=i=>events.length===1?(left+w-right)/2:left+i*(w-left-right)/(events.length-1);
+ const y=v=>bottom-v/ceiling*(bottom-top);
  const ticks=Array.from({length:5},(_,i)=>{
   const v=i*step,yy=y(v);
-  return `<line class="metric-grid-line" x1="${left}" x2="${w-right}" y1="${yy}" y2="${yy}"/>${i%2===0?`<text class="metric-axis-tick" x="${left-9}" y="${yy+4}" text-anchor="end">${fmt(v)}%</text>`:""}`;
+  return '<line class="unified-chart-grid" x1="'+left+'" x2="'+(w-right)+'" y1="'+yy+'" y2="'+yy+'"/>'+(i%2===0?'<text class="unified-chart-y" x="'+(left-9)+'" y="'+(yy+4)+'" text-anchor="end">'+fmt(v)+'%</text>':'');
  }).join('');
- const valueLabelEvery=Math.max(1,Math.ceil(events.length/9));
- const eventLabelMiddle=Math.floor((events.length-1)/2);
- const bars=events.map((event,i)=>{
-  const value=values[i],x=left+gap*(i+.5),yy=y(value);
-  const latest=i===events.length-1;
-  const showValue=latest||(i%valueLabelEvery===0&&events.length-1-i>=valueLabelEvery);
-  const showEventLabel=events.length<=8||i===0||i===eventLabelMiddle||latest;
-  return `<g class="player-lollipop-point chart-tooltip-target" tabindex="0" focusable="true" role="img" ${chartTooltipAttributes(event.event,performancePercent(value),`${fmt(event.points)} of ${fmt(event.minimum)} required points · ${i?'vs previous eligible event: '+signalSigned(value-values[i-1],' pp'):'First eligible recorded event'}`)}>
-   <line class="player-lollipop-stem" x1="${x}" y1="${bottom}" x2="${x}" y2="${yy}"/>
-   ${chartMarkerSvg(x,yy,latest,'player')}
-   ${showValue?`<text class="metric-data-label" x="${x}" y="${yy-12}" text-anchor="middle">${performancePercent(value)}</text>`:""}
-   ${showEventLabel?`<text class="metric-axis-event" x="${x}" y="${h-17}" text-anchor="middle">${esc(shortEventLabel(event.event))}</text>`:""}
-  </g>`;
+ const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
+ const line=values.length>1?'<polyline class="chart-series-line" points="'+points+'" fill="none" stroke="var(--chart-line-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':'';
+ const marks=events.map((event,i)=>{
+  const value=values[i];
+  return '<g class="chart-tooltip-target" tabindex="0" focusable="true" role="img" '+chartTooltipAttributes(event.event,performancePercent(value),fmt(event.points)+' of '+fmt(event.minimum)+' required points · '+(i?'vs previous eligible event: '+signalSigned(value-values[i-1],' pp'):'First eligible recorded event'))+'>'+chartMarkerSvg(x(i),y(value),i===events.length-1,'line')+'</g>';
  }).join('');
- return `<div class="chart-axis-scroll player-axis-scroll"><svg class="metric-axis-chart player-axis-chart" data-chart-pixel-markers viewBox="0 0 ${w} ${h}" role="img" aria-label="Player requirement completion rate by event as lollipop markers with percentage values, event axis, and a zero-based percentage axis">
-  ${ticks}
-  <line class="metric-axis-line" x1="${left}" y1="${bottom}" x2="${w-right}" y2="${bottom}"/>
-  ${bars}
- </svg></div>`;
+ const labelPositions=[0,Math.floor((events.length-1)/2),events.length-1].filter((v,i,a)=>a.indexOf(v)===i);
+ const labels=labelPositions.map(i=>'<text class="unified-chart-x" x="'+x(i)+'" y="'+(h-10)+'" text-anchor="'+(events.length===1?'middle':i===0?'start':i===events.length-1?'end':'middle')+'">'+esc(shortEventLabel(events[i].event))+'</text>').join('');
+ return '<svg class="unified-line-chart player-requirement-line" data-chart-pixel-markers viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc('Player requirement completion rate by eligible event; '+events.map((e,i)=>e.event+': '+performancePercent(values[i])).join('; '))+'">'+ticks+'<line class="unified-chart-x-axis" x1="'+left+'" x2="'+(w-right)+'" y1="'+bottom+'" y2="'+bottom+'"/>'+line+marks+labels+'</svg>';
 }
 
 
@@ -1242,7 +1231,7 @@ function profileRequirementHistory(history){
  return `<div class="profile-requirement-history"><div class="chart-metric-head"><h3 class="assessment-heading">Requirement completion rate</h3>${trendMetricBadge(delta,' pp')}</div>
     ${chartSummary(latest?performancePercent(latest.percentage):'—','Requirement reached · '+(latest?.event||'no eligible event'),'player-points-summary')}
     ${playerRequirementChart(history)}
-    <div class="chart-metric-foot">Requirement completion rate by event · 100% = minimum requirement</div></div>`;
+    <div class="chart-metric-foot">Requirement completion rate by eligible event · 100% = minimum requirement</div></div>`;
 }
 function profilePerformanceProfile(profile,period){
  if(!profile)return '';
@@ -1253,7 +1242,7 @@ function profilePerformanceProfile(profile,period){
  const help=chartTooltipAttributes('Performance profile',(period==='recent'?'Last 3 events':'All-time')+' · Reliability and Contribution','Reliability: actual requirement fulfillment, recorded participation and quest completion. Contribution: points, quest efficiency and requirement attainment against matched event alliance averages; all three need 150% of the benchmark for a 100% performance metric. Cap after aggregation. All six equally weighted; minimum three historical eligible events, plus at least two of the last three for recent assessment, and 15 valid started or completed quests for the respective quest metric. Missing values are unavailable. Findings use actual reliability and alliance-relative values, not the normalized performance scores: reliability strengths at least 90%, below 90% areas for improvement; contribution strength at least 125%, below 90% area for improvement; efficiency strength at least 100%, below 90% area for improvement. Related contribution findings combined. Each sentence highlights up to two strongest threshold findings; if no weakness is flagged, the largest remaining gap to the metric target is an optional opportunity.');
  const dna=rated?profileDnaChart(profile)+'<p class="muted profile-dna-caption">0–100% · Contribution target: 150% of matched alliance benchmarks. Select or hover a metric for underlying values and calculation details.</p>':'<p class="muted profile-dna-unavailable">The overall score requires '+(period==='recent'?'at least two of the last three eligible results and three historical eligible results':'at least three eligible event results')+' ('+profile.count+' recorded in selected period).</p>';
  const findingsMarkup='<div class="assessment-columns profile-findings"><div>'+heading('positive','Strengths','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+'<p class="muted profile-assessment-sentence">'+esc(findings.strengths)+'</p></div><div>'+heading('negative','Areas for improvement','<path d="M12 3 2 21h20L12 3ZM12 10v4m0 3h.01"/>')+'<p class="muted profile-assessment-sentence">'+esc(findings.weaknesses)+'</p></div></div>';
- return '<section class="card player-assessment player-performance-profile" aria-label="Performance profile"><div class="table-head compact profile-signals-header"><div><h2 class="semantic-heading">'+signalMetricIcon('radar')+'Performance profile</h2><span class="muted">'+(period==='recent'?'Last 3 events':'All-time')+' · '+profile.count+' eligible events</span></div><button type="button" class="profile-signals-info" '+help+'>'+signalMetricIcon('info')+'</button></div><div class="profile-period-analysis"><div><div class="profile-dna-heading"><h3 class="assessment-heading">Performance metrics</h3></div>'+dna+'</div>'+findingsMarkup+'</div></section>';
+ return '<section class="card player-assessment player-performance-profile" aria-label="Performance profile"><div class="table-head compact profile-signals-header"><div><h2 class="semantic-heading">'+signalMetricIcon('radar')+'Performance profile</h2><span class="muted">'+(period==='recent'?'Last 3 events':'All-time')+' · '+profile.count+' eligible events</span></div><button type="button" class="profile-signals-info" '+help+'>'+signalMetricIcon('info')+'</button></div><div class="profile-period-analysis"><div class="profile-metric-detail"><div class="profile-dna-heading"><h3 class="assessment-heading">Performance metrics</h3></div>'+dna+'</div>'+findingsMarkup+'</div></section>';
 }
 
 /* Momentum is a change measure, not another historical rating. All six
@@ -1282,9 +1271,11 @@ function performanceScoreCards(profile,period){
   return '<div class="performance-score-card '+item.tone+(valid?'':' unavailable')+'"><span class="performance-score-label">'+signalMetricIcon(item.icon)+esc(item.label)+'</span><strong class="performance-score-value">'+(valid?item.value.toFixed(1)+'<small> / 100</small>':'—')+'</strong><span class="kpi-note">'+esc(item.note)+'</span></div>';
  }).join('')+'</div>';
 }
-function profileSignalCard(player,entry){
+function profileSignalCard(player,entry,report){
  const momentum=performanceMomentum(entry),valid=Number.isFinite(momentum?.value),tone=!valid?'unavailable':momentum.value>=5?'positive':momentum.value<=-5?'negative':'stable';
- return '<div class="card performance-score-card signal '+tone+'"><span class="performance-score-label">'+signalMetricIcon('signal')+'Performance signal</span><strong class="performance-score-value">'+(valid?esc(signalSigned(momentum.value,' pp')):'—')+'</strong><span class="kpi-note">'+esc(performanceMomentumLabel(momentum?.value,recentPlayerPerformance(player)?.category))+' · latest vs. previous 3</span></div>';
+ const scope=report.events.length>=4?'<div class="profile-signal-scope"><span class="muted">Latest event</span><strong>'+esc(report.events[3].name)+'</strong><span class="muted">Baseline events</span><span>'+esc(report.events.slice(0,3).map(e=>e.name).join(' · '))+'</span></div>':'<p class="muted profile-signal-scope">At least four recorded alliance events are required.</p>';
+ const dimensions=[['Reliability change','reliability','target',momentum?.reliability],['Contribution change','contribution','bars',momentum?.contribution]];
+ return '<div class="card performance-score-card signal '+tone+' profile-development-signal"><span class="performance-score-label">'+signalMetricIcon('signal')+'Performance signal</span><strong class="performance-score-value">'+(valid?esc(signalSigned(momentum.value,' pp')):'—')+'</strong><span class="kpi-note">'+esc(performanceMomentumLabel(momentum?.value,recentPlayerPerformance(player)?.category))+' · latest vs. previous 3</span><div class="profile-signal-dimensions" aria-label="Performance signal components">'+dimensions.map(([label,key,icon,value])=>'<div class="profile-signal-dimension '+key+'"><span>'+signalMetricIcon(icon)+esc(label)+'</span><strong data-signal-component="'+key+'">'+(Number.isFinite(value)?esc(signalSigned(value,' pp')):'—')+'</strong></div>').join('')+'</div><p class="muted profile-signal-explanation">'+(valid?'Overall change equally weights both dimensions. Points and attainment share one weight within Contribution.':'A comparable signal requires all six metric changes. Missing comparisons are not treated as zero.')+'</p>'+scope+'</div>';
 }
 function profileSelectedPeriod(player,period){
  if(period!=='recent')return historicalProfileFor(player);
@@ -1369,10 +1360,10 @@ function playerView(id){
  const signalReport=buildPerformanceSignals(D);
  app.innerHTML=`<section class="detail-head back-first"><button class="back" onclick="goBack('players')">← Back</button><div><div class="eyebrow">Player profile</div><h1>${esc(p.currentName)}</h1>
  ${profileNameHistory(p)}</div></section>
- ${profileRawOverview(p)}
  <section id="profilePeriodOverview" class="card profile-period-overview" aria-label="Player performance overview">${profilePeriodContent(p,period)}</section>
- <section class="profile-development"><div class="section-heading"><h2 class="semantic-heading">${signalMetricIcon("signal")}Performance development</h2><span class="muted">Independent of selected assessment period</span></div><div class="profile-development-grid">${profileSignalCard(p,signalReport.entries.find(e=>String(e.player.id)===String(p.id)))}<div class="card">${profileRequirementHistory(requirementHistory)}</div></div></section>
- <section class="card table-card" style="margin-top:16px"><div class="table-head"><h2 class="semantic-heading">${signalMetricIcon("history")}Event-by-event results</h2><span class="muted">All recorded results</span></div><div class="table-scroll"><table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
+ <section class="profile-development"><div class="section-heading"><h2 class="semantic-heading">${signalMetricIcon("signal")}Performance development</h2><span class="muted">Independent of selected assessment period</span></div><div class="profile-development-grid">${profileSignalCard(p,signalReport.entries.find(e=>String(e.player.id)===String(p.id)),signalReport)}<div class="card">${profileRequirementHistory(requirementHistory)}</div></div></section>
+ ${profileRawOverview(p)}
+ <section class="card table-card profile-event-history"><div class="table-head"><h2 class="semantic-heading">${signalMetricIcon("history")}Event-by-event results</h2><span class="muted">All recorded results</span></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div class="table-scroll profile-history-scroll" tabindex="0" role="region" aria-label="Scrollable player event history"><table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
 }
 
 function eventView(id){
