@@ -425,7 +425,7 @@ test('Signals prioritizes leadership attention without changing assessments', as
   const expected=await page.evaluate(key=>attentionAssessment(buildPerformanceSignals(D)).groups[key].length,await groups.nth(i).getAttribute('data-attention-group'));
   await expect(attention.locator('.attention-table tbody a.player-link')).toHaveCount(expected);
  }
- await scope.getByRole('button',{name:'Explore signal matrix'}).click();
+ await page.locator('.in-page-navigation').getByRole('button',{name:'Signal matrix',exact:true}).click();
  await expect(page).toHaveURL(/#signals$/);
  await expect(matrix.locator('#signalMatrixHeading')).toBeFocused();
  const details=matrix.locator('.signal-method');
@@ -793,11 +793,11 @@ test('mobile priority listings expose the essential values and retain full data 
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
  }
  await page.goto('/#events-beta');
- await page.getByRole('button',{name:'Event history ↓',exact:true}).click();
+ await page.locator('.in-page-navigation').getByRole('button',{name:'Event history',exact:true}).click();
  await expect(page.locator('#eventBetaHistory')).toBeFocused();
  await expect(page).toHaveURL(/#events-beta$/);
  await page.goto('/#event-beta/'+encodeURIComponent(data.eventId));
- await page.getByRole('button',{name:'Player results ↓',exact:true}).click();
+ await page.locator('.in-page-navigation').getByRole('button',{name:'Player results',exact:true}).click();
  await expect(page.locator('#eventResultsHeading')).toBeFocused();
  if(mobile){
   await enableFullMobileTable(page,'results');
@@ -1033,12 +1033,12 @@ test('both event experiences retain reciprocal routes, accessible history and re
  test.skip(!source.length,'No recorded events');
  const latest=source.at(-1),href='#event/'+encodeURIComponent(latest.id),betaHref='#event-beta/'+encodeURIComponent(latest.id);
  await expect(page.locator('#originalEventHistory .event-card')).toHaveCount(source.length);
- await page.getByRole('button',{name:'Event history ↓',exact:true}).click();
+ await page.locator('.in-page-navigation').getByRole('button',{name:'Event history',exact:true}).click();
  await expect(page.locator('#originalEventHistory')).toBeFocused();
  await expect(page).toHaveURL(/#events$/);
  await page.locator('.hero a[href="#events-beta"]').click();
  await expect(page.locator('#app h1')).toHaveText('Events Beta');
- await page.getByRole('button',{name:'Event history ↓',exact:true}).click();
+ await page.locator('.in-page-navigation').getByRole('button',{name:'Event history',exact:true}).click();
  await expect(page.locator('#eventBetaHistory')).toBeFocused();
  await expect(page.locator('.event-beta-history-link')).toHaveCount(source.length);
  const betaIds=await page.locator('.event-beta-history-link').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')).sort());
@@ -1166,4 +1166,78 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
   return pairs.map(([foreground,background])=>{const a=luminance(foreground),b=luminance(background);return {foreground,background,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}});
  });
  for(const pair of ratios)expect(pair.ratio,pair.foreground+' on '+pair.background).toBeGreaterThanOrEqual(4.5);
+});
+
+test('shared in-page navigation focuses every section without changing route or state',async ({page},testInfo)=>{
+ await page.goto('/#dashboard');
+ const data=await page.evaluate(()=>({eventId:D.events.at(-1).id,playerId:(D.players.find(p=>p.events.length>=3)||D.players[0]).id,hasSignals:D.events.length>=4}));
+ const routes=[
+  ['dashboard',5],['events',2],['events-beta',5],['players',2],
+  ['signals',data.hasSignals?3:0],
+  ['player/'+encodeURIComponent(data.playerId),4],
+  ['event/'+encodeURIComponent(data.eventId),3],
+  ['event-beta/'+encodeURIComponent(data.eventId),5]
+ ];
+ const output=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(output,{recursive:true});
+ for(const [route,count] of routes){
+  await test.step(route,async()=>{
+   await page.goto('/#'+route);
+   const nav=page.locator('#app > .in-page-navigation');
+   await expect(nav).toHaveCount(count?1:0);
+   await expect(page.locator('.page-jump')).toHaveCount(0);
+   if(!count)return;
+   await expect(nav).toBeVisible();
+   await expect(nav).toHaveAttribute('role','navigation');
+   await expect(nav).toHaveAttribute('aria-label','On this page');
+   const buttons=nav.getByRole('button');
+   await expect(buttons).toHaveCount(count);
+   const before=await page.evaluate(()=>({hash:location.hash,length:history.length,state:JSON.stringify(history.state),filters:Array.from(document.querySelectorAll('#app [aria-pressed],#app select,#app input')).map(e=>[e.getAttribute('aria-pressed'),e.value])}));
+   const ids=await buttons.evaluateAll(nodes=>nodes.map(b=>b.getAttribute('aria-controls')));
+   expect(new Set(ids).size).toBe(count);
+   const documentOrder=await page.evaluate(ids=>ids.map(id=>document.getElementById(id)?.getBoundingClientRect().top??-1),ids);
+   expect(documentOrder.every((y,i)=>i===0||y>=documentOrder[i-1])).toBe(true);
+   for(const [i,id] of ids.entries()){
+    const button=buttons.nth(i),target=page.locator('[id="'+id+'"]');
+    await expect(target).toHaveCount(1);
+    await expect(target).toBeVisible();
+    await expect(button).not.toHaveAttribute('aria-pressed',/./);
+    await button.focus();
+    await button.press('Enter');
+    await expect(target).toBeFocused();
+    await expect(target).toHaveAttribute('data-section-focus','keyboard');
+    await expect(target).toHaveCSS('outline-style','solid');
+    const geometry=await target.evaluate(el=>{
+     const r=el.getBoundingClientRect(),header=document.querySelector('.topbar').getBoundingClientRect();
+     return {top:r.top,bottom:r.bottom,header:header.bottom,viewport:innerHeight};
+    });
+    expect(geometry.top).toBeGreaterThanOrEqual(geometry.header-2);
+    expect(geometry.top).toBeLessThan(geometry.viewport);
+    expect(geometry.bottom).toBeGreaterThan(geometry.header);
+    expect(await page.evaluate(()=>location.hash)).toBe(before.hash);
+   }
+   expect(await page.evaluate(()=>({hash:location.hash,length:history.length,state:JSON.stringify(history.state),filters:Array.from(document.querySelectorAll('#app [aria-pressed],#app select,#app input')).map(e=>[e.getAttribute('aria-pressed'),e.value])}))).toEqual(before);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+   if(route==='events-beta'||route==='signals'||route.startsWith('player/')){
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.screenshot({path:path.join(output,'in-page-navigation-'+route.split('/')[0]+'.png'),animations:'disabled'});
+   }
+  });
+ }
+ // Native disclosure destinations remain collapsed until deliberately activated.
+ await page.goto('/#event-beta/'+encodeURIComponent(data.eventId));
+ const additional=page.locator('#eventAdditionalAnalysis');
+ await expect(additional.locator('..')).not.toHaveAttribute('open','');
+ await page.locator('[data-page-section="eventAdditionalAnalysis"]').click();
+ await expect(additional).toBeFocused();
+ await expect(additional.locator('..')).not.toHaveAttribute('open','');
+ await additional.press('Enter');
+ await expect(additional.locator('..')).toHaveAttribute('open','');
+ // Re-rendering a period keeps the section destinations available.
+ await page.goto('/#players');
+ await page.locator('[data-period="recent"]').click();
+ await expect(page.locator('#app>.in-page-navigation')).toBeVisible();
+ await page.locator('[data-page-section="playersListingHeading"]').click();
+ await expect(page.locator('#playersListingHeading')).toBeFocused();
+ await expect(page.locator('[data-period="recent"]')).toHaveAttribute('aria-pressed','true');
 });
