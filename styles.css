@@ -1774,3 +1774,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .distribution-metric-info:hover{color:var(--ui-interaction)}
 .distribution-metric-info svg{width:14px;height:14px;stroke-width:1.8}
 @media(max-width:680px){.event-distribution-layout .distribution-summary-card .event-insight-stats{row-gap:16px}.distribution-metric-info{min-width:32px;min-height:32px}}
+
+/* Shared distribution inside event detail disclosure. */
+.event-detail-distribution{margin-top:14px;min-width:0}
+.event-detail-distribution .event-distribution-layout>.card{background:transparent;box-shadow:none}
