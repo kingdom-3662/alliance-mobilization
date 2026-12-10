@@ -1762,3 +1762,15 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-insight-event-select select{max-width:100%;min-width:0;min-height:36px;padding:7px 10px;background:var(--panel);color:var(--ui-primary);border:1px solid var(--line);border-radius:8px;font:inherit}
 .event-insight-event-select select:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 @media(max-width:680px){.event-insight-event-select select{min-height:44px}}
+
+/* Explain the distribution summary without competing with its four values. */
+.distribution-summary-card{display:flex;flex-direction:column;gap:16px}
+.distribution-summary-heading h3{margin:0 0 5px}
+.distribution-summary-heading p{margin:0;line-height:1.5}
+.event-distribution-layout .distribution-summary-card .event-insight-stats{height:auto;flex:1;align-content:center;row-gap:24px}
+.distribution-metric-label{display:flex;align-items:center;gap:5px;min-width:0}
+.distribution-metric-label .kpi-label{min-width:0;overflow-wrap:anywhere}
+.distribution-metric-info{flex:0 0 auto;align-items:center;justify-content:center;min-width:24px;min-height:24px;color:var(--muted)}
+.distribution-metric-info:hover{color:var(--ui-interaction)}
+.distribution-metric-info svg{width:14px;height:14px;stroke-width:1.8}
+@media(max-width:680px){.event-distribution-layout .distribution-summary-card .event-insight-stats{row-gap:16px}.distribution-metric-info{min-width:32px;min-height:32px}}
