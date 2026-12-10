@@ -1477,7 +1477,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(page.locator('#compareResults')).toBeVisible();
  await expect(page.locator('[data-compare-score="a"]')).toContainText(format(a.all));
  await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.all));
- await expect(page.locator('#compareMetrics .compare-metric-row')).toHaveCount(6);
+ await expect(page.locator('section[aria-labelledby="compareMetrics"] .compare-metric-row')).toHaveCount(6);
  await page.locator('[data-compare-key="period"][data-compare-value="recent"]').click();
  await expect(page.locator('[data-compare-score="a"]')).toContainText(format(a.recent));
  await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.recent));
@@ -1486,7 +1486,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(page.locator('#compare-b')).toHaveValue(a.id);
  await page.locator('[data-compare-key="visual"][data-compare-value="radar"]').click();
  await expect(page.locator('.compare-radar')).toBeVisible();
- await expect(page.locator('#compareMetrics tbody tr')).toHaveCount(6);
+ await expect(page.locator('section[aria-labelledby="compareMetrics"] tbody tr')).toHaveCount(6);
  const saved=page.url();
  await page.reload();
  await expect(page).toHaveURL(saved);
@@ -1520,14 +1520,14 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await page.locator('#compare-b').selectOption(b.id);
  await expect(page.locator('[data-compare-points="a"]')).toHaveText(Number.isFinite(a.points)?a.points.toLocaleString('en-US'):'—');
  await expect(page.locator('[data-compare-points="b"]')).toHaveText(Number.isFinite(b.points)?b.points.toLocaleString('en-US'):'—');
- await expect(page.locator('#compareMetrics tbody tr')).toHaveCount(6);
- await expect(page.locator('#compareDistribution .compare-metric-row')).toHaveCount(7);
+ await expect(page.locator('section[aria-labelledby="compareMetrics"] tbody tr')).toHaveCount(6);
+ await expect(page.locator('section[aria-labelledby="compareDistribution"] .compare-metric-row')).toHaveCount(7);
  await page.locator('[data-compare-key="measure"][data-compare-value="points"]').click();
- await expect(page.locator('#compareDistribution')).toContainText('Share of reconstructed valid points');
+ await expect(page.locator('section[aria-labelledby="compareDistribution"]')).toContainText('Share of reconstructed valid points');
  await page.locator('#compareSwap').click();
  await expect(page.locator('#compare-a')).toHaveValue(b.id);
  await expect(page.locator('#compare-b')).toHaveValue(a.id);
- await expect(page.locator('#compareQuality tbody tr')).toHaveCount(6);
+ await expect(page.locator('section[aria-labelledby="compareQuality"] tbody tr')).toHaveCount(6);
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
  await page.screenshot({path:path.join(output,'compare-events.png'),fullPage:true,animations:'disabled'});
