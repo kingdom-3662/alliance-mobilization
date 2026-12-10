@@ -8,7 +8,7 @@ The website helps governors understand their results and helps kingdom leadershi
 
 | Page | Purpose |
 | --- | --- |
-| **Dashboard** | Alliance overview across all recorded events, period-specific player leaders and Top 25 performers, alliance-points history and the five most recent events. |
+| **Dashboard** | Alliance overview across all recorded events, period-specific player leaders and Top 10 overall performers, alliance-points history and the five most recent events. |
 | **Events** | Alliance points, quest efficiency and requirement completion across recorded events; event history, best-event highlight and individual event details. |
 | **Players** | Searchable governor directory, interactive performance classification distribution and a consistent statistics table for All-time and Last 3 events. |
 | **Player details** | Recorded results, current and former names, placement achievements, period-specific scores and six-metric profile, strengths and improvement areas, performance development and individual event history. |
@@ -22,7 +22,7 @@ The navigation temporarily includes **Events (Beta)** (`#events-beta`) and separ
 
 The Alliance overview shows the number of recorded events and the arithmetic means of alliance points, alliance placement and per-event requirement completion rates. Each event with a valid value receives equal weight.
 
-The Dashboard player assessment toggle switches between All-time and Last 3 events. The Top 25 is ranked by the unrounded **Overall** score, with a minimum of three historical eligible results. All-time candidates must be at least Reliable in both historical and recent assessments; recent candidates must be at least Reliable in the recent assessment. The three leader cards identify the highest Overall, Reliability and Contribution scores from that same eligible pool. Ties are resolved by Overall score, then name and ID, and disclosed on leader cards. The first ten ranked governors are shown by default, with the option to expand to all 25.
+The Dashboard player assessment toggle switches between All-time and Last 3 events. The Top 10 overall performers list is ranked by the unrounded **Overall** score, with a minimum of three historical eligible results. All-time candidates must be at least Reliable in both historical and recent assessments; recent candidates must be at least Reliable in the recent assessment. The three leader cards identify the highest Overall, Reliability and Contribution scores from that same eligible pool. Ties are resolved by Overall score, then name and ID, and disclosed on leader cards. The listing contains up to ten governors; column sorting reorders only this fixed Overall-ranked selection. The leader cards continue to use the full eligible pool.
 
 Event pages retain original account-level result rows, show the event-specific minimum requirement and distinguish results that meet it from those below it. The below-requirement filter does not modify the source data. The Events overview highlights the highest alliance-point total; the Dashboard history shows the latest five ordinary event cards.
 
