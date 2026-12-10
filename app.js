@@ -179,6 +179,7 @@ function jumpToSection(id){
  if(!target.matches('a[href],button,summary,input,select,textarea,[tabindex]'))target.setAttribute('tabindex','-1');
  target.dataset.sectionFocus=routeInputModality;
  target.focus({preventScroll:true});
+ target.addEventListener('blur',()=>{delete target.dataset.sectionFocus},{once:true});
  target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
 }
 function listingSearch(id,query,handler,label){
