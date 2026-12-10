@@ -72,7 +72,7 @@ function sortHead(label,table,col,type="text"){
 
 
 // Placement colors are opt-in, reserved for the player profile event history.
-function rankPill(r){return `<span class="rank-pill">${esc(r)}</span>`}
+function rankValue(r){return `<span class="rank-number">${esc(r)}</span>`}
 
 /* Average percentage of each eligible event's minimum requirement reached.
    Every included event has equal weight; a zero-point participation is 0%.
@@ -133,7 +133,7 @@ function sortedPlayers(query=''){
 }
 function playerTableRow(p){
  const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
- return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition??''}">${p.originalPosition===null?'—':rankPill(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button><span class="mobile-listing-meta">${classificationLabel(score.category)}</span></td><td class="num players-overall">${display(p.overall)}</td><td class="num players-reliability">${display(p.reliability)}</td><td class="num players-contribution">${display(p.contribution)}</td><td class="num">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num">${p.eventsParticipated}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;
+ return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition??''}">${p.originalPosition===null?'—':rankValue(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button><span class="mobile-listing-meta">${classificationLabel(score.category)}</span></td><td class="num players-overall">${display(p.overall)}</td><td class="num players-reliability">${display(p.reliability)}</td><td class="num players-contribution">${display(p.contribution)}</td><td class="num">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num">${p.eventsParticipated}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;
 }
 function playerPagination(page,pages){return listingPagination(page,pages,'setPlayerListingPage')}
 function setPlayerListingPage(page){
@@ -200,7 +200,7 @@ function nav(view){
 }
 function playerById(id){try{return D.players.find(p=>String(p.id)===decodeURIComponent(id));}catch{return undefined;}}
 function eventById(id){return D.events.find(e=>e.id===id);}
-function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));return p.events.slice().sort((a,b)=>(order.get(b.event)??-1)-(order.get(a.event)??-1)).map(x=>`<tr><td data-value="${order.get(x.event)??-1}">${esc(x.event)}</td><td class="num" data-value="${x.rank}">${rankPill(x.rank)}</td><td class="num">${fmt(x.points)}</td><td class="num">${x.started}</td><td class="num">${x.completed}</td><td class="num">${avg(x.ppq)}</td></tr>`).join("")}
+function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));return p.events.slice().sort((a,b)=>(order.get(b.event)??-1)-(order.get(a.event)??-1)).map(x=>`<tr><td data-value="${order.get(x.event)??-1}">${esc(x.event)}</td><td class="num" data-value="${x.rank}">${rankValue(x.rank)}</td><td class="num">${fmt(x.points)}</td><td class="num">${x.started}</td><td class="num">${x.completed}</td><td class="num">${avg(x.ppq)}</td></tr>`).join("")}
 
 /* One delegated tooltip layer works across views replaced by app.innerHTML.
    Native textContent prevents event/player names from becoming HTML. */
@@ -675,7 +675,7 @@ function dashboardTopRows(pool){
   return (x<y?-1:x>y?1:0)*(sort.dir==='asc'?1:-1)||a.rank-b.rank;
  }).map(({p,profile,transition,rank})=>{
   const category=dashboardPeriod==='recent'?transition.to:transition.from;
-  return '<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(p.id)+'\'"><td data-value="'+rank+'">'+rankPill(rank)+'</td><td><button class="player-link">'+esc(p.currentName)+'</button><span class="mobile-listing-meta">'+classificationLabel(category)+'</span></td><td class="num dashboard-dna">'+profile.dnaScore.toFixed(1)+'</td><td class="num dashboard-reliability">'+profile.reliabilityScore.toFixed(1)+'</td><td class="num dashboard-contribution">'+profile.contributionScore.toFixed(1)+'</td><td class="dashboard-classification-cell">'+transitionBadge(category)+'</td></tr>';
+  return '<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(p.id)+'\'"><td data-value="'+rank+'">'+rankValue(rank)+'</td><td><button class="player-link">'+esc(p.currentName)+'</button><span class="mobile-listing-meta">'+classificationLabel(category)+'</span></td><td class="num dashboard-dna">'+profile.dnaScore.toFixed(1)+'</td><td class="num dashboard-reliability">'+profile.reliabilityScore.toFixed(1)+'</td><td class="num dashboard-contribution">'+profile.contributionScore.toFixed(1)+'</td><td class="dashboard-classification-cell">'+transitionBadge(category)+'</td></tr>';
  }).join('')||'<tr><td colspan="6" class="muted">No governors meet the selected period’s eligibility criteria.</td></tr>';
 }
 function setDashboardPeriod(period){
@@ -689,6 +689,23 @@ function refreshDashboardTop(){
  if(table){table.dataset.sortCol=dashboardSort.col;table.dataset.sortDir=dashboardSort.dir;updateTableSortHeaders(table,dashboardSort.col,dashboardSort.dir)}
 }
 function sortDashboardTop(col,direction){dashboardSort={col,dir:direction||(dashboardSort.col===col&&dashboardSort.dir==='desc'?'asc':'desc')};refreshDashboardTop()}
+function dashboardLatestEvent(records){
+ const latest=records.at(-1),previous=records.at(-2);
+ if(!latest)return '';
+ const m=latest.metrics,points=allianceDevelopmentValue(latest,'points'),priorPoints=allianceDevelopmentValue(previous,'points'),placement=allianceDevelopmentValue(latest,'placement'),priorPlacement=allianceDevelopmentValue(previous,'placement');
+ const pointDelta=points!==null&&priorPoints!==null&&priorPoints>0?100*(points-priorPoints)/priorPoints:null;
+ const rankDelta=placement!==null&&priorPlacement!==null?priorPlacement-placement:null;
+ const changeTone=delta=>delta===null||delta===0?'':delta>0?'positive':'negative';
+ const scope=previous?' vs. '+previous.event.name:'';
+ const num=v=>Number.isFinite(v)?fmt(v):'—',pct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
+ const items=[
+  ['Alliance points',num(points),pointDelta===null?'No comparison':(pointDelta>0?'+':'')+pointDelta.toFixed(1)+'%'+scope,changeTone(pointDelta)],
+  ['Alliance placement',num(placement),rankDelta===null?'No comparison':alliancePlacementChange(placement,priorPlacement)+scope,changeTone(rankDelta)],
+  ['Requirement met',pct(m.requirementRate),'Share of valid point entries'+(m.invalidPointEntries?' · '+fmt(m.invalidPointEntries)+' excluded':''),''],
+  ['Quest completion',pct(m.questCompletion),'Completed / started quests'+(m.invalidQuestRows?' · '+fmt(m.invalidQuestRows)+' excluded':''),'']
+ ];
+ return '<section class="dashboard-section dashboard-latest-event" aria-labelledby="dashboardLatestHeading"><div class="section-heading"><h2 id="dashboardLatestHeading" class="semantic-heading">'+signalMetricIcon('results')+'Latest event</h2><a class="section-action" href="#events-beta">Explore events →</a></div><div class="card dashboard-latest-card"><div class="dashboard-latest-context"><div><a class="player-link" href="#event-beta/'+encodeURIComponent(latest.event.id)+'">'+esc(latest.event.name)+'</a><span class="muted">'+esc(formatEventDateRange(latest.event.start,latest.event.end))+'</span></div></div><div class="dashboard-overview-strip dashboard-latest-strip">'+items.map(([l,v,n,t])=>recordedKpi(l,v,n,'',t)).join('')+'</div></div></section>';
+}
 function dashboard(){
  nav("dashboard");
  const latest=D.events[D.events.length-1];
@@ -713,9 +730,8 @@ function dashboard(){
  app.innerHTML=`
  <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
  </section>
- ${inPageNavigation([['dashboardOverviewHeading','Alliance overview'],['allianceDevelopment-dashboard-heading','Alliance development'],['dashboardPulseHeading','Performance pulse'],['dashboardPlayerHeading','Player performance'],['dashboardAllianceHeading','Event history']])}
- <section class="dashboard-overview" aria-labelledby="dashboardOverviewHeading"><div class="section-heading dashboard-overview-heading"><h2 id="dashboardOverviewHeading" class="semantic-heading">${signalMetricIcon("gauge")}Alliance overview</h2><span class="muted">All recorded events</span></div><div class="card dashboard-overview-strip dashboard-alliance-overview-strip">${overviewItems.map(item=>recordedKpi(item.label,item.value,item.note,'',item.tone||'')).join('')}</div></section>
- ${allianceDevelopmentSection('dashboard',eventDeepRecords())}
+ ${inPageNavigation([['dashboardLatestHeading','Latest event'],['dashboardPulseHeading','Performance pulse'],['dashboardPlayerHeading','Player performance'],['dashboardOverviewHeading','Alliance overview'],['dashboardAllianceHeading','Event history']])}
+ ${dashboardLatestEvent(eventDeepRecords())}
  ${dashboardPerformancePulse()}
  <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading"><div class="dashboard-period-heading"><div class="section-heading"><h2 id="dashboardPlayerHeading" class="semantic-heading">${signalMetricIcon("users")}Player performance</h2><span class="muted">${pool.length} eligible governors</span></div><div class="watchlist-filters" role="group" aria-label="Dashboard assessment period">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
  <div class="leader-section"><div class="grid leader-grid" aria-label="Player leaders">
@@ -730,6 +746,7 @@ function dashboard(){
    </div>
 
  </div></section>
+ <section class="dashboard-overview" aria-labelledby="dashboardOverviewHeading"><div class="section-heading dashboard-overview-heading"><h2 id="dashboardOverviewHeading" class="semantic-heading">${signalMetricIcon("gauge")}Alliance overview</h2><span class="muted">All recorded events</span></div><div class="card dashboard-overview-strip dashboard-alliance-overview-strip">${overviewItems.map(item=>recordedKpi(item.label,item.value,item.note,'',item.tone||'')).join('')}</div></section>
  <section class="dashboard-section dashboard-history-section" aria-labelledby="dashboardAllianceHeading">
  <div class="section-heading"><h2 id="dashboardAllianceHeading" class="semantic-heading">${signalMetricIcon("history")}Event history</h2><a class="section-action" href="#events-beta">Explore events →</a></div>
  <div class="card dashboard-history-card"><div class="table-head compact"><span class="muted">Latest ${history.length} recorded events</span></div><div class="event-list dashboard-event-list">
@@ -1511,7 +1528,7 @@ const eventProfileMetrics={
 const eventProfileGroups=[['reliability','Reliability',['requirementRate','activeShare','questCompletion']],['contribution','Contribution',['averagePoints','questEfficiency','requirementAttainment']]];
 function eventProfileValue(v,key){return !Number.isFinite(v)?'—':eventProfileMetrics[key][1]==='%'?v.toFixed(1)+'%':eventProfileMetrics[key][1]==='ppq'?v.toFixed(1):fmt(Math.round(v))}
 // Descriptive alliance development; no composite event score.
-const allianceDevelopmentModes={dashboard:'points',events:'points'};
+const allianceDevelopmentModes={events:'points'};
 function allianceDevelopmentValue(record,mode){
  const value=record?.metrics[mode==='placement'?'placement':'reportedPoints'];
  return Number.isFinite(value)&&(mode==='placement'?Number.isInteger(value)&&value>0:value>=0)?value:null;
@@ -1551,7 +1568,7 @@ function allianceDevelopmentContent(scope,records){
 }
 function allianceDevelopmentSection(scope,records){
  const id='allianceDevelopment-'+scope;
- return '<section class="dashboard-section alliance-development-section" aria-labelledby="'+id+'-heading"><div class="section-heading"><h2 id="'+id+'-heading" class="semantic-heading">'+signalMetricIcon('bars')+'Alliance development</h2>'+(scope==='dashboard'?'<a class="section-action" href="#events-beta">Explore events →</a>':'')+'</div><div id="'+id+'" class="card alliance-development-card">'+allianceDevelopmentContent(scope,records)+'</div></section>';
+ return '<section class="dashboard-section alliance-development-section" aria-labelledby="'+id+'-heading"><div class="section-heading"><h2 id="'+id+'-heading" class="semantic-heading">'+signalMetricIcon('bars')+'Alliance development</h2>'+''+'</div><div id="'+id+'" class="card alliance-development-card">'+allianceDevelopmentContent(scope,records)+'</div></section>';
 }
 function setAllianceDevelopment(scope,mode){
  if(!Object.hasOwn(allianceDevelopmentModes,scope)||!['points','placement'].includes(mode))return;
@@ -1613,9 +1630,9 @@ function eventDistributionOverview(records,fixedEvent=false){
  ];
  const info=(label,value,detail)=>'<button type="button" class="profile-signals-info distribution-metric-info" '+chartTooltipAttributes(label,value,detail)+'>'+signalMetricIcon('info')+'</button>';
  const bands=[['zero','Zero points'],['below75','Below 75%'],['below100','75–<100%'],['below150','100–<150%'],['below200','150–<200%'],['atLeast200','200% or more'],['unavailable','Unavailable']];
- const bandRows=bands.map(([key,label])=>{const b=m.bands[key],v=mode==='points'?b.points:b.count,share=signalRatio(v,mode==='points'?m.recordedPoints:m.recordedEntries,100);return '<div class="event-deep-band"><span>'+esc(label)+'</span><div class="event-band-track"><div class="event-band-fill '+(key==='unavailable'?'':key==='zero'||key==='below75'||key==='below100'?'band-negative':'band-positive')+'" style="width:'+(share??0)+'%"></div></div><strong>'+num(v)+'</strong><span class="muted">'+pct(share)+'</span></div>'}).join('');
+ const bandRows=bands.map(([key,label])=>{const b=m.bands[key],v=mode==='points'?b.points:b.count,share=signalRatio(v,mode==='points'?m.recordedPoints:m.recordedEntries,100);return '<div class="event-deep-band'+(key==='below150'?' attainment-threshold':'')+(key==='unavailable'?' attainment-unavailable':'')+'"><span>'+esc(label)+'</span><div class="event-band-track"><div class="event-band-fill" style="width:'+(share??0)+'%"></div></div><strong>'+num(v)+'</strong><span class="muted">'+pct(share)+'</span></div>'}).join('');
  const select='<label class="event-insight-event-select">Selected event <select data-event-insight="distributionEvent" onchange="setEventInsight(\'distributionEvent\',this.value)">'+records.slice().reverse().map(r=>'<option value="'+esc(String(r.event.id))+'"'+(r===selected?' selected':'')+'>'+esc(r.event.name)+'</option>').join('')+'</select></label>';
- return (fixedEvent?'':'<div class="section-heading event-insights-heading"><h2 id="eventDistributionHeading" class="semantic-heading">'+signalMetricIcon('distribution')+'Contribution distribution</h2>'+select+'</div>')+'<div class="event-distribution-layout"><section class="card event-insight-card distribution-summary-card"><div class="distribution-summary-heading"><h3 class="semantic-heading">'+signalMetricIcon('distribution')+'Contribution profile</h3><p class="muted">Typical scores and how evenly points are shared across recorded entries.</p></div><div class="event-insight-stats">'+stats.map(([l,v,n,detail])=>'<div><div class="distribution-metric-label"><span class="kpi-label">'+esc(l)+'</span>'+info(l,v,detail)+'</div><strong>'+esc(v)+'</strong><span class="kpi-note">'+esc(n)+'</span></div>').join('')+'</div></section><section class="card event-insight-card"><div class="event-deep-heading"><h3 class="semantic-heading">'+signalMetricIcon('distribution')+'Requirement attainment distribution</h3><div class="watchlist-filters" role="group" aria-label="Distribution measure">'+[['entries','Entries'],['points','Points']].map(([v,l])=>'<button type="button" class="watchlist-filter'+(mode===v?' active':'')+'" aria-pressed="'+(mode===v)+'" data-event-insight="distributionMode-'+v+'" onclick="setEventInsight(\'distributionMode\',\''+v+'\','+fixedEvent+')">'+l+'</button>').join('')+'</div></div><p class="muted">'+(mode==='points'?'Share of reconstructed valid points':'Share of recorded account entries')+'</p>'+bandRows+'</section></div>';
+ return (fixedEvent?'':'<div class="section-heading event-insights-heading"><h2 id="eventDistributionHeading" class="semantic-heading">'+signalMetricIcon('distribution')+'Contribution distribution</h2>'+select+'</div>')+'<div class="event-distribution-layout"><section class="card event-insight-card distribution-summary-card"><div class="distribution-summary-heading"><h3 class="semantic-heading">'+signalMetricIcon('distribution')+'Contribution profile</h3><p class="muted">Typical scores and how evenly points are shared across recorded entries.</p></div><div class="event-insight-stats">'+stats.map(([l,v,n,detail])=>'<div><div class="distribution-metric-label"><span class="kpi-label">'+esc(l)+'</span>'+info(l,v,detail)+'</div><strong>'+esc(v)+'</strong><span class="kpi-note">'+esc(n)+'</span></div>').join('')+'</div></section><section class="card event-insight-card"><div class="event-deep-heading"><h3 class="semantic-heading">'+signalMetricIcon('distribution')+'Requirement attainment distribution</h3><div class="watchlist-filters" role="group" aria-label="Distribution measure">'+[['entries','Entries'],['points','Points']].map(([v,l])=>'<button type="button" class="watchlist-filter'+(mode===v?' active':'')+'" aria-pressed="'+(mode===v)+'" data-event-insight="distributionMode-'+v+'" onclick="setEventInsight(\'distributionMode\',\''+v+'\','+fixedEvent+')">'+l+'</button>').join('')+'</div></div><p class="muted">'+(mode==='points'?'Share of reconstructed valid points':'Share of recorded account entries')+' · 100% = minimum requirement</p>'+bandRows+'</section></div>';
 }
 function setEventInsight(key,value,fixedEvent=false){
  if(!['distributionEvent','distributionMode'].includes(key))return;
@@ -1697,7 +1714,7 @@ function eventResultsTable(e,beta){
   const status=below?'Below requirement':'Requirement met';
   const mark='<span class="beta-requirement-indicator '+(below?'unmet':'met')+'" role="img" aria-label="'+status+'" title="'+status+'"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">'+(below?'<path d="m4 4 8 8m0-8-8 8"/>':'<path d="m3 8 3 3 7-7"/>')+'</svg></span>';
   const points='<span class="beta-points-value">'+mark+fmt(r.points)+'</span>';
-  return '<tr class="clickable '+(below?'below-requirement':'met-requirement')+'" data-below-requirement="'+below+'" data-search-names="'+esc(names)+'" onclick="location.hash=\'player/'+encodeURIComponent(r.playerId)+'\'"><td class="rank" data-value="'+esc(r.rank)+'">'+rankPill(r.rank)+'</td><td data-value="'+esc(r.name)+'"><button class="player-link">'+esc(r.name)+'</button>'+note+'</td><td class="num" data-value="'+esc(r.points)+'">'+points+'<span class="mobile-listing-meta mobile-requirement-status '+(below?'negative':'positive')+'">'+status+'</span></td><td class="num" data-value="'+esc(r.started)+'">'+esc(r.started)+'</td><td class="num" data-value="'+esc(r.completed)+'">'+esc(r.completed)+'</td><td class="num" data-value="'+esc(r.ppq)+'">'+avg(r.ppq)+'</td></tr>';
+  return '<tr class="clickable '+(below?'below-requirement':'met-requirement')+'" data-below-requirement="'+below+'" data-search-names="'+esc(names)+'" onclick="location.hash=\'player/'+encodeURIComponent(r.playerId)+'\'"><td class="rank" data-value="'+esc(r.rank)+'">'+rankValue(r.rank)+'</td><td data-value="'+esc(r.name)+'"><button class="player-link">'+esc(r.name)+'</button>'+note+'</td><td class="num" data-value="'+esc(r.points)+'">'+points+'<span class="mobile-listing-meta mobile-requirement-status '+(below?'negative':'positive')+'">'+status+'</span></td><td class="num" data-value="'+esc(r.started)+'">'+esc(r.started)+'</td><td class="num" data-value="'+esc(r.completed)+'">'+esc(r.completed)+'</td><td class="num" data-value="'+esc(r.ppq)+'">'+avg(r.ppq)+'</td></tr>';
  }).join('');
  const legend='<span><span class="beta-requirement-indicator met" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span> Requirement met</span><span><span class="beta-requirement-indicator unmet" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8"/></svg></span> Below requirement</span>';
  return '<section class="card table-card event-results-listing'+(beta?' beta-player-results':'')+'" aria-labelledby="eventResultsHeading"><div class="table-head event-results-head beta-event-results-head"><div><h2 id="eventResultsHeading" class="semantic-heading">'+signalMetricIcon('users')+'Player results</h2><span class="muted">'+rows.length+' players · '+met+' met requirement · '+belowCount+' below requirement</span></div>'+filter+'</div><div class="listing-toolbar"><div class="listing-search">'+signalMetricIcon('search')+'<input id="eventPlayerSearch" type="search" aria-label="Search event governors" placeholder="Search governors…" value="'+esc(state.query)+'" oninput="setEventResultsQuery(this.value)"></div><button type="button" class="watchlist-filter listing-reset" id="eventResultsReset" onclick="resetEventResults()">Clear filters</button><span id="eventResultsCount" class="muted listing-count" aria-live="polite"></span></div><div class="requirement-legend">'+legend+'</div>'+ mobileListingStart('results','event-results-scroll','Scrollable event player results') +'<table id="eventPlayersTable" data-requirement-filter="'+state.mode+'"><thead><tr>'+headers.map(([label,type],i)=>sortHead(label,'eventPlayersTable',i,type)).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div><div id="eventResultsEmpty" class="empty" hidden>No matching governors. Try a different name or clear the filters.</div><div class="listing-footer"><span class="muted" id="eventResultsPageInfo"></span><div class="pagination" id="eventResultsPagination" role="navigation" aria-label="Event results pages"></div></div></section>';
