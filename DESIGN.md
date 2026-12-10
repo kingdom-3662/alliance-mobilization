@@ -157,3 +157,9 @@ All eight analytical page types use a shared, non-sticky **On this page** naviga
 ## Rank typography and descriptive distributions
 
 Use neutral, unboxed tabular numbers for ranks in listings, preserving actual ranks and sorting; avoid treating each number as a badge. Achievement tier marks and alliance placement badges remain distinct components. Align the Players classification table and assessment coverage to the containing card's content edges; preserve clickable row hover, active borders and keyboard focus. Requirement attainment distributions use the same neutral fill for measured bands, a subtle 100% threshold divider and a hatched unavailable band on both Events Beta and Beta detail. Green/red remain meaningful for requirement status or directional changes, not descriptive magnitude bands.
+
+## Audit follow-up: hierarchy and app identity
+
+One H1 per route; H2 for analytical sections, H3/H4 for subordinate content. Prefer visible descriptive headings as in-page navigation destinations; native disclosure summaries remain appropriate. Align period selection with its governing heading, keep listing headings stable during filtering, and use subtitles for scope. Do not duplicate every metric label as a heading.
+
+Use a graphite #1D2026 square with a centered stacked path-based 3662 monogram in brand gold #E8C66D. No pre-rounded corners or font dependencies: the platform applies its mask. SVG and 32/180/192/512 PNG assets share geometry. Manifest opens Dashboard; offline functionality is not provided.
