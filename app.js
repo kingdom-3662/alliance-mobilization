@@ -752,7 +752,7 @@ function eventsView(){
   </a>`;
  }).join('');
  const bestEvent=D.events.reduce((best,e)=>!best || Number(e.alliancePoints)>Number(best.alliancePoints)?e:best,null);
- app.innerHTML=`<section class="hero"><div><div class="eyebrow">History</div><h1>Events</h1><p class="sub">Every recorded Alliance Mobilization result.</p></div></section>
+ app.innerHTML=`<section class="hero"><div><div class="eyebrow">History</div><h1>Events</h1><p class="sub">Every recorded Alliance Mobilization result · <a href="#events-beta">Events Beta</a></p></div>${eventStats.length?'<button type="button" class="watchlist-filter page-jump" onclick="jumpToListing(\'originalEventHistory\')">Event history ↓</button>':''}</section>
  <p class="muted analytical-scope-note">Historical averages · Change compares ${esc(latest?.event.name||'the latest event')}${prior?' with '+esc(prior.event.name):''}.</p>
  <section class="event-overview-charts" aria-label="Alliance event performance charts">
    <div class="card chart-card event-overview-chart"><div class="table-head compact comparison-metric-header"><h2>Alliance points</h2>${trendMetricBadge(alliancePointsChange(),'%',1,true,prior?.event.name||'')}</div>${allianceChart(false,'average','white')}</div>
@@ -764,7 +764,7 @@ function eventsView(){
    <p class="muted original-chart-latest">Latest event: ${esc(latest?.event.name||'—')} · ${Number.isFinite(rate)?rate.toFixed(1)+'%':'Unavailable'}</p><div class="requirement-history-plot"><div class="trend-lollipop-y-axis" aria-hidden="true"><span class="trend-lollipop-y-tick" style="top:0">100%</span><span class="trend-lollipop-y-tick" style="top:50%">50%</span><span class="trend-lollipop-y-tick" style="top:100%">0%</span></div><div class="trend-bar-scroll" tabindex="0" role="region" aria-label="Requirement completion history, scroll for earlier events"><div class="trend-lollipop-chart">${rateBars}</div></div></div>
    </div>
   </section>
- <section class="event-list events-overview-list">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
+ <section id="originalEventHistory" class="event-list events-overview-list" aria-label="Recorded event history">${eventStats.slice().reverse().map(({event:e,pointsChange})=>`
  <a href="#event/${e.id}" class="card event-card interactive-card ${e.id===bestEvent?.id?'best-event':''}">
    <div class="event-title"><strong>${esc(e.name)}</strong>${pointsChange===null?'':`<span title="Points change vs. previous recorded event">${trendMetricBadge(pointsChange,'%',1,false)}</span>`}</div>
    <div class="event-stat"><span class="muted">Alliance rank: ${esc(e.allianceRank??'—')}${e.id===bestEvent?.id?' <span class="badge record-label">Highest points</span>':''}</span><b title="Alliance points">${fmt(e.alliancePoints)}</b></div>
@@ -1440,7 +1440,7 @@ function eventView(id){
  const ppqChange=prev?Number(e.averagePPQ)-Number(prev.averagePPQ):null;
  const eventComparisonPanel=prev?`<a href="#events" class="card event-trend-card interactive-card"><div><span class="kpi-label">Change vs. previous recorded event · ${esc(prev.name)}</span><div class="event-trend-metrics"><span>Alliance points ${trendChange(pointsDelta)}</span><span>Points / quest <strong>${ppqChange>=0?'+':''}${avg(ppqChange)}</strong></span></div></div><span class="trend-promo-action">Explore event history →</span></a>`:
  `<a href="#events" class="card event-trend-card interactive-card"><div><span class="kpi-label">Event comparison</span><span class="muted">First recorded event · no earlier event available</span></div><span class="trend-promo-action">Events overview →</span></a>`;
- app.innerHTML=`<section class="detail-head back-first">${detailBackButton('events')}<div><div class="eyebrow">Event detail</div><h1>${esc(e.name)}</h1><p class="sub">${esc(formatEventDateRange(e.start,e.end))}</p></div><button type="button" class="watchlist-filter page-jump" onclick="jumpToListing('eventResultsHeading')">Player results ↓</button></section>
+ app.innerHTML=`<section class="detail-head back-first">${detailBackButton('events')}<div><div class="eyebrow">Event detail</div><h1>${esc(e.name)}</h1><p class="sub">${esc(formatEventDateRange(e.start,e.end))} · <a href="#event-beta/${encodeURIComponent(e.id)}">Beta event</a></p></div><button type="button" class="watchlist-filter page-jump" onclick="jumpToListing('eventResultsHeading')">Player results ↓</button></section>
  <section class="stat-grid">
   <div class="card"><div class="kpi-label">Alliance points</div><div class="kpi-value">${fmt(e.alliancePoints)}</div></div>
   <div class="card"><div class="kpi-label">Alliance rank</div><div class="kpi-value">${esc(e.allianceRank)}</div></div>

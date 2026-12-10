@@ -139,3 +139,7 @@ Fresh navigation, including a search result for a previously visited governor, f
 ### Analytical table clarity
 
 The Signals coverage card and performance signal matrix form a shared vertical stack using the standard 16px spacing token. At widths up to 900px, table view uses a two-choice segmented control with persistent Compact and Full table labels, `aria-pressed` selection, and a concise explanation of visible columns. The full view displays its horizontal-scroll hint only when overflow exists. Selecting the already-active view is idempotent. Switching views preserves the actual table, rows, order, filters, pagination and saved route mode. Active sort headers use font weight and the direction arrow, without a filled background or shadow, and retain accessible sort state. The browser suite verifies card spacing, selection semantics and transparent sorted headers, and captures both compact and full states for visual inspection.
+
+### Events comparison and decision gate
+
+Both Events versions retain their distinct presentation and routes. Provide reciprocal comparison links at the page heading and a direct history jump on both overviews. Preserve the existing shared player-results table and independent route-specific state. See [EVENTS-EVALUATION.md](EVENTS-EVALUATION.md) for the task-based evidence, proposed future analytical foundation, historical facts to preserve, and phase 6 acceptance criteria. No consolidation is authorized by the evaluation itself.
