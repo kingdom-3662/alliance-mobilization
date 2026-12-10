@@ -8,9 +8,9 @@ The website helps governors understand their results and helps kingdom leadershi
 
 | Page | Purpose |
 | --- | --- |
-| **Dashboard** | Alliance overview, shared points and placement development, recent performance pulse, period-specific player leaders and Top 10 overall performers, and the five most recent events. |
+| **Dashboard** | Latest-event brief, recent performance pulse, period-specific player leaders and Top 10 overall performers, all-time alliance overview and the five most recent events. |
 | **Events** | Alliance points, quest efficiency and requirement completion across recorded events; event history, best-event highlight and individual event details. |
-| **Events Beta** | Shared alliance development, descriptive Reliability and Contribution, contribution distribution, sortable event history and event intelligence details. |
+| **Events Beta** | Full alliance development, descriptive Reliability and Contribution, contribution distribution, sortable event history and event intelligence details. |
 | **Players** | Searchable governor directory, interactive performance classification distribution and a consistent statistics table for All-time and Last 3 events. |
 | **Player details** | Recorded results, current and former names, placement achievements, period-specific scores and six-metric profile, strengths and improvement areas, performance development and individual event history. |
 | **Signals** | Aggregate performance development, detailed six-metric signal matrix, exceptional results and an actionable Performance attention centre. |
@@ -34,7 +34,7 @@ Both Events versions are intentionally supported using the same dataset and desi
 
 The Alliance overview shows the number of recorded events and the arithmetic means of alliance points, alliance placement and per-event requirement completion rates. Each event with a valid value receives equal weight.
 
-Dashboard and Events Beta share Alliance development: switch between reported alliance points and numerical alliance placement, with the latest result, change versus the immediately preceding recorded event, all-time best and a full chronological trend. Rank 1 appears at the top. The comparison is labelled Points change or Placement change, describes the latest result relative to the preceding recorded event, and names that reference event. Placement improvements are shown as Up N places and declines as Down N places (a smaller numerical rank is better); equal placements are Unchanged. Unavailable observations remain gaps and each page remembers its own metric selection during the current page session.
+Events Beta owns the full Alliance development chart: switch between reported alliance points and numerical alliance placement, with the latest result, change versus the immediately preceding recorded event, all-time best and a full chronological trend. Rank 1 appears at the top. The comparison is labelled Points change or Placement change, describes the latest result relative to the preceding recorded event, and names that reference event. Placement improvements are shown as Up N places and declines as Down N places (a smaller numerical rank is better); equal placements are Unchanged. Unavailable observations remain gaps and Events Beta remembers its metric selection during the current page session. The Dashboard instead opens with the latest event name and date, reported points and numerical placement (with change against the preceding event where available), requirement met among valid point entries and completed/started quests from valid quest records. The latest-event brief links to the matching Beta detail and to Events Beta; its scope is independent of the player assessment period. All-time Alliance overview remains below player performance.
 
 The Dashboard Performance pulse reuses the Signals aggregate assessment for the latest event versus the previous three. It reports comparable assessed governors, improving, stable and declining counts, with coverage and unavailable counts. The player assessment period does not change this comparison. Explore signals opens the Signals page; View all players opens the directory. Dashboard event history links to Beta event details, while the original Events routes remain accessible.
 
@@ -246,7 +246,7 @@ Contribution distribution uses an independent event selector (latest by default)
 
 ### Events Beta: progressive disclosure
 
-The separate Event analysis workspace remains retired. Its former route redirects to Events Beta. The overview omits benchmark controls, driver decomposition, additional historical distribution charts and the overview quality table. Reported alliance points and placement are available through the shared Alliance development chart, recorded-results strip and event listing. Event-level quality diagnostics remain available.
+The separate Event analysis workspace remains retired. Its former route redirects to Events Beta. The overview omits benchmark controls, driver decomposition, additional historical distribution charts and the overview quality table. Reported alliance points and placement are available through the Events Beta Alliance development chart, recorded-results strip and event listing. Event-level quality diagnostics remain available.
 
 **Chart convention:** chronological development uses line charts; distributions use bars. Missing historical observations remain gaps.
 
@@ -339,3 +339,7 @@ The expanded QA suite adds 320, 680, 900, 901, 1024 and 1920px responsive checks
 ### In-page navigation
 
 All eight analytical page types use a shared, non-sticky **On this page** navigation region immediately below the page heading. Only major destinations are included, in document order; the navigation is omitted when fewer than two meaningful sections exist. Flat text buttons distinguish section navigation from route links, Back actions, selected filters and segmented options. The links wrap naturally, have 44px touch targets on compact screens, and use neutral interaction colors and visible keyboard focus. A section action focuses its actual heading, named region or native disclosure summary and scrolls it below the sticky header without changing the SPA hash, browser history, filters, sorting, period or pagination. Disclosure destinations remain collapsed until explicitly activated. A transient focus marker is cleared on blur. The former event jump buttons and Signals matrix shortcut are retired in favor of this one pattern. Regression tests exercise every destination on all three standard viewports, keyboard focus and header clearance, unchanged route and control state, disclosure activation and period rerendering; extended responsive QA remains in place. Both Events implementations remain supported.
+
+### Dashboard focus and listing refinement
+
+Rank numbers in all governor and player-event listings use neutral tabular typography without circular containers; actual sorting, original ranks, achievement badges and alliance placement indicators remain unchanged. The Players performance distribution aligns classification rows, column headings, coverage and footer with its card content edges. Both Beta event distribution views use neutral bars, a subtle divider at 100% attainment and a hatched unavailable band. Outcome colors remain reserved for actual status and change indicators; counts, denominators, modes and thresholds are unchanged.
