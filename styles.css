@@ -1105,21 +1105,21 @@ td.num .requirement-score{vertical-align:middle}
 .profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--gold)}
 
 /* Reliability and Contribution categories share the existing gold/steel-blue palette. */
-.profile-dna-label.reliability{fill:var(--gold)}
-.profile-dna-label.contribution{fill:var(--place-steel-blue)}
-.profile-dna-icon.reliability{stroke:var(--gold)}
-.profile-dna-icon.contribution{stroke:var(--place-steel-blue)}
+.profile-dna-label.reliability{fill:var(--performance-reliability)}
+.profile-dna-label.contribution{fill:var(--performance-contribution)}
+.profile-dna-icon.reliability{stroke:var(--performance-reliability)}
+.profile-dna-icon.contribution{stroke:var(--performance-contribution)}
 .profile-dna-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
 .profile-dna-category{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;border-top:1px solid var(--line);padding-top:8px;color:var(--muted)}
 .profile-dna-category strong{font-variant-numeric:tabular-nums;font-weight:700}
-.profile-dna-category.reliability strong{color:var(--gold)}
-.profile-dna-category.contribution strong{color:var(--place-steel-blue)}
+.profile-dna-category.reliability strong{color:var(--performance-reliability)}
+.profile-dna-category.contribution strong{color:var(--performance-contribution)}
 
 /* Signals use the same category identity as Performance DNA. */
-.signal-group-head th.reliability,.signal-metric-heading.reliability,.profile-signal-metric.reliability{color:var(--gold)}
-.signal-group-head th.contribution,.signal-metric-heading.contribution,.profile-signal-metric.contribution{color:var(--place-steel-blue)}
-.signal-metric-heading.reliability .signal-metric-icon,.profile-signal-metric.reliability .signal-metric-icon{color:var(--gold)}
-.signal-metric-heading.contribution .signal-metric-icon,.profile-signal-metric.contribution .signal-metric-icon{color:var(--place-steel-blue)}
+.signal-group-head th.reliability,.signal-metric-heading.reliability,.profile-signal-metric.reliability{color:var(--performance-reliability)}
+.signal-group-head th.contribution,.signal-metric-heading.contribution,.profile-signal-metric.contribution{color:var(--performance-contribution)}
+.signal-metric-heading.reliability .signal-metric-icon,.profile-signal-metric.reliability .signal-metric-icon{color:var(--performance-reliability)}
+.signal-metric-heading.contribution .signal-metric-icon,.profile-signal-metric.contribution .signal-metric-icon{color:var(--performance-contribution)}
 .signal-matrix #signalTable .signal-group-head th[colspan]{width:auto;text-align:center;border-bottom:1px solid var(--line)}
 .signal-matrix #signalTable thead tr:nth-child(2) th{width:9.5%}
 
@@ -1146,8 +1146,8 @@ td.num .requirement-score{vertical-align:middle}
 .performance-matrix-reference{stroke:currentColor;opacity:.5;stroke-dasharray:6 5}
 .performance-matrix-tick{fill:currentColor;font-size:10px;opacity:.7}
 .performance-matrix-axis{font-size:12px;font-weight:600}
-.performance-matrix-axis.reliability{fill:var(--gold)}
-.performance-matrix-axis.contribution{fill:var(--place-steel-blue)}
+.performance-matrix-axis.reliability{fill:var(--performance-reliability)}
+.performance-matrix-axis.contribution{fill:var(--performance-contribution)}
 .performance-matrix-point,.performance-matrix-legend span{color:var(--gold)}
 .performance-matrix-point.positive,.performance-matrix-legend .positive{color:var(--positive)}
 .performance-matrix-point.negative,.performance-matrix-legend .negative{color:var(--danger)}
@@ -1163,7 +1163,7 @@ td.num .requirement-score{vertical-align:middle}
 .profile-assessment-sentence{margin:0;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
 
 /* Semantic performance colors are independent of future comparison series. */
-:root{--performance-reliability:var(--gold);--performance-contribution:var(--place-steel-blue);--performance-series-primary:var(--text);--performance-series-secondary:#b59be2;--performance-positive:var(--positive);--performance-negative:var(--danger);--performance-stable:var(--muted)}
+:root{--performance-reliability:var(--place-steel-blue);--performance-contribution:var(--gold);--performance-series-primary:var(--text);--performance-series-secondary:#b59be2;--performance-positive:var(--positive);--performance-negative:var(--danger);--performance-stable:var(--muted)}
 .performance-score-card.unavailable .performance-score-value{color:var(--muted)}
 .performance-score-card.positive .performance-score-value{color:var(--performance-positive)}
 .performance-score-card.negative .performance-score-value{color:var(--performance-negative)}
@@ -1422,3 +1422,9 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
  .classification-filter-chevron{width:10px;height:12px}
 }
 @media(prefers-reduced-motion:reduce){.interactive-distribution .classification-filter-row{transition:none}}
+
+/* Both Players assessment periods share the same table sizing and scrolling. */
+.players-period-table-card{min-width:0}
+.players-period-table-card .table-scroll{overflow-x:auto}
+.players-period-table-card #playersTable{min-width:900px}
+.players-period-table-card #playersTable td:nth-child(2),.players-period-table-card #playersTable .player-link{white-space:nowrap;overflow-wrap:normal;word-break:normal}
