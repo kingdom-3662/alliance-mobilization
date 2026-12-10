@@ -1459,17 +1459,12 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 @media(max-width:680px){.attention-group{gap:8px;padding:10px}.attention-group-text strong{font-size:13px}.attention-group-text small{font-size:11px}.attention-count{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.attention-group{transition:none}}
 
-/* Signals shares the neutral overview surface used on Dashboard and profiles. */
-.dashboard-overview-strip.signal-overview-strip{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px}
-@media(max-width:680px){
- .dashboard-overview-strip.signal-overview-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
- .signal-overview-strip .dashboard-overview-item:last-child{grid-column:auto}
-}
+/* Both signal summaries use the shared performance-summary component below. */
 
 
 /* Aggregate signal and exceptions share the existing semantic palette. */
-.signal-overview-strip .dashboard-overview-value.positive,.aggregate-signal-cell .positive{color:var(--positive)}
-.signal-overview-strip .dashboard-overview-value.negative,.aggregate-signal-cell .negative{color:var(--danger)}
+.aggregate-signal-cell .positive{color:var(--positive)}
+.aggregate-signal-cell .negative{color:var(--danger)}
 .signal-matrix #signalTable{min-width:1100px}
 .signal-matrix #signalTable .signal-group-head th:first-child{width:17%}
 .signal-matrix #signalTable thead tr:nth-child(2) th{width:8%}
@@ -1642,7 +1637,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-profile-metrics strong{color:var(--event-metric-color);font-size:clamp(18px,2.1vw,26px);font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
 .event-profile-metrics .kpi-note{font-size:11px}
 .event-profile-note{margin:12px 0 0;font-size:12px}
-.event-profile-note a,.detail-head .sub a{color:var(--ui-interaction)}
+.event-profile-note a,.detail-head .sub a,.hero .sub a{color:var(--ui-interaction)}
 .event-profile-chart{min-width:0;padding:16px}
 .event-profile-chart-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .event-profile-chart-header h3{margin:0;font-size:16px;color:var(--event-metric-color)}
@@ -2041,19 +2036,19 @@ main{padding-top:var(--space-major)}
 .alliance-development-comparison strong.neutral{color:var(--ui-secondary)}
 .alliance-development-chart{max-width:980px;margin:0 auto}
 .alliance-development-note,.dashboard-pulse-note{font-size:12px;line-height:1.5;margin:8px 0 0}
-.dashboard-pulse-card{padding:var(--card-padding)}
-.dashboard-pulse-context{font-size:12px}
-.dashboard-pulse-strip{padding:16px 0;border-bottom:0}
-.dashboard-pulse-strip .dashboard-overview-item:first-child{padding-left:0}
-.dashboard-pulse-strip .dashboard-overview-item:last-child{padding-right:0}
-.dashboard-pulse-strip .dashboard-overview-value.positive{color:var(--outcome-positive)}
-.dashboard-pulse-strip .dashboard-overview-value.negative{color:var(--outcome-negative)}
+.performance-summary-card{padding:var(--card-padding)}
+.performance-summary-context{font-size:12px}
+.performance-summary-strip{padding:16px 0;border-bottom:0}
+.performance-summary-strip .dashboard-overview-item:first-child{padding-left:0}
+.performance-summary-strip .dashboard-overview-item:last-child{padding-right:0}
+.performance-summary-strip .dashboard-overview-value.positive{color:var(--outcome-positive)}
+.performance-summary-strip .dashboard-overview-value.negative{color:var(--outcome-negative)}
 .dashboard-history-card{padding:var(--card-padding)}
 .dashboard-history-card .table-head{padding:0 0 12px}
 .dashboard-history-card .dashboard-event-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:1050px){.dashboard-history-card .dashboard-event-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){
- .alliance-development-card,.dashboard-pulse-card,.dashboard-history-card{padding:var(--card-padding-compact)}
+ .alliance-development-card,.performance-summary-card,.dashboard-history-card{padding:var(--card-padding-compact)}
  .alliance-development-header{align-items:stretch}
  .alliance-development-header .watchlist-filters{width:100%}
  .alliance-development-summary{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;margin:16px 0 8px}
@@ -2061,8 +2056,8 @@ main{padding-top:var(--space-major)}
  .alliance-development-summary>div:nth-child(2){border-left:0;padding-left:0}
  .alliance-development-summary>div:nth-child(3){padding-right:0;padding-left:12px}
  .alliance-development-summary strong{font-size:var(--number-secondary)}
- .dashboard-pulse-strip .dashboard-overview-item:nth-child(odd){padding-left:0}
- .dashboard-pulse-strip .dashboard-overview-item:nth-child(even){padding-right:0}
+ .performance-summary-strip .dashboard-overview-item:nth-child(odd){padding-left:0}
+ .performance-summary-strip .dashboard-overview-item:nth-child(even){padding-right:0}
  .dashboard-history-card .dashboard-event-list{grid-template-columns:minmax(0,1fr)}
 }
 
@@ -2081,7 +2076,6 @@ main{padding-top:var(--space-major)}
 .signal-method{margin:0 18px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 0 8px;font-size:12px}
 .signal-method summary{cursor:pointer;color:var(--ui-primary);font-weight:600;padding:10px 0 2px;min-height:36px}
 .signal-method p{margin:8px 0 0;line-height:1.55}
-.signal-overview-coverage{margin-bottom:10px}
 @media(max-width:900px){
  .attention-table td:first-child,.attention-table th:first-child{position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:1px 0 0 var(--line);white-space:normal;overflow-wrap:anywhere}
  .attention-table th:first-child{background:var(--surface-recessed)}
@@ -2141,7 +2135,7 @@ main{padding-top:var(--space-major)}
 .pp-info:hover{color:var(--ui-primary)}
 .pp-info .signal-metric-icon{width:16px;height:16px;color:inherit}
 .trend-metric-badge[data-chart-tip]{cursor:help}
-.dashboard-pulse-context{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.performance-summary-context{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .profile-signal-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .profile-signal-dimensions{gap:0;padding-top:14px}
 .profile-signal-dimension{gap:8px;padding:0 12px}
@@ -2205,13 +2199,11 @@ main{padding-top:var(--space-major)}
 .interactive-distribution>.assessment-coverage{margin-inline:var(--card-padding)}
 .signal-analysis-stack{display:grid;gap:var(--space-lg);min-width:0}
 .signal-analysis-stack>.card{margin:0;min-width:0}
-.signal-coverage-card{padding:14px var(--card-padding)}
-.signal-coverage-card .assessment-coverage{padding:0;margin:0;border:0}
 .attainment-reference-line{stroke:var(--comparison-secondary);stroke-width:1.25;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 .attainment-reference-key{display:inline-block;width:16px;border-top:2px dashed var(--comparison-secondary);margin-right:6px;vertical-align:middle}
 .analytical-scope-note{font-size:13px;margin:0 0 12px;line-height:1.5}
 .trend-metric-badge[data-chart-tip]{cursor:help}
-@media(max-width:680px){.interactive-distribution>.assessment-coverage{margin-inline:var(--card-padding-compact)}.signal-coverage-card{padding-inline:var(--card-padding-compact)}}
+@media(max-width:680px){.interactive-distribution>.assessment-coverage{margin-inline:var(--card-padding-compact)}}
 
 /* Mobile priority listings: one semantic table, with all columns recoverable. */
 .mobile-listing-toolbar,.mobile-listing-meta{display:none}
@@ -2274,7 +2266,8 @@ main{padding-top:var(--space-major)}
 .skip-link{position:fixed;top:8px;left:12px;z-index:1100;transform:translateY(-150%);padding:10px 16px;min-height:44px;background:var(--ui-primary);color:var(--bg);border:0;border-radius:6px;font-weight:650}
 .skip-link:focus{transform:none;outline:2px solid var(--ui-focus);outline-offset:3px}
 #app:focus{outline:none}
-#app h1[tabindex="-1"]:focus-visible{outline:2px solid var(--ui-focus);outline-offset:5px;border-radius:3px}
+#app h1[tabindex="-1"]{width:fit-content;max-width:100%;overflow-wrap:anywhere}
+#app h1[tabindex="-1"]:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px;border-radius:3px}
 #app h1[data-route-focus="pointer"]:focus{outline:none}
 :where(main) :where(a,button,input,select,summary,[tabindex]){scroll-margin-block:82px 14px}
 .topbar .search-wrap:focus-within{z-index:30}
@@ -2303,7 +2296,7 @@ main{padding-top:var(--space-major)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* Premium polish: one separator per boundary, flat surfaces, consistent hierarchy. */
-.dashboard-pulse-card>.assessment-coverage{margin-top:0;padding-top:16px}
+.performance-summary-card>.assessment-coverage{margin-top:0;padding-top:16px}
 .dashboard-history-card .event-card,.event-list.events-overview-list .event-card{background:var(--surface-recessed);border-radius:var(--card-radius);box-shadow:none!important;padding:var(--space-lg);transition:background .15s,border-color .15s}
 .event-list.events-overview-list .event-card.best-event{background:var(--panel2);border-color:var(--ui-interaction)!important}
 .dashboard-history-card .event-card:is(:hover,:focus-visible),.event-list.events-overview-list .event-card:is(:hover,:focus-visible){background:var(--panel2);border-color:var(--ui-interaction);transform:none}
@@ -2328,7 +2321,7 @@ main{padding-top:var(--space-major)}
  [data-mobile-listing][data-mobile-mode="compact"] :is(th,td){padding:12px 14px!important}
 }
 @media(max-width:680px){
- .dashboard-pulse-card>.assessment-coverage{padding-top:12px}
+ .performance-summary-card>.assessment-coverage{padding-top:12px}
  .player-performance-profile .profile-dna-caption{font-size:12px}
  .section-action{min-height:36px}
 }
