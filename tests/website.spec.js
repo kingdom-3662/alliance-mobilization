@@ -187,3 +187,57 @@ test('shared analytical components preserve layout and metric scope', async ({ p
   await expect(chart).toHaveAttribute('aria-label',original);
   await expect(page.locator('.event-integrated-chart-heading .muted').first()).toHaveText('All recorded events');
 });
+
+
+test('event results search, sorting, pagination and route state', async ({page},testInfo)=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const d=window.ALLIANCE_DATA,e=d.events.at(-1),p=d.players.find(p=>(p.names||[]).length>1&&e.rows.some(r=>r.playerId===p.id));
+  return {id:e.id,total:e.rows.length,below:e.rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length,former:p?.names[0],name:p?.currentName};
+ });
+ for(const route of ['event','event-beta']){
+  await page.goto('/#'+route+'/'+encodeURIComponent(data.id));
+  const table=page.locator('#eventPlayersTable'),rows=table.locator('tbody tr:visible'),search=page.locator('#eventPlayerSearch');
+  await expect(rows).toHaveCount(Math.min(25,data.total));
+  await expect(page.locator('#eventResultsCount')).toHaveText(data.total+' of '+data.total+' matching results');
+  if(data.total>25){
+   await page.getByRole('button',{name:'Next page',exact:true}).click();
+   await expect(page.locator('#eventResultsPageInfo')).toContainText('Showing 26–');
+   await rows.first().locator('.player-link').click();
+   await expect(page).toHaveURL(/#player\//);
+   await page.getByRole('button',{name:'← Back',exact:true}).click();
+   await expect(page.locator('#eventResultsPageInfo')).toContainText('Showing 26–');
+  }
+  const points=table.locator('th[data-col="2"] button');
+  await points.click();
+  await expect(table.locator('th[data-col="2"]')).toHaveAttribute('aria-sort','ascending');
+  const actual=await rows.evaluateAll(rr=>rr.map(r=>Number(r.cells[2].dataset.value)));
+  const all=await table.locator('tbody tr').evaluateAll(rr=>rr.map(r=>Number(r.cells[2].dataset.value)).sort((a,b)=>a-b));
+  expect(actual).toEqual(all.slice(0,25));
+  await points.click();
+  expect(await rows.evaluateAll(rr=>rr.map(r=>Number(r.cells[2].dataset.value)))).toEqual(all.slice().reverse().slice(0,25));
+  await search.fill('no-such-governor-000000');
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('#eventResultsEmpty')).toBeVisible();
+  await page.getByRole('button',{name:'Clear filters',exact:true}).click();
+  await expect(rows).toHaveCount(Math.min(25,data.total));
+  if(data.former){
+   await search.fill(data.former);
+   expect(await rows.count()).toBeGreaterThan(0);
+   await expect(rows.first()).toBeVisible();
+   await search.fill('');
+  }
+  await page.getByRole('button',{name:'Below requirement',exact:true}).click();
+  await expect(rows).toHaveCount(Math.min(25,data.below));
+  await expect(table.locator('tbody tr[data-below-requirement="false"]:visible')).toHaveCount(0);
+  await page.getByRole('button',{name:'Clear filters',exact:true}).click();
+  if(testInfo.project.name!=='desktop'){
+   const scroll=page.locator('.event-results-scroll');
+   await expect(table.locator('th:nth-child(2)')).toHaveCSS('position','sticky');
+   await scroll.evaluate(el=>el.scrollLeft=el.scrollWidth);
+   const geometry=await scroll.evaluate(el=>({left:el.getBoundingClientRect().left,header:el.querySelector('th:nth-child(2)').getBoundingClientRect().left,scroll:el.scrollLeft}));
+   expect(geometry.scroll).toBeGreaterThan(0);
+   expect(Math.abs(geometry.left-geometry.header)).toBeLessThan(3);
+  }
+ }
+});
