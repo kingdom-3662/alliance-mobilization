@@ -205,7 +205,7 @@ test('event results search, sorting, pagination and route state', async ({page},
    await expect(page.locator('#eventResultsPageInfo')).toContainText('Showing 26–');
    await rows.first().locator('.player-link').click();
    await expect(page).toHaveURL(/#player\//);
-   await page.getByRole('button',{name:'← Back',exact:true}).click();
+   await page.getByRole('button',{name:/^Back to /}).click();
    await expect(page.locator('#eventResultsPageInfo')).toContainText('Showing 26–');
   }
   const points=table.locator('th[data-col="2"] button');
@@ -266,7 +266,7 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
   await expect(directory.locator('#playersPageInfo')).toContainText('Showing 26–');
   await rows.first().locator('.player-link').click();
   await expect(page).toHaveURL(/#player\//);
-  await page.getByRole('button',{name:'← Back',exact:true}).click();
+  await page.getByRole('button',{name:/^Back to /}).click();
   await expect(directory.locator('#playersPageInfo')).toContainText('Showing 26–');
  }
  if(data.former){await search.fill(data.former);expect(await rows.count()).toBeGreaterThan(0);}
@@ -397,7 +397,7 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await details.locator('summary').click();
  await expect(details).toHaveAttribute('open','');
  await expect(details).toContainText('10 percentage points');
- await expect(details).toContainText('±5 pp');
+ await expect(details).toContainText('±5 percentage points (pp)');
  await details.locator('summary').click();
  await expect(details).not.toHaveAttribute('open','');
  const compact=await page.evaluate(()=>innerWidth<=900);
@@ -473,4 +473,105 @@ test('player profile prioritizes assessment and preserves independent developmen
   if(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth+2))await checkListingSticky(scroll,'thead th:first-child','tbody tr:first-child td:first-child');
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
+
+test('clean primary navigation and contextual detail Back', async ({page},testInfo)=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const d=window.ALLIANCE_DATA,p=d.players.find(p=>p.events?.length>=3)||d.players[0],e=d.events.at(-1);
+  return {player:p.id,name:p.currentName,event:e.id};
+ });
+ const primary=['dashboard','events','events-beta','players','signals'];
+ await expect(page.locator('#mainNavigation .nav-btn')).toHaveCount(5);
+ expect(await page.locator('#mainNavigation .nav-btn').evaluateAll(nodes=>nodes.map(n=>n.dataset.view))).toEqual(primary);
+ for(const route of primary){
+  await page.goto('/#'+route);
+  await expect(page.locator('#app .back')).toHaveCount(0);
+  await expect(page.locator('[data-view="'+route+'"]')).toHaveAttribute('aria-current','location');
+ }
+ if(testInfo.project.name!=='desktop'){
+  await page.locator('#mobileMenuButton').click();
+  await expect(page.locator('#mainNavigation')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#mainNavigation')).toBeHidden();
+  await expect(page.locator('#mobileMenuButton')).toBeFocused();
+ }else{
+  await expect(page.locator('#mainNavigation .nav-btn .signal-metric-icon').first()).toBeHidden();
+ }
+ await page.goto('/#players');
+ await page.reload();
+ const search=page.locator('#playerFilter');
+ await search.fill(data.name);
+ const row=page.locator('#playersTable tbody tr.clickable').first();
+ await expect(row).toBeVisible();
+ await row.click();
+ await expect(page.getByRole('button',{name:'Back to Players'})).toBeVisible();
+ await page.getByRole('button',{name:'Back to Players'}).click();
+ await expect(page).toHaveURL(/#players$/);
+ await expect(search).toHaveValue(data.name);
+ await page.evaluate(id=>{location.hash='player/'+encodeURIComponent(id)},data.player);
+ await expect(page.getByRole('button',{name:'Back to Players'})).toBeVisible();
+ await page.evaluate(()=>{location.hash='signals'});
+ await expect(page.locator('#app h1')).toHaveText('Signals');
+ await page.evaluate(id=>{location.hash='player/'+encodeURIComponent(id)},data.player);
+ await expect(page.getByRole('button',{name:'Back to Signals'})).toBeVisible();
+ await page.getByRole('button',{name:'Back to Signals'}).click();
+ await expect(page).toHaveURL(/#signals$/);
+ await page.goForward();
+ await expect(page.getByRole('button',{name:'Back to Signals'})).toBeVisible();
+ for(const [route,label] of [['event','Events'],['event-beta','Events Beta']]){
+  await page.goto('/#'+route+'/'+encodeURIComponent(data.event));
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Back to '+label,exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Back to '+label,exact:true}).click();
+  await expect(page).toHaveURL(new RegExp('#'+(route==='event'?'events':'events-beta')+'$'));
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
+
+test('percentage point help and semantic signal dimension icons', async ({page})=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const report=buildPerformanceSignals(D),p=D.players.find(p=>performanceMomentum(report.entries.find(e=>String(e.player.id)===String(p.id))))||D.players[0];
+  return {id:p.id,hasSignals:report.events.length>=4};
+ });
+ if(data.hasSignals){
+  await expect(page.locator('.dashboard-pulse .pp-info')).toHaveAttribute('data-tip-detail',/absolute difference/);
+  await page.goto('/#signals');
+  await expect(page.locator('.signal-matrix .pp-info')).toHaveAttribute('data-tip-detail',/60% to 75% is \+15 pp/);
+  await expect(page.locator('.attention-table .pp-info')).toBeVisible();
+ }
+ await page.goto('/#player/'+encodeURIComponent(data.id));
+ const card=page.locator('.profile-development-signal');
+ const info=card.locator('.pp-info'),tooltip=page.locator('.chart-hover-tooltip');
+ await expect(info).toHaveAttribute('data-tip-detail',/relative change is \+25%/);
+ // Let route scroll restoration complete before interacting with the
+ // offscreen help control; exercise actual keyboard and pointer behavior.
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await info.scrollIntoViewIfNeeded();
+ await info.focus();
+ await expect(info).toBeFocused();
+ await expect(tooltip).toBeVisible();
+ await expect(tooltip).toContainText('60% to 75% is +15 pp');
+ await expect(info).toHaveClass(/is-chart-hovered/);
+ await page.keyboard.press('Escape');
+ await expect(tooltip).toBeHidden();
+ await expect(info).not.toHaveClass(/is-chart-hovered/);
+ // Reopen using the actual input method on each device.
+ if(await page.evaluate(()=>navigator.maxTouchPoints>0))await info.tap();
+ else await info.click();
+ await expect(tooltip).toBeVisible();
+ await expect(tooltip).toContainText('relative change is +25%');
+ await page.keyboard.press('Escape');
+ await expect(tooltip).toBeHidden();
+ for(const key of ['reliability','contribution']){
+  const dimension=card.locator('.profile-signal-dimension.'+key);
+  const colors=await dimension.evaluate(el=>({label:getComputedStyle(el).color,icon:getComputedStyle(el.querySelector('svg')).color,value:getComputedStyle(el.querySelector('strong')).color}));
+  expect(colors.icon).toBe(colors.label);
+  expect(colors.value).toBe(colors.label);
+ }
+ const badge=page.locator('.profile-requirement-history .trend-metric-badge[data-chart-tip]');
+ if(await badge.count())await expect(badge).toHaveAttribute('data-tip-detail',/percentage points/);
+ const markers=page.locator('.player-requirement-line [data-chart-tip]');
+ if(await markers.count()>1)await expect(markers.nth(1)).toHaveAttribute('data-tip-detail',/percentage points/);
 });

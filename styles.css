@@ -2122,3 +2122,52 @@ main{padding-top:var(--space-major)}
 @media(max-width:480px){
  .profile-signal-dimension>span{min-height:2.7em}
 }
+
+/* Navigation consolidation: quiet header, contextual detail actions and consistent unit help. */
+.topbar{height:64px;gap:24px;padding-inline:24px;background:var(--panel);backdrop-filter:none}
+.topbar .brand{min-width:0;gap:10px;flex-shrink:0}
+.topbar .brand-mark{width:38px;height:38px;border-radius:9px;font-size:13px;box-shadow:none}
+.topbar .brand-name strong{font-size:14px;white-space:nowrap}
+.topbar #mainNavigation{gap:4px;padding:0;background:transparent;border:0;border-radius:0}
+.topbar #mainNavigation .nav-btn{min-height:44px;padding-inline:12px;border:0;box-shadow:none;font-weight:600}
+.topbar #mainNavigation .nav-btn.active{background:var(--ui-selected);color:var(--ui-primary)}
+.topbar .search-wrap input{min-height:44px;background:var(--surface-recessed);border-color:var(--line)}
+.detail-head.back-first{gap:6px}
+.detail-head.back-first>.detail-back{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 6px 0 0;background:transparent;border:0;border-radius:4px;color:var(--ui-secondary);font-size:13px;font-weight:600;text-align:left}
+.detail-back svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.detail-head.back-first>.detail-back:hover{color:var(--ui-primary);background:transparent}
+.detail-back:focus-visible,.pp-info:focus-visible,.trend-metric-badge[data-chart-tip]:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
+.pp-info{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;padding:4px;vertical-align:middle;color:var(--ui-secondary);flex-shrink:0}
+.pp-info:hover{color:var(--ui-primary)}
+.pp-info .signal-metric-icon{width:16px;height:16px;color:inherit}
+.trend-metric-badge[data-chart-tip]{cursor:help}
+.dashboard-pulse-context{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.profile-signal-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.profile-signal-dimensions{gap:0;padding-top:14px}
+.profile-signal-dimension{gap:8px;padding:0 12px}
+.profile-signal-dimension:first-child{padding-left:0}
+.profile-signal-dimension:last-child{padding-right:0;border-left:1px solid var(--line)}
+.profile-signal-dimension>.profile-signal-dimension-label{display:flex;align-items:center;gap:7px;min-height:2.7em;font-weight:600;line-height:1.35}
+.profile-signal-dimension .signal-metric-icon{width:18px;height:18px;color:inherit}
+.profile-signal-dimension.reliability .signal-metric-icon{color:var(--performance-reliability)}
+.profile-signal-dimension.contribution .signal-metric-icon{color:var(--performance-contribution)}
+.profile-signal-dimension strong{font-size:clamp(16px,2vw,24px);color:inherit}
+@media(min-width:901px){
+ .topbar #mainNavigation .nav-btn>.signal-metric-icon{display:none}
+}
+@media(min-width:901px) and (max-width:1100px){
+ .topbar{gap:14px;padding-inline:16px}
+ .topbar #mainNavigation .nav-btn{padding-inline:9px}
+}
+@media(max-width:900px){
+ .topbar{height:64px;gap:10px;padding-inline:14px}
+ .topbar #mainNavigation{padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;gap:4px}
+ .topbar #mainNavigation .nav-btn{justify-content:flex-start;gap:10px}
+ .topbar .mobile-menu-button{background:transparent}
+ .pp-info{min-width:32px;min-height:32px}
+}
+@media(max-width:680px){
+ .topbar{padding-inline:12px;gap:10px}
+ .topbar .brand>div:last-child{display:none}
+ .topbar .search-wrap{flex:1 1 auto;min-width:0}
+}
