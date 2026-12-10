@@ -2541,3 +2541,82 @@ figure.dashboard-recent-points{margin:0}
  .compare-player-classification .classification-icon{width:18px;height:20px}
  .compare-coverage,.compare-player-summary .compare-subject-label{font-size:11px}
 }
+
+/* Compare methodology uses the same tooltip control as player profiles. */
+.compare-heading-with-info{display:flex;align-items:center;gap:6px;min-width:0}
+.compare-heading-with-info h2{margin:0}
+.compare-heading-with-info .compare-radar-info{min-width:44px;min-height:44px;flex-shrink:0}
+
+/* Optional third comparison subject. Two-subject layouts remain unchanged. */
+:root{--compare-tertiary:#53c8c5}
+.compare-selector-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px}
+.compare-selector-heading label{min-width:0;overflow-wrap:anywhere}
+.compare-selector.c{border-color:color-mix(in srgb,var(--compare-tertiary) 40%,var(--line))}
+.compare-selector.c label,.compare-column-c,.compare-score-card.c h3 a,.compare-score-card.c .compare-subject-label,.compare-score-card.c .compare-overall strong,.compare-player-summary.c h3,.compare-player-summary.c .compare-player-overall,.compare-player-summary.c .compare-subject-label{color:var(--compare-tertiary)}
+.compare-column-b{color:var(--compare-reference)}
+.compare-remove{width:44px;height:44px;display:grid;place-items:center;padding:0;flex-shrink:0}
+.compare-remove .signal-metric-icon{width:16px;height:16px}
+.compare-add{min-height:44px}
+.compare-selector-three{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) minmax(0,1fr)}
+.compare-three .compare-player-summaries,.compare-pair.compare-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.compare-swatch.c{background:var(--compare-tertiary)}
+.compare-radar-legend .compare-swatch.c,.compare-player-summary .compare-swatch.c{background:none;border:2px solid var(--compare-tertiary);border-radius:0;box-sizing:border-box;transform:rotate(45deg);width:9px;height:9px;flex:0 0 9px}
+.compare-radar-shape.c,.compare-radar-line.c{stroke:var(--compare-tertiary);fill:var(--compare-tertiary);stroke-dasharray:2 4}
+.compare-radar-line.c{fill:none}
+.compare-radar-dot.c{fill:none;stroke:var(--compare-tertiary);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.compare-radar-value.c{fill:var(--compare-tertiary)}
+.compare-radar-three .compare-radar-values{font-size:11px}
+.compare-series-hidden{display:none}
+.compare-series-toggle{min-height:44px;display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.compare-series-toggle .signal-metric-icon{width:14px;height:14px}
+.compare-series-toggle[aria-pressed="false"] .signal-metric-icon{visibility:hidden}
+.compare-series-toggle[aria-pressed="false"]{color:var(--muted)}
+.compare-table-value{background:transparent;border:0;color:inherit;padding:5px 0;cursor:help;font:inherit;min-height:32px}
+.compare-table-three th.num{white-space:normal}
+.compare-table-value:focus-visible,.compare-distribution-target:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.compare-event-difference-group{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important}
+.compare-event-difference-group h3{grid-column:1/-1;margin:0;font-size:14px}
+.compare-event-difference-group>div{display:grid;gap:4px;min-width:0}
+.compare-three-differences .compare-event-difference-group{flex:1 1 240px}
+.compare-distribution-scroll{overflow-x:auto;max-width:100%;scrollbar-width:thin}
+.compare-distribution-scroll:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
+.compare-grouped-distribution{display:block;width:100%;min-width:520px;max-width:900px;margin:12px auto;height:auto;font-family:inherit}
+.compare-grouped-distribution text{fill:var(--ui-secondary);font-size:10px}
+.compare-distribution-grid{stroke:var(--line);stroke-dasharray:2 4}
+.compare-distribution-threshold{stroke:var(--ui-secondary);stroke-dasharray:5 4}
+.compare-distribution-bar.a{fill:var(--ui-primary)}
+.compare-distribution-bar.b{fill:var(--compare-reference)}
+.compare-distribution-bar.c{fill:var(--compare-tertiary)}
+.compare-distribution-zero.a{stroke:var(--ui-primary)}
+.compare-distribution-zero.b{stroke:var(--compare-reference)}
+.compare-distribution-zero.c{stroke:var(--compare-tertiary)}
+.compare-distribution-target{cursor:help}
+.compare-distribution-target:is(:hover,:focus-visible,.is-chart-hovered) rect{stroke:var(--ui-primary);stroke-width:1.2}
+@media(max-width:900px){
+ .compare-selector-three{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}
+ .compare-selector-three .compare-selector.c{grid-column:1/-1}
+}
+@media(max-width:680px){
+ .compare-selector-three{grid-template-columns:minmax(0,1fr)}
+ .compare-selector-heading{min-height:0}
+ .compare-three .compare-player-summaries{grid-template-columns:minmax(0,1fr)}
+ .compare-three .compare-player-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;justify-items:start;gap:4px 12px;text-align:left;padding:10px 4px;align-items:center}
+ .compare-three .compare-player-summary+.compare-player-summary{border-left:0;border-top:1px solid var(--line)}
+ .compare-three .compare-player-summary .compare-subject-label{grid-column:1;grid-row:1}
+ .compare-three .compare-player-summary h3{grid-column:1;grid-row:2}
+ .compare-three .compare-player-classification{grid-column:1;grid-row:3;min-height:32px;justify-content:flex-start}
+ .compare-three .compare-player-summary .kpi-label{grid-column:2;grid-row:1;text-align:right;justify-self:end}
+ .compare-three .compare-player-overall{grid-column:2;grid-row:2;justify-self:end;font-size:26px}
+ .compare-three .compare-coverage{grid-column:1;grid-row:4}
+ .compare-three .compare-series-toggle{grid-column:2;grid-row:3/5;justify-self:end}
+ .compare-pair.compare-three{grid-template-columns:minmax(0,1fr)}
+ .compare-pair.compare-three .compare-score-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .compare-pair.compare-three .compare-score-card h3,.compare-pair.compare-three .compare-score-card>.muted{grid-column:1/-1}
+ .compare-pair.compare-three .compare-score-card .compare-overall{grid-column:1}
+ .compare-pair.compare-three .compare-score-card .compare-dimensions{grid-column:2}
+ .compare-three-differences .compare-event-difference-group{flex:1 1 100%}
+ .compare-three-differences .compare-event-difference-group+.compare-event-difference-group{border-top:1px solid var(--line);padding-top:12px}
+ .compare-radar-three .compare-radar-values{font-size:11px}
+}
+
+.compare-selector-grid:not(.compare-selector-three) .compare-selector-heading{min-height:0}
