@@ -1611,6 +1611,10 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await expect(page.locator('#compare-c')).toHaveValue('');
  await expect(card.locator('.compare-player-summary')).toHaveCount(2);
  await expect(page.locator('#compareCopy')).toBeEnabled();
+ const copyLink=page.getByRole('button',{name:'Copy comparison link',exact:true});
+ await expect(copyLink.locator('svg.signal-metric-icon')).toBeVisible();
+ await expect(copyLink.locator('svg.signal-metric-icon')).toHaveAttribute('aria-hidden','true');
+ await expect(copyLink.locator('svg.signal-metric-icon')).toHaveAttribute('focusable','false');
  await expect(page.locator('#compare-c option[value="'+a.id+'"],#compare-c option[value="'+b.id+'"]')).toHaveCount(0);
  await page.locator('#compare-c-search').fill(c.name);
  await page.locator('#compare-c').selectOption(c.id);
