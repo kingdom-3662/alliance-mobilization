@@ -1327,6 +1327,7 @@ function setProfilePeriod(period){
  if(!root)return;
  profilePeriodByPlayer.set(String(player.id),period);
  root.innerHTML=profilePeriodContent(player,period);
+ const compareLink=app.querySelector('.compare-entry');if(compareLink)compareLink.href=compareUrl({mode:'players',a:player.id,period});
  root.querySelector('[data-profile-period="'+period+'"]')?.focus({preventScroll:true});
  requestAnimationFrame(bindSvgChartMarkers);
 }
@@ -1793,7 +1794,7 @@ function compareOptions(s,side,query=''){
  return '<option value="">Select '+(s.mode==='events'?'event':'governor')+'</option>'+compareSubjects(s.mode).filter(x=>String(x.id)!==other&&(String(x.id)===current||[compareName(x,s.mode),...(s.mode==='players'?(x.names||[]):[])].some(n=>String(n).toLowerCase().includes(q)))).map(x=>'<option value="'+esc(String(x.id))+'"'+(String(x.id)===current?' selected':'')+'>'+esc(compareName(x,s.mode))+'</option>').join('');
 }
 function compareSelector(s,side){
- const role=side==='a'?'Selected':'Reference',kind=s.mode==='events'?'event':'governor',id='compare-'+side;
+ const role=side==='a'?'Selected (A)':'Reference (B)',kind=s.mode==='events'?'event':'governor',id='compare-'+side;
  return '<div class="compare-selector '+side+'"><label for="'+id+'">'+role+' '+kind+'</label><input id="'+id+'-search" type="search" aria-label="Search '+role.toLowerCase()+' '+kind+'" placeholder="Search '+kind+'…" autocomplete="off" data-compare-search="'+side+'"><select id="'+id+'" data-compare-field="'+side+'">'+compareOptions(s,side)+'</select></div>';
 }
 function compareSegment(key,options,selected,label){
@@ -1811,7 +1812,7 @@ function compareDelta(a,b,unit,kind='higher'){
  return '<span class="'+tone+'">'+label+'</span>';
 }
 function compareLegend(a,b,mode){
- return '<div class="compare-legend"><span><i class="compare-swatch a"></i>'+esc(compareName(a,mode))+' · Selected</span><span><i class="compare-swatch b"></i>'+esc(compareName(b,mode))+' · Reference</span></div>';
+ return '<div class="compare-legend"><span><i class="compare-swatch a"></i>'+esc(compareName(a,mode))+' · Selected (A)</span><span><i class="compare-swatch b"></i>'+esc(compareName(b,mode))+' · Reference (B)</span></div>';
 }
 function compareSection(id,title,icon,body,note=''){
  return '<section class="compare-section" aria-labelledby="'+id+'"><div class="section-heading"><h2 id="'+id+'" class="semantic-heading">'+signalMetricIcon(icon)+esc(title)+'</h2>'+(note?'<span class="muted">'+esc(note)+'</span>':'')+'</div>'+body+'</section>';
