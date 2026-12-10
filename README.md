@@ -26,7 +26,7 @@ The website helps governors understand their results and helps kingdom leadershi
 | Player profile | `#player/{id}` |
 | Signals | `#signals` |
 
-The former Events Beta is now the sole Events experience, selected on 10 December 2026. Canonical routes are `#events` and `#event/{id}`. Legacy `#events-beta`, `#events-beta-analysis` and `#event-beta/{id}` bookmarks redirect via history replacement to the canonical route, preserving event IDs and avoiding an extra Back step. The previous renderers and duplicate Dashboard history/overview are retired. See [EVENTS-EVALUATION.md](EVENTS-EVALUATION.md) for the historical comparison.
+The former Events Beta is now the sole Events experience, selected on 10 December 2026. Canonical routes are `#events` and `#event/{id}`. Legacy `#events-beta`, `#events-beta-analysis` and `#event-beta/{id}` bookmarks redirect via history replacement to the canonical route, preserving event IDs and avoiding an extra Back step. The previous renderers and duplicate Dashboard history/overview are retired.
 
 ### Dashboard and Events
 
@@ -227,7 +227,6 @@ The graphite interface uses shared overview strips, consistent numeric hierarchy
 | `app.js` | Routing, rendering, scoring, classification, filtering, signals and event analytics |
 | `METHODOLOGY.md` | Detailed formulas, worked examples, KPI glossary and event analytics definitions |
 | `DESIGN.md` | Visual system, layout and interaction standards |
-| `EVENTS-EVALUATION.md` | Historical task-based comparison and consolidation decision |
 | `tests/website.spec.js`, `tests/validate-data.cjs` | Browser and generated-data regression checks |
 | `styles.css` | Shared design tokens, components and responsive layout |
 | `index.html` | Static page shell and navigation |
@@ -328,7 +327,7 @@ The Signals summary card (four KPIs and assessment coverage) and performance sig
 
 ### Final QA and shared signal summary
 
-Dashboard Performance pulse and Signals Performance signals now share `performanceSignalSummary()`, including the comparison scope, four identical KPIs and threshold labels, outcome colors, and assessment coverage within a single card. One divider separates the KPI strip and coverage; the summary and matrix retain their 16px gap. Page-specific coverage explanations preserve the independent Dashboard assessment period and Signals baseline eligibility context. Comparison links share the neutral interaction color and keyboard heading focus fits the text rather than spanning the full page.
+Dashboard Performance pulse and Signals Performance change overview now share `performanceSignalSummary()`, including the comparison scope, four identical KPIs and threshold labels, outcome colors, and assessment coverage within a single card. One divider separates the KPI strip and coverage; the summary and matrix retain their 16px gap. Page-specific coverage explanations preserve the independent Dashboard assessment period and Signals baseline eligibility context. Comparison links share the neutral interaction color and keyboard heading focus fits the text rather than spanning the full page.
 
 The expanded QA suite adds 320, 680, 900, 901, 1024 and 1920px responsive checks across all six canonical page types, in addition to the three standard viewport configurations. It checks document/header reflow, one visible page heading, named scroll regions, independent table mode and sort states, reduced-motion behavior, and eight principal opaque text/surface contrast pairs (at least 4.5:1). It also measures shared summary geometry, metric and coverage parity and the matrix gap, and captures both summary cards and selected extended-width pages. These are targeted browser and visual checks, not full WCAG certification, actual browser zoom testing, cross-browser benchmarking or assistive-technology user testing. 
 
@@ -347,3 +346,9 @@ The Kingdom 3662 identity uses the established brand gold #E8C66D for both the s
 ### Audit follow-up
 
 Dashboard leaders have a collective subsection heading. The Players period control is grouped with Player performance; Governor directory stays stable when filtering. Events history jumps to its actual heading. Profile findings are nested under Performance profile, and Performance signal is a peer of Requirement attainment. See [AUDIT.md](AUDIT.md) for scores and validation limits.
+
+### Post-consolidation hierarchy and navigation
+
+The Dashboard latest event is a linked H3 under Latest event; Recent alliance points is a labelled figure. Both historical listings use Event history, matching the section shortcuts. Players groups the shared period control, distribution and directory under the labelled Player performance section; its first shortcut reaches the parent heading and period selector. Signals uses Performance change overview for the summary, distinct from the detailed Performance signal matrix; the card references its visible heading. Native event-detail disclosures retain their summary controls with H2 heading markup and subordinate H3 content. No analytical values, calculation methods or assessment thresholds change.
+
+The four primary destinations are native hash links with `aria-current="page"`; modified clicks and browser link actions work normally. Section actions remain buttons with `aria-current="location"`, one active underline and horizontally scrollable labels. Noninteractive edge chevrons appear only when more items exist in that direction, in reserved gutters outside the scroll region. Fresh document loads do not steal focus; programmatic and pointer-driven route changes have no decorative outline, while keyboard activation and skip-to-content retain visible heading focus. Keyboard-focused controls in the main content are brought below the sticky header and section bar if obscured. The regression suite checks semantics, focus, disclosure activation and overflow states at the three standard viewports. Browser accessibility-tree behavior for native summary headings and real Safari/iOS, screen-reader and complete WCAG verification remain outstanding.
