@@ -1904,11 +1904,11 @@ test('Share metadata: root, page-specific routes, exact governor and event names
   const meta=await readShareMetadata(page,request,copied);
   expect(meta.title).toBe(title);
   expect(meta.canonical).toBe('https://kingdom-3662.github.io/alliance-mobilization/share/'+relative+'/');
-  expect(meta.fallback).toContain('#'+route);
+  expect(decodeURIComponent(meta.fallback.split('#')[1])).toBe(decodeURIComponent(route));
   await checkShareCard(request,meta);
   await page.goto(copied);
   await expect(page.locator('#app h1')).toHaveText(heading);
-  expect(new URL(page.url()).hash).toBe('#'+route);
+  expect(decodeURIComponent(new URL(page.url()).hash)).toBe('#'+decodeURIComponent(route));
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
 });
