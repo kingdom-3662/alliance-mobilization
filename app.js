@@ -1770,7 +1770,8 @@ function focusRouteHeading(){
 /* Comparison presentation reuses the established profile and event calculations. */
 function compareUrl(s){
  const q=new URLSearchParams({mode:s.mode==='events'?'events':'players'});
- for(const key of ['a','b'])if(s[key])q.set(key,String(s[key]));
+ for(const key of ['a','b','c'])if(s[key])q.set(key,String(s[key]));
+ if(s.third&&!s.c)q.set('third','1');
  if(s.mode!=='events'&&s.period==='recent')q.set('period','recent');
  if(s.mode==='events'&&s.measure==='points')q.set('measure','points');
  return '#compare?'+q.toString();
@@ -1785,16 +1786,21 @@ function compareSubject(mode,id){return compareSubjects(mode).find(x=>String(x.i
 function compareName(subject,mode){return mode==='events'?subject.name:subject.currentName;}
 function compareState(){
  const q=new URLSearchParams(location.hash.split('?').slice(1).join('?'));
- const mode=q.get('mode')==='events'?'events':'players',a=q.get('a')||'',b=q.get('b')||'';
- return {mode,a:compareSubject(mode,a)?a:'',b:b!==a&&compareSubject(mode,b)?b:'',period:q.get('period')==='recent'?'recent':'all',measure:q.get('measure')==='points'?'points':'entries'};
+ const mode=q.get('mode')==='events'?'events':'players',seen=new Set(),ids={};
+ for(const side of ['a','b','c']){
+  const id=q.get(side)||'';
+  ids[side]=id&&compareSubject(mode,id)&&!seen.has(id)?id:'';
+  if(ids[side])seen.add(id);
+ }
+ return {mode,...ids,third:q.get('third')==='1'||!!ids.c,period:q.get('period')==='recent'?'recent':'all',measure:q.get('measure')==='points'?'points':'entries'};
 }
 function compareOptions(s,side,query=''){
- const current=s[side],other=s[side==='a'?'b':'a'],q=query.trim().toLowerCase();
- return '<option value="">Select '+(s.mode==='events'?'event':'governor')+'</option>'+compareSubjects(s.mode).filter(x=>String(x.id)!==other&&(String(x.id)===current||[compareName(x,s.mode),...(s.mode==='players'?(x.names||[]):[])].some(n=>String(n).toLowerCase().includes(q)))).map(x=>'<option value="'+esc(String(x.id))+'"'+(String(x.id)===current?' selected':'')+'>'+esc(compareName(x,s.mode))+'</option>').join('');
+ const current=s[side],others=['a','b','c'].filter(k=>k!==side).map(k=>s[k]),q=query.trim().toLowerCase();
+ return '<option value="">Select '+(s.mode==='events'?'event':'governor')+'</option>'+compareSubjects(s.mode).filter(x=>!others.includes(String(x.id))&&(String(x.id)===current||[compareName(x,s.mode),...(s.mode==='players'?(x.names||[]):[])].some(n=>String(n).toLowerCase().includes(q)))).map(x=>'<option value="'+esc(String(x.id))+'"'+(String(x.id)===current?' selected':'')+'>'+esc(compareName(x,s.mode))+'</option>').join('');
 }
 function compareSelector(s,side){
- const role=side==='a'?'Selected (A)':'Reference (B)',kind=s.mode==='events'?'event':'governor',id='compare-'+side;
- return '<div class="compare-selector '+side+'"><label for="'+id+'">'+role+' '+kind+'</label><input id="'+id+'-search" type="search" aria-label="Search '+role.toLowerCase()+' '+kind+'" placeholder="Search '+kind+'…" autocomplete="off" data-compare-search="'+side+'"><select id="'+id+'" data-compare-field="'+side+'">'+compareOptions(s,side)+'</select></div>';
+ const role=side==='a'?'Selected (A)':'Reference ('+side.toUpperCase()+')',kind=s.mode==='events'?'event':'governor',id='compare-'+side;
+ return '<div class="compare-selector '+side+'"><div class="compare-selector-heading"><label for="'+id+'">'+role+' '+kind+'</label>'+(side==='c'?'<button type="button" class="watchlist-filter compare-remove" id="compareRemove" aria-label="Remove third '+kind+'">'+signalMetricIcon('cross')+'</button>':'')+'</div><input id="'+id+'-search" type="search" aria-label="Search '+role.toLowerCase()+' '+kind+'" placeholder="Search '+kind+'…" autocomplete="off" data-compare-search="'+side+'"><select id="'+id+'" data-compare-field="'+side+'">'+compareOptions(s,side)+'</select></div>';
 }
 function compareSegment(key,options,selected,label){
  return '<div class="watchlist-filters" role="group" aria-label="'+esc(label)+'">'+options.map(([value,name])=>'<button type="button" class="watchlist-filter'+(selected===value?' active':'')+'" data-compare-key="'+key+'" data-compare-value="'+value+'" aria-pressed="'+(selected===value)+'">'+esc(name)+'</button>').join('')+'</div>';
@@ -1810,8 +1816,9 @@ function compareDelta(a,b,unit,kind='higher'){
  const label=kind==='rank'?(round===0?'Unchanged':(round>0?'Up ':'Down ')+fmt(Math.abs(round))+' places'):(round>0?'+':'')+(unit==='count'?fmt(round):round.toFixed(1))+(unit==='%'?' pp':unit==='score'?' pts':'');
  return '<span class="'+tone+'">'+label+'</span>';
 }
-function compareLegend(a,b,mode){
- return '<div class="compare-legend '+(mode==='players'?'compare-radar-legend':'')+'"><span><i class="compare-swatch a"></i>'+esc(compareName(a,mode))+' · Selected (A)</span><span><i class="compare-swatch b"></i>'+esc(compareName(b,mode))+' · Reference (B)</span></div>';
+const compareSides=['a','b','c'];
+function compareLegend(a,b,mode,c){
+ return '<div class="compare-legend '+(mode==='players'?'compare-radar-legend':'')+'">'+[a,b,...(c?[c]:[])].map((p,i)=>'<span><i class="compare-swatch '+compareSides[i]+'"></i>'+esc(compareName(p,mode))+' · '+(i?'Reference':'Selected')+' ('+compareSides[i].toUpperCase()+')</span>').join('')+'</div>';
 }
 function compareSection(id,title,icon,body,note='',controls='',info=''){
  return '<section class="compare-section" aria-labelledby="'+id+'"><div class="section-heading">'+(info?'<div class="compare-heading-with-info">':'')+'<h2 id="'+id+'" class="semantic-heading">'+signalMetricIcon(icon)+esc(title)+'</h2>'+(info?info+'</div>':'')+(note?'<span class="muted">'+esc(note)+'</span>':'')+controls+'</div>'+body+'</section>';
@@ -1900,17 +1907,18 @@ function compareEventContent(a,b,s){
 }
 function compareView(){
  nav('compare');
- const s=compareState(),a=compareSubject(s.mode,s.a),b=compareSubject(s.mode,s.b),ready=!!(a&&b);
+ const s=compareState(),a=compareSubject(s.mode,s.a),b=compareSubject(s.mode,s.b),c=compareSubject(s.mode,s.c),ready=!!(a&&b);
  const sections=s.mode==='events'?[['compareOutcome','Alliance outcome'],['compareMetrics','Performance comparison'],['compareDistribution','Contribution distribution'],['compareQuality','Data quality']]: [['compareMetrics','Metric comparison'],['compareRecorded','Recorded results']];
  const hasBack=routeTrailPosition>0&&/^#(?:player|event)\//.test(routeTrail[routeTrailPosition-1]||'');
- app.innerHTML='<section class="detail-head '+(hasBack?'back-first':'')+'">'+(hasBack?detailBackButton(s.mode):'')+'<div><div class="eyebrow">Performance intelligence</div><h1>Compare</h1><p class="sub">Compare two governors or two recorded alliance events.</p></div></section>'+
+ app.innerHTML='<section class="detail-head '+(hasBack?'back-first':'')+'">'+(hasBack?detailBackButton(s.mode):'')+'<div><div class="eyebrow">Performance intelligence</div><h1>Compare</h1><p class="sub">Compare two or three governors or recorded alliance events.</p></div></section>'+
  (ready?inPageNavigation([['compareSelection','Comparison selection'],...sections]):'')+
- '<section class="card compare-setup" aria-labelledby="compareSelection"><div class="compare-chart-header"><h2 id="compareSelection" class="semantic-heading">'+signalMetricIcon('compare')+'Comparison selection</h2>'+compareSegment('mode',[['players','Players'],['events','Events']],s.mode,'Comparison type')+'</div><div class="compare-selector-grid">'+compareSelector(s,'a')+'<button type="button" id="compareSwap" class="watchlist-filter compare-swap" aria-label="Swap selected and reference" '+(!ready?'disabled':'')+'>'+signalMetricIcon('compare')+'</button>'+compareSelector(s,'b')+'</div><div class="compare-setup-footer">'+(s.mode==='events'?'<span class="muted">Selected event minus reference event</span>':'')+'<button type="button" class="watchlist-filter" id="compareCopy" '+(!ready?'disabled':'')+'>Copy comparison link</button><span id="compareStatus" class="muted" role="status"></span></div></section>'+
- (ready?'<div id="compareResults">'+(s.mode==='players'?comparePlayerContent(a,b,s):compareEventContent(a,b,s))+'</div>':'<section class="card compare-empty" aria-label="Comparison results"><h2>Choose two '+(s.mode==='players'?'governors':'events')+'</h2><p class="muted">Select two different subjects above to see their differences. Use the search fields to narrow the available choices.</p></section>');
+ '<section class="card compare-setup" aria-labelledby="compareSelection"><div class="compare-chart-header"><h2 id="compareSelection" class="semantic-heading">'+signalMetricIcon('compare')+'Comparison selection</h2>'+compareSegment('mode',[['players','Players'],['events','Events']],s.mode,'Comparison type')+'</div><div class="compare-selector-grid'+(s.third?' compare-selector-three':'')+'">'+compareSelector(s,'a')+'<button type="button" id="compareSwap" class="watchlist-filter compare-swap" aria-label="Swap selected and reference" '+(!ready?'disabled':'')+'>'+signalMetricIcon('compare')+'</button>'+compareSelector(s,'b')+(s.third?compareSelector(s,'c'):'')+'</div><div class="compare-setup-footer">'+(s.mode==='events'?'<span class="muted">Selected event minus reference event</span>':'')+(!s.third?'<button type="button" class="watchlist-filter compare-add" id="compareAdd">+ Add another '+(s.mode==='events'?'event':'player')+'</button>':'')+'<button type="button" class="watchlist-filter" id="compareCopy" '+(!ready?'disabled':'')+'>Copy comparison link</button><span id="compareStatus" class="muted" role="status"></span></div></section>'+
+ (ready?'<div id="compareResults">'+(s.mode==='players'?comparePlayerContent(a,b,s,c):compareEventContent(a,b,s,c))+'</div>':'<section class="card compare-empty" aria-label="Comparison results"><h2>Choose two '+(s.mode==='players'?'governors':'events')+'</h2><p class="muted">Select two different subjects above to see their differences. Use the search fields to narrow the available choices.</p></section>');
 }
 function updateCompare(patch,focus){
  const s={...compareState(),...patch};
- if(s.a&&s.a===s.b)s.b='';
+ const seen=new Set();for(const side of compareSides){if(s[side]&&seen.has(s[side]))s[side]='';if(s[side])seen.add(s[side]);}
+ if(s.c)s.third=true;
  const oldKey=currentRouteKey,url=compareUrl(s),y=scrollY;
  history.replaceState(history.state,'',url);
  currentRouteKey=url;routeTrail[routeTrailPosition]=url;
@@ -1930,14 +1938,24 @@ app.addEventListener('change',e=>{
  updateCompare({[side]:e.target.value},'#compare-'+side);
 });
 app.addEventListener('click',async e=>{
- const button=e.target.closest('[data-compare-key],#compareSwap,#compareCopy');if(!button||button.disabled)return;
+ const button=e.target.closest('[data-compare-key],#compareSwap,#compareCopy,#compareAdd,#compareRemove,[data-compare-series-toggle]');if(!button||button.disabled)return;
  const key=button.dataset.compareKey,value=button.dataset.compareValue;
  if(key==='mode'){
   const s=compareState();
-  if(s.mode!==value)updateCompare({mode:value,a:'',b:''},'[data-compare-key="mode"][data-compare-value="'+value+'"]');
+  if(s.mode!==value)updateCompare({mode:value,a:'',b:'',c:'',third:false},'[data-compare-key="mode"][data-compare-value="'+value+'"]');
  }else if(key)updateCompare({[key]:value},'[data-compare-key="'+key+'"][data-compare-value="'+value+'"]');
  else if(button.id==='compareSwap'){
   const s=compareState();updateCompare({a:s.b,b:s.a},'#compareSwap');
+ }else if(button.id==='compareAdd'){
+  updateCompare({third:true},'#compare-c-search');
+ }else if(button.id==='compareRemove'){
+  updateCompare({c:'',third:false},'#compareAdd');
+ }else if(button.dataset.compareSeriesToggle){
+  const side=button.dataset.compareSeriesToggle,card=button.closest('.compare-player-radar-card'),shown=button.getAttribute('aria-pressed')==='true';
+  if(shown&&card.querySelectorAll('[data-compare-series-toggle][aria-pressed="true"]').length===1)return;
+  button.setAttribute('aria-pressed',String(!shown));
+  button.querySelector('span').textContent=shown?'Hidden':'Shown';
+  card.querySelectorAll('[data-compare-series="'+side+'"]').forEach(node=>node.classList.toggle('compare-series-hidden',shown));
  }else if(button.id==='compareCopy'){
   try{await navigator.clipboard.writeText(location.href);const status=document.getElementById('compareStatus');if(status)status.textContent='Link copied';}
   catch{const status=document.getElementById('compareStatus');if(status)status.textContent='Copy the address from your browser.';}
