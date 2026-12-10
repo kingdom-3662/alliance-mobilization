@@ -8,7 +8,7 @@ The website helps governors understand their results and helps kingdom leadershi
 
 | Page | Purpose |
 | --- | --- |
-| **Dashboard** | Alliance overview across all recorded events, period-specific player leaders and Top 10 overall performers, alliance-points history and the five most recent events. |
+| **Dashboard** | Alliance overview, shared points and placement development, recent performance pulse, period-specific player leaders and Top 10 overall performers, and the five most recent events. |
 | **Events** | Alliance points, quest efficiency and requirement completion across recorded events; event history, best-event highlight and individual event details. |
 | **Players** | Searchable governor directory, interactive performance classification distribution and a consistent statistics table for All-time and Last 3 events. |
 | **Player details** | Recorded results, current and former names, placement achievements, period-specific scores and six-metric profile, strengths and improvement areas, performance development and individual event history. |
@@ -21,6 +21,10 @@ Events (Beta) (`#events-beta`) and Beta event details (`#event-beta/{id}`) provi
 ### Dashboard and Events
 
 The Alliance overview shows the number of recorded events and the arithmetic means of alliance points, alliance placement and per-event requirement completion rates. Each event with a valid value receives equal weight.
+
+Dashboard and Events Beta share Alliance development: switch between reported alliance points and numerical alliance placement, with the latest result, change versus the immediately preceding recorded event, all-time best and a full chronological trend. Rank 1 appears at the top. Unavailable observations remain gaps and each page remembers its own metric selection during the current page session.
+
+The Dashboard Performance pulse reuses the Signals aggregate assessment for the latest event versus the previous three. It reports comparable assessed governors, improving, stable and declining counts, with coverage and unavailable counts. The player assessment period does not change this comparison. Explore signals opens the Signals page; View all players opens the directory. Dashboard event history links to Beta event details, while the original Events routes remain accessible.
 
 The Dashboard player assessment toggle switches between All-time and Last 3 events. The Top 10 overall performers list is ranked by the unrounded **Overall** score, with a minimum of three historical eligible results. All-time candidates must be at least Reliable in both historical and recent assessments; recent candidates must be at least Reliable in the recent assessment. The three leader cards identify the highest Overall, Reliability and Contribution scores from that same eligible pool. Ties are resolved by Overall score, then name and ID, and disclosed on leader cards. The listing contains up to ten governors; column sorting reorders only this fixed Overall-ranked selection. The leader cards continue to use the full eligible pool.
 

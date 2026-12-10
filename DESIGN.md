@@ -89,3 +89,7 @@ Use the shared eventResultsTable renderer for original and Beta event details. T
 ### Directory and signal matrix listings
 
 Reuse listingSearch, listingFooter, listingPageInfo and listingPagination for Players and Signals. Keep search, reset, matching counts and page ranges consistent with event results. Clear filters restores each listing's default filter scope but preserves sort and, for Players, the assessment period. Make the governor column sticky on compact screens, with an opaque background and wrapping names. Preserve grouped signal headers, marker interactions, classification filters and semantic colors. Use the existing accessible scroll regions and pagination labels.
+
+## Alliance development and Dashboard pulse
+
+Use one shared alliance development component on Dashboard and Events Beta, with neutral segmented controls and a white chronological series. Show the latest result, immediately preceding event comparison, and all-time best. Placement reverses the numerical axis so rank 1 is highest; missing observations remain gaps. Positive/negative delta colors describe outcomes, not metric identity. The Dashboard pulse uses the existing recordedKpi pattern and fixed recent signal scope. Keep the player assessment period independent. Section actions provide direct routes to Events Beta, Players and Signals; history uses a three/two/one-column card grid as space permits.

@@ -160,7 +160,7 @@ test('shared analytical components preserve layout and metric scope', async ({ p
   for (const a of alignment) for (const b of alignment) {
     if(Math.abs(a.top-b.top)<2) expect(Math.abs(a.valueTop-b.valueTop)).toBeLessThan(2);
   }
-  await expect(page.locator('.alliance-points-summary .analytical-chart-summary')).toBeVisible();
+  await expect(page.locator('#allianceDevelopment-dashboard .alliance-development-latest .analytical-chart-summary')).toBeVisible();
 
   const player=await page.evaluate(()=>{
     const d=window.ALLIANCE_DATA;
@@ -321,3 +321,45 @@ async function checkListingSticky(scroll,headSelector,cellSelector){
  expect(Math.abs(g.head-expected)).toBeLessThan(3);
  expect(Math.abs(g.cell-expected)).toBeLessThan(3);
 }
+
+
+test('shared alliance development and Dashboard performance pulse', async ({page})=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const records=eventDeepRecords(),report=buildPerformanceSignals(D),counts=signalOverviewCounts(report);
+  const pts=records.map(r=>allianceDevelopmentValue(r,'points')),ranks=records.map(r=>allianceDevelopmentValue(r,'placement'));
+  return {points:fmt(pts.at(-1)),bestPoints:fmt(Math.max(...pts.filter(Number.isFinite))),rank:fmt(ranks.at(-1)),bestRank:fmt(Math.min(...ranks.filter(Number.isFinite))),counts:[counts.assessed,counts.up,counts.stable,counts.down].map(fmt),hasSignals:report.events.length>=4};
+ });
+ const dev=page.locator('#allianceDevelopment-dashboard');
+ await expect(dev.locator('.alliance-development-latest strong')).toHaveText(data.points);
+ await expect(dev.locator('.alliance-development-best strong')).toHaveText(data.bestPoints);
+ const pointChart=await dev.locator('svg.unified-line-chart').getAttribute('aria-label');
+ await dev.getByRole('button',{name:'Alliance placement',exact:true}).click();
+ await expect(dev.locator('[data-development-mode="placement"]')).toHaveAttribute('aria-pressed','true');
+ await expect(dev.locator('.alliance-development-latest strong')).toHaveText(data.rank);
+ await expect(dev.locator('.alliance-development-best strong')).toHaveText(data.bestRank);
+ const chart=dev.locator('.alliance-placement-chart');
+ await expect(chart).toBeVisible();
+ const ticks=await chart.locator('.unified-chart-y').evaluateAll(nodes=>nodes.map(n=>({rank:Number(n.textContent),y:Number(n.getAttribute('y'))})));
+ expect(ticks[0].rank).toBe(1);
+ expect(ticks.at(-1).y).toBeGreaterThan(ticks[0].y);
+ if(data.hasSignals){
+  const pulse=page.locator('.dashboard-pulse-strip .dashboard-overview-value');
+  await expect(pulse).toHaveText(data.counts);
+  await page.locator('[data-dashboard-period="recent"]').click();
+  await expect(pulse).toHaveText(data.counts);
+  await expect(dev.locator('[data-development-mode="placement"]')).toHaveAttribute('aria-pressed','true');
+ }
+ await page.goto('/#events-beta');
+ const events=page.locator('#allianceDevelopment-events');
+ await expect(events.locator('[data-development-mode="points"]')).toHaveAttribute('aria-pressed','true');
+ await expect(events.locator('svg.unified-line-chart')).toHaveAttribute('aria-label',pointChart);
+ await events.getByRole('button',{name:'Alliance placement',exact:true}).click();
+ await expect(events.locator('.alliance-development-latest strong')).toHaveText(data.rank);
+ await expect(events.locator('.alliance-development-best strong')).toHaveText(data.bestRank);
+ await page.goto('/#dashboard');
+ await expect(dev.locator('[data-development-mode="placement"]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('.dashboard-history-card .event-card').first().click();
+ await expect(page).toHaveURL(/#event-beta\//);
+ await expect(page.locator('#eventPlayersTable')).toBeVisible();
+});
