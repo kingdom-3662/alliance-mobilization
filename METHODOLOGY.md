@@ -117,7 +117,7 @@ The four Signals KPIs count every comparable aggregate independent of classifica
 
 ## 5. Event analytics foundation
 
-The shared `eventAnalytics(event)` function supplies the following metrics for future event views. It does not yet replace the existing Events UI calculations. There is deliberately no composite event score or membership participation estimate.
+The shared `eventAnalytics(event)` function supplies the following metrics for the Beta event-detail intelligence modules. It does not replace the original Events UI calculations. There is deliberately no composite event score or membership participation estimate.
 
 ### Event outcome
 
@@ -197,3 +197,7 @@ For future event comparison, use absolute count differences, percentage-point di
 ## 6. Maintenance
 
 Update this file and the README in the same functional pull request whenever calculations, eligibility, display semantics or workflows change. Keep worked examples aligned with implementation; distinguish proposed features from shipped interface behavior. Preserve source evidence and never invent results for missing months.
+
+### Beta event detail presentation
+
+Engagement, Execution and Contribution each show four descriptive metrics, not normalized dimension scores. Attainment-band percentages use all recorded entries, including unavailable rows. Previous-event comparisons subtract valid corresponding metric values, using percentage points for rates and absolute points per quest for efficiency. If either operand is unavailable or no prior event exists, display a dash. The expandable data-quality panel reports source versus reconstructed totals and excluded rows. Original event routes remain unchanged.
