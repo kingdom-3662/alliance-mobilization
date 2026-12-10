@@ -28,7 +28,7 @@ Event pages retain original account-level result rows, show the event-specific m
 
 ### Players and player profiles
 
-Both listing periods use the same columns: rank, governor, total points, events, average points per event, average points per quest, best rank, average requirement attainment and classification. Default ranking is by average requirement attainment, descending; sorting works across the complete filtered population before pagination. Search includes former names.
+Both listing periods use the same eight columns: rank, governor, Overall, Reliability, Contribution, average requirement attainment, events and classification. Default ranking is by unrounded Overall descending, with name and ID resolving ties. Governors without a comparable Overall have no rank and appear last by default. Alternative column sorting and classification/search filtering preserve the global period-specific rank; sorting precedes pagination. Classification sorting follows the tier order, with Not rated last. The directory includes all governors in the selected population, unlike the restricted Dashboard ranking. Search includes former names; detailed recorded statistics remain on player profiles.
 
 Clicking a classification in the Performance distribution filters the listing. The selection and search text persist when switching periods; pagination resets. Each distribution uses its full period population, not just the current search results.
 
