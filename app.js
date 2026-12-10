@@ -473,32 +473,24 @@ function recentPerformanceRow(entry){
  </tr>`;
 }
 /* One classification distribution per selected assessment period. */
-function performanceMixChart(entries,eventWindow=recentPerformanceEventWindow,period='recent'){
+function performanceMixChart(entries,period='recent'){
+ const descriptions={elite:'Exceptional reliability and contribution',strong:'Above-average contribution with strong reliability',reliable:'Meets absolute expectations',developing:'Below absolute expectations',underperformer:'Substantially below expectations',unavailable:'Insufficient comparable data'};
  const counts=Object.fromEntries(performanceCategories.map(k=>[k,0]));
  for(const entry of entries)counts[entry.category]++;
  const total=entries.length;
  const rows=performanceCategories.map(k=>{
-  const share=total?100*counts[k]/total:0;
-  return '<div class="classification-distribution-row">'+classificationLabel(k)+'<div class="classification-distribution-track" role="img" aria-label="'+esc(performanceLabels[k]+': '+counts[k]+' governors, '+performancePercent(share))+'"><div class="classification-distribution-fill '+k+'" style="width:'+share+'%"></div></div><strong>'+fmt(counts[k])+'</strong><span class="muted">'+performancePercent(share)+'</span></div>';
+  const share=total?100*counts[k]/total:0,active=playersCategoryFilter===k;
+  return '<button type="button" class="classification-distribution-row classification-filter-row'+(active?' active':'')+'" data-filter="'+k+'" aria-controls="playersTable" aria-pressed="'+active+'" '+chartTooltipAttributes(performanceLabels[k],fmt(counts[k])+' governors · '+performancePercent(share),descriptions[k]+' · Select to filter the listing. Select again to clear.')+' onclick="togglePlayersCategoryFilter(\''+k+'\')">'+classificationLabel(k)+'<span class="classification-distribution-track" aria-hidden="true"><span class="classification-distribution-fill '+k+'" style="width:'+share+'%"></span></span><strong>'+fmt(counts[k])+'</strong><span class="muted">'+performancePercent(share)+'</span><svg class="classification-filter-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
  }).join('');
- return '<section class="card watchlist-mix-card" aria-labelledby="performanceMixHeading"><div class="watchlist-mix-header"><div><h2 id="performanceMixHeading">'+(period==='recent'?'Recent performance mix':'All-time performance mix')+'</h2><p class="muted">Share of governors by performance classification · '+fmt(total)+' governors</p></div></div><div class="classification-distribution">'+rows+'</div><p class="watchlist-mix-note muted">Each governor is counted once; incomplete assessments are shown as Not rated.</p></section>';
+ const scope=period==='recent'?recentPerformanceEventWindow.map(e=>e.name).join(' · ')+'. Established governors require at least two eligible results and all six comparable metrics; missed events reduce participation. Governors who missed all three are excluded.':'All historical governors are included. At least three eligible results and all six comparable metrics are required.';
+ const help=chartTooltipAttributes('Performance classification',period==='recent'?'Last 3 events':'All-time',scope+' '+classificationMethod+' Each governor is counted once; incomplete assessments are Not rated.');
+ return '<section class="card watchlist-mix-card interactive-distribution" aria-labelledby="performanceMixHeading"><div class="watchlist-mix-header"><div><h2 id="performanceMixHeading">Performance distribution</h2><p class="muted">'+fmt(total)+' governors · '+(period==='recent'?'Last 3 events':'All-time')+'</p></div><button type="button" class="profile-signals-info" '+help+'><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button></div><div class="classification-distribution" role="group" aria-label="Filter by performance classification"><div class="classification-distribution-head"><span>Classification</span><span></span><span>Players</span><span>Share</span><span></span></div>'+rows+'</div><div class="distribution-footer"><span class="muted">Select a classification to filter the listing.</span><button type="button" class="watchlist-filter" id="clearClassificationFilter" onclick="setPlayersCategoryFilter(\'all\')" '+(playersCategoryFilter==='all'?'disabled':'')+'>Clear filter</button></div></section>';
 }
-
-function recentPerformanceCards(entries,activeFilter,handler,tableId,period='recent'){
- const descriptions={elite:'Exceptional reliability and contribution',strong:'Above-average contribution',reliable:'Meets absolute expectations',developing:'Below absolute expectations',underperformer:'Substantially below expectations',unavailable:'Insufficient comparable data'};
- const categories=Object.fromEntries(performanceCategories.map(k=>[k,0]));
- for(const entry of entries)categories[entry.category]++;
- return `<section class="grid watchlist-summary" aria-label="${period==='recent'?'Recent':'All-time'} player performance categories">
-  ${performanceCategories.map(key=>`<button type="button" class="card interactive-card watchlist-summary-card ${key}${activeFilter===key?' active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')"><span class="watchlist-summary-label">${classificationLabel(key)}</span><strong>${categories[key]}</strong><small>${descriptions[key]}</small></button>`).join('')}
- </section>`;
-}
-function recentPerformanceFilters(activeFilter,handler,tableId,allLabel='All',period='recent'){
- return `<div class="watchlist-filters" role="group" aria-label="Filter by ${period==='recent'?'recent':'all-time'} performance classification">
- ${['all',...performanceCategories].map(key=>`<button type="button" class="watchlist-filter ${activeFilter===key?'active':''}" data-filter="${key}" aria-controls="${tableId}" aria-pressed="${activeFilter===key}" onclick="${handler}('${key}')">${key==='all'?allLabel:classificationLabel(key)}</button>`).join('')}
- </div>`;
+function togglePlayersCategoryFilter(key){
+ setPlayersCategoryFilter(playersCategoryFilter===key?'all':key);
 }
 function syncRecentPerformanceFilters(tableId,next){
- document.querySelectorAll(`.watchlist-filter[aria-controls="${tableId}"], .watchlist-summary-card[data-filter][aria-controls="${tableId}"]`).forEach(button=>{
+ document.querySelectorAll(`.watchlist-filter[aria-controls="${tableId}"], .watchlist-summary-card[data-filter][aria-controls="${tableId}"], .classification-filter-row[aria-controls="${tableId}"]`).forEach(button=>{
   const selected=button.dataset.filter===next;
   button.classList.toggle('active',selected);
   button.setAttribute('aria-pressed',String(selected));
@@ -510,6 +502,8 @@ function setPlayersCategoryFilter(next){
  sessionStorage.setItem('playerPage','0');
  filterPlayersLive(document.getElementById('playerFilter')?.value||'');
  syncRecentPerformanceFilters('playersTable',next);
+ const clear=document.getElementById('clearClassificationFilter');if(clear)clear.disabled=next==='all';
+ const heading=document.getElementById('playersListingHeading');if(heading)heading.textContent=next==='all'?(playersPeriod==='recent'?'Recent governors':'All governors'):performanceLabels[next];
 }
 
 function setPlayersPeriod(next){
@@ -914,7 +908,6 @@ function playersView(query=''){
  const recent=playersPeriod==='recent';
  const eventWindow=recent?recentPerformanceEventWindow:D.events;
  const entries=recent?recentPerformancePlayers():D.players.map(player=>({...playerRequirementScore(player),player}));
- const windowNames=recentPerformanceEventWindow.map(event=>esc(event.name)).join(' · ');
  const list=playersList(query),size=25,pages=Math.max(1,Math.ceil(list.length/size));
  const page=Math.min(Math.max(0,Number(sessionStorage.getItem('playerPage')||0)),pages-1);
  app.innerHTML=`<section class="hero back-first"><button class="back" onclick="goBack('dashboard')">← Back</button><div><div class="eyebrow">Player index</div><h1>Players</h1><p class="sub" id="playersCount">${list.length} matching unique identities</p></div></section>
@@ -922,11 +915,8 @@ function playersView(query=''){
   ${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button type="button" class="watchlist-filter${playersPeriod===key?' active':''}" data-period="${key}" aria-pressed="${playersPeriod===key}" onclick="setPlayersPeriod('${key}')">${label}</button>`).join('')}
  </div>
  <section class="section-heading trend-section-title"><h2>${recent?'Recent':'All-time'} player performance</h2><span class="muted">${recent?'Last three alliance events':eventWindow.length+' recorded alliance events'}</span></section>
- <p class="muted trend-method">${recent?windowNames+' · Classifications use the same performance expectations in the latest three alliance events. Established governors need at least two eligible results and all six comparable metrics; missed events reduce participation. Governors who missed all three are excluded.':'Classifications combine absolute expectations and relative performance excellence. At least three eligible results and all six comparable metrics are required. All historical governors are included.'} ${esc(classificationMethod)}</p>
- ${recentPerformanceCards(entries,playersCategoryFilter,'setPlayersCategoryFilter','playersTable',playersPeriod)}
- ${performanceMixChart(entries,eventWindow,playersPeriod)}
- <section class="card table-card${recent?' watchlist-table-card':''}"><div class="table-head watchlist-table-head"><div><h2>${recent?'Recent governors':'All governors'}</h2><span class="muted">${recent?'Requirement attainment in the last three alliance events':'Ø Req. (%) and Classification reflect all-time performance'}</span></div>
- ${recentPerformanceFilters(playersCategoryFilter,'setPlayersCategoryFilter','playersTable','All',playersPeriod)}
+ ${performanceMixChart(entries,playersPeriod)}
+ <section class="card table-card${recent?' watchlist-table-card':''}"><div class="table-head watchlist-table-head"><div><h2 id="playersListingHeading">${playersCategoryFilter==='all'?(recent?'Recent governors':'All governors'):esc(performanceLabels[playersCategoryFilter])}</h2><span class="muted">${recent?'Requirement attainment in the last three alliance events':'Ø Req. (%) and Classification reflect all-time performance'}</span></div>
  </div>
  <div class="filter-row player-filter-row"><input id="playerFilter" value="${esc(query)}" placeholder="Filter players…" oninput="sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)"></div>
  <div class="table-scroll"><table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div><div class="pagination" id="playersPagination">${playerPagination(page,pages)}</div></section>`;
@@ -1165,8 +1155,8 @@ function performanceMomentumLabel(value,category){
 function performanceScoreCards(profile,period){
  const items=[
   {label:'Overall',value:profile?.dnaScore,tone:'dna',note:'Combined Reliability and Contribution',icon:'gauge'},
-  {label:'Reliability',value:profile?.reliabilityScore,tone:'reliability',note:'Dependability',icon:'target'},
-  {label:'Contribution',value:profile?.contributionScore,tone:'contribution',note:'Relative value',icon:'bars'}
+  {label:'Reliability',value:profile?.reliabilityScore,tone:'reliability',note:'Requirement fulfillment, participation and quest completion',icon:'target'},
+  {label:'Contribution',value:profile?.contributionScore,tone:'contribution',note:'Contribution relative to alliance benchmarks',icon:'bars'}
  ];
  return '<div class="profile-score-strip" aria-label="Performance scores">'+items.map(item=>{
   const valid=Number.isFinite(item.value);

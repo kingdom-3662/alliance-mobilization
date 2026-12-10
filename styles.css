@@ -1398,3 +1398,27 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 }
 
 @media(max-width:760px){.profile-period-overview .player-performance-profile{margin-top:20px}}
+
+/* One compact, interactive performance distribution replaces duplicate filters. */
+.interactive-distribution .watchlist-mix-header{margin-bottom:10px}
+.interactive-distribution .classification-distribution{gap:4px;padding:0}
+.classification-distribution-head,.interactive-distribution .classification-filter-row{display:grid;grid-template-columns:minmax(150px,1.35fr) minmax(50px,3fr) 48px 58px 14px;align-items:center;gap:10px;padding:9px 10px}
+.classification-distribution-head{color:var(--muted);font-size:11px;padding-top:0;padding-bottom:4px}
+.classification-distribution-head>span:nth-child(3),.classification-distribution-head>span:nth-child(4){text-align:right}
+.interactive-distribution .classification-filter-row{width:100%;min-width:0;background:transparent;color:var(--text);border:1px solid transparent;border-radius:var(--indicator-radius);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.interactive-distribution .classification-filter-row:hover{background:rgba(255,255,255,.045);border-color:var(--line)}
+.interactive-distribution .classification-filter-row.active{background:rgba(var(--gold-rgb),.06);border-color:var(--gold)}
+.interactive-distribution .classification-filter-row:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.classification-filter-row .classification-distribution-track,.classification-filter-row .classification-distribution-fill{display:block}
+.classification-filter-row.active .classification-distribution-fill{background:var(--gold)}
+.classification-filter-row.active .classification-distribution-fill.unavailable{background:repeating-linear-gradient(135deg,var(--gold) 0 2px,transparent 2px 4px)}
+.classification-filter-chevron{width:14px;height:14px;stroke:var(--muted);stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.classification-filter-row.active .classification-filter-chevron{stroke:var(--gold)}
+.distribution-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:12px}
+.distribution-footer button:disabled{opacity:.45;cursor:default}
+@media(max-width:680px){
+ .classification-distribution-head,.interactive-distribution .classification-filter-row{grid-template-columns:minmax(100px,1.4fr) minmax(25px,1fr) 32px 43px 10px;gap:5px;padding:8px 4px}
+ .classification-distribution-head{font-size:10px}
+ .classification-filter-chevron{width:10px;height:12px}
+}
+@media(prefers-reduced-motion:reduce){.interactive-distribution .classification-filter-row{transition:none}}
