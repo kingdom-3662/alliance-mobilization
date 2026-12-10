@@ -416,3 +416,45 @@ test('Signals prioritizes leadership attention without changing assessments', as
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
  expect(overflow).toBeLessThanOrEqual(2);
 });
+
+test('player profile prioritizes assessment and preserves independent development and history', async ({page},testInfo)=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>{
+  const report=buildPerformanceSignals(D);
+  const player=D.players.find(p=>p.events.length>=3&&performanceMomentum(report.entries.find(e=>String(e.player.id)===String(p.id))))||D.players.find(p=>p.events.length>=3)||D.players[0];
+  const momentum=performanceMomentum(report.entries.find(e=>String(e.player.id)===String(player.id)));
+  const format=v=>Number.isFinite(v)?signalSigned(v,' pp'):'—';
+  return {id:player.id,historyCount:player.events.length,overall:format(momentum?.value),components:[format(momentum?.reliability),format(momentum?.contribution)],events:report.events.map(e=>e.name),scores:['all','recent'].map(period=>{const p=profileSelectedPeriod(player,period);return [p.dnaScore,p.reliabilityScore,p.contributionScore].map(v=>Number.isFinite(v)?v.toFixed(1)+' / 100':'—')})};
+ });
+ await page.goto('/#player/'+encodeURIComponent(data.id));
+ const assessment=page.locator('#profilePeriodOverview'),development=page.locator('.profile-development'),recorded=page.locator('.profile-recorded-overview'),history=page.locator('.profile-event-history');
+ const order=await page.evaluate(()=>['#profilePeriodOverview','.profile-development','.profile-recorded-overview','.profile-event-history'].map(s=>document.querySelector(s).getBoundingClientRect().top));
+ for(let i=1;i<order.length;i++)expect(order[i]).toBeGreaterThan(order[i-1]);
+ const findings=assessment.locator('.profile-findings'),radar=assessment.locator('.profile-metric-detail');
+ expect(await findings.evaluate((el)=>Boolean(el.compareDocumentPosition(el.parentElement.querySelector('.profile-metric-detail'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+ await expect(radar).toBeVisible();
+ const signal=development.locator('.profile-development-signal');
+ await expect(signal.locator('.performance-score-value')).toHaveText(data.overall);
+ await expect(signal.locator('[data-signal-component]')).toHaveText(data.components);
+ for(const name of data.events.length>=4?data.events:[])await expect(signal.locator('.profile-signal-scope')).toContainText(name);
+ const developmentText=await development.innerText(),recordedText=await recorded.innerText(),historyText=await history.innerText();
+ for(const [i,period] of ['all','recent'].entries()){
+  await assessment.locator('[data-profile-period="'+period+'"]').click();
+  await expect(assessment.locator('[data-profile-period="'+period+'"]')).toHaveAttribute('aria-pressed','true');
+  await expect(assessment.locator('.profile-score-strip .performance-score-value')).toHaveText(data.scores[i]);
+  expect(await development.innerText()).toBe(developmentText);
+  expect(await recorded.innerText()).toBe(recordedText);
+  expect(await history.innerText()).toBe(historyText);
+ }
+ const rows=history.locator('tbody tr');
+ await expect(rows).toHaveCount(data.historyCount);
+ const values=await rows.locator('td:first-child').evaluateAll(nodes=>nodes.map(el=>Number(el.dataset.value)));
+ expect(values).toEqual(values.slice().sort((a,b)=>b-a));
+ if(testInfo.project.name!=='desktop'&&data.historyCount){
+  const scroll=history.locator('.profile-history-scroll');
+  const width=await rows.first().locator('td:first-child').evaluate(el=>el.getBoundingClientRect().width);
+  expect(width).toBeGreaterThanOrEqual(142);
+  if(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth+2))await checkListingSticky(scroll,'thead th:first-child','tbody tr:first-child td:first-child');
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
