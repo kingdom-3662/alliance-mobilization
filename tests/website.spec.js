@@ -349,6 +349,13 @@ test('Dashboard latest-event brief, Events development and performance pulse', a
  await expect(brief.locator('.kpi-note').nth(1)).toHaveText(comparison.placement+' '+comparison.context);
  await expect(page.locator('#allianceDevelopment-dashboard')).toHaveCount(0);
  await expect(brief.locator('svg.unified-line-chart')).toHaveCount(0);
+ const recent=await page.evaluate(()=>eventDeepRecords().slice(-5).map(r=>({name:r.event.name,value:allianceDevelopmentValue(r,'points'),formatted:Number.isFinite(allianceDevelopmentValue(r,'points'))?fmt(allianceDevelopmentValue(r,'points')):'Unavailable'})));
+ const mini=brief.locator('.dashboard-mini-series');
+ await expect(mini.locator('.dashboard-mini-observation')).toHaveCount(recent.length);
+ await expect(mini.locator('.dashboard-mini-observation.latest')).toHaveCount(1);
+ for(const item of recent)await expect(mini).toHaveAttribute('aria-label',new RegExp(item.formatted.replace(/[.*+?^${}()|[\]\\]/g,'\\ await expect(brief.locator('svg.unified-line-chart')).toHaveCount(0);')));
+ const typeSizes=await brief.locator('.dashboard-overview-value').evaluateAll(nodes=>nodes.map(el=>parseFloat(getComputedStyle(el).fontSize)));
+ expect(typeSizes[0]).toBeGreaterThan(Math.max(...typeSizes.slice(1)));
  if(data.hasSignals){
   const pulse=page.locator('.dashboard-pulse-strip .dashboard-overview-value');
   await expect(pulse).toHaveText(data.counts);
@@ -1185,6 +1192,8 @@ test('shared in-page navigation focuses every section without changing route or 
    await expect(nav).toBeVisible();
    await expect(nav).toHaveAttribute('role','navigation');
    await expect(nav).toHaveAttribute('aria-label','On this page');
+   await expect(nav).toHaveCSS('position','sticky');
+   await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
    const buttons=nav.getByRole('button');
    await expect(buttons).toHaveCount(count);
    const before=await page.evaluate(()=>({hash:location.hash,length:history.length,state:JSON.stringify(history.state),filters:Array.from(document.querySelectorAll('#app [aria-pressed],#app select,#app input')).map(e=>[e.getAttribute('aria-pressed'),e.value])}));
@@ -1204,9 +1213,14 @@ test('shared in-page navigation focuses every section without changing route or 
     await expect(target).toHaveCSS('outline-style','solid');
     const geometry=await target.evaluate(el=>{
      const r=el.getBoundingClientRect(),header=document.querySelector('.topbar').getBoundingClientRect();
-     return {top:r.top,bottom:r.bottom,header:header.bottom,viewport:innerHeight};
+     const sectionNav=document.querySelector('#app>.in-page-navigation').getBoundingClientRect();
+     return {top:r.top,bottom:r.bottom,header:header.bottom,navTop:sectionNav.top,navBottom:sectionNav.bottom,viewport:innerHeight};
     });
-    expect(geometry.top).toBeGreaterThanOrEqual(geometry.header-2);
+    expect(geometry.top).toBeGreaterThanOrEqual(geometry.navBottom-2);
+    expect(geometry.navTop).toBeGreaterThanOrEqual(geometry.header-2);
+    expect(geometry.navBottom).toBeLessThan(geometry.viewport);
+    await expect(button).toHaveAttribute('aria-current','location');
+    await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
     expect(geometry.top).toBeLessThan(geometry.viewport);
     expect(geometry.bottom).toBeGreaterThan(geometry.header);
     expect(await page.evaluate(()=>location.hash)).toBe(before.hash);
@@ -1219,6 +1233,21 @@ test('shared in-page navigation focuses every section without changing route or 
    }
   });
  }
+ // Scroll without jumping: the nav stays below the primary header and tracks the section.
+ await page.goto('/#dashboard');
+ await page.evaluate(()=>{
+  const heading=document.getElementById('dashboardPlayerHeading');
+  const nav=document.querySelector('#app>.in-page-navigation');
+  window.scrollTo(0,scrollY+heading.getBoundingClientRect().top-sectionNavOffset(nav)+2);
+ });
+ await expect(page.locator('[data-page-section="dashboardPlayerHeading"]')).toHaveAttribute('aria-current','location');
+ const sticky=await page.evaluate(()=>{
+  const nav=document.querySelector('#app>.in-page-navigation').getBoundingClientRect();
+  const header=document.querySelector('.topbar').getBoundingClientRect();
+  return {top:nav.top,header:header.bottom,bottom:nav.bottom};
+ });
+ expect(Math.abs(sticky.top-sticky.header)).toBeLessThanOrEqual(2);
+ expect(sticky.bottom).toBeLessThan(200);
  // Native disclosure destinations remain collapsed until deliberately activated.
  await page.goto('/#event-beta/'+encodeURIComponent(data.eventId));
  const additional=page.locator('#eventAdditionalAnalysis');
@@ -1302,6 +1331,8 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  for(const [route,headings] of routes){
   await page.goto('/#'+route);
   await expect(page.locator('#app h1')).toHaveCount(1);
+  await expect(page.locator('.topbar img.brand-mark')).toBeVisible();
+  expect(await page.locator('.topbar img.brand-mark').evaluate(img=>img.complete&&img.naturalWidth>0&&img.src===document.querySelector('link[rel="icon"][type="image/svg+xml"]').href)).toBe(true);
   for(const [id,level,name] of headings){
    const heading=page.locator('#'+id);
    await expect(heading).toBeVisible();
@@ -1316,6 +1347,10 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  await page.goto('/#players');
  await page.locator('[data-period="recent"]').click();
  await expect(page.locator('#playersListingHeading')).toHaveText('Governor directory');
+ const category=page.locator('.classification-filter-row').first();
+ await category.click();
+ await expect(page.locator('#playersListingHeading')).toHaveText('Governor directory');
+ await expect(page.locator('#playersListingScope')).toContainText('Last 3 events');
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
  await page.screenshot({path:path.join(output,'audit-players-hierarchy.png'),animations:'disabled'});
