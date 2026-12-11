@@ -2937,8 +2937,6 @@ html[data-theme="light"]{--compare-b-mark:#9f7bc2;--compare-c-mark:#439691}
    Compact values and explanatory labels retain the normal-text foreground. */
 html[data-theme="light"] .dashboard-metric-leader.reliability .leader-value{color:var(--analytical-reliability-mark)}
 html[data-theme="light"] .dashboard-metric-leader.contribution .leader-value{color:var(--analytical-contribution-mark)}
-html[data-theme="light"] .compare-player-summary.b .compare-player-overall{color:var(--compare-b-mark)}
-html[data-theme="light"] .compare-player-summary.c .compare-player-overall{color:var(--compare-c-mark)}
 
 /* Adaptive brand shares the Contribution graphic token, not small-text gold. */
 :root,html[data-theme="light"]{--brand-mark-color:var(--analytical-contribution-mark)}
@@ -2970,8 +2968,6 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
 .compare-metric-dimension+.compare-metric-dimension{border-left:1px solid var(--line);padding-left:var(--space-lg)}
 .compare-key-metric-heading{flex-wrap:wrap;column-gap:var(--space-xs);row-gap:2px}
 .compare-key-metric-row{grid-template-columns:30px minmax(0,1fr) minmax(76px,auto)}
-html[data-theme="light"] .compare-event-subject.b .compare-summary-value{color:var(--compare-b-mark)}
-html[data-theme="light"] .compare-event-subject.c .compare-summary-value{color:var(--compare-c-mark)}
 @media(max-width:900px){
  .compare-key-metrics{grid-template-columns:minmax(0,1fr)}
  .compare-metric-dimension+.compare-metric-dimension{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:var(--space-lg)}
@@ -2987,9 +2983,7 @@ html[data-theme="light"] .compare-event-subject.c .compare-summary-value{color:v
 }
 
 /* Light display hierarchy: larger values use brighter role-specific colors. Small values retain text-role contrast. */
-html[data-theme="light"] .dashboard-latest-strip>.dashboard-overview-item:first-child>.dashboard-overview-value,
-html[data-theme="light"] .compare-summary-value[data-compare-points="a"],
-html[data-theme="light"] .compare-player-summary.a .compare-summary-value{color:var(--display-neutral)}
+html[data-theme="light"] .dashboard-latest-strip>.dashboard-overview-item:first-child>.dashboard-overview-value{color:var(--display-neutral)}
 @media(min-width:1000px){
  html[data-theme="light"] .profile-score-strip .performance-score-card.reliability .performance-score-value,
  html[data-theme="light"] .event-metric-reliability .event-profile-metrics strong,
@@ -3060,3 +3054,8 @@ html[data-theme="light"] .compare-player-summary.a .compare-summary-value{color:
  .compare-evidence-table :is(th,td){padding:var(--space-sm)}
  .compare-evidence-table .compare-table-value{min-height:44px}
 }
+
+/* Compare headline text uses the same foreground as subject identity; graphic marks remain separate. */
+.compare-player-summary.a h3,.compare-player-summary.a .compare-summary-value{color:var(--compare-subject-a)}
+.compare-player-summary.b .compare-summary-value{color:var(--compare-subject-b)}
+.compare-player-summary.c .compare-summary-value{color:var(--compare-subject-c)}
