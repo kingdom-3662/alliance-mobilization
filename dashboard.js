@@ -10,31 +10,11 @@ function dashboardPerformancePulse(){
 
 let dashboardPeriod='all',dashboardSort={col:2,dir:'desc'};
 function dashboardPerformancePool(period,report=buildPerformanceSignals(D)){
- const signalEntries=new Map(report.entries.map(e=>[String(e.player.id),e]));
- const meets=category=>['elite','strong','reliable'].includes(category);
- return D.players.flatMap(p=>{
-  const historical=historicalProfileFor(p),recent=recentPlayerPerformance(p);
-  const transition=classificationTransition(p);
-  if(!recent||!meets(recent.category)||(period==='all'&&!meets(transition.from)))return [];
-  const profile=period==='recent'?{dnaScore:recent.dna,reliabilityScore:recent.reliabilityScore,contributionScore:recent.contributionScore}:historical;
-  if(![profile.dnaScore,profile.reliabilityScore,profile.contributionScore].every(Number.isFinite))return [];
-  const momentum=performanceMomentum(signalEntries.get(String(p.id)));
-  return [{p,profile,transition,momentum}];
- }).sort((a,b)=>b.profile.dnaScore-a.profile.dnaScore||a.p.currentName.localeCompare(b.p.currentName)||String(a.p.id).localeCompare(String(b.p.id))).map((entry,i)=>({...entry,rank:i+1}));
-}
-function dashboardMetricLeader(pool,key){
- const sorted=pool.slice().sort((a,b)=>b.profile[key]-a.profile[key]||b.profile.dnaScore-a.profile.dnaScore||a.p.currentName.localeCompare(b.p.currentName)||String(a.p.id).localeCompare(String(b.p.id)));
- const first=sorted[0];
- return first?{...first,ties:sorted.filter(e=>Math.abs(e.profile[key]-first.profile[key])<1e-9).length}:null;
+ const rows=D.players.map(p=>({p,historical:historicalProfileFor(p),recent:recentPlayerPerformance(p),transition:classificationTransition(p)}));
+ return buildDashboardPerformancePool(rows,period,report);
 }
 function dashboardTopRows(pool){
- const rows=pool.slice(0,10),sort=dashboardSort;
- const val=e=>[e.rank,e.p.currentName.toLocaleLowerCase(),e.profile.dnaScore,e.profile.reliabilityScore,e.profile.contributionScore,transitionRanks[dashboardPeriod==='recent'?e.transition.to:e.transition.from]][sort.col];
- return rows.sort((a,b)=>{
-  const x=val(a),y=val(b);
-  if(x==null||y==null)return x==null?(y==null?a.rank-b.rank:1):-1;
-  return (x<y?-1:x>y?1:0)*(sort.dir==='asc'?1:-1)||a.rank-b.rank;
- }).map(({p,profile,transition,rank})=>{
+ return sortDashboardTopRows(pool,dashboardPeriod,dashboardSort).map(({p,profile,transition,rank})=>{
   const category=dashboardPeriod==='recent'?transition.to:transition.from;
   return '<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(p.id)+'\'"><td data-value="'+rank+'">'+rankValue(rank)+'</td><td><button class="player-link">'+esc(p.currentName)+'</button><span class="mobile-listing-meta">'+classificationLabel(category)+'</span></td><td class="num dashboard-dna">'+profile.dnaScore.toFixed(1)+'</td><td class="num dashboard-reliability">'+profile.reliabilityScore.toFixed(1)+'</td><td class="num dashboard-contribution">'+profile.contributionScore.toFixed(1)+'</td><td class="dashboard-classification-cell">'+transitionBadge(category)+'</td></tr>';
  }).join('')||'<tr><td colspan="6" class="muted">No players meet the selected period’s eligibility criteria.</td></tr>';
