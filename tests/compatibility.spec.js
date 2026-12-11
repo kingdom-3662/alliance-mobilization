@@ -113,7 +113,8 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await expect(html).toHaveAttribute('data-appearance','system');
  await expect(summary).toHaveAccessibleName('Appearance settings: Automatic — follows device settings');
  await summary.click();
- await expect(control.locator('label').filter({has:control.locator('input[value="system"]')})).toContainText('Follows device settings');
+ await expect(control.locator('label').filter({has:page.locator('input[value="system"]')})).toContainText('Follows device settings');
+ await expect(control.getByRole('radio',{name:'Automatic Follows device settings'})).toBeVisible();
  await summary.click();
  await expect(html).toHaveCSS('background-color','rgb(239, 241, 244)');
  await expect(page.locator('.dashboard-latest-card')).toHaveCSS('background-color','rgb(255, 255, 255)');
