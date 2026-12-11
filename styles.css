@@ -2617,7 +2617,8 @@ figure.dashboard-recent-attainment{margin:0}
  .compare-three .compare-player-summary h3{grid-column:1;grid-row:2}
  .compare-three .compare-player-classification{grid-column:1;grid-row:3;min-height:32px;justify-content:flex-start}
  .compare-three .compare-player-summary .kpi-label{grid-column:2;grid-row:1;text-align:right;justify-self:end}
- .compare-three .compare-player-overall{grid-column:2;grid-row:2;justify-self:end;font-size:26px}
+ .compare-three .compare-player-overall{grid-column:2;grid-row:2;justify-self:end}
+ .compare-three .compare-summary-value{font-size:26px}
  .compare-three .compare-coverage{grid-column:1;grid-row:4}
  .compare-three .compare-series-toggle{grid-column:2;grid-row:3/5;justify-self:end}
  .compare-pair.compare-three{grid-template-columns:minmax(0,1fr)}
@@ -2956,7 +2957,7 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
 .compare-event-identity{justify-items:center;align-content:start;width:100%}
 .compare-event-identity h3{font-size:clamp(16px,2vw,22px);line-height:1.35}
 .compare-event-points,.compare-event-placement{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;width:100%}
-.compare-event-points>.compare-summary-value{max-width:100%;font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacing:-.025em}
+.compare-event-points>.compare-summary-value{max-width:100%;letter-spacing:-.025em}
 .compare-event-placement{padding-top:var(--space-sm);border-top:1px solid var(--line)}
 .compare-event-placement strong{font-size:var(--number-secondary);line-height:1.2}
 .compare-event-point-delta{font:inherit;font-weight:650;font-size:var(--type-support);background:none;border:0;padding:0;cursor:help;min-height:24px}
@@ -2982,8 +2983,6 @@ html[data-theme="light"] .compare-event-subject.c .compare-summary-value{color:v
  .compact-event-comparison .compare-event-identity{grid-row:1/3;justify-items:start;align-self:start}
  .compare-event-identity h3{font-size:14px}
  .compare-event-points,.compare-event-placement{grid-column:2;justify-items:end;text-align:right}
- .compare-event-points>.compare-summary-value{font-size:clamp(25px,7vw,34px)}
- .compare-three .compare-event-points>.compare-summary-value{font-size:26px}
  .compare-event-placement{border-top:0;padding-top:0}
  .compare-event-point-delta{min-height:44px}
  .compare-key-metric-row{grid-template-columns:30px minmax(0,1fr) minmax(64px,auto)}
