@@ -33,7 +33,17 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Appearance refinement and divider consistency — pending validation
+### Light appearance — surface and visual hierarchy refinement (pending validation)
+
+- [CI run 48756695690](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48756695690): 108 browser tests passed; five failed at the same incorrectly scoped Playwright locator for Automatic appearance explanatory text. Commit `e47b622` corrects the relative locator and adds an accessible-name visibility assertion for the radio option. No production changes or relaxed assertions. The remaining preference-test assertions and runtime performance stage require revalidation; both-theme route/accessibility tests passed.
+
+- Replace the ambiguous monitor icon with a combined sun-and-moon outline in the header and menu; label the device-following choice Automatic with the visible explanation Follows device settings. Keep the existing persisted `system` value and behavior for compatibility; accessible header label and title reflect the chosen preference. Regression coverage verifies the new wording.
+
+- PR #203 merged at `57e933b` after [CI 48754533429](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48754533429) passed source/data, browser and runtime checks and uploaded screenshot/accessibility evidence. The 45 light route screenshots are present in artifact 16505406629. Reviewed desktop Dashboard, player profile and comparison captures alongside dark counterparts (comparison selection differs across captures; visual, not data-equivalence comparison). Light remained flat, with similar-toned surfaces, weaker accent presence and visually blended segmented controls.
+- Refine the independent light palette, white reading surfaces, restrained elevation, recessed controls with raised white selection, lighter popup shadows and lower overlapping radar fill opacity. Preserve dark tokens, geometry, metric meaning and calculations. Add computed-style assertions for canvas, card surface/elevation and selected control surface while retaining both-theme axe and route tests.
+- Fresh rendered review and full validation pending; no new score or WCAG conformance claim.
+
+### Appearance refinement and divider consistency — merged
 
 - Supersede the interim footer placement with one shared Dashboard section-action pattern (Events, Signals, Players; neutral text and outline chevron). Remove the redundant eligible-player count and retain an explicitly labelled section-wide Assessment period row before both affected modules. Consolidate visible terminology to Player / Players, including share metadata and accessibility names; retain internal identifiers, calculations and historical audit evidence. Update regression expectations and current design/methodology guidance. Full CI and rendered review pending.
 
