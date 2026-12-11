@@ -1129,6 +1129,21 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
     expect.soft(layout.mainRight).toBeLessThanOrEqual(width+1);
     expect.soft(layout.topbar,'header reflow: '+width).toBeLessThanOrEqual(2);
     expect(layout.scrollBehavior).toBe('auto');
+    const typography=await page.evaluate(()=>{
+     const root=getComputedStyle(document.documentElement);
+     const value=name=>root.getPropertyValue(name).trim();
+     const pageTitle=getComputedStyle(document.querySelector('#app h1')).fontSize;
+     const headingIds=['dashboardLatestHeading','dashboardPulseHeading','dashboardPlayerHeading','eventRecordedHeading','eventProfileOverviewHeading','eventHistoryHeading','eventDetailPerformanceHeading','eventResultsHeading','playersPerformanceHeading','profilePeriodHeading','profileDevelopmentHeading','profileRecordedHeading','profileEventHistoryHeading','attentionHeading','signalSummaryHeading','signalMatrixHeading','compareSelection'];
+     const sections=headingIds.map(id=>document.getElementById(id)).filter(Boolean).map(el=>({id:el.id,size:getComputedStyle(el).fontSize}));
+     const cardIds=['#app .dashboard-latest-card','#app .compare-setup','#app .event-history>.table-head','#app .players-period-table-card>.table-head','#app .signal-matrix>.table-head','#app .event-results-listing>.table-head'];
+     const gutters=cardIds.map(selector=>document.querySelector(selector)).filter(Boolean).map(el=>({name:el.className,left:getComputedStyle(el).paddingLeft,right:getComputedStyle(el).paddingRight}));
+     return {pageTitle,pageToken:value('--type-page'),sectionToken:value('--type-section'),cardToken:value('--card-padding'),sections,gutters};
+    });
+    expect(typography.pageTitle).toBe(typography.pageToken);
+    expect(typography.sectionToken).toBe(width<=680?'18px':'20px');
+    expect(typography.cardToken).toBe(width<=680?'16px':'20px');
+    for(const heading of typography.sections)expect.soft(heading.size,heading.id+' heading size').toBe(typography.sectionToken);
+    for(const gutter of typography.gutters){expect.soft(gutter.left,gutter.name+' left gutter').toBe(typography.cardToken);expect.soft(gutter.right,gutter.name+' right gutter').toBe(typography.cardToken);}
     // Named table scroll regions and mutually exclusive sorting semantics.
     for(const table of await page.locator('#app [data-mobile-listing]').all()){
      await expect(table).toHaveAttribute('role','region');
