@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #250, main `397a215`; [CI 48863800182](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48863800182) passed all eight jobs. Score-card contrast verified; manual review remains open. |
+| Latest merged refinement | #251, main `630d271`; [CI 48864919379](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48864919379) passed all eight jobs; 470 contrast records exactly matched baseline. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,15 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Shared contrast test foundation — proposed
+### Shared presentation helpers — proposed
+
+- CI 48866654163 passed source/data preflight, serial runtime and four browser configurations. WebKit failed the pre-existing directory keyboard-scroll test: 11 px remaining after ArrowRight/ArrowLeft (1 px allowed). The test reversed direction before waiting for native scroll settling and assumed symmetric key increments. Wait for stable positions, assert native movement in both directions, allow bounded additional native left presses to return to the start, and retain the original 1 px final tolerance. No production changes for this repair. Timing explanation is a hypothesis; fresh CI required.
+
+- Phase 3: move formatting, escaping, recorded date formatting, sort normalization and icon vocabulary unchanged from app.js into shared-ui.js (4,478 source characters). Preserve classic script scope and load before Compare/Dashboard/app. Update asset versioning, deployment path filter and copy list, syntax preflight, performance resource checks and README. No analytical or styling changes. Source extraction verified; full CI and deployment verification pending.
+
+### Shared contrast test foundation — merged
+
+- #251 merged at `630d271` after all eight jobs passed in CI 48864919379. Compared all 470 logged measurement records (94 per project) with CI 48863800182; exact parity across all five configurations.
 
 - Phase 3: extract six identical browser-side canvas RGBA and luminance implementations into `tests/contrast-tools.cjs`; install through the existing Playwright fixture, not production scripts. Preserve selectors, surface resolution, assertions, logs and numerical formulas. Full CI and color-pair parity required. Carry unresolved manual visual and accessibility work into ROADMAP backlog; no new accessibility claims or score changes. Source reviewed; browser execution pending.
 

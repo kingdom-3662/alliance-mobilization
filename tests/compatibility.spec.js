@@ -115,9 +115,30 @@ async function checkKeyboardTableScroll(page){
  await region.evaluate(el=>el.scrollLeft=0);
  const max=await region.evaluate(el=>el.scrollWidth-el.clientWidth);
  expect(max,'Full player table has horizontal overflow at 320px').toBeGreaterThan(2);
+ // Native arrow scrolling can be animated even with reduced motion enabled.
+ // Observe a settled position before reversing direction; do not assume equal
+ // displacement for opposite native key presses across engines.
+ const settledScroll=async()=>region.evaluate(el=>new Promise(resolve=>{
+  let previous=el.scrollLeft,lastChange=performance.now(),started=lastChange;
+  const sample=now=>{
+   const current=el.scrollLeft;
+   if(Math.abs(current-previous)>.1){previous=current;lastChange=now;}
+   if(now-lastChange>=150||now-started>=2000)resolve(current);
+   else requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+ }));
  await region.press('ArrowRight');
  await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+ const right=await settledScroll();
  await region.press('ArrowLeft');
+ await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeLessThan(right);
+ // Continue native keyboard scrolling to the starting edge if the browser
+ // uses asymmetric key increments; retain the original one-pixel tolerance.
+ for(let i=0;i<5;i++){
+  if(await settledScroll()<=1)break;
+  await region.press('ArrowLeft');
+ }
  await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeLessThanOrEqual(1);
  await expect(region).toBeFocused();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
