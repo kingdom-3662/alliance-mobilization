@@ -114,8 +114,10 @@ test('appearance: system default, live changes and persistent explicit preferenc
  const logo=page.locator('.topbar img.brand-mark');
  const checkLogo=async(theme)=>{
   await expect(logo).toHaveAttribute('src',/icons\/logo\.svg/);
-  await expect.poll(()=>logo.evaluate(img=>img.complete&&img.naturalWidth===100)).toBe(true);
-  const asset=await logo.evaluate(async img=>{const svg=new DOMParser().parseFromString(await (await fetch(img.src)).text(),'image/svg+xml');const [outer,inner]=svg.querySelectorAll('svg > rect');return {field:inner.getAttribute('fill'),gold:outer.getAttribute('fill'),glyph:svg.querySelector('g').getAttribute('stroke'),primary:getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim()};});
+  await expect.poll(()=>logo.evaluate(img=>img.complete&&img.naturalWidth>0&&img.naturalHeight>0)).toBe(true);
+  await expect(logo).toBeVisible();
+  const asset=await logo.evaluate(async img=>{const svg=new DOMParser().parseFromString(await (await fetch(img.src)).text(),'image/svg+xml');const [outer,inner]=svg.querySelectorAll('svg > rect');return {width:svg.documentElement.getAttribute('width'),height:svg.documentElement.getAttribute('height'),field:inner.getAttribute('fill'),gold:outer.getAttribute('fill'),glyph:svg.querySelector('g').getAttribute('stroke'),primary:getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim()};});
+  expect(asset.width).toBe('100');expect(asset.height).toBe('100');
   expect(asset.gold).toBe('#e8c66d');expect(asset.glyph).toBe(asset.gold);
   expect(asset.field).toBe('#26313c');
   if(theme==='light')expect(asset.field).toBe(asset.primary);
