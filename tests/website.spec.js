@@ -341,11 +341,19 @@ test('Dashboard latest-event brief, Events development and performance pulse', a
  await expect(brief.locator('.kpi-note').nth(1)).toHaveText(comparison.placement+' '+comparison.context);
  await expect(page.locator('#allianceDevelopment-dashboard')).toHaveCount(0);
  await expect(brief.locator('svg.unified-line-chart')).toHaveCount(0);
- const recent=await page.evaluate(()=>eventDeepRecords().slice(-5).map(r=>({name:r.event.name,value:allianceDevelopmentValue(r,'points'),formatted:Number.isFinite(allianceDevelopmentValue(r,'points'))?fmt(allianceDevelopmentValue(r,'points')):'Unavailable'})));
+ const recent=await page.evaluate(()=>eventDeepRecords().slice(-5).map(r=>({name:r.event.name,value:r.metrics.requirementAttainment,formatted:Number.isFinite(r.metrics.requirementAttainment)?performancePercent(r.metrics.requirementAttainment):'Unavailable'})));
  const mini=brief.locator('.dashboard-mini-series');
  await expect(mini.locator('.dashboard-mini-observation')).toHaveCount(recent.length);
  await expect(mini.locator('.dashboard-mini-observation.latest')).toHaveCount(1);
  for(const item of recent)expect(await mini.getAttribute('aria-label')).toContain(item.name+': '+item.formatted);
+ await expect(mini.locator('.dashboard-mini-value')).toHaveText(recent.map(item=>item.formatted==='Unavailable'?'—':item.formatted));
+ await expect(mini).toHaveAttribute('aria-label',/100% = minimum requirement/);
+ await expect(mini.locator('.dashboard-mini-reference')).toHaveCSS('border-top-color','rgb(161, 168, 183)');
+ await expect(brief.locator('.dashboard-mini-reference-caption')).toContainText('100% = minimum requirement');
+ const scaled=await mini.locator('.dashboard-mini-track').evaluateAll(nodes=>nodes.map(n=>parseFloat(n.style.getPropertyValue('--mini-height'))));
+ const max=Math.max(125,...recent.map(r=>r.value).filter(Number.isFinite));
+ for(let i=0;i<recent.length;i++)expect(scaled[i]).toBeCloseTo(Number.isFinite(recent[i].value)?100*recent[i].value/max:0,6);
+ for(const track of await page.locator('.leader-progress').all())await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);
  const typeSizes=await brief.locator('.dashboard-overview-value').evaluateAll(nodes=>nodes.map(el=>parseFloat(getComputedStyle(el).fontSize)));
  expect(typeSizes[0]).toBeGreaterThan(Math.max(...typeSizes.slice(1)));
  if(data.hasSignals){
@@ -1079,8 +1087,8 @@ test('shared performance summary has identical metrics and one coverage boundary
  const coverageTrack=card.locator('.assessment-coverage-track');
  await expect(coverageTrack).toHaveCSS('height','10px');
  await expect(coverageTrack).toHaveCSS('display','grid');
- await expect(coverageTrack.locator('.assessment-coverage-segment')).toHaveCount(20);
- const drawnShare=await coverageTrack.locator('.assessment-coverage-segment').evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+parseFloat(node.style.getPropertyValue('--coverage-fill')),0)/nodes.length);
+ await expect(coverageTrack.locator('.analytical-bar-segment')).toHaveCount(10);
+ const drawnShare=await coverageTrack.locator('.analytical-bar-segment').evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+parseFloat(node.style.getPropertyValue('--bar-fill')),0)/nodes.length);
  if(dashboardCoverage.includes('%'))expect(Math.abs(drawnShare-parseFloat(dashboardCoverage))).toBeLessThanOrEqual(.051);
  else expect(drawnShare).toBe(0);
  const dashboardCount=await card.locator('.assessment-coverage-note').first().textContent();
@@ -1091,7 +1099,7 @@ test('shared performance summary has identical metrics and one coverage boundary
  expect(await metricSnapshot(summary)).toEqual(dashboardMetrics);
  await expect(summary.locator('.assessment-coverage')).toHaveCount(1);
  await expect(summary.locator('.assessment-coverage-heading strong')).toHaveText(dashboardCoverage);
- await expect(summary.locator('.assessment-coverage-segment')).toHaveCount(20);
+ await expect(summary.locator('.assessment-coverage-track .analytical-bar-segment')).toHaveCount(10);
  await expect(summary.locator('.assessment-coverage-note').first()).toHaveText(dashboardCount);
  await expect(summary.locator('.assessment-coverage')).toContainText('three eligible baseline results');
  await expect(summary.locator('.performance-summary-strip')).toHaveCSS('border-bottom-width','0px');
@@ -1343,25 +1351,28 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
   await expect(rank).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(rank).toHaveCSS('border-top-width','0px');
  };
+ for(const track of await card.locator('.classification-distribution-track,.assessment-coverage-track').all())await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);
  await checkRank('directory','#playersTable');
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
  await card.screenshot({path:path.join(output,'aligned-performance-distribution.png'),animations:'disabled'});
  await page.goto('/#events');
  const dist=page.locator('#eventInsights');
- const ordinary=dist.locator('.event-deep-band:not(.attainment-unavailable) .event-band-fill');
+ const ordinary=dist.locator('.event-deep-band:not(.attainment-unavailable) .event-band-track');
  await expect(ordinary).toHaveCount(6);
- const colors=await ordinary.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor));
+ await expect(ordinary.locator('.analytical-bar-segment')).toHaveCount(60);
+ const colors=await ordinary.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n.querySelector('.analytical-bar-segment'),':before').backgroundColor));
  expect(new Set(colors).size).toBe(1);
  await expect(dist.locator('.attainment-threshold')).toContainText('100–<150%');
  await expect(dist).toContainText('100% = minimum requirement');
  await dist.getByRole('button',{name:'Points',exact:true}).click();
- expect(new Set(await ordinary.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor))).size).toBe(1);
+ expect(new Set(await ordinary.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n.querySelector('.analytical-bar-segment'),':before').backgroundColor))).size).toBe(1);
  const id=await page.evaluate(()=>D.events.at(-1).id);
  await page.goto('/#event/'+encodeURIComponent(id));
  await page.locator('#eventAdditionalAnalysis').click();
  const detail=page.locator('#eventDetailDistribution');
- expect(await detail.locator('.event-deep-band:not(.attainment-unavailable) .event-band-fill').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor))).toEqual(colors);
+ expect(await detail.locator('.event-deep-band:not(.attainment-unavailable) .event-band-track').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n.querySelector('.analytical-bar-segment'),':before').backgroundColor))).toEqual(colors);
+ for(const track of await detail.locator('.event-band-track').all())await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);
  await checkRank('results','#eventPlayersTable');
  await page.goto('/#dashboard');
  await checkRank('dashboard','#dashboardTopTable');
@@ -1397,11 +1408,11 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  await expect(page.locator('#dashboardLatestEventName')).toHaveText(latestName);
  await expect(page.locator('#dashboardLatestEventName')).toHaveJSProperty('tagName','H3');
  await expect(page.locator('#dashboardLatestEventName a')).toHaveAttribute('href','#event/'+encodeURIComponent(ids.event));
- await expect(page.locator('figure.dashboard-recent-points figcaption')).toContainText('Recent alliance points');
+ await expect(page.locator('figure.dashboard-recent-attainment figcaption')).toContainText('Recent requirement attainment');
  await expect(page.locator('.dashboard-mini-caption')).toHaveCount(0);
  await expect(page.locator('.dashboard-mini-track').first()).toHaveCSS('height','88px');
- await expect(page.locator('figure.dashboard-recent-points')).toHaveCSS('row-gap','12px');
- const miniLayout=await page.locator('.dashboard-recent-points').evaluate(figure=>{
+ await expect(page.locator('figure.dashboard-recent-attainment')).toHaveCSS('row-gap','12px');
+ const miniLayout=await page.locator('.dashboard-recent-attainment').evaluate(figure=>{
   const heading=figure.querySelector('figcaption').getBoundingClientRect();
   const tracks=[...figure.querySelectorAll('.dashboard-mini-track')];
   const baselines=tracks.map(t=>t.getBoundingClientRect().bottom);
@@ -1418,7 +1429,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  expect(chartBaseline).toBe('1px');
  const latestLayout=await page.locator('.dashboard-latest-strip').evaluate(el=>{
   const kpi=el.querySelector('.dashboard-overview-item:first-child').getBoundingClientRect();
-  const chart=el.querySelector('.dashboard-recent-points').getBoundingClientRect();
+  const chart=el.querySelector('.dashboard-recent-attainment').getBoundingClientRect();
   return {width:innerWidth,kpiWidth:kpi.width,chartWidth:chart.width,kpiLeft:kpi.left,chartLeft:chart.left,kpiRight:kpi.right,chartTop:chart.top,kpiBottom:kpi.bottom};
  });
  if(latestLayout.width>680){
