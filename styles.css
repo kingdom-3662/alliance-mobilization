@@ -7,7 +7,7 @@
  --ui-primary:#f1f4f7;--ui-secondary:#abb6c3;--ui-selected:#2e3b4d;--ui-interaction:#b9c9dc;--ui-interaction-rgb:185,201,220;--ui-hover:var(--ui-interaction);--ui-focus:var(--ui-interaction);
  --text:var(--ui-primary);--muted:var(--ui-secondary);
  --performance-overall:#f1f4f7;--performance-overall-mark:#f1f4f7;--performance-reliability:#8baed3;--performance-contribution:#e8c66d;
- --chart-reference:var(--ui-secondary);--compare-subject-a:#f1f4f7;--compare-a-mark:#f1f4f7;--compare-subject-b:#b79ad8;--compare-subject-c:#70c4bf;--brand-foundation:#34465b;--brand-gold:#e8c66d;--brand-primary:#e8c66d;--brand-primary-rgb:232,198,109;
+ --chart-reference:var(--ui-secondary);--compare-subject-a:#f1f4f7;--compare-a-mark:#f1f4f7;--compare-subject-b:#b79ad8;--compare-subject-c:#64cce3;--brand-foundation:#34465b;--brand-gold:#e8c66d;--brand-primary:#e8c66d;--brand-primary-rgb:232,198,109;
  --outcome-positive:#8ad8af;--outcome-negative:#f0a0aa;--outcome-stable:#abb6c3;--outcome-unavailable:#95a2b1;
  --positive:var(--outcome-positive);--negative:var(--outcome-negative);--danger:var(--negative);
  --positive-rgb:138,216,175;--negative-rgb:240,160,170;--neutral-rgb:171,182,195;
@@ -2841,7 +2841,7 @@ html[data-theme="light"]{
  --bg:#f1f3f6;--panel:#ffffff;--panel2:#eef2f6;--line:#dce0e5;--surface-recessed:#f3f5f8;
  --ui-primary:#34465b;--ui-secondary:#4f6073;--ui-selected:#e4eaf3;--ui-interaction:#31577e;--ui-interaction-rgb:49,87,126;
  --performance-overall:#34465b;--performance-overall-mark:#5b6b7e;--performance-reliability:#486b8e;--performance-reliability-white:#5178a0;--performance-contribution:#836424;--performance-contribution-white:#926f28;
- --compare-subject-a:#34465b;--compare-a-mark:#5b6b7e;--compare-subject-b:#785d96;--compare-subject-b-white:#8668a7;--compare-subject-c:#33726f;--compare-subject-c-white:#39807d;
+ --compare-subject-a:#34465b;--compare-a-mark:#5b6b7e;--compare-subject-b:#785d96;--compare-subject-b-white:#8668a7;--compare-subject-c:#006e83;--compare-subject-c-white:#00788f;
  --brand-primary:#836424;--brand-primary-rgb:131,100,36;
  --outcome-positive:#347553;--outcome-positive-white:#39825c;--outcome-negative:#9e515f;--outcome-negative-white:#b15a6a;--outcome-stable:#4f6073;--outcome-unavailable:#566575;
  --positive-rgb:52,117,83;--negative-rgb:158,81,95;--neutral-rgb:92,107,123;
@@ -2927,7 +2927,7 @@ html[data-theme="light"] .topbar{box-shadow:0 1px 4px rgba(32,43,57,.045)}
 
 /* Brighter graphical marks are distinct from contrast-safe text in both themes. */
 :root{--compare-b-mark:var(--compare-subject-b);--compare-c-mark:var(--compare-subject-c)}
-html[data-theme="light"]{--compare-b-mark:#9f7bc2;--compare-c-mark:#439691}
+html[data-theme="light"]{--compare-b-mark:#9f7bc2;--compare-c-mark:#008fa8}
 .unified-line-chart.tone-reliability,.trend-line-svg.tone-reliability,.event-trend-svg.tone-reliability{--chart-line-color:var(--analytical-reliability-mark);--trend-chart-color:var(--analytical-reliability-mark)}
 .event-trend-svg.tone-contribution{--chart-line-color:var(--analytical-contribution-mark)}
 .compare-key-metric-row.b .analytical-bar-segment{--bar-color:var(--compare-b-mark)}
