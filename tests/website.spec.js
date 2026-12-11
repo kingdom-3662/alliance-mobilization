@@ -1583,7 +1583,7 @@ async function checkComparisonTableViews(page,scope){
    await expect(region).toHaveAttribute('data-mobile-mode','compact');
    await expect(toolbar.locator('.mobile-listing-description')).toHaveText('All subjects shown in a stacked layout.');
    for(const row of await table.locator('tbody tr').all()){
-    const cells=await row.locator('td').all();for(const cell of cells){await expect(cell).toBeVisible();await expect(cell.locator('.compare-compact-cell-label')).toBeVisible();}
+    const cells=await row.locator('td').all();for(const cell of cells){await expect(cell).toBeVisible();await expect(cell).toHaveCSS('text-align','left');await expect(cell.locator('.compare-compact-cell-label')).toBeVisible();}
    }
    expect(await region.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
    await toolbar.getByRole('button',{name:'Full table',exact:true}).click();
@@ -1594,6 +1594,8 @@ async function checkComparisonTableViews(page,scope){
    // Both views retain the same cells and values; no selection or data changes.
    expect(await table.locator('tbody').textContent()).toBe(before);
   }
+  for(const cell of await table.locator('tbody td').all())await expect(cell).toHaveCSS('text-align','right');
+  for(const cell of await table.locator('tbody th').all())await expect(cell).toHaveCSS('text-align','left');
  }
 }
 
