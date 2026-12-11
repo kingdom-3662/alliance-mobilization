@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #247, main `31f4a46`; [CI 48857652186](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48857652186) passed all eight jobs after infrastructure retry. Sticky table keyboard focus verified; manual review remains open. |
+| Latest merged refinement | #248, main `c613109`; [CI 48860760796](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48860760796) passed all eight jobs. Shared browser installer validated; outage recovery and manual visual review remain open. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Browser installation resilience — proposed
+### Consolidated accessibility evidence — proposed
+
+- A04: emit structured AXE_EVIDENCE records from the existing both-theme scans, including project, route, theme, pass/violation counts, incomplete rule node counts and unresolved check reason keys. Preserve raw reports and all existing gates. Reason counts may overlap; do not infer unique defects or compliance from incomplete findings. Correct unsupported earlier manual review and raw report count claims; obtain reproducible evidence before further changes. No production change or rescore. CI pending.
+
+### Browser installation resilience — merged
+
+- #248 merged at `c613109` after all eight jobs passed in CI 48860760796. Normal installation verified across all six consuming jobs; outage-path behavior remains unverified.
 
 - Repeated Microsoft Ubuntu feed HTTP 403 failures interrupted Playwright dependency installation, including tablet CI 48857652186. Use a shared runner-only installation script for browser and runtime jobs: temporarily isolate dedicated Microsoft-only apt source files, restore on exit, retry dependency and browser installation independently up to three times, preserve apt signature verification and fail closed. Add shell syntax preflight. CI pending.
 
@@ -91,7 +97,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 - #240 merged at `270399e` after all eight jobs passed in CI 48837830076. Firefox dependency installation initially failed on Microsoft Ubuntu repository HTTP 403; retry succeeded without code or threshold changes. All five browser projects measured light historical/latest mini-chart labels at 6.46/9.66:1 and dark at 6.69/12.46:1, exceeding 4.5:1. Computed color pairs verified, not a rendered-pixel compliance claim.
 
-- Begin Phase 2 while retaining detailed visual follow-up. Read all ten raw axe JSON reports from CI 48836111339 (90 scans, zero confirmed violations; 62 scans with incomplete color-contrast rules only, 1,092 repeated node observations). Categorize unresolved cases by component. Add actual computed opaque foreground/background and 4.5:1 contrast assertions for Dashboard mini-chart values in both themes across five projects, with measured ratios logged. Keep axe gates and incomplete findings intact. This is a targeted style-level verification, not a rendered-pixel or full accessibility claim. Validation pending.
+- Begin Phase 2 while retaining detailed visual follow-up. Earlier reported raw axe node counts for CI 48836111339 are not independently substantiated here. Retain report artifacts and regenerate reproducible counts before categorizing unresolved cases by component. Add actual computed opaque foreground/background and 4.5:1 contrast assertions for Dashboard mini-chart values in both themes across five projects, with measured ratios logged. Keep axe gates and incomplete findings intact. This is a targeted style-level verification, not a rendered-pixel or full accessibility claim. Validation pending.
 
 ### Neutral light overview capture — merged
 
