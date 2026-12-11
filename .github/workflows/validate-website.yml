@@ -31,6 +31,7 @@ jobs:
           cache: pip
       - name: Static source preflight
         run: |
+          bash -n scripts/install-ci-browser.sh
           node --check app.js
           node --check compare.js
           node --check dashboard.js
@@ -129,7 +130,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ matrix.browser }}-${{ hashFiles('package.json') }}
       - name: Install browser and OS dependencies
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        run: bash scripts/install-ci-browser.sh "${{ matrix.browser }}"
       - name: Run staged browser validation
         run: |
           if git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
@@ -204,7 +205,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-chromium-${{ hashFiles('package.json') }}
       - name: Install browser and OS dependencies
-        run: npx playwright install --with-deps chromium
+        run: bash scripts/install-ci-browser.sh chromium
       - name: Measure runtime performance (serial baseline)
         run: npm run test:performance
       - name: Upload performance-baseline
