@@ -38,6 +38,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 - Consolidate the visible comparison into one outcome and key-metric card for two or three events. Retain all six descriptive metrics, distribution controls, metadata and diagnostics in Additional event analysis.
 - Reuse the 4px analytical bar and existing A/B/C colors; label a common per-metric scale and expand the uncapped attainment scale when necessary. Confirm the existing 8px divider inset and leave it unchanged.
 - Regression assertions cover compact metric counts, hidden detailed metrics, bar height and disclosure persistence. Browser CI and visual review pending; no new audit score or deployment claim.
+- [PR #201](https://github.com/kingdom-3662/alliance-mobilization/pull/201): [initial CI run 48746608787](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48746608787) failed the prohibited-ARIA-attribute check in all five browser projects on `.compare-key-metrics`. Added the semantic `group` role in `c7f3928`; existing accessibility gate retained. Revalidation pending.
 
 Each entry records the change, rationale, verification and remaining limitations. A passed CI run establishes the named automated checks, not manual visual review or production deployment. Earlier decisions superseded by later entries are retained explicitly.
 
