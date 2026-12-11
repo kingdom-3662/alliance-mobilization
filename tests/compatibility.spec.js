@@ -236,7 +236,7 @@ async function ready(page,hash,heading){
  await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
 }
 test('compatibility: routes, native controls, keyboard and reflow',async({page},testInfo)=>{
- test.setTimeout(120000);
+ test.setTimeout(180000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  const data=await fixtures(page);
@@ -273,6 +273,33 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
   });
  }
+ // 320 CSS pixels approximates the layout viewport at 400% zoom on a 1280px display.
+ // This is a reflow check, not a physical-device or actual browser-zoom simulation.
+ const originalViewport=page.viewportSize();
+ await page.setViewportSize({width:320,height:800});
+ for(const [name,hash,heading] of routes(data)){
+  await test.step('320px reflow: '+name,async()=>{
+   await ready(page,hash,heading);
+   const measurements=await page.evaluate(()=>{
+    const width=document.documentElement.clientWidth;
+    const visible=el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
+    const targets=[...document.querySelectorAll('#globalSearch,.topbar .appearance-control>summary,.topbar .mobile-menu-button,.page-share-action>button,#compareCopy,.compare-add')].filter(visible).map(el=>{
+     const r=el.getBoundingClientRect();
+     return {name:el.id||el.className,width:r.width,height:r.height,left:r.left,right:r.right};
+    });
+    return {width,overflow:document.documentElement.scrollWidth-width,targets};
+   });
+   expect.soft(measurements.width,name+' narrow CSS viewport').toBe(320);
+   expect.soft(measurements.overflow,name+' narrow document overflow').toBeLessThanOrEqual(2);
+   for(const t of measurements.targets){
+    expect.soft(t.height,name+' '+t.name+' height').toBeGreaterThanOrEqual(43);
+    expect.soft(t.width,name+' '+t.name+' width').toBeGreaterThanOrEqual(43);
+    expect.soft(t.left,name+' '+t.name+' left edge').toBeGreaterThanOrEqual(-1);
+    expect.soft(t.right,name+' '+t.name+' right edge').toBeLessThanOrEqual(321);
+   }
+  });
+ }
+ await page.setViewportSize(originalViewport);
  await ready(page,'#dashboard','Alliance Mobilization');
  const search=page.locator('#globalSearch');
  await search.fill(data.players[0].name);
