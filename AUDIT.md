@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #264, main `3be3d4a`; [CI 48884800625](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48884800625) passed all eight jobs; all seven fingerprints matched the implementation baseline. |
+| Latest merged refinement | #265, main `ec1c12d`; [CI 48885473534](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48885473534) passed all eight jobs; parity self-test and all seven same-input fingerprints passed. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Same-input analytical parity gate — proposed
+### CSS cascade inventory and top-level deduplication — proposed
+
+- Source review of styles.css identified four repeated top-level rule pairs with identical declarations: performance badge text, trend tooltip cursor, two-subject selector heading height, and evidence label column width. Remove only the earlier copy of each, retaining later cascade position. A brace/context-aware source scan additionally identified three exact repeated rules in matching media contexts; leave nested rules unchanged for this iteration. Add an opt-in browser CSSOM contract (reverse ordered comparison permitting only earlier duplicate top-level style rules) and computed style/geometry parity checks across eight populated routes, both themes, all five existing browser projects. No new dependency or intentional design change. Source reviewed; CI is first execution. Manual rendering, pseudo-elements and all interaction states are not exhaustively checked.
+
+### Same-input analytical parity gate — merged
+
+- #265 merged at `ec1c12d` after all eight jobs passed in CI 48885473534. Gate self-test and automated same-input comparison of all seven established digests passed.
 
 - Use the exact PR target commit's analytical validator as the contract and run it in isolated temporary directories against both target and proposed analytics.js, with identical regenerated data.js. Compare all emitted fingerprints, require the seven established names, reject missing/duplicate/malformed outputs and fail closed on mismatches. Proposed validator remains independently required. Read-only PR workflow; manual dispatch runs ordinary validation and gate self-test only. Self-tests exercise changed workbook data, modified proposed validator, changed analytical result and invalid fingerprint sets. Intentional methodology changes require a separate agreed migration. This is a regression gate, not a security sandbox. Source reviewed; CI is first execution.
 
