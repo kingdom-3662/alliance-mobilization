@@ -30,7 +30,7 @@
         const theme = choice === 'system' ? (media.matches ? 'dark' : 'light') : choice;
         document.documentElement.dataset.theme = theme;
         document.documentElement.dataset.appearance = choice;
-        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#202730' : '#ffffff';
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#202730' : '#fcfcfd';
       };
       apply();
       const change = () => { if (choice === 'system') apply(); };
