@@ -43,3 +43,45 @@ for(const [id,p] of extended.recent){
 }
 for(const {ids} of extended.filters)assert.equal(new Set(ids).size,ids.length,'Duplicate filtered identity');
 console.log('ANALYTICAL_RECENT_DIGEST '+require('node:crypto').createHash('sha256').update(JSON.stringify(extended)).digest('hex'));
+
+// Exercise grouping independently of the browser and preserve existing digests.
+const attention=vm.runInContext(`(()=>{
+ const data=window.ALLIANCE_DATA,profiles=buildHistoricalProfiles(data).profiles;
+ const categories=['elite','strong','reliable','developing','underperformer','unavailable'];
+ const recent=Array.from(buildRecentProfiles(data,data.events.slice(-3),profiles).values()).filter(Boolean).sort((a,b)=>
+  categories.indexOf(a.category)-categories.indexOf(b.category)
+  ||(a.percent===null?b.count-a.count:b.percent-a.percent)
+  ||a.player.currentName.localeCompare(b.player.currentName));
+ const summarize=a=>({groups:Object.fromEntries(Object.entries(a.groups).map(([key,rows])=>[key,rows.map(r=>({id:String(r.player.id),category:r.recent.category,momentum:r.momentum.value}))])),stable:a.stable,unavailable:a.unavailable,active:a.active});
+ const cases=[
+  ['p5','Zed','developing',-5],['p10','Alpha','underperformer',-10],['p5a','Alpha','developing',-5],
+  ['w','Warning','reliable',-5],['r5','Recovery','developing',5],['r10','Better','underperformer',10],
+  ['good','Good','elite',5],['stable1','Stable low','strong',-4.9],['stable2','Stable high','reliable',4.9],
+  ['noSignal','No signal','reliable',null],['noRating','No rating','unavailable',10],['partial','Partial','strong',5]
+ ];
+ const players=cases.map(([id,currentName,category])=>({player:{id,currentName},category}));
+ const entries=cases.flatMap(([id,name,category,delta],i)=>delta===null?[]:[{player:players[i].player,assessed:true,metrics:Object.fromEntries(signalMetrics.map(m=>[m.key,{delta:id==='partial'&&m.key==='efficiency'?null:delta}]))}]);
+ return {actual:summarize(buildAttentionAssessment(buildPerformanceSignals(data),recent)),fixture:summarize(buildAttentionAssessment({entries},players))};
+})()`,context,{timeout:10000});
+const ids=(a,key)=>Array.from(a.groups[key],row=>row.id);
+assert.deepEqual(ids(attention.fixture,'priority'),['p10','p5a','p5']);
+assert.deepEqual(ids(attention.fixture,'warning'),['w']);
+assert.deepEqual(ids(attention.fixture,'recovering'),['r10','r5']);
+assert.deepEqual(ids(attention.fixture,'positive'),['good']);
+assert.equal(attention.fixture.stable,2);
+assert.equal(attention.fixture.unavailable,3);
+assert.equal(attention.fixture.active,12);
+for(const a of [attention.actual,attention.fixture]){
+ const rows=Object.values(a.groups).flat();
+ assert.equal(rows.length+a.stable+a.unavailable,a.active,'Attention population must reconcile');
+ assert.equal(new Set(rows.map(r=>r.id)).size,rows.length,'Attention groups must be disjoint');
+ for(const [key,group] of Object.entries(a.groups)){
+  const below=key==='priority'||key==='recovering',positive=key==='recovering'||key==='positive';
+  for(const row of group){
+   assert.ok((below?['developing','underperformer']:['elite','strong','reliable']).includes(row.category),'Attention category: '+key);
+   assert.ok(positive?row.momentum>=5:row.momentum<=-5,'Attention direction: '+key);
+  }
+  for(let i=1;i<group.length;i++)assert.ok(positive?group[i-1].momentum>=group[i].momentum:group[i-1].momentum<=group[i].momentum,'Attention ordering: '+key);
+ }
+}
+console.log('ANALYTICAL_ATTENTION_DIGEST '+require('node:crypto').createHash('sha256').update(JSON.stringify(attention.actual)).digest('hex'));
