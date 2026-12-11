@@ -2937,7 +2937,8 @@ html[data-theme="light"]{--compare-b-mark:#9f7bc2;--compare-c-mark:#439691}
    Compact values and explanatory labels retain the normal-text foreground. */
 
 /* Adaptive brand shares the Contribution graphic token, not small-text gold. */
-:root,html[data-theme="light"]{--brand-mark-color:var(--analytical-contribution-mark)}
+:root{--brand-porcelain:#f1f4f7;--brand-mark-color:var(--brand-porcelain)}
+html[data-theme="light"]{--brand-mark-color:var(--brand-foundation)}
 .topbar .brand-mark{background:none;border-radius:8px;position:relative}
 .topbar .brand-mark::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--brand-mark-color);mask:linear-gradient(#fff 0 0),url("icons/logo.svg") center/contain no-repeat;mask-composite:exclude}
 html[data-theme="light"] .signal-matrix .signal-marker.signal-up{color:var(--positive-mark)}
@@ -3132,4 +3133,18 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
  .detail-title-actions,.compare-setup-footer{max-width:100%;min-width:0;gap:8px}
  .compare-setup-footer #compareCopy{margin-left:0;flex-shrink:1}
  .profile-name-history .disclosure-row{max-width:100%}
+}
+
+/* Honor system forced colors without removing focus or series shape cues. */
+@media(forced-colors:active){
+ .topbar .brand-mark::before{background:CanvasText;forced-color-adjust:none}
+ .card,.disclosure-row,.watchlist-filter,.classification-filter-row,.attention-group,.event-integrated-metric{border-color:CanvasText}
+ :is(button,a,summary,input,select,[tabindex]):focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
+ :is(button,[role="button"])[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-2px}
+ .profile-dna-grid,.profile-dna-spoke{stroke:GrayText}
+ .profile-dna-shape,.compare-radar-shape{fill:none;stroke:CanvasText}
+ .profile-dna-segment,.compare-radar-line,.compare-radar-dot.b,.compare-radar-dot.c{stroke:CanvasText}
+ .compare-radar-dot.a,.profile-dna-label,.profile-dna-value,.compare-radar-value,.compare-radar-separator{fill:CanvasText}
+ .profile-dna-icon{stroke:CanvasText}
+ .chart-tooltip-target:focus-visible .chart-marker-hit,.compare-distribution-target:focus-visible .compare-distribution-hit{stroke:Highlight}
 }
