@@ -1638,7 +1638,8 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  const [a,b]=source,format=v=>Number.isFinite(v)?v.toFixed(1):'—';
  await page.goto('/#player/'+encodeURIComponent(a.id));
  await page.locator('.compare-entry').click();
- await expect(page.locator('#app h1')).toHaveText('Compare');
+ await expect(page.locator('#app h1')).toHaveText('Compare players');
+ await expect(page).toHaveTitle('Compare players · Alliance Mobilization · Kingdom 3662');
  await expect(page.locator('#compare-a')).toHaveAttribute('data-compare-id',a.id);
  await expect(page.locator('#compare-b')).toHaveValue('');
  await expect(page.getByRole('combobox',{name:'Player A',exact:true})).toHaveValue(a.name);
@@ -1755,6 +1756,8 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await page.locator('.compare-entry').click();
  await expect(page.locator('#compare-a')).toHaveAttribute('data-compare-id',a.id);
  await expect(page.locator('[data-compare-key="mode"][data-compare-value="events"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#app h1')).toHaveText('Compare events');
+ await expect(page).toHaveTitle('Compare events · Alliance Mobilization · Kingdom 3662');
  await expect(page.locator('[data-compare-key="period"]')).toHaveCount(0);
  await chooseCompareSubject(page,'b',b);
  await expect(page.locator('[data-compare-points="a"]')).toHaveText(Number.isFinite(a.points)?a.points.toLocaleString('en-US'):'—');
@@ -2274,3 +2277,18 @@ test('Dashboard section navigation and inset analytical divider geometry',async(
  await fs.mkdir(output,{recursive:true});
  await page.locator('.compact-event-comparison').screenshot({path:path.join(output,'inset-comparison-dividers.png'),animations:'disabled'});
 });
+
+ test('Compare page title follows selected mode and direct links',async ({page})=>{
+ await page.goto('/#compare?mode=players');
+ await expect(page.locator('#app h1')).toHaveText('Compare players');
+ await expect(page).toHaveTitle('Compare players · Alliance Mobilization · Kingdom 3662');
+ await page.locator('[data-compare-key="mode"][data-compare-value="events"]').click();
+ await expect(page.locator('#app h1')).toHaveText('Compare events');
+ await expect(page).toHaveTitle('Compare events · Alliance Mobilization · Kingdom 3662');
+ await page.reload();
+ await expect(page.locator('#app h1')).toHaveText('Compare events');
+ await expect(page).toHaveTitle('Compare events · Alliance Mobilization · Kingdom 3662');
+ await page.locator('[data-compare-key="mode"][data-compare-value="players"]').click();
+ await expect(page.locator('#app h1')).toHaveText('Compare players');
+ await expect(page).toHaveTitle('Compare players · Alliance Mobilization · Kingdom 3662');
+ });
