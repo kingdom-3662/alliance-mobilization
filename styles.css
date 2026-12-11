@@ -168,7 +168,6 @@ tr.below-requirement td:first-child{box-shadow:inset 3px 0 0 var(--negative)}
 tr[hidden]{display:none}
 /* Five mutually exclusive performance tiers */
 .performance-badges{grid-template-columns:repeat(5,minmax(0,1fr))}
-.performance-badge strong{color:var(--text)}
 .performance-card + .profile-content{margin-top:16px}
 /* Neutral descriptive event bars. */
 .bar{background:var(--performance-overall-mark);border:1px solid rgba(var(--ui-interaction-rgb),.16);border-radius:5px 5px 2px 2px;box-shadow:0 3px 12px rgba(var(--ui-interaction-rgb),.08)}
@@ -2062,7 +2061,6 @@ main{padding-top:var(--space-major)}
 .pp-info{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;padding:4px;vertical-align:middle;color:var(--ui-secondary);flex-shrink:0}
 .pp-info:hover{color:var(--ui-primary)}
 .pp-info .signal-metric-icon{width:16px;height:16px;color:inherit}
-.trend-metric-badge[data-chart-tip]{cursor:help}
 .performance-summary-context{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .profile-signal-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .profile-signal-dimension{gap:8px;padding:14px 12px 0}
@@ -2638,7 +2636,6 @@ figure.dashboard-recent-attainment{margin:0}
  .compare-radar-three .compare-radar-values{font-size:11px}
 }
 
-.compare-selector-grid:not(.compare-selector-three) .compare-selector-heading{min-height:0}
 
 /* One searchable selector per comparison slot, consistent with global search. */
 .compare-combobox-wrap{position:relative;min-width:0}
@@ -3018,7 +3015,6 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
 .compare-evidence-scroll{border:1px solid var(--line);border-radius:var(--card-radius)}
 .compare-evidence-table{table-layout:fixed;min-width:440px;margin:0}
 .compare-evidence-table[data-subject-count="3"]{min-width:560px}
-.compare-evidence-table .compare-evidence-label{width:40%}
 .compare-evidence-table .compare-evidence-value{width:30%}
 .compare-evidence-table[data-subject-count="3"] .compare-evidence-value{width:20%}
 .compare-evidence-table :is(th,td){padding:var(--space-md);text-align:right}
