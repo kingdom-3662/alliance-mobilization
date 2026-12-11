@@ -271,3 +271,5 @@ Keep the four documents in sync with each pull request. Each has one primary res
 ## Contribution and validation workflow
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for impact analysis, semantic test assertions, preflight and complete validation requirements. `npm test` remains the full browser suite; `npm run test:staged` prioritizes changed-area tests, proves complete disjoint test coverage before executing, and then runs all remaining browser tests. The serial runtime performance gate remains separate. GitHub Actions caches dependency downloads and preserves diagnostics for both stages.
+
+Expanded event comparison evidence uses one continuous surface: Contribution distribution, Contribution profile, Recorded results and Data quality. All three native-unit evidence tables share equal subject columns and a consistent label column; two and three subjects use the same structure without a separate delta column. Numeric reference differences remain available in tooltips. Narrow screens contain table scrolling within each named region.
