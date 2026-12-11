@@ -86,9 +86,9 @@ test('navigation and shared event distribution controls', async ({ page }) => {
 test('responsive visual foundations', async ({ page }, testInfo) => {
   await page.goto('/');
   await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(16, 21, 27)');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(19, 28, 40)');
   await expect(page.locator('body')).toHaveCSS('background-image', 'none');
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 21, 27)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(19, 28, 40)');
 
   const compact = testInfo.project.name !== 'desktop';
   const menu = page.locator('#mobileMenuButton');
