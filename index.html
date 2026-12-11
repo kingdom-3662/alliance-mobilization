@@ -30,7 +30,7 @@
         const theme = choice === 'system' ? (media.matches ? 'dark' : 'light') : choice;
         document.documentElement.dataset.theme = theme;
         document.documentElement.dataset.appearance = choice;
-        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#222e3d' : '#fcfcfd';
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#222e3d' : '#fdfcf9';
       };
       apply();
       const change = () => { if (choice === 'system') apply(); };
@@ -72,7 +72,7 @@
   <button type="button" class="skip-link" id="skipToContent">Skip to content</button>
   <header class="topbar">
     <a class="brand" href="#dashboard" aria-label="Last of 300 Spartan – Dashboard">
-      <img class="brand-mark" src="icons/logo.svg?v=__ASSET_VERSION__" width="38" height="38" alt="" aria-hidden="true">
+      <span class="brand-mark" aria-hidden="true"></span>
       <div class="brand-name"><strong>Last of 300 Spartan</strong></div>
     </a>
     <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainNavigation"><span></span><span></span><span></span></button>

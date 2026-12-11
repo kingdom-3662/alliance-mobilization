@@ -1432,8 +1432,8 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  for(const [route,headings] of routes){
   await page.goto('/#'+route);
   await expect(page.locator('#app h1')).toHaveCount(1);
-  await expect(page.locator('.topbar img.brand-mark')).toBeVisible();
-  expect(await page.locator('.topbar img.brand-mark').evaluate(img=>img.complete&&img.naturalWidth>0&&new URL(img.src).pathname.endsWith('/icons/logo.svg')&&img.src!==document.querySelector('link[rel="icon"][type="image/svg+xml"]').href)).toBe(true);
+  await expect(page.locator('.topbar .brand-mark')).toBeVisible();
+  expect(await page.locator('.topbar .brand-mark').evaluate(el=>getComputedStyle(el).maskImage.includes('/icons/logo.svg'))).toBe(true);
   for(const [id,level,name] of headings){
    const heading=page.locator('#'+id);
    await expect(heading).toBeVisible();
@@ -1530,80 +1530,39 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   const manifestUrl=link('manifest'),response=await fetch(manifestUrl);
   const manifest=await response.json();
   const svgUrl=document.querySelector('link[rel="icon"][type="image/svg+xml"]').href;
-  const logoUrl=document.querySelector('.topbar img.brand-mark').src;
+  const logoEl=document.querySelector('.topbar .brand-mark');
+  const logoUrl=getComputedStyle(logoEl).maskImage.match(/url\(["']?(.*?)["']?\)/)[1];
   const parse=async url=>new DOMParser().parseFromString(await (await fetch(url)).text(),'image/svg+xml');
   const [vector,logo,appIcon]=await Promise.all([parse(svgUrl),parse(logoUrl),parse(new URL('icons/app-icon.svg',manifestUrl).href)]);
-  const [frame,inner]=logo.querySelectorAll('svg > rect'),brandColor=getComputedStyle(document.documentElement).getPropertyValue('--brand-gold').trim().toLowerCase();
   const geometry=svg=>[...svg.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('|');
   const sources=[
-   [logoUrl,null,'logo'],
-   [link('apple-touch-icon'),180,'app'],
+   [logoUrl,null,'logo'],[link('apple-touch-icon'),180,'app'],
    [document.querySelector('link[rel="icon"][type="image/png"]').href,32,'favicon'],
-   [svgUrl,null,'favicon'],
-   ...manifest.icons.map(icon=>[new URL(icon.src,manifestUrl).href,Number(icon.sizes.split('x')[0]),'app'])
+   [svgUrl,null,'favicon'],...manifest.icons.map(icon=>[new URL(icon.src,manifestUrl).href,Number(icon.sizes.split('x')[0]),'app'])
   ];
   const images=await Promise.all(sources.map(async ([src,expected,kind])=>{
    const image=new Image();image.src=src;await image.decode();
    const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
-   const n=canvas.width,mid=Math.floor(n/2),edge=Math.ceil(n*.07);
-   const bg=[38,49,60],fg=[232,198,109],sides=[[],[],[],[]];
-   const rgba=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data);
-   for(let p=0;p<edge;p++){
-    sides[0].push([mid,p]);sides[1].push([mid,n-1-p]);
-    sides[2].push([p,mid]);sides[3].push([n-1-p,mid]);
-   }
-   const peakCoverage=sides.map(side=>Math.max(...side.map(([x,y])=>{
-    const pixel=rgba(x,y),alpha=(pixel[0]-bg[0])/(fg[0]-bg[0]);
-    const consistent=pixel[3]===255&&[1,2].every(c=>Math.abs(pixel[c]-(bg[c]+alpha*(fg[c]-bg[c])))<=5);
-    return consistent?alpha:0;
-   })));
-   const pixels=ctx.getImageData(0,0,n,n).data;
-   let gold=0;
+   const n=canvas.width,mid=Math.floor(n/2),rgba=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data);
+   const pixels=ctx.getImageData(0,0,n,n).data;let glyph=0;
    for(let y=Math.floor(n*.12);y<Math.ceil(n*.88);y++)for(let x=Math.floor(n*.12);x<Math.ceil(n*.88);x++){
-    const i=4*(y*n+x);if(pixels[i]>150&&pixels[i+1]>125&&pixels[i+2]<120&&pixels[i+3]===255)gold++;
+    const i=4*(y*n+x);if(pixels[i]<105&&pixels[i+1]<120&&pixels[i+2]<135&&pixels[i+3]===255)glyph++;
    }
-   return {src,expected,kind,w:image.naturalWidth,h:image.naturalHeight,peakCoverage,gold,
-    corners:[[0,0],[n-1,0],[0,n-1],[n-1,n-1]].map(([x,y])=>rgba(x,y)),
-    sidePixels:[[mid,0],[mid,n-1],[0,mid],[n-1,mid]].map(([x,y])=>rgba(x,y))};
+   return {src,expected,kind,w:n,h:canvas.height,glyph,corners:[[0,0],[n-1,0],[0,n-1],[n-1,n-1]].map(([x,y])=>rgba(x,y)),sidePixels:[[mid,0],[mid,n-1],[0,mid],[n-1,mid]].map(([x,y])=>rgba(x,y))};
   }));
-  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images,brandColor,frameColor:frame?.getAttribute('fill'),frameWidth:Number(inner?.getAttribute('x')),frameGeometry:{outerWidth:Number(frame?.getAttribute('width')),outerHeight:Number(frame?.getAttribute('height')),outerRadius:Number(frame?.getAttribute('rx')),innerX:Number(inner?.getAttribute('x')),innerY:Number(inner?.getAttribute('y')),innerWidth:Number(inner?.getAttribute('width')),innerHeight:Number(inner?.getAttribute('height')),innerRadius:Number(inner?.getAttribute('rx')),innerFill:inner?.getAttribute('fill')},distinct:logoUrl!==svgUrl,frameFree:!vector.querySelector('rect[stroke]')&&!appIcon.querySelector('rect[stroke]'),radius:Number(vector.querySelector('rect')?.getAttribute('rx')),appRadius:Number(appIcon.querySelector('rect')?.getAttribute('rx')),matchingGlyph:geometry(logo)===geometry(vector)&&geometry(logo)===geometry(appIcon)&&logo.querySelector('g')?.getAttribute('stroke')===brandColor&&vector.querySelector('g')?.getAttribute('stroke')===brandColor&&appIcon.querySelector('g')?.getAttribute('stroke')===brandColor};
+  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images,distinct:logoUrl!==svgUrl,logoRectCount:logo.querySelectorAll('rect').length,frameFree:vector.querySelectorAll('rect').length===1&&appIcon.querySelectorAll('rect').length===1&&!vector.querySelector('rect[stroke]')&&!appIcon.querySelector('rect[stroke]'),radius:Number(vector.querySelector('rect')?.getAttribute('rx')),appRadius:Number(appIcon.querySelector('rect')?.getAttribute('rx')),matchingGlyph:geometry(logo)===geometry(vector)&&geometry(logo)===geometry(appIcon),strokeWidths:[logo,vector,appIcon].map(s=>s.querySelector('g').getAttribute('stroke-width')),fields:[vector,appIcon].map(s=>s.querySelector('rect').getAttribute('fill')),glyphColors:[vector,appIcon].map(s=>s.querySelector('g').getAttribute('stroke'))};
  });
- expect(asset.ok).toBe(true);
- expect(asset.display).toBe('standalone');
- expect(asset.start).toBe('./#dashboard');
- expect(asset.scope).toBe('./');
- expect(asset.name).toBe('3662 AM');
- expect(asset.brandColor).toBe('#e8c66d');
- expect(asset.distinct).toBe(true);
- expect(asset.frameColor).toBe(asset.brandColor);
- expect(asset.frameWidth).toBeCloseTo(3.95,2);
- const f=asset.frameGeometry;
- expect(f.outerWidth).toBe(100);expect(f.outerHeight).toBe(100);
- expect(f.outerRadius).toBe(21);
- expect(f.innerX).toBeCloseTo(f.innerY,2);
- expect(f.innerWidth).toBeCloseTo(f.outerWidth-2*f.innerX,2);
- expect(f.innerHeight).toBeCloseTo(f.outerHeight-2*f.innerY,2);
- expect(f.innerRadius).toBeCloseTo(f.outerRadius-f.innerX,2);
- expect(f.innerFill).toBe('#26313c');
- expect(asset.frameFree).toBe(true);
- expect(asset.radius).toBe(20);
- expect(asset.appRadius).toBe(0);
- expect(asset.matchingGlyph).toBe(true);
+ expect(asset.ok).toBe(true);expect(asset.display).toBe('standalone');expect(asset.start).toBe('./#dashboard');expect(asset.scope).toBe('./');expect(asset.name).toBe('3662 AM');
+ expect(asset.distinct).toBe(true);expect(asset.logoRectCount).toBe(0);
+ expect(asset.frameFree).toBe(true);expect(asset.radius).toBe(20);expect(asset.appRadius).toBe(0);
+ expect(asset.matchingGlyph).toBe(true);expect(asset.strokeWidths).toEqual(['6.8','6.8','6.8']);
+ expect(asset.fields).toEqual(['#e8c66d','#e8c66d']);expect(asset.glyphColors).toEqual(['#34465b','#34465b']);
  for(const item of asset.images){
   expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);
-  expect(item.gold,item.src+' retained gold monogram').toBeGreaterThan(item.w*item.h*.06);
-  if(item.kind==='logo'){
-   expect(Math.min(...item.peakCoverage),item.src+' gold frame coverage').toBeGreaterThanOrEqual(.85);
-   for(const corner of item.corners)expect(corner[3],item.src+' transparent exterior corner').toBe(0);
-  }else{
-   expect(Math.max(...item.peakCoverage),item.src+' no gold perimeter').toBeLessThan(.02);
-   for(const side of item.sidePixels)expect(side).toEqual([38,49,60,255]);
-   for(const corner of item.corners){
-    if(item.kind==='favicon')expect(corner[3]).toBe(0);
-    else expect(corner).toEqual([38,49,60,255]);
-   }
-  }
+  expect(item.glyph,item.src+' retained readable monogram').toBeGreaterThan(item.w*item.h*.06);
+  for(const side of item.sidePixels)if(item.kind==='logo')expect(side[3]).toBe(0);else expect(side).toEqual([232,198,109,255]);
+  for(const corner of item.corners)if(item.kind==='app')expect(corner).toEqual([232,198,109,255]);else expect(corner[3]).toBe(0);
   if(item.expected)expect(item.w).toBe(item.expected);
  }
 });
