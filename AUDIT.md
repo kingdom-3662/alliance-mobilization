@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #252, main `ad8931c`; [CI 48867317687](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48867317687) passed all eight jobs. Shared UI foundation integrated. |
+| Latest merged refinement | #253, main `ec2c4ba`; [CI 48868990184](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48868990184) passed all eight jobs. Independent analytical baseline established. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Shared analytical core — proposed
+### Radar outline consistency and analytical summaries — proposed
+
+- Equalize B square/C diamond resting outline at 2px and active-axis outline at 3px using shared non-scaling CSS. Preserve shapes, colors and A marker. Add computed-style assertions to existing comparison hierarchy checks. Move unchanged signalDistinctCount, aggregateSignalDirection, signalOverviewCounts and eventMetricMean into analytics.js. Compare analytical fingerprint against #253. CI pending.
+
+### Shared analytical core — merged
+
+- #253 merged at `ec2c4ba` after all eight jobs passed in CI 48868990184. Analytical digest baseline: `f0b379b5f6c0abfbabf6338adc38ce3607063b3600689f4848082876f3bfb2c9`. #252 Pages deployment 48868708196 succeeded.
 
 - Phase 3: extract 15,156 source characters of unchanged analytical functions and constants into analytics.js. No DOM dependencies or application state; caches stay in app.js. Include versioned loading, deployment triggers and copy list, syntax preflight, runtime resource checks, and independent Node VM analytical validation against regenerated data. Log deterministic digest for future parity checks; no historical digest baseline yet. No methodology changes. CI pending.
 
