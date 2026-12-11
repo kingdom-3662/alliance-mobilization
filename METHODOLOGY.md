@@ -1,8 +1,21 @@
 # Calculation methodology
 
-Companion to [README.md](README.md) and [DESIGN.md](DESIGN.md). This reference describes current calculation and interpretation rules for both supported Events implementations and player analytics. Worked examples are illustrative unless identified as recorded data. All calculations use unrounded intermediate values unless the source workbook or generated data already contains rounded values.
+This reference owns the current calculation and interpretation rules for the canonical Events experience, individual player analytics, Signals and Compare. Worked examples are illustrative unless identified as recorded data. All calculations use unrounded intermediate values unless the source workbook or generated data already contains rounded values.
 
-## 1. Reading the statistics
+**Documentation:** [README](README.md) · [Design system](DESIGN.md) · [Calculation methodology](METHODOLOGY.md) · [Audit and improvement record](AUDIT.md)
+
+## Contents
+
+- [Reading the statistics](#reading-the-statistics)
+- [Player scores](#player-scores)
+- [Descriptive KPI glossary](#descriptive-kpi-glossary)
+- [Performance signals and attention](#performance-signals-and-attention)
+- [Event analytics](#event-analytics)
+- [Aggregation and interpretation](#aggregation-and-interpretation)
+- [Compare workspace methodology](#compare-workspace-methodology)
+- [Maintenance](#maintenance)
+
+## Reading the statistics
 
 | Layer | Question | Unit |
 | --- | --- | --- |
@@ -16,7 +29,7 @@ A percentage is a ratio multiplied by 100. A percentage-point change subtracts t
 
 **Scopes:** individual statistics use included canonical player rows after identity matching and scoring exceptions. Collective event statistics use original account-level rows, including excluded individual results. An account entry is not necessarily a unique governor. Historical membership rosters are not available.
 
-## 2. Player scores: step by step
+## Player scores
 
 ### Eligibility and notation
 
@@ -63,7 +76,7 @@ All six metrics have equal weight in Overall. Absolute average requirement attai
 
 The worked combined example meets the Reliable baseline (R 86.44, absolute attainment 144%, met 80%) but not Strong (R <90), so it is Reliable. A high Contribution score cannot compensate for failure of the absolute baseline. Low relative Contribution alone cannot produce a below-expectations classification.
 
-## 3. Descriptive KPI glossary
+## Descriptive KPI glossary
 
 | KPI | Formula / interpretation |
 | --- | --- |
@@ -91,7 +104,7 @@ For collective averages, two events with 80% and 60% completion have mean 70%, e
 
 Both periods rank all governors with comparable Overall scores by unrounded Overall descending, then name and ID. Missing Overall scores receive no rank. The directory displays Overall, Reliability, Contribution, absolute average requirement attainment, included event count and classification alongside rank and name. Available dimension scores can still be shown when Overall is unavailable, consistent with the player profile. Filtering and alternative sorting preserve the period-wide rank; unavailable sort values remain last and pagination follows sorting. Classification sorting uses ordinal tier order. No Dashboard eligibility restriction is applied to the directory.
 
-## 4. Performance signals and attention
+## Performance signals and attention
 
 Baseline = previous three recorded alliance events, all three eligible for the governor. Latest = the latest recorded alliance event. Compare each raw metric on its normalized scale before capping Contribution; baseline quest thresholds are 15, latest thresholds five. Missing latest result can generate an exception, not an aggregate score.
 
@@ -115,7 +128,7 @@ This is Improving for a governor meeting expectations, or Recovering for one bel
 
 The four Signals KPIs count every comparable aggregate independent of classification: assessed = improving + stable + declining. The attention centre additionally requires a recent classification; stable and unavailable are separately disclosed. Its four groups combine direction with meets/below expectations as specified in the README. A zero-point exception is a recorded zero result; a missed-event exception requires prior eligible results and no latest recorded result. Exceptions are context, not extra metric counts.
 
-## 5. Event analytics foundation
+## Event analytics
 
 The shared `eventAnalytics(event)` function supplies the following metrics for the consolidated event-detail intelligence modules. There is deliberately no composite event score or membership participation estimate.
 
@@ -181,42 +194,42 @@ All bands sum to recorded row count; band point totals sum to reconstructed vali
 
 - Reported and reconstructed points: 274,910; discrepancy 0.
 - 135 recorded entries, 120 active, 15 zero; active share 88.89%.
-- 90 met the 1,800-point minimum; completion 90/135 ×100 = 66.67%.
+- 90 met the 1,800-point minimum; Requirement met = 90/135 ×100 = 66.67%.
 - Average points = 274,910/135 = 2,036.37; median 2,150.
 - Mean requirement attainment = 2,036.37/1,800 ×100 = 113.13%.
 - Top 10 share 15.72%; top 20% (27 entries) share 34.76%.
 - Bands in ascending order: 15, 16, 14, 63, 19, 8, 0 (unavailable), totaling 135.
 - Four quest rows are inconsistent and excluded from completion; valid-row completion is 100%, which is not evidence that the excluded rows were completed correctly. Efficiency on the separate completed-quest population is 176.79 points/quest.
 
-### Data quality and future comparisons
+### Dated data-quality observations and analytical limits
 
 In the recorded dataset through November 2026, nine events contain 16 inconsistent quest rows; January 2026 has a +90-point reported-versus-reconstructed discrepancy. All nine events have level 18, and validated completion is 100% in those events. In that dated snapshot, completion has little discriminatory power; coverage must accompany it. These observations are not invariants of future datasets.
 
 For event comparison, use absolute count differences, percentage-point differences for shares, relative changes for points when the baseline is nonzero, and rank improvement as baseline rank minus selected rank. Compare reported totals with reported totals and reconstructed with reconstructed. No causal inference or waterfall attribution is implemented yet. A future mathematical decomposition must use a consistent row population, disclose residuals and reconcile to the selected points total.
 
-## 6. Event metric presentation and comparison scope
+## Aggregation and interpretation
 
-### Event detail presentation
+### Event-level scope
 
-The event detail presents a four-KPI recorded-results strip (reported points, placement, levels completed, minimum requirement), with reward in the section heading, followed by three core descriptive metrics per dimension, not normalized scores. Collapsed Additional event analysis (the shared contribution profile and requirement attainment distribution) appears before Player results. Collapsed data quality remains below the table. Attainment-band percentages use all recorded entries, including unavailable rows. The expandable data-quality panel reports source versus reconstructed totals and excluded rows. 
+The event detail presents a four-KPI recorded-results strip (reported points, placement, levels completed, minimum requirement), with reward in the section heading, followed by three core descriptive metrics per dimension, not normalized scores. Collapsed Additional event analysis (the shared contribution profile and requirement attainment distribution) appears before Player results. Collapsed data quality remains below the table. Attainment-band percentages use all recorded entries, including unavailable rows. The expandable data-quality panel reports source versus reconstructed totals and excluded rows.
 
-### Events overview presentation
+### Event-period aggregation
 
 The overview uses the same eventAnalytics values as the event detail. Each period mean excludes unavailable event values and weights each remaining event equally. Historical lines break at unavailable values. Bounded shares use 0–100% axes; attainment is uncapped. Concentration remains descriptive. The fixed results table includes reported points and source placement alongside validated metrics.
 
-### Interactive event exploration and benchmark methodology
+### Distribution denominators
 
 The independent Contribution distribution selector defaults to the latest event. Entry shares divide each band count by all recorded account entries; point shares divide each band's valid reconstructed points by total reconstructed valid points (unavailable if zero or missing). The unavailable band may contain valid points if the event minimum is invalid. The 150%-or-more share uses the two upper bands divided by valid point entries and requires a positive minimum. Concentration is descriptive, not an outcome rating. The event detail uses the same contribution profile and requirement attainment distribution, fixed to the viewed event, with independent Entries / Points selection and separate data-quality diagnostics. The overview does not expose benchmark comparisons or driver decomposition.
 
-### Progressive disclosure and chart interpretation
+### Historical series and sorting
 
 The Events overview presents eventAnalytics through a shared assessment-period selector and two independent historical metric selectors embedded in the six KPI buttons, plus contribution and attainment distribution. The old analysis route redirects to the overview. History sorting uses unrounded values, newest-first tie breaks and missing values last. Chronological trends use line charts with visible markers and gaps at unavailable observations. Bars represent attainment-band distributions.
 
 ### Shared event analytical dimensions
 
-The Events overview and Event detail use the same semantic dimensions as player analysis, but event metrics are descriptive and not normalized player scores. Reliability (slate blue, #7299D0) comprises requirement met, active scoring share and quest completion. Contribution (gold, #E8C66D) comprises average points per valid entry, quest efficiency and requirement attainment. Event outcome (white) includes reported alliance points and placement. Median points and concentration remain neutral supplementary statistics; their selected-event statistics are available in Contribution distribution on Events. The overview has two independent dimension charts and a fixed event-by-event results table. Metric identity colors apply to headings, values and historical chart series including their hover markers, not generic controls. Reference values remain purple and outcome deltas retain green/red semantics. Active scoring share is not membership participation. No composite event performance score is introduced. 
+The Events overview and Event detail use the same semantic dimensions as player analysis, but event metrics are descriptive and not normalized player scores. Reliability comprises requirement met, active scoring share and quest completion. Contribution comprises average points per valid entry, quest efficiency and requirement attainment. Event outcome includes reported alliance points and placement. Median points and concentration remain neutral supplementary statistics; their selected-event statistics are available in Contribution distribution on Events. The overview has two independent dimension charts and a fixed event-by-event results table. Visual encodings, including neutral reference thresholds and comparison subject colors, are defined in [DESIGN](DESIGN.md#semantic-colors). Active scoring share is not membership participation. No composite event performance score is introduced.
 
-### Alliance-level profile presentation
+### Alliance-level aggregation
 
 Recorded-results statistics use all recorded events; average reported points excludes unavailable totals, and best placement is the lowest positive finite recorded placement. The Performance overview uses equal-weighted finite event-level values per metric for All-time or the latest up to three recorded events, with available-event counts displayed separately. Latest event uses only the newest recorded event and does not backfill unavailable values. No metric is normalized into a score. Historical development charts always span the complete event series, including gaps, and are integrated directly into each dimension's metric group. Selecting a metric button changes only the selected historical series, not the assessment period. The fixed results table sorts unrounded values, with unavailable values last and newest-first tie breaks. Contribution and attainment distribution are integrated in Events; the same distribution component and quality diagnostics remain in event details. Underlying event metric formulas remain unchanged.
 
@@ -226,18 +239,21 @@ The Events overview and the Additional event analysis disclosure on Event detail
 
 Alliance development uses the reported alliance totals and positive integer placements from eventAnalytics. For points, latest-event change = 100 × (latest − preceding) / preceding, provided both values exist and preceding points are positive. All-time best is the maximum valid nonnegative reported total. For placement, improvement = preceding numerical rank − latest numerical rank; positive is better (Up N places), negative is worse (Down N places), and zero is Unchanged. Best placement is the minimum valid positive integer rank. If tied, display the most recent tied event and the number of tied events. Latest and previous refer to the actual last two recorded events; missing values are not backfilled. Charts retain chronological gaps. These descriptive results do not contribute to player scores.
 
+The Dashboard Recent requirement attainment chart shows up to five recorded events in chronological order. Each value is eventAnalytics.requirementAttainment = 100 × reconstructed valid points / (valid point entries × positive event minimum). Valid zero-point entries are included; invalid point records are excluded. If there are no valid point entries or the minimum is missing or nonpositive, attainment is unavailable. The value is uncapped: 125% means mean points are 25% above the event minimum, not that 125% of players met it. The chart's 100% reference is interpretive only and does not change any score. See [DESIGN](DESIGN.md#dashboard) for presentation.
+
 The Dashboard pulse uses buildPerformanceSignals and signalOverviewCounts without a separate calculation: comparable aggregate signals of at least +5 pp are improving, at most −5 pp declining, and strictly between these limits stable. Assessed is the sum of those three groups; unavailable is the remainder of baseline-qualified entries. The fixed latest-event versus previous-three scope is independent of the Dashboard player assessment selector.
 
-## 7. Maintenance
-
-Update this file and the README in the same functional pull request whenever calculations, eligibility, display semantics or workflows change. Keep worked examples aligned with implementation; distinguish proposed features from shipped interface behavior. Preserve source evidence and never invent results for missing months. The consolidated Events interface uses canonical routes and redirects former Beta bookmarks.
-
-### Presentation of attainment and coverage
+### Attainment and coverage
 
 The player Requirement attainment history displays 100 × points / event minimum for eligible recorded results, with a 100% threshold and change against the previous eligible recorded result in pp. It is not the share meeting the minimum or the normalized Contribution score. Player rating coverage = rated governors / selected directory population; signal coverage = comparable aggregate signals / baseline-qualified governors. Show unavailable counts and denominator explicitly; neither ratio contributes to scores. Latest-event quest completion displays the existing valid-row result and the count of excluded inconsistent quest rows. Event detail point-derived metrics disclose invalid-point exclusions where applicable. These are presentation and interpretation changes only.
 
-### Compare workspace methodology
+## Compare workspace methodology
 
-Player comparison consumes profileSelectedPeriod and existing classification rules, without modifying eligibility, weights, caps or matched alliance benchmarks. All selected subjects use the same selected period; coverage counts are disclosed and windows need not be identical. Normalized score differences are Player A minus Player B in score points. The slot labels identify the calculation order, not a performance classification. Adjacent swapping changes slot assignment and difference direction, not the underlying calculation. The labelled radar displays all selected subjects’ exact normalized percentages at each metric axis; underlying values and evidence are available in metric tooltips. The same shared period updates the integrated Metric comparison card's Overall scores, existing performance classification labels, eligible-event counts, Overall difference and six radar axes, not the independent all-time recorded results. The aggregate dimension scores are no longer separately displayed in Compare; their calculation and use in Overall are unchanged. Recorded results remain all-time and separate. Event comparison consumes eventAnalytics for each selected event; report totals and reconstructed totals separately. Percentage changes in shares and attainment are percentage-point differences; absolute points/count differences and relative reported-points change are distinct. Relative change requires a positive reference total. Placement improvement is reference rank minus selected rank. Compare all seven mutually exclusive attainment bands using the selected common measure but each event's own denominator; missing denominators yield unavailable values. Concentration, band shares, count coverage and discrepancy changes have no automatic favorable direction. No composite event score, common-event player score, causal decomposition or unmatched-governor inference is introduced in this initial rollout.
+Player comparison consumes profileSelectedPeriod and existing classification rules, without modifying eligibility, weights, caps or matched alliance benchmarks. All selected subjects use the same selected period; coverage counts are disclosed and windows need not be identical. Normalized score differences are Player A minus Player B in score points. The slot labels identify the calculation order, not a performance classification. Adjacent swapping changes slot assignment and difference direction, not the underlying calculation. The labelled radar displays all selected subjects’ exact normalized percentages at each metric axis; underlying values and evidence are available in metric tooltips. The same shared period updates the integrated Metric comparison card's Overall scores, existing performance classification labels, eligible-event counts, Overall difference and six radar axes, not the independent all-time recorded results. Compare does not display separate aggregate dimension tiles; Overall continues to use the established dimension scores. Recorded results remain all-time and separate. Event comparison consumes eventAnalytics for each selected event; report totals and reconstructed totals separately. Percentage changes in shares and attainment are percentage-point differences; absolute points/count differences and relative reported-points change are distinct. Relative change requires a positive reference total. Placement improvement is reference rank minus selected rank. Compare all seven mutually exclusive attainment bands using the selected common measure but each event's own denominator; missing denominators yield unavailable values. Concentration, band shares, count coverage and discrepancy changes have no automatic favorable direction. No composite event score, common-event player score, causal decomposition or unmatched-governor inference is calculated.
 
 For optional three-subject comparisons, use the same period and existing profile calculations for each player independently. The Overall score spread is highest minus lowest among all three Overall scores, in score points; unavailable if any is not rated. Temporary series visibility filters radar geometry, displayed axis values and chart tooltip/accessibility descriptions to visible subjects; it does not change calculations, Overall scores, spread or recorded results. For three events, compare A against B and C independently: absolute/relative reported points and rank changes retain existing reference direction; per-reference table tooltips explicitly label Event A minus Event B or Event A minus Event C (and Player A minus Player B/C for all-time player recorded results). The three-way distribution uses each event's own denominator for the common Entries/Points measure and all seven mutually exclusive bands, including unavailable. Two subjects remain sufficient, with unchanged pairwise difference rules. No analytical model changes.
+
+
+## Maintenance
+
+Keep definitions, eligibility, denominators, missing-value rules and examples synchronized with the calculation functions. Update affected references in the same PR; distinguish illustrative examples from dated recorded data. Do not invent missing observations. Visual encoding belongs in [DESIGN](DESIGN.md), operating procedures in [README](README.md), and dated implementation decisions or measured validation in [AUDIT](AUDIT.md). Follow [documentation maintenance](README.md#documentation-maintenance).

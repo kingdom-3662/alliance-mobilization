@@ -2,17 +2,26 @@
 
 Current evidence date: 11 December 2026. This is a living audit, not a release changelog or a standardized certification. Newest evidence and decisions come first. Historical scores describe the reviewed versions, not every later merge.
 
+**Documentation:** [README](README.md) · [Design system](DESIGN.md) · [Calculation methodology](METHODOLOGY.md) · [Audit and improvement record](AUDIT.md)
+
+## Contents
+
+- [Current status](#current-status)
+- [Outstanding verification and priorities](#outstanding-verification-and-priorities)
+- [Implementation log — newest first](#implementation-log--newest-first)
+- [Historical scored assessments — newest first](#historical-scored-assessments--newest-first)
+
 ## Current status
 
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#197](https://github.com/kingdom-3662/alliance-mobilization/pull/197) · [CI 48738258129](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48738258129), main `99f576d`. Source/data validation, browser regression, accessibility gates and serial runtime tests passed. |
+| Latest merged refinement | [#198](https://github.com/kingdom-3662/alliance-mobilization/pull/198) · [CI 48740517914](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48740517914), main `654b975`. Source/data validation, browser regression, accessibility gates and serial runtime tests passed. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | PR #194 and #195 reported zero confirmed axe violations in 45 scans; PR #197 passed the blocking gates. Inconclusive contrast findings still require manual review. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. No field Core Web Vitals claim. |
 | Modularization | Compare and Dashboard scripts extracted; shared analytics and application lifecycle remain in app.js. |
-| Current follow-up | 4px segmented bars, cleaner in-page navigation and aligned Dashboard spotlight labels: implemented on the refinement branch, awaiting CI and rendered review. |
+| Current follow-up | Consolidate all four documentation references; documentation-only refinement awaiting review. Latest visual changes passed CI; manual screenshot and deployment verification are not recorded here. |
 
 ### Outstanding verification and priorities
 
@@ -26,13 +35,21 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 Each entry records the change, rationale, verification and remaining limitations. A passed CI run establishes the named automated checks, not manual visual review or production deployment. Earlier decisions superseded by later entries are retained explicitly.
 
-### Current refinement — pending validation
+### Documentation consolidation — pending review
+
+- **Change:** organize README, DESIGN and METHODOLOGY as topic-based current-state references, with a shared contents/navigation pattern and one owner for each type of detail. Keep AUDIT newest-first for assessments and implementation evidence.
+- **Rationale:** avoid appended rollout notes, duplicate formula/palette ownership and stale pending-validation statements in current specifications.
+- **Verification:** documentation-only; no code, data, scoring or design token changes. Review relative links, heading hierarchy, preserved formulas and procedures before merge. Repository history retains the previous wording.
+
+### PR #198 — analytical visual weight, navigation and audit structure
+
+[#198](https://github.com/kingdom-3662/alliance-mobilization/pull/198) · [CI 48740517914](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48740517914) · merged `654b975`.
 
 - **Design:** set the shared ten-segment bar height to 4px, aliased to the smallest structural spacing token. Keep exact fractional fill and 1–3px micro-gaps/radius.
 - **Navigation:** remove the noninteractive visible On this page label, preserve accessible region name, section buttons, sticky behavior and overflow cues.
 - **Dashboard:** top-align both spotlight labels, match supporting-label typography and retain the existing featured value, info control, plot and responsive layout.
 - **Documentation:** reorganize this audit into current status, open verification, reverse-chronological implementation details and historical scored reviews. Update README and DESIGN; add height/token, navigation and label-geometry assertions.
-- **Status:** awaiting fresh CI and screenshot review; no calculation changes or new score.
+- **Status:** CI successful and merged. Manual screenshot inspection and production deployment verification remain outstanding; no calculation changes or new score.
 
 ### PR #197 — inset dividers and Signals context
 
@@ -103,13 +120,13 @@ Each entry records the change, rationale, verification and remaining limitations
 - Consolidate event outcome/differences, use consistent grouped distribution across subject counts and collapse diagnostics.
 - Source/data and browser steps passed. Fresh visual review/deployment not established at that stage.
 
-### Implementation follow-up (PR #179)
+### PR #179 — hierarchy and navigation
 
-The focused hierarchy/navigation recommendations were implemented on the same audit branch: linked H3 latest-event name and figure caption, consistent Event history labels, labelled Players grouping and first jump, Performance change overview, native event-detail disclosure H2 markup, native primary navigation links, quiet programmatic page-title focus and overflow-only edge cues. The separate historical comparison document was removed on request; the decision and historical audit scores remain here. Automated regression coverage is updated; validation is pending. Actual accessibility-tree behavior, WebKit/physical iOS, comprehensive accessibility audit and runtime performance measurements remain separate follow-up work. The 9.3 score above describes the pre-refinement assessment and is not increased without a subsequent review.
+The focused hierarchy/navigation recommendations were implemented on the same audit branch: linked H3 latest-event name and figure caption, consistent Event history labels, labelled Players grouping and first jump, Performance change overview, native event-detail disclosure H2 markup, native primary navigation links, quiet programmatic page-title focus and overflow-only edge cues. The separate historical comparison document was removed on request; the decision and historical audit scores remain here. Automated regression coverage was updated; validation was pending at the time of this historical note. Actual accessibility-tree behavior, WebKit/physical iOS, comprehensive accessibility audit and runtime performance measurements remain separate follow-up work. The 9.3 score above describes the pre-refinement assessment and is not increased without a subsequent review.
 
-## Post-audit consolidation — 10 December 2026
+### Post-audit consolidation — 10 December 2026
 
-Decision: the former Beta experience is now the sole Events overview/detail. Six canonical page types remain. Dashboard ends with Player performance; duplicate historical overview and event history modules were retired. Sticky section navigation uses one active underline without a competing baseline. Audit scores above remain historical; no new score is claimed.
+Decision: the former Beta experience is now the sole Events overview/detail. Six canonical page types remain. Dashboard ends with Player performance; duplicate historical overview and event history modules were retired. Sticky section navigation uses one active underline without a competing baseline. The scored assessments below remain historical; no new score is claimed.
 
 ## Historical scored assessments — newest first
 
@@ -206,3 +223,7 @@ Reviewed merged PR #175 (commit 69efd1ab088b7e457ffb2e27206b2ed035ad2b45), sourc
 - NN/g heading scanning: https://www.nngroup.com/articles/layer-cake-pattern-scanning/
 - Apple Safari web app icon configuration: https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html
 - Web app installation: https://web.dev/learn/pwa/installation
+
+## Maintenance
+
+Maintain current status and open verification gaps at the top; add new implementation entries above older ones. Record PR/commit, rationale, concrete changes, evidence and limitations. Preserve dated scored assessments and distinguish superseded decisions. Follow [documentation maintenance](README.md#documentation-maintenance); do not duplicate current specifications or silently rescore after a passing CI run.
