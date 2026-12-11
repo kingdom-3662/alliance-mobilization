@@ -31,6 +31,38 @@ function routes(data){
   ['compare-players',comparison('players',data.players),'Compare']
  ];
 }
+async function checkSharedHierarchy(page,route){
+ const neutral=page.locator('.dashboard-overview-value:not(.positive):not(.negative)');
+ for(const value of await neutral.all())await expectSemanticColor(value,'color','--ui-primary');
+ for(const [tone,token] of [['positive','--outcome-positive'],['negative','--outcome-negative']]){
+  for(const value of await page.locator('.performance-summary-strip .dashboard-overview-value.'+tone).all())await expectSemanticColor(value,'color',token);
+ }
+ for(const value of await page.locator('.assessment-coverage-heading strong').all())await expectSemanticColor(value,'color','--ui-primary');
+ if(route==='signals'){
+  const groups=page.locator('.attention-group');
+  if(await groups.count()){
+   await expect(groups).toHaveCount(4);
+   for(const [tone,token,count] of [['negative','--outcome-negative',1],['neutral','--ui-primary',1],['positive','--outcome-positive',2]]){
+    const values=page.locator('.attention-group.'+tone+' .attention-count');
+    await expect(values).toHaveCount(count);
+    for(const value of await values.all())await expectSemanticColor(value,'color',token);
+   }
+  }
+  const summary=page.locator('.signal-overview-strip');
+  if(await summary.count())await expect(summary.locator('.dashboard-overview-value')).toHaveCount(4);
+ }
+ if(route==='players'){
+  const rows=page.locator('.classification-filter-row');
+  await expect(rows).toHaveCount(6);
+  for(const row of await rows.all()){
+   await expectSemanticColor(row.locator(':scope > strong'),'color','--ui-primary');
+   await expectSemanticColor(row.locator(':scope > .muted'),'color','--ui-secondary');
+  }
+  for(const dimension of ['reliability','contribution']){
+   for(const cell of await page.locator('#playersTable .players-'+dimension).all())await expectSemanticColor(cell,'color','--performance-'+dimension);
+  }
+ }
+}
 async function checkProfileHierarchy(page,route){
  const recorded=page.locator('.profile-recorded-strip .dashboard-overview-value');
  if(route==='events'||route==='player-profile')await expect(recorded).toHaveCount(4);
@@ -149,6 +181,7 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
     await summary.press('Enter');await expect(details).not.toHaveAttribute('open','');
    }
    if(name==='compare-players')await expect(page.locator('[data-compare-axis]')).toHaveCount(6);
+   await checkSharedHierarchy(page,name);
    if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
   });
@@ -234,9 +267,6 @@ test('appearance: system default, live changes and persistent explicit preferenc
  for(const value of displayValues){expect(value.size).toBeGreaterThanOrEqual(18.67);expect(value.weight).toBeGreaterThanOrEqual(700);}
  expect(displayValues.map(v=>v.color).sort()).toEqual(['rgb(57, 108, 160)','rgb(137, 97, 16)'].sort());
  await checkDashboardHierarchy(page);
- const neutralDisplay=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--display-neutral').trim());
- expect(neutralDisplay).toBe('#6e8196');
- expect(ratio(neutralDisplay,'#ffffff')).toBeGreaterThanOrEqual(3);
  await expectSemanticColor(page.locator('.dashboard-latest-strip>.dashboard-overview-item:first-child>.dashboard-overview-value'),'color','--ui-primary');
  const badgeColors=await page.evaluate(()=>['positive','negative'].map(tone=>{const el=document.createElement('span');el.className='trend-metric-badge '+tone;document.body.append(el);const s=getComputedStyle(el),canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');const hex=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return '#'+Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');};const result={tone,foreground:hex(s.color),background:hex(s.backgroundColor)};el.remove();return result;}));
  for(const badge of badgeColors)expect(ratio(badge.foreground,badge.background),badge.tone+' trend badge contrast').toBeGreaterThanOrEqual(4.5);
@@ -291,6 +321,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
   await test.step(name,async()=>{
    await ready(page,hash,heading);
    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+   await checkSharedHierarchy(page,name);
    if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
    const screenshots=path.join('screenshots',testInfo.project.name,'light');
