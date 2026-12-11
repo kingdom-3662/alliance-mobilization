@@ -51,6 +51,13 @@ jobs:
           node tests/validate-data.cjs
           node tests/validate-analytics.cjs
           python generate_share.py --version "$(git rev-parse HEAD)"
+      - name: Self-test analytical parity gate
+        run: node tests/validate-analytical-parity.cjs
+      - name: Require same-input analytical parity
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node tests/check-analytical-parity.cjs "$BASE_SHA"
       - name: Cache npm downloads
         uses: actions/cache@v4
         with:
