@@ -48,8 +48,8 @@ CARDS = {
     "player": ("Player profile", "Performance assessment and recorded results", "Player intelligence"),
     "event": ("Event results", "Alliance outcome and player contributions", "Alliance intelligence"),
     "signals": ("Performance signals", "Performance changes and attention priorities", "Performance intelligence"),
-    "compare-players": ("Player comparison", "Compare two or three players", "Performance intelligence"),
-    "compare-events": ("Event comparison", "Compare two or three alliance events", "Alliance intelligence"),
+    "compare-players": ("Compare players", "Compare two or three players", "Performance intelligence"),
+    "compare-events": ("Compare events", "Compare two or three recorded alliance events", "Performance intelligence"),
 }
 
 
