@@ -1,0 +1,100 @@
+const { test, expect } = require('@playwright/test');
+const axe = require('axe-core');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+
+async function fixtures(page){
+ await page.goto('/');
+ return page.evaluate(()=>{
+  const d=window.ALLIANCE_DATA;
+  return {events:d.events.slice(-3).reverse().map(e=>({id:String(e.id),name:e.name})),
+   players:d.players.filter(p=>p.events?.length>=3).slice(0,3).map(p=>({id:String(p.id),name:p.currentName})),hasSignals:d.events.length>=4};
+ });
+}
+function comparison(mode,subjects){
+ const params=new URLSearchParams({mode,a:subjects[0].id,b:subjects[1].id});
+ if(subjects[2])params.set('c',subjects[2].id);
+ return '#compare?'+params;
+}
+function routes(data){
+ const e=data.events[0],p=data.players[0];
+ return [
+  ['dashboard','#dashboard','Alliance Mobilization'],
+  ['events','#events','Events'],
+  ['event-detail','#event/'+encodeURIComponent(e.id),e.name],
+  ['players','#players','Players'],
+  ['player-profile','#player/'+encodeURIComponent(p.id),p.name],
+  ['signals','#signals','Signals'],
+  ['compare','#compare','Compare'],
+  ['compare-events',comparison('events',data.events),'Compare'],
+  ['compare-players',comparison('players',data.players),'Compare']
+ ];
+}
+async function ready(page,hash,heading){
+ await page.goto('/'+hash);
+ await expect(page.locator('#app h1')).toHaveText(heading);
+ await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+}
+test('compatibility: routes, native controls, keyboard and reflow',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const data=await fixtures(page);
+ expect(data.events.length).toBeGreaterThanOrEqual(2);
+ expect(data.players.length).toBeGreaterThanOrEqual(2);
+ for(const [name,hash,heading] of routes(data)){
+  await test.step(name,async()=>{
+   await ready(page,hash,heading);
+   await expect(page.locator('#app h1')).toHaveCount(1);
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+   expect.soft(overflow,name+' document overflow').toBeLessThanOrEqual(2);
+   if(name==='compare-events'){
+    await expect(page.locator('.compare-event-subject')).toHaveCount(data.events.length);
+    await expect(page.locator('.compare-event-metric-table tbody tr')).toHaveCount(6);
+    await expect(page.locator('.compare-distribution-band')).toHaveCount(7);
+    const details=page.locator('.compare-quality-details');
+    const summary=details.locator('summary');
+    await expect(details).not.toHaveAttribute('open','');
+    await summary.focus();await summary.press('Enter');
+    await expect(details).toHaveAttribute('open','');
+    await summary.press('Enter');await expect(details).not.toHaveAttribute('open','');
+    const labelFit=await page.locator('.compare-metric-group').evaluateAll(nodes=>nodes.map(el=>el.scrollWidth-el.clientWidth));
+    for(const delta of labelFit)expect.soft(delta,'metric group label overflow').toBeLessThanOrEqual(2);
+   }
+   if(name==='compare-players')await expect(page.locator('[data-compare-axis]')).toHaveCount(6);
+  });
+ }
+ await ready(page,'#dashboard','Alliance Mobilization');
+ const search=page.locator('#globalSearch');
+ await search.fill(data.players[0].name);
+ await expect(search).toHaveAttribute('aria-expanded','true');
+ await search.press('ArrowDown');
+ await expect(search).toHaveAttribute('aria-activedescendant',/globalSearchOption-/);
+ await search.press('Escape');
+ await expect(search).toHaveAttribute('aria-expanded','false');
+ expect(errors,'Runtime errors across compatibility routes').toEqual([]);
+});
+
+test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo)=>{
+ test.setTimeout(180000);
+ const data=await fixtures(page),findings=[];
+ const dir=path.join('accessibility-reports',testInfo.project.name);
+ await fs.mkdir(dir,{recursive:true});
+ const file=path.join(dir,'axe-baseline.json');
+ const persist=async()=>fs.writeFile(file,JSON.stringify({engine:axe.version,project:testInfo.project.name,findings},null,2));
+ for(const [name,hash,heading] of routes(data)){
+  await test.step(name,async()=>{
+   await ready(page,hash,heading);
+   await page.addScriptTag({content:axe.source});
+   const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
+   const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,description:rule.description,help:rule.help,helpUrl:rule.helpUrl,nodes:rule.nodes.map(n=>({target:n.target,impact:n.impact,html:n.html,failureSummary:n.failureSummary}))}));
+   findings.push({route:name,passes:result.passes.length,violations:summarize(result.violations),incomplete:summarize(result.incomplete)});
+   await persist();
+   console.log(testInfo.project.name+' / '+name+': '+result.violations.length+' violation rules; '+result.incomplete.length+' incomplete rules');
+   expect(result.passes.length,'axe ran applicable checks').toBeGreaterThan(0);
+  });
+ }
+ await testInfo.attach('axe-baseline',{path:file,contentType:'application/json'});
+ // Findings are intentionally reported, not suppressed or treated as compliance.
+ // Remediate the measured baseline and then introduce rule-level regression gates.
+});
