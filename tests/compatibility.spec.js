@@ -51,15 +51,18 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
    if(name==='compare-events'){
     await expect(page.locator('.compare-event-subject')).toHaveCount(data.events.length);
     await expect(page.locator('.compare-event-metric-table tbody tr')).toHaveCount(6);
+    await expect(page.locator('.compare-key-metric')).toHaveCount(3);
+    await expect(page.locator('.compare-key-metric-row')).toHaveCount(3*data.events.length);
+    await expect(page.locator('.compare-event-metric-table')).not.toBeVisible();
     await expect(page.locator('.compare-distribution-band')).toHaveCount(7);
     const details=page.locator('.compare-quality-details');
     const summary=details.locator('summary');
     await expect(details).not.toHaveAttribute('open','');
     await summary.focus();await summary.press('Enter');
     await expect(details).toHaveAttribute('open','');
-    await summary.press('Enter');await expect(details).not.toHaveAttribute('open','');
     const labelFit=await page.locator('.compare-metric-group').evaluateAll(nodes=>nodes.map(el=>el.scrollWidth-el.clientWidth));
     for(const delta of labelFit)expect.soft(delta,'metric group label overflow').toBeLessThanOrEqual(2);
+    await summary.press('Enter');await expect(details).not.toHaveAttribute('open','');
    }
    if(name==='compare-players')await expect(page.locator('[data-compare-axis]')).toHaveCount(6);
   });

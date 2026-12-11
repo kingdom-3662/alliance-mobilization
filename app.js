@@ -1718,11 +1718,13 @@ function updateCompare(patch,focus){
  const s={...compareState(),...patch};
  const seen=new Set();for(const side of compareSides){if(s[side]&&seen.has(s[side]))s[side]='';if(s[side])seen.add(s[side]);}
  if(s.c)s.third=true;
+ const keepAnalysis=s.mode==='events'&&!!app.querySelector('.compare-quality-details[open]')&&!('mode' in patch);
  const oldKey=currentRouteKey,url=compareUrl(s),y=scrollY;
  history.replaceState(history.state,'',url);
  currentRouteKey=url;routeTrail[routeTrailPosition]=url;
  if(oldKey!==url&&routeState.has(oldKey))routeState.delete(oldKey);
  compareView();
+ if(keepAnalysis){const details=app.querySelector('.compare-quality-details');if(details)details.open=true;}
  if(focus)document.querySelector(focus)?.focus({preventScroll:true});
  window.scrollTo({top:y,behavior:'instant'});
  scheduleSectionNavigation();
