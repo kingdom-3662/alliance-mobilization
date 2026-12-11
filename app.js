@@ -1439,8 +1439,11 @@ function updateCompare(patch,focus){
  history.replaceState(history.state,'',url);
  currentRouteKey=url;routeTrail[routeTrailPosition]=url;
  if(oldKey!==url&&routeState.has(oldKey))routeState.delete(oldKey);
+ hideChartTooltip();chartTouchTarget=null;
  compareView();
  if(keepAnalysis){const details=app.querySelector('.compare-quality-details');if(details)details.open=true;}
+ // replaceState bypasses route(); normalize and observe the newly rendered charts before paint.
+ bindSvgChartMarkers();
  if(focus)document.querySelector(focus)?.focus({preventScroll:true});
  window.scrollTo({top:y,behavior:'instant'});
  scheduleSectionNavigation();
@@ -1503,6 +1506,8 @@ app.addEventListener('click',async e=>{
   const players=[a,b,...(c?[c]:[])],visible=[...card.querySelectorAll('[data-compare-series-toggle][aria-pressed="true"]')].map(control=>control.dataset.compareSeriesToggle);
   hideChartTooltip();chartTouchTarget=null;
   card.querySelector('.compare-radar').outerHTML=compareRadar(players.map(p=>profileSelectedPeriod(p,state.period)),a,b,c,visible);
+  // Replacing an SVG also replaces its measured label layout and observer registration.
+  bindSvgChartMarkers();
  }else if(button.id==='compareCopy'){
   await copyShareLink(document.getElementById('compareStatus'),pageShareUrl());
  }
