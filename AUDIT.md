@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Visualization accessibility — proposed
 
+- Validation investigation: Firefox light axe `target-size` finding on Copy comparison link reported a 194.1 × 13px exposed rectangle, not a missing minimum button dimension (artifact 16526849451). The focus probe left the document scrolled underneath sticky navigation. Restore entry viewport after interaction probes and before resting-state axe scans; keep all axe gates and independent focus assertions. Retain the minimum action dimensions. Fresh CI required; no claim that all scrolled states have been verified.
+
 - Preserve normal graphical palette and geometry; strengthen keyboard-only focus on line/lollipop points, radar axes, donut segments and distribution targets. Add transparent hit rectangles to grouped distribution marks (including zero and unavailable); retain distinct shapes and exact accessible labels. Align tooltip reading surface and typography to theme. Add computed-focus regression checks to both appearance scans. No calculation changes or audit rescore; CI and visual review pending.
 
 ### Shared interaction-state consistency — merged
