@@ -23,7 +23,10 @@ for (const file of changed) {
 }
 const pattern = [smoke, ...Array.from(categories, key => targeted[key])].join('|');
 const excluded = '@performance';
-const args = ['test'];
+const projects=['desktop','tablet','mobile','firefox-desktop','webkit-mobile'];
+const project=process.env.VALIDATION_PROJECT;
+if(project&&!projects.includes(project))throw new Error('Unknown validation project: '+project);
+const args=['test',...(project?['--project='+project]:[])];
 function run(label, extra, env = {}) {
   console.log('\n=== ' + label + ' ===');
   const start = Date.now();
@@ -49,9 +52,17 @@ function list(extra) {
   return ids.sort();
 }
 const all=list(['--grep-invert',excluded]), first=list(['--grep-invert',excluded,'--grep',pattern]), remaining=list(['--grep-invert',excluded+'|'+pattern]);
-assert.ok(first.length && remaining.length, 'Both validation stages must contain tests');
+assert.ok(all.length && first.length, 'Validation selection and smoke stage must contain tests');
 assert.deepEqual([...first,...remaining].sort(),all,'Stages must cover every non-performance test exactly once');
 assert.equal(new Set([...first,...remaining]).size,all.length,'No duplicate test/project identity');
+if(process.env.VALIDATION_VERIFY_MATRIX==='1'){
+  if(project)throw new Error('Matrix verification must run without a project filter');
+  const shards=projects.flatMap(p=>list(['--project='+p,'--grep-invert',excluded]));
+  assert.deepEqual(shards.sort(),all,'Matrix must cover every non-performance test exactly once');
+  assert.equal(new Set(shards).size,all.length,'Duplicate matrix test/project identity');
+  console.log('Verified '+all.length+' non-performance test identities across '+projects.length+' projects');
+  process.exit(0);
+}
 console.log('Categories: '+([...categories].join(', ') || 'baseline')+'; preflight '+first.length+'; remaining '+remaining.length+'; total '+all.length);
 run('Targeted browser preflight',['--grep-invert',excluded,'--grep',pattern,'--max-failures=1','--output=preflight-test-results'],{PLAYWRIGHT_HTML_OUTPUT_DIR:'preflight-playwright-report'});
-run('Remaining full browser regression',['--grep-invert',excluded+'|'+pattern]);
+if(remaining.length)run('Remaining full browser regression',['--grep-invert',excluded+'|'+pattern]);
