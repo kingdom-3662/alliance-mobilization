@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#214](https://github.com/kingdom-3662/alliance-mobilization/pull/214), main `7249a99`; [validation 48782143500](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48782143500) and [deployment 48782882118](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48782882118) succeeded. |
+| Latest merged refinement | [#218](https://github.com/kingdom-3662/alliance-mobilization/pull/218), main `08bebb7`; [validation 48785219337](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48785219337) succeeded; deployment verification outstanding. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed; [accessibility artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16520038777) available. Inconclusive findings require review; no conformance claim. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. [New baseline artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519144084) not yet evaluated. No field Core Web Vitals claim. |
@@ -33,21 +33,33 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Shared KPI, Signals and listing foreground hierarchy — proposed
+### Light semantic palette refinement — proposed
+
+- User requested softer text foregrounds closer to the graphical palette, particularly Contribution gold, without changing hue. Use same-hue white-reading variants with at least 4.6:1 contrast and stronger defaults on tinted/interactive surfaces. Preserve matched labels and values, graphical mark tokens, dark appearance, data, geometry and brand assets. Update both palette contracts and documentation. CI, rendered contrast and perceptual verification pending. No rescore.
+
+### Shared KPI, Signals and listing foreground hierarchy — merged
+
+- PR #218 merged at `08bebb7` after CI 48785219337 passed on retry (initial runner dependency failure). Deployment verification outstanding.
 
 - Complete the initial text/graphic hierarchy implementation by removing the legacy display-neutral token and remaining desktop-only graphical text overrides. Consolidate Dashboard and profile neutral summary values into the existing shared KPI foreground; retain directional outcome foregrounds. Explicitly align neutral attention counts, classification counts and supporting percentages. Preserve existing dimension listing colors and graphical signal markers. Add computed-color checks across both appearance route scans. PR #215 merged at `9c6970f` after CI 48783722269 passed; this branch is stacked on PR #217 and requires #216 then #217 to merge first. CI and fresh perceptual review pending. Interaction-state review follows; no audit rescore.
 
-### Player and event profile foreground hierarchy — proposed
+### Player and event profile foreground hierarchy — merged
+
+- PR #217 merged at `cffb997` after corrected CI 48785143548 passed.
 
 - CI 48784462950 failed on desktop light Events recorded KPIs: legacy desktop selector specificity retained #6E8196 instead of #5B6B7E. Exclude profile recorded values from the legacy selector without increasing specificity; retain the regression assertion. Fresh CI pending.
 
 - Extend the text/graphic hierarchy to player score cards, performance signal and dimension changes, recorded results, and event overview/detail metrics. Remove desktop-only graphical text overrides; preserve semantic foregrounds across breakpoints, use primary neutral text and secondary unavailable player scores. Retain selected event metric backgrounds, chart colors, data and calculations. Add both-theme computed-color checks for profile routes including selected event metrics and unavailable scores when present. Based on PR #216 head; merge #215 then #216 first, reconcile if either changes. Full CI and rendered review pending; no rescore.
 
-### Dashboard KPI foreground hierarchy — proposed
+### Dashboard KPI foreground hierarchy — merged
+
+- PR #216 merged; CI 48784022808 passed.
 
 - Extend the Compare hierarchy principle to Dashboard latest-event values, performance leaders and performance pulse. Neutral values use primary text; leader values match their metric labels; improving/declining counts retain stronger outcome foregrounds. Preserve chart marks, scores, layouts, and non-Dashboard shared-module appearance pending subsequent review. Add both-theme computed-color and size checks. Based on PR #215 head; merge #215 first and revalidate if the base changes. CI and fresh rendered review pending; no rescore.
 
-### Comparison foreground hierarchy — proposed
+### Comparison foreground hierarchy — merged
+
+- PR #215 merged at `9c6970f`; CI 48783722269 passed.
 
 - User identified large comparison values appearing paler than subject names. Remove light-only graphical/display overrides for the headline values; use each subject's text foreground for the identity and value in both modes and appearances. Retain chart/bar colors, dimensions, layout and formulas. Extend actual computed-style checks on populated comparisons to confirm name/value parity, at least 4.5:1 against the nearest opaque surface, and larger headline text. Full CI and rendered review pending; other KPI modules and interaction states remain follow-up. No rescore.
 
