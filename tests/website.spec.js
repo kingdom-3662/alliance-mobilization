@@ -1532,7 +1532,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   const logoUrl=document.querySelector('.topbar img.brand-mark').src;
   const parse=async url=>new DOMParser().parseFromString(await (await fetch(url)).text(),'image/svg+xml');
   const [vector,logo,appIcon]=await Promise.all([parse(svgUrl),parse(logoUrl),parse(new URL('icons/app-icon.svg',manifestUrl).href)]);
-  const frame=logo.querySelector('rect[stroke]'),brandColor=getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim().toLowerCase();
+  const [frame,inner]=logo.querySelectorAll('svg > rect'),brandColor=getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim().toLowerCase();
   const geometry=svg=>[...svg.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('|');
   const sources=[
    [logoUrl,null,'logo'],
@@ -1566,7 +1566,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
     corners:[[0,0],[n-1,0],[0,n-1],[n-1,n-1]].map(([x,y])=>rgba(x,y)),
     sidePixels:[[mid,0],[mid,n-1],[0,mid],[n-1,mid]].map(([x,y])=>rgba(x,y))};
   }));
-  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images,brandColor,frameColor:frame?.getAttribute('stroke'),frameWidth:Number(frame?.getAttribute('stroke-width')),distinct:logoUrl!==svgUrl,frameFree:!vector.querySelector('rect[stroke]')&&!appIcon.querySelector('rect[stroke]'),radius:Number(vector.querySelector('rect')?.getAttribute('rx')),appRadius:Number(appIcon.querySelector('rect')?.getAttribute('rx')),matchingGlyph:geometry(logo)===geometry(vector)&&geometry(logo)===geometry(appIcon)&&logo.querySelector('g')?.getAttribute('stroke')===brandColor&&vector.querySelector('g')?.getAttribute('stroke')===brandColor&&appIcon.querySelector('g')?.getAttribute('stroke')===brandColor};
+  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images,brandColor,frameColor:frame?.getAttribute('fill'),frameWidth:Number(inner?.getAttribute('x')),frameGeometry:{outerWidth:Number(frame?.getAttribute('width')),outerHeight:Number(frame?.getAttribute('height')),outerRadius:Number(frame?.getAttribute('rx')),innerX:Number(inner?.getAttribute('x')),innerY:Number(inner?.getAttribute('y')),innerWidth:Number(inner?.getAttribute('width')),innerHeight:Number(inner?.getAttribute('height')),innerRadius:Number(inner?.getAttribute('rx')),innerFill:inner?.getAttribute('fill')},distinct:logoUrl!==svgUrl,frameFree:!vector.querySelector('rect[stroke]')&&!appIcon.querySelector('rect[stroke]'),radius:Number(vector.querySelector('rect')?.getAttribute('rx')),appRadius:Number(appIcon.querySelector('rect')?.getAttribute('rx')),matchingGlyph:geometry(logo)===geometry(vector)&&geometry(logo)===geometry(appIcon)&&logo.querySelector('g')?.getAttribute('stroke')===brandColor&&vector.querySelector('g')?.getAttribute('stroke')===brandColor&&appIcon.querySelector('g')?.getAttribute('stroke')===brandColor};
  });
  expect(asset.ok).toBe(true);
  expect(asset.display).toBe('standalone');
@@ -1576,7 +1576,15 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  expect(asset.brandColor).toBe('#e8c66d');
  expect(asset.distinct).toBe(true);
  expect(asset.frameColor).toBe(asset.brandColor);
- expect(asset.frameWidth).toBeGreaterThan(0);
+ expect(asset.frameWidth).toBeCloseTo(3.95,2);
+ const f=asset.frameGeometry;
+ expect(f.outerWidth).toBe(100);expect(f.outerHeight).toBe(100);
+ expect(f.outerRadius).toBe(21);
+ expect(f.innerX).toBeCloseTo(f.innerY,2);
+ expect(f.innerWidth).toBeCloseTo(f.outerWidth-2*f.innerX,2);
+ expect(f.innerHeight).toBeCloseTo(f.outerHeight-2*f.innerY,2);
+ expect(f.innerRadius).toBeCloseTo(f.outerRadius-f.innerX,2);
+ expect(f.innerFill).toBe('#1d2026');
  expect(asset.frameFree).toBe(true);
  expect(asset.radius).toBe(20);
  expect(asset.appRadius).toBe(0);
@@ -1586,6 +1594,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   expect(item.gold,item.src+' retained gold monogram').toBeGreaterThan(item.w*item.h*.06);
   if(item.kind==='logo'){
    expect(Math.min(...item.peakCoverage),item.src+' gold frame coverage').toBeGreaterThanOrEqual(.85);
+   for(const corner of item.corners)expect(corner[3],item.src+' transparent exterior corner').toBe(0);
   }else{
    expect(Math.max(...item.peakCoverage),item.src+' no gold perimeter').toBeLessThan(.02);
    for(const side of item.sidePixels)expect(side).toEqual([29,32,38,255]);
