@@ -368,7 +368,7 @@ test('Dashboard latest-event brief, Events development and performance pulse', a
  const scaled=await mini.locator('.dashboard-mini-track').evaluateAll(nodes=>nodes.map(n=>parseFloat(n.style.getPropertyValue('--mini-height'))));
  const max=Math.max(125,...recent.map(r=>r.value).filter(Number.isFinite));
  for(let i=0;i<recent.length;i++)expect(scaled[i]).toBeCloseTo(Number.isFinite(recent[i].value)?100*recent[i].value/max:0,6);
- for(const track of await page.locator('.leader-progress').all()){await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);await expect(track).toHaveCSS('height','6px');}
+ for(const track of await page.locator('.leader-progress').all()){await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);await expect(track).toHaveCSS('height','4px');}
  const typeSizes=await brief.locator('.dashboard-overview-value').evaluateAll(nodes=>nodes.map(el=>parseFloat(getComputedStyle(el).fontSize)));
  expect(typeSizes[0]).toBeGreaterThan(Math.max(...typeSizes.slice(1)));
  if(data.hasSignals){
@@ -1106,9 +1106,9 @@ test('shared performance summary has identical metrics and one coverage boundary
  expect(dashboardMetrics).toHaveLength(4);
  const dashboardCoverage=await card.locator('.assessment-coverage-heading strong').textContent();
  const coverageTrack=card.locator('.assessment-coverage-track');
- await expect(coverageTrack).toHaveCSS('height','6px');
+ await expect(coverageTrack).toHaveCSS('height','4px');
  const barTokens=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return ['--analytical-bar-height','--analytical-bar-gap','--analytical-bar-gap-wide','--analytical-bar-gap-narrow','--analytical-bar-radius'].map(k=>s.getPropertyValue(k).trim())});
- expect(barTokens).toEqual(['6px','2px','3px','1px','1px']);
+ expect(barTokens).toEqual(['4px','2px','3px','1px','1px']);
  await expect(coverageTrack).toHaveCSS('display','grid');
  await expect(coverageTrack.locator('.analytical-bar-segment')).toHaveCount(10);
  const drawnShare=await coverageTrack.locator('.analytical-bar-segment').evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+parseFloat(node.style.getPropertyValue('--bar-fill')),0)/nodes.length);
@@ -1242,6 +1242,8 @@ test('shared in-page navigation focuses every section without changing route or 
    await expect(nav).toBeVisible();
    await expect(nav).toHaveAttribute('role','navigation');
    await expect(nav).toHaveAttribute('aria-label','On this page');
+   await expect(nav.locator('.in-page-nav-label')).toHaveCount(0);
+   await expect(nav.getByText('On this page',{exact:true})).toHaveCount(0);
    await expect(nav).toHaveCSS('position','sticky');
    await expect(nav).toHaveCSS('border-bottom-width','0px');
    await expect(nav.locator('[aria-current="location"]')).toHaveCSS('box-shadow','rgb(184, 194, 208) 0px -2px 0px 0px inset');
@@ -1374,7 +1376,7 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
   await expect(rank).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(rank).toHaveCSS('border-top-width','0px');
  };
- for(const track of await card.locator('.classification-distribution-track,.assessment-coverage-track').all()){await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);await expect(track).toHaveCSS('height','6px');}
+ for(const track of await card.locator('.classification-distribution-track,.assessment-coverage-track').all()){await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);await expect(track).toHaveCSS('height','4px');}
  await checkRank('directory','#playersTable');
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
@@ -1395,7 +1397,7 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
  await page.locator('#eventAdditionalAnalysis').click();
  const detail=page.locator('#eventDetailDistribution');
  expect(await detail.locator('.event-deep-band:not(.attainment-unavailable) .event-band-track').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n.querySelector('.analytical-bar-segment'),':before').backgroundColor))).toEqual(colors);
- for(const track of await detail.locator('.event-band-track').all()){await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);await expect(track).toHaveCSS('height','6px');}
+ for(const track of await detail.locator('.event-band-track').all()){await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);await expect(track).toHaveCSS('height','4px');}
  await checkRank('results','#eventPlayersTable');
  await page.goto('/#dashboard');
  await checkRank('dashboard','#dashboardTopTable');
@@ -1453,11 +1455,18 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  const latestLayout=await page.locator('.dashboard-latest-strip').evaluate(el=>{
   const kpi=el.querySelector('.dashboard-overview-item:first-child').getBoundingClientRect();
   const chart=el.querySelector('.dashboard-recent-attainment').getBoundingClientRect();
-  return {width:innerWidth,kpiWidth:kpi.width,chartWidth:chart.width,kpiLeft:kpi.left,chartLeft:chart.left,kpiRight:kpi.right,chartTop:chart.top,kpiBottom:kpi.bottom};
+  const leftLabel=el.querySelector('.dashboard-overview-item:first-child>.kpi-label'),rightLabel=el.querySelector('.dashboard-recent-title');
+  const labelBox=node=>{const r=node.getBoundingClientRect(),s=getComputedStyle(node);return {top:r.top,height:r.height,font:s.fontSize,weight:s.fontWeight,color:s.color}};
+  return {width:innerWidth,kpiWidth:kpi.width,chartWidth:chart.width,kpiLeft:kpi.left,chartLeft:chart.left,kpiRight:kpi.right,chartTop:chart.top,kpiBottom:kpi.bottom,leftLabel:labelBox(leftLabel),rightLabel:labelBox(rightLabel)};
  });
+ expect(latestLayout.leftLabel.font).toBe(latestLayout.rightLabel.font);
+ expect(latestLayout.leftLabel.weight).toBe(latestLayout.rightLabel.weight);
+ expect(latestLayout.leftLabel.color).toBe(latestLayout.rightLabel.color);
  if(latestLayout.width>680){
   expect(Math.abs(latestLayout.chartWidth-2*latestLayout.kpiWidth)).toBeLessThanOrEqual(2);
   expect(Math.abs(latestLayout.chartLeft-latestLayout.kpiRight)).toBeLessThanOrEqual(1);
+  expect(Math.abs(latestLayout.leftLabel.top-latestLayout.rightLabel.top)).toBeLessThanOrEqual(1);
+  expect(latestLayout.leftLabel.height).toBe(latestLayout.rightLabel.height);
  }else{
   expect(Math.abs(latestLayout.chartWidth-latestLayout.kpiWidth)).toBeLessThanOrEqual(1);
   expect(latestLayout.chartTop).toBeGreaterThanOrEqual(latestLayout.kpiBottom-1);

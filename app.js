@@ -173,7 +173,7 @@ function inPageNavigation(items){
  if(items.length<2)return '';
  sectionNavJump=null;
  scheduleSectionNavigation();
- return '<div class="in-page-navigation" role="navigation" aria-label="On this page"><span class="in-page-nav-label" aria-hidden="true">On this page</span><div class="in-page-nav-track"><span class="section-overflow-cue start" aria-hidden="true">‹</span><div class="in-page-nav-items">'+items.map(([id,label],i)=>'<button type="button" class="in-page-nav-action" data-page-section="'+esc(id)+'" aria-controls="'+esc(id)+'"'+(i===0?' aria-current="location"':'')+' onclick="jumpToSection(this.dataset.pageSection)">'+esc(label)+'</button>').join('')+'</div><span class="section-overflow-cue end" aria-hidden="true">›</span></div></div>';
+ return '<div class="in-page-navigation" role="navigation" aria-label="On this page"><div class="in-page-nav-track"><span class="section-overflow-cue start" aria-hidden="true">‹</span><div class="in-page-nav-items">'+items.map(([id,label],i)=>'<button type="button" class="in-page-nav-action" data-page-section="'+esc(id)+'" aria-controls="'+esc(id)+'"'+(i===0?' aria-current="location"':'')+' onclick="jumpToSection(this.dataset.pageSection)">'+esc(label)+'</button>').join('')+'</div><span class="section-overflow-cue end" aria-hidden="true">›</span></div></div>';
 }
 function sectionNavOffset(nav){
  const header=document.querySelector('.topbar');
