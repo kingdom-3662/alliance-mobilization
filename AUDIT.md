@@ -120,13 +120,13 @@ Each entry records the change, rationale, verification and remaining limitations
 - Consolidate event outcome/differences, use consistent grouped distribution across subject counts and collapse diagnostics.
 - Source/data and browser steps passed. Fresh visual review/deployment not established at that stage.
 
-### Implementation follow-up (PR #179)
+### PR #179 — hierarchy and navigation
 
-The focused hierarchy/navigation recommendations were implemented on the same audit branch: linked H3 latest-event name and figure caption, consistent Event history labels, labelled Players grouping and first jump, Performance change overview, native event-detail disclosure H2 markup, native primary navigation links, quiet programmatic page-title focus and overflow-only edge cues. The separate historical comparison document was removed on request; the decision and historical audit scores remain here. Automated regression coverage is updated; validation is pending. Actual accessibility-tree behavior, WebKit/physical iOS, comprehensive accessibility audit and runtime performance measurements remain separate follow-up work. The 9.3 score above describes the pre-refinement assessment and is not increased without a subsequent review.
+The focused hierarchy/navigation recommendations were implemented on the same audit branch: linked H3 latest-event name and figure caption, consistent Event history labels, labelled Players grouping and first jump, Performance change overview, native event-detail disclosure H2 markup, native primary navigation links, quiet programmatic page-title focus and overflow-only edge cues. The separate historical comparison document was removed on request; the decision and historical audit scores remain here. Automated regression coverage was updated; validation was pending at the time of this historical note. Actual accessibility-tree behavior, WebKit/physical iOS, comprehensive accessibility audit and runtime performance measurements remain separate follow-up work. The 9.3 score above describes the pre-refinement assessment and is not increased without a subsequent review.
 
 ### Post-audit consolidation — 10 December 2026
 
-Decision: the former Beta experience is now the sole Events overview/detail. Six canonical page types remain. Dashboard ends with Player performance; duplicate historical overview and event history modules were retired. Sticky section navigation uses one active underline without a competing baseline. Audit scores above remain historical; no new score is claimed.
+Decision: the former Beta experience is now the sole Events overview/detail. Six canonical page types remain. Dashboard ends with Player performance; duplicate historical overview and event history modules were retired. Sticky section navigation uses one active underline without a competing baseline. The scored assessments below remain historical; no new score is claimed.
 
 ## Historical scored assessments — newest first
 
