@@ -2750,3 +2750,6 @@ figure.dashboard-recent-points{margin:0}
 .compare-event-metric-table tbody th{letter-spacing:normal;text-transform:none}
 @media(max-width:680px){.compare-event-metric-table tbody .compare-metric-group{gap:3px;font-size:10px}.compare-metric-group svg{width:12px;height:12px;flex-shrink:0}}
 @media(max-width:370px){.compare-metric-group svg{display:none}}
+
+/* Informational change badges use native buttons when they expose a tooltip. */
+button.trend-metric-badge{font-family:inherit}
