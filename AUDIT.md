@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Light analytical color identity and contrast foundations — pending validation
 
+- Consolidate the brand family on invariant deep slate #26313C and gold #E8C66D. Replace appearance-dependent logo swapping with one shared SVG, update favicon and app SVGs, recolor all four indexed PNG palettes including antialias shades without changing image geometry or transparency, and use fixed brand tokens in generated social-preview monograms. Preserve dark interface surfaces, theme metadata and outlined versus borderless asset distinctions. Update browser asset checks for both appearances and raster colors. Full CI and rendered review pending.
+
 - PR #204 merged at `499e846` after [CI 48757497926](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48757497926) passed all automated gates. User feedback identifies remaining typography and analytical accent quality concerns.
 - Retain light canvas, card surfaces and geometry; harmonize typography, steel blue, antique gold, violet, teal and directional colors. Independently tune blue/gold leader progress marks. Preserve dark appearance and semantic assignments. Add representative palette-pair contrast assertions at 4.5:1 for text and 3:1 for leader marks, retaining all browser and axe gates. Token contrast is not a full rendered accessibility assessment.
 - Full CI and fresh screenshot review pending. No new audit score or conformance claim.
