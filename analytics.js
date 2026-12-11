@@ -312,3 +312,28 @@ function buildClassificationTransition(player,historical,recent){
  const delta=Number.isFinite(transitionRanks[from])&&Number.isFinite(transitionRanks[to])?transitionRanks[to]-transitionRanks[from]:null;
  return {player,historical,recent,from,to,direction:delta===null?'unavailable':delta>0?'up':delta<0?'down':'same'};
 }
+
+function allianceDevelopmentValue(record,mode){
+ const value=record?.metrics[mode==='placement'?'placement':'reportedPoints'];
+ return Number.isFinite(value)&&(mode==='placement'?Number.isInteger(value)&&value>0:value>=0)?value:null;
+}
+function eventComparisonMetricScale(key,values,unit){
+ const highest=Math.max(0,...values.filter(Number.isFinite));
+ if(key==='requirementAttainment')return Math.max(150,Math.ceil(highest/50)*50);
+ if(unit==='%')return 100;
+ if(highest===0)return 1;
+ const magnitude=10**Math.floor(Math.log10(highest)),step=magnitude/2;
+ return Math.ceil(highest/step)*step;
+}
+// Event comparison data uses native units and explicit subject keys, without UI state.
+function buildEventComparison(events,measure,sides){
+ const m=events.map(eventAnalytics),p=m.map(x=>allianceDevelopmentValue({metrics:x},'points')),rank=m.map(x=>allianceDevelopmentValue({metrics:x},'placement'));
+ const row=(key,label,unit,kind)=>({label,unit,kind,...Object.fromEntries(m.map((x,i)=>[sides[i],x[key]]))});
+ const concentration=[row('medianPoints','Median points','count','neutral'),row('top20PercentShare','Top 20% share','%','neutral')];
+ concentration.push({label:'150% or more',unit:'%',kind:'neutral',...Object.fromEntries(m.map((x,i)=>[sides[i],x.minimum>0?signalRatio(x.bands.below200.count+x.bands.atLeast200.count,x.validPointEntries,100):null]))});
+ const bands=[['zero','Zero points'],['below75','Below 75%'],['below100','75–<100%'],['below150','100–<150%'],['below200','150–<200%'],['atLeast200','200% or more'],['unavailable','Unavailable']];
+ const bandRows=bands.map(([key,label])=>({label,threshold:key==='below150',...Object.fromEntries(m.map((x,i)=>[sides[i],signalRatio(x.bands[key][measure==='points'?'points':'count'],measure==='points'?x.recordedPoints:x.recordedEntries,100)]))}));
+ const quality=[row('recordedEntries','Recorded account entries','count','neutral'),row('validPointEntries','Valid point entries','count','neutral'),row('invalidPointEntries','Invalid point entries','count','neutral'),row('invalidQuestRows','Invalid quest rows','count','neutral'),row('recordedPoints','Reconstructed points','count','neutral'),row('pointsDiscrepancy','Reported minus reconstructed','count','neutral')];
+ const metaRows=[row('minimum','Minimum requirement','count','neutral'),{label:'Levels completed',unit:'text',...Object.fromEntries(events.map((e,i)=>[sides[i],e.level??null]))},{label:'Reward',unit:'text',...Object.fromEntries(events.map((e,i)=>[sides[i],e.reward??null]))}];
+ return {m,p,rank,concentration,bandRows,quality,metaRows};
+}
