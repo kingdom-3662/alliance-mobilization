@@ -102,3 +102,7 @@ Next consolidation: #253 merged at `ec2c4ba`, CI 48868990184 passed all eight jo
 2. Strengthen analytical regression enforcement: compare fingerprints automatically using identical inputs; do not make legitimate workbook updates fail a fixed historical fingerprint. Investigate implementation and CI trust boundaries before changing gates.
 3. Review CSS cascade using parser-based rule/context inventory and computed-style parity across themes and viewports. Exact textual repetitions are candidates only; media scope and intervening declarations may change meaning. No bulk deletion or file splitting for its own sake.
 4. Review remaining app.js page renderers, shared chart/interaction lifecycle and dependency boundaries. Extract only cohesive units with measurable maintainability benefits and equivalent behavior; retain manual visual/accessibility backlog. Proceed to Phase 4 when high-value consolidation is complete or explicitly deferred.
+
+### Analytical parity enforcement — proposed
+
+Implement same-input parity in the existing read-only pull-request preflight: run the target commit's validator with both versions of analytics.js and the same regenerated data.js. Require the seven established fingerprint names and equality of all target-emitted digests; preserve the proposed validator as a separate check. Self-test data updates and regression detection. Manual dispatch has no target comparison; intentional methodology changes need an explicit agreed migration. Keep CSS cascade review as the next architectural task after successful validation.
