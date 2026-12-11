@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #264, main `3be3d4a`; [CI 48884800625](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48884800625) passed all eight jobs; all seven fingerprints matched the implementation baseline. |
+| Latest merged refinement | #265, main `ec1c12d`; [CI 48885473534](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48885473534) passed all eight jobs; parity self-test and all seven same-input fingerprints passed. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,17 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Same-input analytical parity gate — proposed
+### CSS cascade inventory and top-level deduplication — proposed
+
+- Second CI 48887901720 passed preflight, all three Chromium projects, WebKit and serial runtime; Firefox compatibility passed but CSS parity failed at light Dashboard with Appearance closed: only SUMMARY background-color differed (baseline rgb(228, 234, 243), candidate transparent). The baseline color matches the Appearance hover/open rule; closed state was explicitly asserted. Likely mismatched retained pointer state after disclosure clicks and page switches, not evidence of a cascade change. Bring each document to foreground, move pointer to the same neutral corner, blur and assert neutral hover state before snapshots. Keep all properties, node coverage, geometry tolerances, open/closed states and four CSS removals unchanged. Revalidation pending.
+
+- Initial CI 48886818957: source/data, all three Chromium projects and runtime passed; Firefox and WebKit failed the CSS parity test on closed Appearance disclosure layout (grid column widths and hidden bounding boxes), despite the structural duplicate-rule contract passing. The original harness replaced the live stylesheet, potentially perturbing native hidden layout state. Correct the harness to load both variants normally in fresh matched documents, compare node structure and all existing properties/geometry at the same tolerance, and additionally test open Appearance on the dashboard in both themes. Retain all four CSS removals and original regression gates. Revalidation pending; no confirmed rendered equivalence until CI passes.
+
+- Source review of styles.css identified four repeated top-level rule pairs with identical declarations: performance badge text, trend tooltip cursor, two-subject selector heading height, and evidence label column width. Remove only the earlier copy of each, retaining later cascade position. A brace/context-aware source scan additionally identified three exact repeated rules in matching media contexts; leave nested rules unchanged for this iteration. Add an opt-in browser CSSOM contract (reverse ordered comparison permitting only earlier duplicate top-level style rules) and computed style/geometry parity checks across eight populated routes, both themes, all five existing browser projects. No new dependency or intentional design change. Source reviewed; CI is first execution. Manual rendering, pseudo-elements and all interaction states are not exhaustively checked.
+
+### Same-input analytical parity gate — merged
+
+- #265 merged at `ec1c12d` after all eight jobs passed in CI 48885473534. Gate self-test and automated same-input comparison of all seven established digests passed.
 
 - Use the exact PR target commit's analytical validator as the contract and run it in isolated temporary directories against both target and proposed analytics.js, with identical regenerated data.js. Compare all emitted fingerprints, require the seven established names, reject missing/duplicate/malformed outputs and fail closed on mismatches. Proposed validator remains independently required. Read-only PR workflow; manual dispatch runs ordinary validation and gate self-test only. Self-tests exercise changed workbook data, modified proposed validator, changed analytical result and invalid fingerprint sets. Intentional methodology changes require a separate agreed migration. This is a regression gate, not a security sandbox. Source reviewed; CI is first execution.
 
