@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #261, main `84b0ed9`; [CI 48881001606](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48881001606) passed all eight jobs; four existing analytical digests matched; event comparison baseline established. |
+| Latest merged refinement | #262, main `6f93c61`; [CI 48881872020](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48881872020) passed all eight jobs; all five analytical digests matched; radar redraw geometry checks passed. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Player comparison radar redraw lifecycle — proposed
+### Player comparison and reference difference extraction — proposed
+
+- Extract recorded player comparison rows, selected-period score spread, numeric reference differences, rank-aware rounding and relative event point differences into analytics.js. Keep tooltip wording, units, formatting, chart rendering and UI state in compare.js. Add independent sampled pair/triple parity checks for both periods, and fixtures for missing values, zero reference points, rank direction, rounding and score spread. Preserve five existing fingerprints; sixth player comparison digest establishes a new baseline. Source reviewed; CI is first execution.
+
+### Player comparison radar redraw lifecycle — merged
+
+- #262 merged at `6f93c61` after all eight jobs passed in CI 48881872020. All five analytical fingerprints unchanged; new interaction geometry checks passed. Manual rendered confirmation remains open.
 
 - User reported value labels jumping upward and colliding after switching assessment periods. Source review identifies replacement SVGs bypassing route-level marker normalization and resize-observer registration. Rebind the existing responsive chart routine synchronously after comparison updates and series visibility changes; clear stale chart tooltips on full redraw. Add measured geometry regression checks for two/three subjects, both period directions, swaps, subject changes and series visibility. Preserve scores, chart layout rules and marker styling. Source reviewed; CI and manual rendered review outstanding.
 
