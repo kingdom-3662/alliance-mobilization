@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Light appearance — surface and visual hierarchy refinement (pending validation)
+### Light analytical color identity and contrast foundations — pending validation
+
+- PR #204 merged at `499e846` after [CI 48757497926](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48757497926) passed all automated gates. User feedback identifies remaining typography and analytical accent quality concerns.
+- Retain light canvas, card surfaces and geometry; harmonize typography, steel blue, antique gold, violet, teal and directional colors. Independently tune blue/gold leader progress marks. Preserve dark appearance and semantic assignments. Add representative palette-pair contrast assertions at 4.5:1 for text and 3:1 for leader marks, retaining all browser and axe gates. Token contrast is not a full rendered accessibility assessment.
+- Full CI and fresh screenshot review pending. No new audit score or conformance claim.
+
+### Light appearance — surface and visual hierarchy refinement (merged)
 
 - [CI run 48756695690](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48756695690): 108 browser tests passed; five failed at the same incorrectly scoped Playwright locator for Automatic appearance explanatory text. Commit `e47b622` corrects the relative locator and adds an accessible-name visibility assertion for the radio option. No production changes or relaxed assertions. The remaining preference-test assertions and runtime performance stage require revalidation; both-theme route/accessibility tests passed.
 
