@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Comparison radar proportion refinement — proposed
+### Light comparison visual evidence coverage — proposed
+
+- V06: archive inventory revealed no explicit light two-subject or expanded event comparison captures. Add four neutral captures per browser project, with existing comparison geometry/hierarchy checks, top-of-page and reflow assertions. Preserve nine-route axe scan scope and dark evidence. CI pending.
+
+### Comparison radar proportion refinement — merged
+
+- #237 merged at `6be2a87` after CI 48828170772 succeeded on retry of the Ubuntu package-signature installation failure. Desktop/mobile three-player overview screenshots in both appearances inspected; no visible label collision at overview scale. Revised comparison preview graphics also reviewed with correct titles and no clipping. Actual Discord embedding remains unverified.
 
 - V03: increase comparison plot radius from 94 to 100 SVG units (13.2% increase in geometric plot area), leaving viewBox, label positions, typography, markers and calculations unchanged. Add explicit plot diameter regression assertion; retain existing cross-browser label clearance checks. Validate and visually inspect before accepting; no audit rescore.
 
