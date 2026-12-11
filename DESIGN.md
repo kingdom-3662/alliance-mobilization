@@ -133,6 +133,8 @@ Preserve graphical accents independently of text foregrounds. Line and lollipop 
 
 ## Navigation and interaction
 
+At very narrow viewport widths (320 CSS px), preserve the header search, appearance selector and mobile menu in one row. Share and comparison actions may wrap their labels instead of clipping; keep a 44px minimum target for these actions. Permit local horizontal scrolling for genuinely two-dimensional tables, not for the document. Test 320px reflow across all routes in addition to the established viewports. This is a layout approximation of high browser zoom; actual zoom and physical touch devices require separate review.
+
 Native disclosure rows have two variants: compact contextual disclosures (Name history) size to content, with a 12px gap between label and chevron; full-width analytical disclosures align the chevron to the card content edge. Both retain native summary activation, minimum 44px height (48px at narrow widths), focus outline and chevron rotation. Ordinary keyboard focus is revealed below sticky layers and above the viewport bottom when the target fits; pointer focus and section jumps retain their existing handling.
 
 ### Header and contextual Back
