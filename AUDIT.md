@@ -1,3 +1,7 @@
+### Event comparison evidence layout and spacing — pending validation
+
+- Consolidate expanded evidence into four ordered sections with consistent headings and one shared native-unit table renderer. Remove the separate two-subject delta column; expose subject-minus-A numeric differences in tooltips. Preserve all existing observations and disclosure behavior. Align table columns and widths, remove nested cards, use contained scrolling and shared 8/12/16/24px spacing rhythm while retaining 4px analytical bars. Add regression assertions and expanded two-/three-event screenshots. Based on main after PR #210; PR #211 appearance branch remains independent. CI and fresh screenshot review pending.
+
 | Latest merged refinement | [#209](https://github.com/kingdom-3662/alliance-mobilization/pull/209), main `4c2537d`; [CI 48770608780](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48770608780) passed automated gates. |nement | [#207](https://github.com/kingdom-3662/alliance-mobilization/pull/207), main `b796207`; [CI 48767198507](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48767198507) passed all automated gates. |
 
 Current evidence date: 11 December 2026. This is a living audit, not a release changelog or a standardized certification. Newest evidence and decisions come first. Historical scores describe the reviewed versions, not every later merge.
