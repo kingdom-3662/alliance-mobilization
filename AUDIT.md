@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #243, main `d933041`; [CI 48844167262](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48844167262) passed all eight jobs. Native keyboard table scrolling verified in five projects; detailed rendered review remains open. |
+| Latest merged refinement | #244, main `f879785`; [CI 48845798934](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48845798934) passed all eight jobs. Computed table header and section navigation text contrast verified; detailed rendered review remains open. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Table header and section navigation contrast — proposed
+### Sort indicator contrast — proposed
+
+- A03/A04: inactive sort arrows previously used 45% opacity, which may reduce graphical contrast below 3:1. Replace opacity reduction with the established secondary text role; active arrows retain primary role and directional glyph. Verify composited paint against the nearest opaque ancestor, including pseudo-element arrows, and require valid aria-sort state. Run both appearances across all five projects. No sorting behavior changes. CI pending.
+
+### Table header and section navigation contrast — merged
+
+- #244 merged at `f879785` after all eight jobs passed in CI 48845798934. Across five projects, 344 route-level text pair observations ranged from 4.95 to 15.54:1. No header/navigation text changes required. Sort glyphs assessed separately.
 
 - CI 48845178700 failed across five projects on the inactive sort glyph (aria-hidden, opacity .45), not a header text color pair. Exclude aria-hidden glyphs from text-run checks while preserving visible button-label checks and 4.5:1 threshold. Sort indicators' graphical contrast, including composited opacity and active state, remains a separate A03/A04 verification task; no exemption from non-text accessibility requirements. Revalidation pending.
 

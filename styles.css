@@ -95,7 +95,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);display:flex;justify-
 th.sortable{cursor:pointer;user-select:none}
 th.sortable button{display:flex;align-items:center;gap:7px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;text-align:left}
 th.sortable:hover{color:var(--text)}
-.sort-icon{font-size:12px;opacity:.45;line-height:1}
+.sort-icon{font-size:12px;opacity:1;color:var(--ui-secondary);line-height:1}
 th.sortable:is(.sort-asc,.sort-desc) button{background:transparent;box-shadow:none;color:inherit;font-weight:750}
 th.sortable:is(.sort-asc,.sort-desc) .sort-icon{color:var(--ui-primary)}
 th.sortable.sort-asc .sort-icon::after{content:"↑";font-size:12px}

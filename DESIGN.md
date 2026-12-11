@@ -264,3 +264,7 @@ Comparison subject columns are an exception to the listing text/numeric alignmen
 #### Signal matrix desktop fit
 
 Allocate columns explicitly with a colgroup: Player 15%, six metrics 9% each, Performance signal 13%, Exceptions 18%. Use 8px inline cell padding, 4px for centered metric cells and headings; retain 12px metric text, the icon/word/word stack and all canonical names. Full matrix minimum width 1080px; target no horizontal scroll at 1280px and wider viewport sizes without expanding the shared page grid. Wrap secondary aggregate descriptions and exceptions rather than widening the table. Hide column allocation in mobile Compact mode to preserve the established two-column layout. Retain contained scrolling and sticky identity on narrower full-table views. Test actual rendered word ranges, all nine columns and table/document overflow.
+
+### Sort indicator readability
+
+Inactive table sort glyphs use the opaque secondary text color, rather than reducing opacity; active ascending/descending glyphs use the primary text role and directional shape. Preserve aria-sort and existing sorting behavior. Verify computed graphical contrast of at least 3:1 against the actual opaque header surface, including pseudo-element paint.
