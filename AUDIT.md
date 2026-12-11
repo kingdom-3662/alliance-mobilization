@@ -33,7 +33,9 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Softer light appearance — pending validation
+### Softer light appearance and blue-slate dark surfaces — pending validation
+
+- User approved the softer light direction and requested stronger blue-slate coherence in dark mode, especially the canvas. Dark canvas #131C28, panel #222E3D, raised panel #2A394B, recessed #1A2533, divider/track #39495D, selected #2E3B4D. Align related control surfaces, browser/manifest metadata, generated preview palette, and regression expectations. Preserve light appearance, analytical foregrounds and invariant brand assets. Representative dark text/mark contrast calculations retain existing thresholds; rendered CI and visual review pending.
 
 - Retain invariant brand assets and dark theme. Light primary typography moves to #455465 and reading surfaces to #FCFCFD. Use brighter graphical accents for large bold leader values and comparison scores; preserve normal-size text colors. Update theme metadata and representative contrast checks. Full CI and rendered review pending.
 
