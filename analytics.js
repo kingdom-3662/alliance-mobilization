@@ -285,3 +285,30 @@ function rankPlayerDirectory(rows,query,categoryFilter,sort){
   return ((av<bv?-1:av>bv?1:0)*(sort.dir==='asc'?1:-1))||((a.originalPosition??Infinity)-(b.originalPosition??Infinity))||byIdentity(a,b);
  });
 }
+
+// Player assessment summaries and period-specific directory rows; no application state or display labels.
+function buildPlayerRequirementScore(profile){
+ const eligible=profile.count>=profileMinimumEvents;
+ return {percent:eligible?profile.attainment:null,count:profile.count,category:classifyPerformance(profile,eligible),dna:profile.dnaScore};
+}
+function buildPlayerPeriodStats(player,period,historical,recent,eventWindow){
+ if(period==='recent'&&!recent)return null;
+ const profile=recent?recent.profile:historical;
+ const requirementScore=recent?{percent:recent.percent,category:recent.category}:buildPlayerRequirementScore(historical);
+ const rows=recent?(player.events||[]).filter(r=>eventWindow.some(e=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name)))):(player.events||[]);
+ const value=v=>Number.isFinite(v)?v:null;
+ return {...player,eventsParticipated:rows.length,requirementScore,overall:value(profile?.dnaScore),reliability:value(profile?.reliabilityScore),contribution:value(profile?.contributionScore)};
+}
+function orderRecentPerformancePlayers(rows,categories){
+ const group=Object.fromEntries(categories.map((k,i)=>[k,i]));
+ return rows.filter(Boolean).sort((a,b)=>
+  group[a.category]-group[b.category]
+  ||(a.percent===null?b.count-a.count:b.percent-a.percent)
+  ||a.player.currentName.localeCompare(b.player.currentName)
+ );
+}
+function buildClassificationTransition(player,historical,recent){
+ const from=historical.category,to=recent?.category||'unavailable';
+ const delta=Number.isFinite(transitionRanks[from])&&Number.isFinite(transitionRanks[to])?transitionRanks[to]-transitionRanks[from]:null;
+ return {player,historical,recent,from,to,direction:delta===null?'unavailable':delta>0?'up':delta<0?'down':'same'};
+}
