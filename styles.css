@@ -2854,7 +2854,7 @@ html[data-theme="light"]{
  --surface-elevation:0 1px 2px rgba(91,107,126,.045),0 4px 12px rgba(91,107,126,.035);
  --control-elevation:0 1px 3px rgba(91,107,126,.10);
  --chart-guide-color:rgba(92,107,123,.22);
- --analytical-reliability-mark:#628fbc;--analytical-contribution-mark:#b48710;--positive-mark:#469b71;--negative-mark:#ce697b;
+ --analytical-reliability-mark:#628fbc;--analytical-contribution-mark:#b18410;--positive-mark:#469b71;--negative-mark:#ce697b;
  --trend-positive-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-positive));--trend-negative-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-negative));
  --control-selected:var(--panel);--radar-fill-opacity:.07;--compare-fill-opacity:.045;
 }
