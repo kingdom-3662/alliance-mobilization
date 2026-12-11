@@ -51,10 +51,10 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
    expect.soft(overflow,name+' document overflow').toBeLessThanOrEqual(2);
    if(name==='compare-events'){
     await expect(page.locator('.compare-event-subject')).toHaveCount(data.events.length);
-    await expect(page.locator('.compare-event-metric-table tbody tr')).toHaveCount(6);
-    await expect(page.locator('.compare-key-metric')).toHaveCount(3);
-    await expect(page.locator('.compare-key-metric-row')).toHaveCount(3*data.events.length);
-    await expect(page.locator('.compare-event-metric-table')).not.toBeVisible();
+    await expect(page.locator('.compare-metric-dimension')).toHaveCount(2);
+    await expect(page.locator('.compare-key-metric')).toHaveCount(6);
+    await expect(page.locator('.compare-key-metric-row')).toHaveCount(6*data.events.length);
+    await expect(page.locator('.compare-event-metric-table')).toHaveCount(0);
     await expect(page.locator('.compare-distribution-band')).toHaveCount(7);
     const details=page.locator('.compare-quality-details');
     const summary=details.locator('summary');
