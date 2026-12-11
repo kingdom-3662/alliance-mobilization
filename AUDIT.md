@@ -33,6 +33,10 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Keyboard and disclosure consistency — proposed
+
+- Stack on corrected #221. Move the Name history chevron next to its label using the existing 12px spacing token; preserve full-width analytical disclosures, native summary behavior and touch height. Extend ordinary keyboard focus reveal to the bottom viewport edge. Add geometry regression checks; CI and visual review pending.
+
 ### Visualization accessibility — proposed
 
 - Validation investigation: Firefox light axe `target-size` finding on Copy comparison link reported a 194.1 × 13px exposed rectangle, not a missing minimum button dimension (artifact 16526849451). The focus probe left the document scrolled underneath sticky navigation. Restore entry viewport after interaction probes and before resting-state axe scans; keep all axe gates and independent focus assertions. Retain the minimum action dimensions. Fresh CI required; no claim that all scrolled states have been verified.

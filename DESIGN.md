@@ -133,6 +133,8 @@ Preserve graphical accents independently of text foregrounds. Line and lollipop 
 
 ## Navigation and interaction
 
+Native disclosure rows have two variants: compact contextual disclosures (Name history) size to content, with a 12px gap between label and chevron; full-width analytical disclosures align the chevron to the card content edge. Both retain native summary activation, minimum 44px height (48px at narrow widths), focus outline and chevron rotation. Ordinary keyboard focus is revealed below sticky layers and above the viewport bottom when the target fits; pointer focus and section jumps retain their existing handling.
+
 ### Header and contextual Back
 
 Use a 64px graphite header with compact kingdom mark, single-line alliance name on wider screens, flat icon-and-text navigation on desktop and a persistent player search. The hamburger menu appears through 900px, with 44px controls, icon-and-text entries, Escape and outside-click dismissal. Use one neutral selected surface with visible focus and aria-current. On mobile show the mark, flexible search and menu; do not introduce a second header row. Primary destinations have no Back action. Details show one quiet, left-aligned text action above the title, with arrow icon, actual previous internal destination label, 44px minimum height and visible focus. Direct links use the respective parent as fallback. Browser history and in-app Back preserve working context; avoid inferring history direction from repeated route names alone. No analytical changes.

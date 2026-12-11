@@ -3117,3 +3117,8 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 .chart-hover-tooltip{border-color:var(--tooltip-border);box-shadow:var(--shadow);background:var(--panel)}
 .chart-hover-tooltip .chart-tip-title,.chart-hover-tooltip .chart-tip-detail{color:var(--ui-secondary);font-size:var(--type-support)}
 .chart-hover-tooltip .chart-tip-value{color:var(--ui-primary)}
+
+/* Compact contextual disclosure; full-width card disclosures keep edge-aligned chevrons. */
+.disclosure-row.disclosure-compact{width:fit-content;max-width:100%;gap:var(--space-md)}
+.disclosure-row.disclosure-compact .disclosure-copy{flex:0 1 auto}
+.disclosure-row.disclosure-compact .disclosure-meta{overflow-wrap:anywhere}

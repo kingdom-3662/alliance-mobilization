@@ -31,6 +31,18 @@ function routes(data){
   ['compare-players',comparison('players',data.players),'Compare']
  ];
 }
+async function checkDisclosureAlignment(page,route){
+ const compact=page.locator('.profile-name-history .disclosure-row');
+ if(route==='player-profile'&&await compact.count()){
+  const gap=await compact.evaluate(el=>el.querySelector('.disclosure-chevron').getBoundingClientRect().left-el.querySelector('.disclosure-copy').getBoundingClientRect().right);
+  expect(gap).toBeGreaterThanOrEqual(10);expect(gap).toBeLessThanOrEqual(14);
+  await expect(compact).toHaveClass(/disclosure-compact/);
+ }
+ for(const summary of await page.locator('.card > .disclosure-row').all()){
+  const gap=await summary.evaluate(el=>el.getBoundingClientRect().right-el.querySelector('.disclosure-chevron').getBoundingClientRect().right);
+  expect(Math.abs(gap)).toBeLessThanOrEqual(3);
+ }
+}
 async function checkVisualizationStates(page,route){
  const selector={events:'.unified-line-chart .chart-tooltip-target:has(.chart-marker-hit)', 'player-profile':'.profile-dna-target:has(.chart-marker-hit)', 'compare-players':'.compare-radar-target', 'compare-events':'.compare-distribution-target'}[route];
  if(!selector)return;
@@ -256,6 +268,7 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
    await checkSharedHierarchy(page,name);
    await checkInteractionStates(page,name);
    await checkVisualizationStates(page,name);
+   await checkDisclosureAlignment(page,name);
    if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
   });
@@ -401,6 +414,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    await checkSharedHierarchy(page,name);
    await checkInteractionStates(page,name);
    await checkVisualizationStates(page,name);
+   await checkDisclosureAlignment(page,name);
    if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
    // Resting-state accessibility evidence must start at the route entry, not an arbitrary
