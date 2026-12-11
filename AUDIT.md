@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #232, main `253ce85`; [CI 48819889308](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819889308) passed all eight jobs. Functional #231 [deployment 48819648463](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819648463) succeeded; fresh rendered review outstanding. |
+| Latest merged refinement | #241, main `a6eba07`; [CI 48840497295](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48840497295) passed all eight jobs. Phase 2 computed SVG text checks passed; detailed rendered review remains open. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### SVG chart text contrast — proposed
+### Essential chart graphical contrast — proposed
+
+- A02: verify opaque computed paint of profile radar outlines, comparison radar shapes/lines and circle/square/diamond marks, shared chart dots, expanded event distribution bars/zero marks (3:1) and distribution text (4.5:1) against nearest opaque ancestor surface. Open the distribution after the original axe scan in both themes and restore disclosure state. Preserve existing assertions, decorative fills/gridlines and production styling. Internal SVG overlap and adjacent graphical marks remain separate follow-up; CI pending.
+
+### SVG chart text contrast — merged
+
+- #241 merged at `a6eba07` after all eight jobs passed in CI 48840497295. All five browser configurations logged 30 route-level pairs each (150 total), range 5.51–12.46:1; no color adjustment required for tested text. This does not certify internal SVG layering or full WCAG compliance.
 
 - A02: independently verify visible line/lollipop axis text and profile/comparison radar metric labels and values against the nearest opaque ancestor surface using computed SVG fill. Require opaque fill and 4.5:1 text contrast; report distinct measured pairs. Fail on unresolved complex surfaces rather than assume a background. Run in both theme route scans across all five projects. Preserve axe findings; internal SVG layering, distribution labels and marker contrast remain separate follow-up. No production changes; validation pending.
 
