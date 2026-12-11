@@ -87,7 +87,7 @@ test('runtime performance baseline @performance',async({browser,browserName},tes
     ['players','#players','Players','#playersTable'],
     ['player-profile','#player/'+encodeURIComponent(data.players[0].id),data.players[0].name,'#playerEventsTable'],
     ['signals','#signals','Signals','#app h1'],
-    ['compare-events',compare('events',data.events),'Compare','.compare-event-metric-table'],
+    ['compare-events',compare('events',data.events),'Compare','.compact-event-comparison .compare-key-metrics'],
     ['compare-players',compare('players',data.players),'Compare','.compare-radar'],
     ['dashboard','#dashboard','Alliance Mobilization','#dashboardTopTable']
    ];
@@ -97,6 +97,11 @@ test('runtime performance baseline @performance',async({browser,browserName},tes
     await page.evaluate(next=>{window.__routeStart=performance.now();location.hash=next},hash);
     await expect(page.locator('#app h1')).toHaveText(heading);
     await expect(page.locator(selector)).toBeVisible();
+    if(name==='compare-events'){
+     await expect(page.locator('.compare-key-metric')).toHaveCount(3);
+     await expect(page.locator('.compare-key-metric-row')).toHaveCount(3*data.events.length);
+     await expect(page.locator('.compare-quality-details')).not.toHaveAttribute('open','');
+    }
     await settle(page);
     const readyMs=await page.evaluate(()=>performance.now()-window.__routeStart);
     const after=await cdpMetrics(cdp);
