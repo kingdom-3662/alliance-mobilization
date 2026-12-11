@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#212](https://github.com/kingdom-3662/alliance-mobilization/pull/212), main `9c9b23f`; [validation 48778258326](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326) and [deployment 48779413471](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48779413471) succeeded. |
+| Latest merged refinement | [#214](https://github.com/kingdom-3662/alliance-mobilization/pull/214), main `7249a99`; [validation 48782143500](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48782143500) and [deployment 48782882118](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48782882118) succeeded. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed; [accessibility artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16520038777) available. Inconclusive findings require review; no conformance claim. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. [New baseline artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519144084) not yet evaluated. No field Core Web Vitals claim. |
@@ -33,9 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### PR #214 — adaptive cut-out brand — automated validation passed
+### Comparison foreground hierarchy — proposed
 
-- Retain the original numeral paths and fixed icon assets; subtract the glyph mask from the adaptive gold header tile. [CI 48780651423](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48780651423) passed before documentation reconciliation; fresh CI and visual review pending.
+- User identified large comparison values appearing paler than subject names. Remove light-only graphical/display overrides for the headline values; use each subject's text foreground for the identity and value in both modes and appearances. Retain chart/bar colors, dimensions, layout and formulas. Extend actual computed-style checks on populated comparisons to confirm name/value parity, at least 4.5:1 against the nearest opaque surface, and larger headline text. Full CI and rendered review pending; other KPI modules and interaction states remain follow-up. No rescore.
+
+### PR #214 — adaptive cut-out brand — merged
+
+- Retain the original numeral paths and fixed icon assets; subtract the glyph mask from the adaptive gold header tile. [CI 48780651423](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48780651423) passed before documentation reconciliation; reconciled CI 48782143500 passed and deployment 48782882118 succeeded; visual review pending.
 
 ### PR #213 — audit record structural repair — merged
 

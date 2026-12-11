@@ -31,6 +31,28 @@ function routes(data){
   ['compare-players',comparison('players',data.players),'Compare']
  ];
 }
+async function checkComparisonHierarchy(page,mode,count){
+ const rows=page.locator(mode==='players'?'.compare-player-summary':'.compare-event-subject');
+ await expect(rows).toHaveCount(count);
+ for(const row of await rows.all()){
+  const name=row.locator('h3 a'),value=row.locator('.compare-summary-value');
+  await expect(name).toBeVisible();await expect(value).toBeVisible();
+  const actual=await row.evaluate(el=>{
+   const name=getComputedStyle(el.querySelector('h3 a')),value=getComputedStyle(el.querySelector('.compare-summary-value'));
+   const slot=['a','b','c'].find(s=>el.classList.contains(s));
+   const probe=document.createElement('span');probe.style.color='var(--compare-subject-'+slot+')';el.append(probe);
+   const expected=getComputedStyle(probe).color;probe.remove();
+   const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number);
+   const lum=s=>rgb(s).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+   let background=el;while(background&&getComputedStyle(background).backgroundColor==='rgba(0, 0, 0, 0)')background=background.parentElement;
+   const bg=background?getComputedStyle(background).backgroundColor:getComputedStyle(document.body).backgroundColor;
+   const l1=lum(value.color),l2=lum(bg);
+   return {name:name.color,value:value.color,expected,ratio:(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05),nameSize:parseFloat(name.fontSize),valueSize:parseFloat(value.fontSize)};
+  });
+  expect(actual.name).toBe(actual.expected);expect(actual.value).toBe(actual.expected);
+  expect(actual.ratio).toBeGreaterThanOrEqual(4.5);expect(actual.valueSize).toBeGreaterThan(actual.nameSize);
+ }
+}
 async function ready(page,hash,heading){
  await page.goto('/'+hash);
  await expect(page.locator('#app h1')).toHaveText(heading);
@@ -66,6 +88,7 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
     await summary.press('Enter');await expect(details).not.toHaveAttribute('open','');
    }
    if(name==='compare-players')await expect(page.locator('[data-compare-axis]')).toHaveCount(6);
+   if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
   });
  }
  await ready(page,'#dashboard','Alliance Mobilization');
@@ -204,6 +227,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
   await test.step(name,async()=>{
    await ready(page,hash,heading);
    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+   if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
    const screenshots=path.join('screenshots',testInfo.project.name,'light');
    await fs.mkdir(screenshots,{recursive:true});
    await page.screenshot({path:path.join(screenshots,name+'.png'),fullPage:true,animations:'disabled'});
