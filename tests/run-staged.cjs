@@ -1,5 +1,4 @@
 const { spawnSync } = require('node:child_process');
-const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const cli = require.resolve('@playwright/test/cli');
@@ -24,7 +23,7 @@ for (const file of changed) {
 }
 const pattern = [smoke, ...Array.from(categories, key => targeted[key])].join('|');
 const excluded = '@performance';
-const args = ['test','--grep-invert',excluded];
+const args = ['test'];
 function run(label, extra, env = {}) {
   console.log('\n=== ' + label + ' ===');
   const start = Date.now();
@@ -49,10 +48,10 @@ function list(extra) {
   walk(report.suites);
   return ids.sort();
 }
-const all=list([]), first=list(['--grep',pattern]), remaining=list(['--grep-invert',excluded+'|'+pattern]);
+const all=list(['--grep-invert',excluded]), first=list(['--grep-invert',excluded,'--grep',pattern]), remaining=list(['--grep-invert',excluded+'|'+pattern]);
 assert.ok(first.length && remaining.length, 'Both validation stages must contain tests');
 assert.deepEqual([...first,...remaining].sort(),all,'Stages must cover every non-performance test exactly once');
 assert.equal(new Set([...first,...remaining]).size,all.length,'No duplicate test/project identity');
 console.log('Categories: '+([...categories].join(', ') || 'baseline')+'; preflight '+first.length+'; remaining '+remaining.length+'; total '+all.length);
-run('Targeted browser preflight',['--grep',pattern,'--max-failures=1','--output=preflight-test-results'],{PLAYWRIGHT_HTML_OUTPUT_DIR:'preflight-playwright-report'});
+run('Targeted browser preflight',['--grep-invert',excluded,'--grep',pattern,'--max-failures=1','--output=preflight-test-results'],{PLAYWRIGHT_HTML_OUTPUT_DIR:'preflight-playwright-report'});
 run('Remaining full browser regression',['--grep-invert',excluded+'|'+pattern]);
