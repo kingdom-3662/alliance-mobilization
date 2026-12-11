@@ -66,6 +66,46 @@ async function checkSvgTextContrast(page,route){
  const pairs=[...new Map(evidence.map(e=>[e.role+'|'+e.fill+'|'+e.background,e])).values()].map(({text,...e})=>e);
  console.log('SVG text computed contrast '+route+': '+JSON.stringify(pairs));
 }
+// Essential marks use the non-text contrast threshold against their chart surface.
+async function checkSvgMarkContrast(page,route){
+ const selector='svg :is(.profile-dna-shape,.profile-dna-segment,.compare-radar-shape,.compare-radar-line,.compare-radar-dot,.compare-distribution-bar,.compare-distribution-zero,.chart-marker-dot,.compare-grouped-distribution text)';
+ const evidence=await page.locator(selector).evaluateAll(nodes=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+  const ctx=canvas.getContext('2d');
+  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
+  const luminance=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  return nodes.filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').map(el=>{
+   const style=getComputedStyle(el),isText=el.matches('text'),stroke=el.matches('.profile-dna-shape,.profile-dna-segment,.compare-radar-shape,.compare-radar-line,.compare-radar-dot.b,.compare-radar-dot.c,.compare-distribution-zero'),paint=stroke?style.stroke:style.fill;
+   let background=null;
+   for(let p=el.closest('svg');p;p=p.parentElement){
+    const s=getComputedStyle(p),bg=rgba(s.backgroundColor);
+    if(s.backgroundImage!=='none'||Number(s.opacity)!==1)break;
+    if(bg[3]===255){background=s.backgroundColor;break;}
+    if(bg[3]!==0)break;
+   }
+   const fg=rgba(paint),opaque=paint!=='none'&&fg[3]===255&&Number(stroke?style.strokeOpacity:style.fillOpacity)===1&&Number(style.opacity)===1;
+   const a=luminance(fg),b=background?luminance(rgba(background)):null;
+   return {role:el.getAttribute('class')||'distribution text',paint,background,opaque,minimum:isText?4.5:3,ratio:b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+  });
+ });
+ if(['player-profile','compare-players','compare-events-expanded'].includes(route))expect(evidence.length,route+' visible graphical coverage').toBeGreaterThan(0);
+ const pairs=[...new Map(evidence.map(e=>[JSON.stringify(e),e])).values()];
+ for(const entry of pairs){
+  expect(entry.background,route+' '+entry.role+' opaque surface').not.toBeNull();
+  expect(entry.opaque,route+' '+entry.role+' opaque paint').toBe(true);
+  expect(entry.ratio,route+' '+entry.role+' contrast').toBeGreaterThanOrEqual(entry.minimum);
+ }
+ console.log('SVG mark computed contrast '+route+': '+JSON.stringify(pairs));
+}
+async function checkExpandedDistributionContrast(page){
+ const details=page.locator('.compare-quality-details');
+ await expect(details).toBeVisible();
+ const wasOpen=await details.evaluate(el=>el.open);
+ if(!wasOpen)await details.locator('summary').click();
+ await expect(details.locator('.compare-grouped-distribution')).toBeVisible();
+ await checkSvgMarkContrast(page,'compare-events-expanded');
+ if(!wasOpen)await details.locator('summary').click();
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -443,6 +483,7 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
    await ready(page,hash,heading);
    if(name==='dashboard')await checkDashboardMiniContrast(page);
    await checkSvgTextContrast(page,name);
+   await checkSvgMarkContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,description:rule.description,help:rule.help,helpUrl:rule.helpUrl,nodes:rule.nodes.map(n=>({target:n.target,impact:n.impact,html:n.html,failureSummary:n.failureSummary}))}));
@@ -452,6 +493,7 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
    expect(result.passes.length,'axe ran applicable checks').toBeGreaterThan(0);
    expect.soft(result.violations.map(rule=>({id:rule.id,impact:rule.impact,nodes:rule.nodes.map(n=>n.target)})),name+' confirmed axe violations').toEqual([]);
    expect.soft(result.incomplete.filter(rule=>rule.id==='aria-prohibited-attr').map(rule=>rule.nodes.map(n=>n.target)),name+' unresolved prohibited ARIA attribute checks').toEqual([]);
+   if(name==='compare-events')await checkExpandedDistributionContrast(page);
   });
  }
  await testInfo.attach('axe-baseline',{path:file,contentType:'application/json'});
@@ -579,6 +621,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),name+' reflow').toBeLessThanOrEqual(2);
    if(name==='dashboard')await checkDashboardMiniContrast(page);
    await checkSvgTextContrast(page,name);
+   await checkSvgMarkContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,nodes:rule.nodes.map(n=>({target:n.target,html:n.html,failureSummary:n.failureSummary}))}));
@@ -586,6 +629,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    await fs.writeFile(path.join(dir,'axe-light.json'),JSON.stringify({engine:axe.version,project:testInfo.project.name,findings},null,2));
    expect.soft(result.violations.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)})),name+' light confirmed violations').toEqual([]);
    expect.soft(result.incomplete.filter(r=>r.id==='aria-prohibited-attr').map(r=>r.nodes.map(n=>n.target)),name+' light prohibited ARIA').toEqual([]);
+   if(name==='compare-events')await checkExpandedDistributionContrast(page);
   });
  }
  for(const mode of ['players','events']){
