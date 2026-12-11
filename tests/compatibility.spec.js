@@ -106,6 +106,32 @@ async function checkExpandedDistributionContrast(page){
  await checkSvgMarkContrast(page,'compare-events-expanded');
  if(!wasOpen)await details.locator('summary').click();
 }
+// Exercise native keyboard scrolling in the explicit Full table view at a narrow viewport.
+async function checkKeyboardTableScroll(page){
+ const region=page.locator('[data-mobile-listing="players"]');
+ await expect(region).toBeVisible();
+ const full=page.locator('[data-mobile-toggle="players"][data-listing-mode="full"]');
+ await full.click();
+ await expect(region).toHaveAttribute('data-mobile-mode','full');
+ await expect(region).toHaveAttribute('tabindex','0');
+ await expect(region).toHaveAttribute('role','region');
+ await expect(region).toHaveAttribute('aria-label',/\S/);
+ await page.keyboard.press('Tab');
+ await region.focus();
+ await expect(region).toBeFocused();
+ await expect(region).toHaveCSS('outline-style','solid');
+ await region.evaluate(el=>el.scrollLeft=0);
+ const max=await region.evaluate(el=>el.scrollWidth-el.clientWidth);
+ expect(max,'Full player table has horizontal overflow at 320px').toBeGreaterThan(2);
+ await region.press('ArrowRight');
+ await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+ await region.press('ArrowLeft');
+ await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeLessThanOrEqual(1);
+ await expect(region).toBeFocused();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+ await page.locator('[data-mobile-toggle="players"][data-listing-mode="compact"]').click();
+ await expect(region).toHaveAttribute('data-mobile-mode','compact');
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -459,6 +485,8 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
    }
   });
  }
+ await ready(page,'#players','Players');
+ await checkKeyboardTableScroll(page);
  await page.setViewportSize(originalViewport);
  await ready(page,'#dashboard','Alliance Mobilization');
  const search=page.locator('#globalSearch');
