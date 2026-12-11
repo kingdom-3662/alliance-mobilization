@@ -48,4 +48,6 @@ Raw axe reports from [CI 48836111339](https://github.com/kingdom-3662/alliance-m
 
 ## Working agreements
 
+Before submitting a PR: verify selectors and route fixtures against current production markup and existing tests; inspect all changed call sites and shared layout behavior; favor extending established helpers over parallel implementations. Run focused browser checks locally when a runnable checkout and browsers are available, otherwise explicitly record that CI is the first execution. For a known defect, submit the fix with the regression test instead of repeating a test-only round. Keep acceptance thresholds unchanged, add meaningful diagnostic context, and batch related verification where practical. Do not equate source review with executed validation.
+
 Small focused PRs; validate before merge; preserve both appearances, responsive and sharing behavior; update relevant documentation; do not alter scoring without explicit agreement; do not relax tests to obtain a green build. Every finding needs a route, state, viewport/theme, evidence and acceptance criterion. No automatic increase of audit score.
