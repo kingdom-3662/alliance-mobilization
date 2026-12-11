@@ -35,7 +35,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Comparison radar value stacks — proposed
 
-- Stack exact percentages with circle, square and diamond identifiers for both comparison counts. Reserve label clearance in the SVG and compensate row spacing at narrow widths. Preserve subject tokens, visibility, tooltips, single-player profiles and analytical calculations. Update geometry and visibility regression checks; CI and manual review pending.
+- Stack exact percentages with circle, square and diamond identifiers for both comparison counts. Reserve label clearance in the SVG and compensate row spacing at narrow widths. Preserve subject tokens, visibility, tooltips, single-player profiles and analytical calculations. Update geometry and visibility regression checks. Initial CI 48814326449 passed source, runtime, Chromium and Firefox but failed mobile WebKit light-mode row geometry; use independent SVG text rows with absolute baselines rather than nested relative-position spans. Revalidation and manual review pending.
 
 
 ### Signals matrix desktop fit — proposed
