@@ -998,18 +998,7 @@ const attentionGroups=[
  ['positive','Positive development','Meeting expectations and continuing to improve','Recognize progress and reinforce good performance.','positive']
 ];
 function attentionAssessment(report){
- const entries=new Map(report.entries.map(e=>[String(e.player.id),e])),groups=Object.fromEntries(attentionGroups.map(g=>[g[0],[]]));
- let stable=0,unavailable=0,active=0;
- for(const recent of recentPerformancePlayers()){
-  active++;const player=recent.player,momentum=performanceMomentum(entries.get(String(player.id)));
-  const below=['developing','underperformer'].includes(recent.category),meets=['elite','strong','reliable'].includes(recent.category);
-  if(!Number.isFinite(momentum?.value)||(!below&&!meets)){unavailable++;continue;}
-  const value=momentum.value;
-  if(value>-5&&value<5){stable++;continue;}
-  groups[value<=-5?(below?'priority':'warning'):(below?'recovering':'positive')].push({player,recent,momentum});
- }
- for(const g of attentionGroups)groups[g[0]].sort((a,b)=>(g[4]==='positive'?b.momentum.value-a.momentum.value:a.momentum.value-b.momentum.value)||a.player.currentName.localeCompare(b.player.currentName));
- return {groups,stable,unavailable,active};
+ return buildAttentionAssessment(report,recentPerformancePlayers());
 }
 let attentionSelection='priority';
 function attentionList(assessment,key){
