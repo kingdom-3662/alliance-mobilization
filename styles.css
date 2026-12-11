@@ -408,7 +408,7 @@ th.sortable.num button{justify-content:flex-end;text-align:right}
 .trend-metric-badge.positive{color:var(--positive);background:rgba(var(--positive-rgb),.2);border-color:rgba(var(--positive-rgb),.18)}
 .trend-metric-badge.negative{color:var(--negative);background:rgba(var(--negative-rgb),.19);border-color:rgba(var(--negative-rgb),.17)}
 .trend-metric-badge.neutral{color:var(--neutral-change-text);background:rgba(125,135,150,.12);border-color:rgba(125,135,150,.12)}
-.trend-metric-prefix{font-weight:400;opacity:.88;margin-right:4px}
+.trend-metric-prefix{font-weight:400;margin-right:4px}
 .trend-line-svg.tone-overall{--trend-chart-color:var(--performance-overall)}
 .trend-line-svg.tone-reference{--trend-chart-color:var(--chart-reference)}
 .trend-line-svg.tone-reliability{--trend-chart-color:var(--performance-reliability)}
