@@ -111,7 +111,10 @@ test('appearance: system default, live changes and persistent explicit preferenc
  const choose=async value=>{if(!await control.evaluate(el=>el.open))await summary.click();await control.locator('label').filter({has:page.locator('input[value="'+value+'"]')}).click();await expect(control.locator('input[value="'+value+'"]')).toBeChecked();};
  await expect(html).toHaveAttribute('data-theme','light');
  await expect(html).toHaveAttribute('data-appearance','system');
- await expect(html).toHaveCSS('background-color','rgb(233, 237, 241)');
+ await expect(html).toHaveCSS('background-color','rgb(239, 241, 244)');
+ await expect(page.locator('.dashboard-latest-card')).toHaveCSS('background-color','rgb(255, 255, 255)');
+ await expect(page.locator('.dashboard-latest-card')).not.toHaveCSS('box-shadow','none');
+ await expect(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]')).toHaveCSS('background-color','rgb(255, 255, 255)');
  await expect(summary).toBeVisible();
  await expect(control.locator('input[value="system"]')).toBeChecked();
  await page.emulateMedia({colorScheme:'dark'});
