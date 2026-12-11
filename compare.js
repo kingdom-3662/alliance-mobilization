@@ -173,14 +173,7 @@ function comparePlayerContent(a,b,s,c){
  return compareSection('compareMetrics','Metric comparison','radar','<div class="card compare-chart-card compare-player-radar-card'+(three?' compare-three':'')+'"><div class="compare-player-summaries">'+subjects+'</div>'+diff+compareRadar(profiles,a,b,c)+'<p class="muted profile-dna-caption">0–100% · Contribution target: 150% of matched alliance benchmarks. Select or hover a metric for underlying values and calculation details.</p><p class="muted compare-assessment-note">Same assessment period; individual eligible event windows may differ. Unavailable scores remain unavailable.</p></div>','', '<div class="compare-period-control">'+compareSegment('period',[['all','All-time'],['recent','Last 3 events']],s.period,'Shared player assessment period')+'</div>',compareRadarInfo(s.period,players.length))+
  compareSection('compareRecorded','Recorded results','results',compareLegend(a,b,'players',c)+compareTable(raw,'All-time recorded player results',players,'players'),'All-time · independent of selected period');
 }
-function compareEventMetricScale(key,values){
- const highest=Math.max(0,...values.filter(Number.isFinite));
- if(key==='requirementAttainment')return Math.max(150,Math.ceil(highest/50)*50);
- if(eventProfileMetrics[key][1]==='%')return 100;
- if(highest===0)return 1;
- const magnitude=10**Math.floor(Math.log10(highest)),step=magnitude/2;
- return Math.ceil(highest/step)*step;
-}
+function compareEventMetricScale(key,values){return eventComparisonMetricScale(key,values,eventProfileMetrics[key]?.[1]);}
 function compareEventKeyMetrics(m,events){
  const sides=compareSides.slice(0,events.length);
  return '<div class="compare-key-metrics" role="group" aria-label="Key event performance metrics">'+eventProfileGroups.map(([group,title,keys])=>'<section class="compare-metric-dimension '+group+'" aria-label="'+title+'"><h3 class="semantic-heading">'+signalMetricIcon(group==='reliability'?'target':'bars')+title+'</h3>'+keys.map(key=>{
@@ -218,19 +211,13 @@ function compareEventEvidenceSection(id,title,icon,body,note=''){
  return '<section class="compare-evidence-section" aria-labelledby="'+id+'"><h3 id="'+id+'" class="semantic-heading">'+signalMetricIcon(icon)+esc(title)+'</h3>'+body+(note?'<p class="muted compare-evidence-note">'+esc(note)+'</p>':'')+'</section>';
 }
 function compareEventContent(a,b,s,c){
- const events=[a,b,...(c?[c]:[])],three=events.length===3,m=events.map(eventAnalytics),p=m.map(x=>allianceDevelopmentValue({metrics:x},'points')),rank=m.map(x=>allianceDevelopmentValue({metrics:x},'placement'));
+ const events=[a,b,...(c?[c]:[])],three=events.length===3,sides=compareSides.slice(0,events.length);
+ const {m,p,rank,concentration,bandRows,quality,metaRows}=buildEventComparison(events,s.measure,sides);
  const subjects=events.map((e,i)=>{
   const side=compareSides[i];
   return '<article class="compare-event-subject '+side+'"><div class="compare-event-identity"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('events',side)+'</span><h3><a href="#event/'+encodeURIComponent(e.id)+'">'+esc(e.name)+'</a></h3><span class="muted">'+esc(formatEventDateRange(e.start,e.end))+'</span></div><div class="compare-event-points"><span class="kpi-label">Reported points</span><strong class="compare-summary-value" data-compare-points="'+side+'">'+compareFormat(p[i],'count')+'</strong>'+compareEventPointDifference(p[i],p[0],side)+'</div><div class="compare-event-placement"><span class="kpi-label">Placement</span><strong data-compare-placement="'+side+'">'+compareFormat(rank[i],'count')+'</strong>'+compareEventRankDifference(rank[i],rank[0],side)+'</div></article>';
  }).join('');
- const row=(key,label,unit,kind)=>({label,unit,kind,...Object.fromEntries(m.map((x,i)=>[compareSides[i],x[key]]))});
- const concentration=[row('medianPoints','Median points','count','neutral'),row('top20PercentShare','Top 20% share','%','neutral')];
- concentration.push({label:'150% or more',unit:'%',kind:'neutral',...Object.fromEntries(m.map((x,i)=>[compareSides[i],x.minimum>0?signalRatio(x.bands.below200.count+x.bands.atLeast200.count,x.validPointEntries,100):null]))});
- const bands=[['zero','Zero points'],['below75','Below 75%'],['below100','75–<100%'],['below150','100–<150%'],['below200','150–<200%'],['atLeast200','200% or more'],['unavailable','Unavailable']];
- const bandRows=bands.map(([key,label])=>({label,threshold:key==='below150',...Object.fromEntries(m.map((x,i)=>[compareSides[i],signalRatio(x.bands[key][s.measure==='points'?'points':'count'],s.measure==='points'?x.recordedPoints:x.recordedEntries,100)]))}));
- const quality=[row('recordedEntries','Recorded account entries','count','neutral'),row('validPointEntries','Valid point entries','count','neutral'),row('invalidPointEntries','Invalid point entries','count','neutral'),row('invalidQuestRows','Invalid quest rows','count','neutral'),row('recordedPoints','Reconstructed points','count','neutral'),row('pointsDiscrepancy','Reported minus reconstructed','count','neutral')];
- const sides=compareSides.slice(0,events.length);
- const metaRows=[row('minimum','Minimum requirement','count','neutral'),{label:'Levels completed',unit:'text',...Object.fromEntries(events.map((e,i)=>[sides[i],e.level??null]))},{label:'Reward',unit:'text',...Object.fromEntries(events.map((e,i)=>[sides[i],e.reward??null]))}];
+
  const metadata=compareEventEvidenceTable(metaRows,'Recorded event metadata',events,'compare-event-metadata');
  const distribution='<div class="compare-evidence-chart"><div class="compare-chart-header"><span class="muted">'+(s.measure==='points'?'Share of reconstructed valid points':'Share of all recorded account entries')+' · 100% attainment threshold</span>'+compareSegment('measure',[['entries','Entries'],['points','Points']],s.measure,'Distribution measure')+'</div><div class="compare-compact-legend">'+sides.map(side=>'<span><i class="compare-swatch '+side+'" aria-hidden="true"></i>Event '+side.toUpperCase()+'</span>').join('')+'</div>'+compareGroupedDistribution(bandRows,events,s.measure)+'</div>';
  const evidence=compareEventEvidenceSection('compareDistribution','Contribution distribution','distribution',distribution)+compareEventEvidenceSection('compareConcentration','Contribution profile','bars',compareEventEvidenceTable(concentration,'Contribution concentration comparison',events,'compare-event-concentration'))+compareEventEvidenceSection('compareMetadata','Recorded results','results',metadata)+compareEventEvidenceSection('compareDataQuality','Data quality','database',compareEventEvidenceTable(quality,'Event data quality',events,'compare-event-quality'),'Account entries are not historical membership rosters. Missing or invalid observations are excluded only from the affected metric. Reported totals and reconstructed totals are not interchangeable.');

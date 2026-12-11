@@ -1058,10 +1058,6 @@ const eventProfileGroups=[['reliability','Reliability',['requirementRate','activ
 function eventProfileValue(v,key){return !Number.isFinite(v)?'—':eventProfileMetrics[key][1]==='%'?v.toFixed(1)+'%':eventProfileMetrics[key][1]==='ppq'?v.toFixed(1):fmt(Math.round(v))}
 // Descriptive alliance development; no composite event score.
 const allianceDevelopmentModes={events:'points'};
-function allianceDevelopmentValue(record,mode){
- const value=record?.metrics[mode==='placement'?'placement':'reportedPoints'];
- return Number.isFinite(value)&&(mode==='placement'?Number.isInteger(value)&&value>0:value>=0)?value:null;
-}
 function alliancePlacementChange(current,previous){
  const delta=previous-current;
  return delta===0?'Unchanged':(delta>0?'Up ':'Down ')+Math.abs(delta)+' '+(Math.abs(delta)===1?'place':'places');
