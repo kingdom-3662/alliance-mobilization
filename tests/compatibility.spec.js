@@ -236,6 +236,37 @@ async function checkSectionKeyboardReveal(page){
  await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 }
+// A sticky identity column must not hide a focused sortable heading.
+async function checkStickyTableFocus(page){
+ const region=page.locator('[data-mobile-listing="profile"]');
+ await expect(region).toBeVisible();
+ await page.locator('[data-mobile-toggle="profile"][data-listing-mode="full"]').click();
+ await expect(region).toHaveAttribute('data-mobile-mode','full');
+ const headers=region.locator('thead th.sortable button');
+ expect(await headers.count()).toBeGreaterThan(2);
+ await region.evaluate(el=>el.scrollLeft=0);
+ await page.keyboard.press('Tab');
+ await headers.first().focus();
+ const count=await headers.count();
+ const check=async i=>{
+  const button=headers.nth(i);
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS('outline-style','solid');
+  await expect.poll(()=>button.evaluate(el=>{
+   const region=el.closest('[data-mobile-listing]'),r=el.getBoundingClientRect();
+   const box=region.getBoundingClientRect(),left=box.left+region.clientLeft,right=left+region.clientWidth;
+   const cell=el.closest('th'),sticky=cell.parentElement.querySelector('th:first-child');
+   const stickyRight=getComputedStyle(sticky).position==='sticky'&&cell!==sticky?sticky.getBoundingClientRect().right:left;
+   const availableLeft=Math.max(left,stickyRight);
+   return Math.max(0,Math.min(r.width,right-availableLeft)-Math.max(0,Math.min(r.right,right)-Math.max(r.left,availableLeft)));
+  }), 'Focused heading '+i+' is revealed outside the sticky identity column').toBeLessThanOrEqual(2);
+ };
+ for(let i=0;i<count;i++){if(i)await page.keyboard.press('Tab');await check(i);}
+ for(let i=count-2;i>=0;i--){await page.keyboard.press('Shift+Tab');await check(i);}
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+ await page.locator('[data-mobile-toggle="profile"][data-listing-mode="compact"]').click();
+ await expect(region).toHaveAttribute('data-mobile-mode','compact');
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -593,6 +624,8 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
  await checkKeyboardTableScroll(page);
  await ready(page,'#events','Events');
  await checkSectionKeyboardReveal(page);
+ await ready(page,'#player/'+encodeURIComponent(data.players[0].id),data.players[0].name);
+ await checkStickyTableFocus(page);
  await page.setViewportSize(originalViewport);
  await ready(page,'#dashboard','Alliance Mobilization');
  const search=page.locator('#globalSearch');
