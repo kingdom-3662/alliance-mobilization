@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#223](https://github.com/kingdom-3662/alliance-mobilization/pull/223), main `e801e67`; [validation 48798918578](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48798918578) passed. Deployment and visual verification outstanding. |
+| Latest merged refinement | [#224](https://github.com/kingdom-3662/alliance-mobilization/pull/224), main `33c746d`; [validation 48801725845](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48801725845) passed after WebKit rerun. Deployment and visual verification outstanding. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed; [accessibility artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16520038777) available. Inconclusive findings require review; no conformance claim. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. [New baseline artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519144084) not yet evaluated. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Parallel validation pipeline — proposed
+### Final visual consistency and adaptive accessibility — proposed
+
+- Implement approved monochrome identity in header, SVG and four raster icon assets, and generated preview cards. Keep original path geometry and independent analytical palette. Use shared centered radar label stacks in profile and Compare, keeping all exact values and semantic meanings. Add forced-color focus, selection and radar treatments. Measure disclosure alignment without rotation to address intermittent WebKit geometry assertion without increasing tolerance. CI, rendered review and real-device high-contrast testing pending; no rescore.
+
+### Parallel validation pipeline — merged
+
+- PR #224 merged at `33c746d` after all eight jobs of CI 48801725845 passed following a failed-job rerun. Initial WebKit disclosure geometry assertion measured 3.443px against 3px tolerance; the unchanged revision passed on rerun, precise cause unconfirmed. Compare fresh-run timings before claiming savings.
 
 - Baseline from successful PR #222 CI 48795788717: 63 preflight tests in 3.1 minutes, 50 remaining in 1.4 minutes, two serial performance tests in 14.6 seconds; 113 non-performance test/project identities, roughly 4m45s execution excluding setup and uploads. Move static/data verification and share generation to one build job; reuse its artifact in five browser jobs and an independent serial performance job. Verify matrix identity coverage and per-project staged partitions; preserve all accessibility rules, diagnostics, pinned versions, cancellation and aggregate `Website validation` required-check name. No production test skips. Initial run 48800843615 passed all eight jobs before synchronization with #223; rerun required on the reconciled revision. Compare actual wall time and runner minutes after CI; no speedup or audit rescore claimed yet.
 
