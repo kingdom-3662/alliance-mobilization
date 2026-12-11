@@ -15,8 +15,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 | Item | Latest verified evidence |
 | --- | --- |
-| Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#231](https://github.com/kingdom-3662/alliance-mobilization/pull/231), main `74e3d22`; [validation 48818472315](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315) passed all eight jobs. [Deployment 48819648463](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819648463) initiated; rendered review outstanding. |
+| Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
+| Latest merged refinement | #232, main `253ce85`; [CI 48819889308](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819889308) passed all eight jobs. Functional #231 [deployment 48819648463](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819648463) succeeded; fresh rendered review outstanding. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -29,11 +29,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 - Review inconclusive axe findings and actual rendered contrast, including interaction states; test keyboard navigation, zoom/reflow, screen readers and physical iOS/Safari. WebKit emulation is not a real-device test.
 - Compare the latest serial lab performance evidence with PR #195; measure production/network and real-user performance separately.
 - Test task comprehension with governors and leadership; continue small, evidence-led modularization only where useful. Avoid needless rewrites or new metrics.
-- Reassess the eight criteria only after fresh evidence review; do not increase the 9.4 score automatically.
+- Revisit the provisional 9.6 score after manual visual, accessibility and user evidence; do not increase it automatically.
 
 ## Implementation log — newest first
 
-### Final rollout QA and documentation — proposed
+### Final rollout QA and documentation — merged
+
+- #232 merged at `253ce85` after all eight jobs passed in CI 48819889308.
 
 - Consolidate the completed rollout evidence without adding features or changing scoring. The final validated implementation at #231 passed 108 Chromium browser test executions, four Firefox and four WebKit executions, and two serial runtime tests (118 total), with all eight workflow jobs successful. Source/data and generated sharing checks are covered by preflight. Nine logged route accessibility scans per project reported no confirmed rule violations; incomplete findings require manual review. Both-theme and narrow viewport automated checks passed. Capture latest screenshots, accessibility reports, performance baseline and share previews from CI 48818472315. Keep the 9.4/10 historical score tied to its reviewed revision; no automatic rescore. Manual screenshot inspection, physical Safari, assistive technology, zoom, production performance and real Discord preview verification remain open. No new functionality or calculation changes.
 
@@ -348,6 +350,33 @@ Decision: the former Beta experience is now the sole Events overview/detail. Six
 ## Historical scored assessments — newest first
 
 These are historical review snapshots. Preserve their original evidence, limitations and recommendations; the implementation log above records subsequent decisions and verification.
+
+### Fourth assessment — 11 December 2026 (post-rollout, provisional)
+
+Baseline: main `253ce855a6fab32abd2294d9e5b1a880fab0acc4` (PR #232). Reviewed current source, methodology, design and audit documentation, all eight successful jobs and browser/runtime logs from [CI 48819889308](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819889308). Functional baseline #231 successfully deployed via [48819648463](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819648463). Latest documentation-only merge deployment not independently verified. Same eight equally weighted heuristic criteria; no new manual screenshot inspection, production interaction testing, raw runtime comparison, physical iOS, screen-reader or user sessions.
+
+| Criterion | Previous | Current | Evidence / remaining gap |
+| --- | ---: | ---: | --- |
+| Analytical clarity | 9.7 | 9.8 | Distinct recorded results, normalized scores, classification, signals and action groups; documented matched benchmarks and eligibility, native event metrics. User comprehension remains untested. |
+| Visual consistency | 9.5 | 9.5 | Coordinated neutral/semantic tokens, identity and responsive geometry; retain previous score pending fresh visual review. |
+| Information architecture | 9.6 | 9.8 | Five distinct destinations, contextual Compare links and mode-specific titles, consolidated event analysis. |
+| Usability | 9.4 | 9.6 | Comparison selection, share links, progressive disclosure and marker-coded stacked radar values; task success not measured. |
+| Responsive experience | 9.2 | 9.5 | Five projects pass; compact tables, equal metric columns and responsive radar label geometry; physical mobile devices untested. |
+| Maintainability | 9.3 | 9.3 | Strong documentation and extracted Compare/Dashboard modules; app.js ~176k characters and styles.css ~238k characters remain large. |
+| Quality assurance | 9.6 | 9.9 | 118 test executions (108 Chromium, 4 Firefox, 4 WebKit, 2 runtime), all eight jobs green; failures resolved without relaxing tolerances. |
+| Accessibility | 8.8 | 9.2 | All 45 logged route/project axe scans report zero confirmed violation rules; 29 scans have incomplete rules. Both-theme and keyboard/reflow gates pass. Manual WCAG verification remains outstanding. |
+| **Mean (rounded)** | **9.4** | **9.6** | Provisional expert assessment (unrounded mean 9.575), not a standardized certification. |
+
+#### Next priorities
+
+1. Inspect both-theme rendered screenshots at desktop, tablet and mobile widths, especially dense Signals and three-player radar labels; verify actual contrast and interaction states.
+2. Review incomplete axe findings; perform real-device Safari, keyboard-only, zoom/reflow and screen-reader testing.
+3. Compare raw serial performance artifact with PR #195 and collect production network/field measurements separately.
+4. Test representative governor and leadership tasks for comprehension; improve explanation only where evidence warrants it.
+5. Incrementally extract shared chart/listing/analytics code and component styles when useful; avoid wholesale rewrites or new metrics without a demonstrated need.
+
+Latest evidence: [desktop screenshots](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819889308/artifacts/16543290303), [mobile screenshots](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819889308/artifacts/16542385312), [runtime](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819889308/artifacts/16542125156), [all artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819889308). No claim of full WCAG compliance or measured real-user performance.
+
 
 ### Third assessment — 11 December 2026
 
