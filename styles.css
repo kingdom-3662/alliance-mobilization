@@ -2836,22 +2836,23 @@ button.trend-metric-badge{font-family:inherit}
 html[data-theme="light"]{
  color-scheme:light;
  --bg:#eff1f4;--panel:#ffffff;--panel2:#eef1f5;--line:#d6dbe2;--surface-recessed:#f3f5f8;
- --ui-primary:#26313c;--ui-secondary:#52606e;--ui-selected:#e4eaf3;--ui-interaction:#31577e;--ui-interaction-rgb:49,87,126;
- --performance-overall:#26313c;--performance-reliability:#365f89;--performance-contribution:#805b16;
- --compare-subject-a:#26313c;--compare-subject-b:#75509a;--compare-subject-c:#216b6a;
- --brand-primary:#805b16;--brand-primary-rgb:128,91,22;
- --outcome-positive:#256a4c;--outcome-negative:#a23c4b;--outcome-stable:#52606e;--outcome-unavailable:#566575;
- --positive-rgb:37,106,76;--negative-rgb:162,60,75;--neutral-rgb:82,96,110;
+ --ui-primary:#26313c;--ui-secondary:#596675;--ui-selected:#e4eaf3;--ui-interaction:#31577e;--ui-interaction-rgb:49,87,126;
+ --performance-overall:#26313c;--performance-reliability:#396ca0;--performance-contribution:#896110;
+ --compare-subject-a:#26313c;--compare-subject-b:#8056a9;--compare-subject-c:#237270;
+ --brand-primary:#896110;--brand-primary-rgb:137,97,16;
+ --outcome-positive:#287448;--outcome-negative:#b04255;--outcome-stable:#596675;--outcome-unavailable:#566575;
+ --positive-rgb:40,116,72;--negative-rgb:176,66,85;--neutral-rgb:89,102,117;
  --control-surface-initial:#f3f5f8;--search-focus-border:#31577e;--table-control-surface-initial:#f3f5f8;--progress-track:#e1e6ed;
- --hover-border:#768394;--table-header-surface:#f0f3f7;--table-divider:#d6dbe2;--nav-label:#52606e;--search-surface:#f3f5f8;--search-border:#8794a3;
+ --hover-border:#768394;--table-header-surface:#f0f3f7;--table-divider:#d6dbe2;--nav-label:#596675;--search-surface:#f3f5f8;--search-border:#8794a3;
  --neutral-detail-text:#3d4c5a;--tooltip-border:#768394;--mobile-menu-control-surface:#f0f3f7;--mobile-menu-surface:#ffffff;
- --neutral-change-text:#52606e;--chart-label-shadow:#ffffff;--metric-axis-label:#52606e;--metric-label-outline:#ffffff;--chart-axis-label:#52606e;--detail-control-surface:#f3f5f8;
- --neutral-chart:#50779c;--neutral-fill:#d9e3ed;--surface-tint-rgb:38,49,60;--neutral-overlay-rgb:82,96,110;
+ --neutral-change-text:#596675;--chart-label-shadow:#ffffff;--metric-axis-label:#596675;--metric-label-outline:#ffffff;--chart-axis-label:#596675;--detail-control-surface:#f3f5f8;
+ --neutral-chart:#5082b4;--neutral-fill:#d9e3ed;--surface-tint-rgb:38,49,60;--neutral-overlay-rgb:89,102,117;
  --shadow:0 12px 30px rgba(38,49,60,.10);
  --surface-elevation:0 1px 2px rgba(38,49,60,.045),0 4px 12px rgba(38,49,60,.035);
  --control-elevation:0 1px 3px rgba(38,49,60,.10);
- --chart-guide-color:rgba(82,96,110,.22);
- --analytical-reliability-mark:#527eaa;--analytical-contribution-mark:#977026;
+ --chart-guide-color:rgba(89,102,117,.22);
+ --analytical-reliability-mark:#5082b4;--analytical-contribution-mark:#a27824;
+ --compare-b-mark:#8e69b5;--compare-c-mark:#328986;
  --control-selected:var(--panel);--radar-fill-opacity:.07;--compare-fill-opacity:.045;
 }
 html[data-theme="light"] .trend-metric-card .trend-bar-percent{background:var(--panel)}
@@ -2921,3 +2922,15 @@ html[data-theme="light"] :is(.global-search-popup,.compare-search-popup){box-sha
    Data marks remain recognizable against their inactive tracks. */
 .dashboard-metric-leader.reliability .leader-progress{--bar-color:var(--analytical-reliability-mark)}
 .dashboard-metric-leader.contribution .leader-progress{--bar-color:var(--analytical-contribution-mark)}
+
+/* Brighter graphical marks are distinct from contrast-safe text in both themes. */
+:root{--compare-b-mark:var(--compare-subject-b);--compare-c-mark:var(--compare-subject-c)}
+html[data-theme="light"]{--compare-b-mark:#8e69b5;--compare-c-mark:#328986}
+.unified-line-chart.tone-reliability,.trend-line-svg.tone-reliability,.event-trend-svg.tone-reliability{--chart-line-color:var(--analytical-reliability-mark);--trend-chart-color:var(--analytical-reliability-mark)}
+.event-trend-svg.tone-contribution{--chart-line-color:var(--analytical-contribution-mark)}
+.compare-key-metric-row.b .analytical-bar-segment{--bar-color:var(--compare-b-mark)}
+.compare-key-metric-row.c .analytical-bar-segment{--bar-color:var(--compare-c-mark)}
+.compare-radar-shape.b,.compare-radar-line.b,.compare-radar-dot.b{stroke:var(--compare-b-mark)}
+.compare-radar-shape.c,.compare-radar-line.c,.compare-radar-dot.c{stroke:var(--compare-c-mark)}
+.compare-distribution-bar.b{fill:var(--compare-b-mark)}
+.compare-distribution-bar.c{fill:var(--compare-c-mark)}
