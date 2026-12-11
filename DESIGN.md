@@ -268,3 +268,7 @@ Allocate columns explicitly with a colgroup: Player 15%, six metrics 9% each, Pe
 ### Sort indicator readability
 
 Inactive table sort glyphs use the opaque secondary text color, rather than reducing opacity; active ascending/descending glyphs use the primary text role and directional shape. Preserve aria-sort and existing sorting behavior. Verify computed graphical contrast of at least 3:1 against the actual opaque header surface, including pseudo-element paint.
+
+### Horizontal keyboard focus reveal
+
+Use the shared horizontal reveal helper for section controls and scrollable table controls. For non-sticky table cells, account for the occupied inline-start viewport width of actual left-sticky sibling cells; expose the leading edge when a control is wider than the remaining viewport. Preserve native keyboard focus, pointer interactions, section state and vertical reveal behavior. Validate against forward and reverse traversal at narrow CSS viewports.
