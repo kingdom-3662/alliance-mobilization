@@ -267,6 +267,21 @@ async function checkStickyTableFocus(page){
  await page.locator('[data-mobile-toggle="profile"][data-listing-mode="compact"]').click();
  await expect(region).toHaveAttribute('data-mobile-mode','compact');
 }
+// Preserve inconclusive findings in the existing artifacts and expose compact,
+// reproducible evidence in CI logs without treating incomplete checks as passes.
+function logAxeEvidence(result,project,theme,route){
+ const incomplete=result.incomplete.map(rule=>({
+  id:rule.id,
+  nodes:rule.nodes.length,
+  reasons:Object.entries(rule.nodes.reduce((counts,node)=>{
+   const checks=[...(node.any||[]),...(node.all||[]),...(node.none||[])];
+   const reasons=[...new Set(checks.filter(c=>c.result===undefined||c.result===null).map(c=>c.data?.messageKey||c.id))];
+   for(const reason of reasons.length?reasons:['unclassified'])counts[reason]=(counts[reason]||0)+1;
+   return counts;
+  },{})).sort(([a],[b])=>a.localeCompare(b))
+ }));
+ console.log('AXE_EVIDENCE '+JSON.stringify({project,theme,route,passes:result.passes.length,violations:result.violations.length,incomplete}));
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -655,6 +670,7 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
    await checkSortIndicatorContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
+   logAxeEvidence(result,testInfo.project.name,'dark',name);
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,description:rule.description,help:rule.help,helpUrl:rule.helpUrl,nodes:rule.nodes.map(n=>({target:n.target,impact:n.impact,html:n.html,failureSummary:n.failureSummary}))}));
    findings.push({route:name,passes:result.passes.length,violations:summarize(result.violations),incomplete:summarize(result.incomplete)});
    await persist();
@@ -795,6 +811,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    await checkSortIndicatorContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
+   logAxeEvidence(result,testInfo.project.name,'light',name);
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,nodes:rule.nodes.map(n=>({target:n.target,html:n.html,failureSummary:n.failureSummary}))}));
    findings.push({route:name,violations:summarize(result.violations),incomplete:summarize(result.incomplete)});
    await fs.writeFile(path.join(dir,'axe-light.json'),JSON.stringify({engine:axe.version,project:testInfo.project.name,findings},null,2));
