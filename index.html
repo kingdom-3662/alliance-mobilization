@@ -15,7 +15,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Alliance Mobilization · Kingdom 3662">
-  <meta name="theme-color" content="#202730">
+  <meta name="theme-color" content="#222e3d">
   <meta name="apple-mobile-web-app-title" content="3662 AM">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=__ASSET_VERSION__">
   <link rel="icon" type="image/svg+xml" sizes="any" href="icons/favicon.svg?v=__ASSET_VERSION__">
@@ -30,7 +30,7 @@
         const theme = choice === 'system' ? (media.matches ? 'dark' : 'light') : choice;
         document.documentElement.dataset.theme = theme;
         document.documentElement.dataset.appearance = choice;
-        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#202730' : '#ffffff';
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#222e3d' : '#fcfcfd';
       };
       apply();
       const change = () => { if (choice === 'system') apply(); };

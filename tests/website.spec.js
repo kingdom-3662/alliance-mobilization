@@ -86,9 +86,9 @@ test('navigation and shared event distribution controls', async ({ page }) => {
 test('responsive visual foundations', async ({ page }, testInfo) => {
   await page.goto('/');
   await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(16, 21, 27)');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(19, 28, 40)');
   await expect(page.locator('body')).toHaveCSS('background-image', 'none');
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 21, 27)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(19, 28, 40)');
 
   const compact = testInfo.project.name !== 'desktop';
   const menu = page.locator('#mobileMenuButton');
@@ -918,7 +918,7 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  }
  await page.goto('/#events');
  const selected=page.locator('.event-integrated-metric.selected').first();
- await expect(selected).toHaveCSS('background-color','rgb(23, 29, 37)');
+ await expect(selected).toHaveCSS('background-color','rgb(26, 37, 51)');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
@@ -963,7 +963,7 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
   for(const group of await groups.all()){
    await group.click();
    await expect(group).toHaveAttribute('aria-pressed','true');
-   await expect(group).toHaveCSS('background-color','rgb(23, 29, 37)');
+   await expect(group).toHaveCSS('background-color','rgb(26, 37, 51)');
    await expect(group).toHaveCSS('border-top-color','rgb(185, 201, 220)');
    await expect(page.locator('.attention-group[aria-pressed="true"]')).toHaveCount(1);
   }
@@ -975,7 +975,7 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
    const metric=metrics.nth(i);
    await metric.click();
    await expect(metric).toHaveAttribute('aria-pressed','true');
-   await expect(metric).toHaveCSS('background-color','rgb(23, 29, 37)');
+   await expect(metric).toHaveCSS('background-color','rgb(26, 37, 51)');
    await expect(metric).toHaveCSS('border-top-color','rgb(185, 201, 220)');
    await expect(group.locator('.event-integrated-metric[aria-pressed="true"]')).toHaveCount(1);
   }
