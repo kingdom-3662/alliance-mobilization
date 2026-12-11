@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Appearance refinement and divider consistency — pending validation
 
+- [CI run 48752329878](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48752329878): 110 browser tests passed, three failed on the legacy stroke-based logo frame assertion. Commit `607d957` updates the assertion for concentric filled rectangles, verifies uniform inset and matching corner radii, and checks transparent rasterized logo corners while retaining perimeter coverage, glyph and borderless icon checks. No accessibility or appearance-control failures reported. Runtime validation was not reached; full revalidation pending.
+
 - Correct the website logo perimeter with concentric rounded SVG fills and remove external CSS clipping. Preserve lettering, gold/dark brand colors and borderless favicon/app icons. Rendered edge quality still requires visual review in both appearances.
 
 - PR #202 merged at `2ec681a` after [CI 48750211026](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48750211026) passed all automated gates. The downloaded screenshot archive contained dark captures only; light scans did not export screenshots. Add light captures for nine route states across five projects to make the new appearance reviewable.
