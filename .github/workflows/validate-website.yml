@@ -12,6 +12,9 @@ concurrency:
   group: website-validation-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  CSS_PARITY_BASE_SHA: ${{ startsWith(github.head_ref, 'refactor/css-parity-') && github.event.pull_request.base.sha || '' }}
+
 jobs:
   build:
     name: Source and data preflight
