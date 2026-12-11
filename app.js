@@ -443,9 +443,10 @@ function normalizeSvgChartMarkers(svg){
    if(values){
     const valueFont=Math.max(12,Math.min(20,11/scale));
     values.style.fontSize=valueFont+'px';
-    values.setAttribute('y',String(y+lineHeight+Math.max(17,valueFont*1.35)));
-    Array.from(values.children).forEach((span,j)=>{
-     span.setAttribute('x',String(x));span.setAttribute('dy',String(j?Math.max(16,valueFont*1.3):0));
+    const firstBaseline=y+lineHeight+Math.max(17,valueFont*1.35),rowStep=Math.max(16,valueFont*1.3);
+    Array.from(values.children).forEach((row,j)=>{
+     row.setAttribute('x',String(x));
+     row.setAttribute('y',String(firstBaseline+j*rowStep));
     });
    }
   });
