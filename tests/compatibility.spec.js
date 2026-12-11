@@ -16,6 +16,24 @@ async function captureLightOverview(page,file){
  expect(await page.evaluate(()=>document.activeElement===document.body||document.activeElement===document.documentElement)).toBe(true);
  await page.screenshot({path:file,fullPage:true,animations:'disabled'});
 }
+// Independently check the opaque label background that axe cannot resolve
+// through the Dashboard mini-chart pseudo-elements.
+async function checkDashboardMiniContrast(page){
+ const labels=page.locator('.dashboard-mini-value');
+ if(!await labels.count())return;
+ const evidence=await labels.evaluateAll(nodes=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+  const ctx=canvas.getContext('2d');
+  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
+  const luminance=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  return nodes.map(el=>{const s=getComputedStyle(el),fg=rgba(s.color),bg=rgba(s.backgroundColor),a=luminance(fg),b=luminance(bg);return {text:el.textContent,foreground:s.color,background:s.backgroundColor,opaque:fg[3]===255&&bg[3]===255,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};});
+ });
+ for(const entry of evidence){
+  expect(entry.opaque,'Mini-chart value uses opaque foreground/background').toBe(true);
+  expect(entry.ratio,entry.text+' mini-chart value contrast').toBeGreaterThanOrEqual(4.5);
+ }
+ console.log('Dashboard mini-chart computed contrast: '+JSON.stringify(evidence));
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -391,6 +409,7 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
  for(const [name,hash,heading] of routes(data)){
   await test.step(name,async()=>{
    await ready(page,hash,heading);
+   if(name==='dashboard')await checkDashboardMiniContrast(page);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,description:rule.description,help:rule.help,helpUrl:rule.helpUrl,nodes:rule.nodes.map(n=>({target:n.target,impact:n.impact,html:n.html,failureSummary:n.failureSummary}))}));
@@ -525,6 +544,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    // Preserve the original three-subject route scan; collect additional neutral states below.
 
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),name+' reflow').toBeLessThanOrEqual(2);
+   if(name==='dashboard')await checkDashboardMiniContrast(page);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,nodes:rule.nodes.map(n=>({target:n.target,html:n.html,failureSummary:n.failureSummary}))}));
