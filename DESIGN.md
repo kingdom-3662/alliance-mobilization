@@ -127,6 +127,10 @@ The player Performance signal card uses the same full internal content width for
 
 Name history uses native details/summary: history icon, title, former-name count and rotating chevron; compact desktop/full mobile width; no bottom divider. Expanded names use a neutral Current badge and muted unboxed Former labels of equal width, with stronger current-name typography and a subtle chronological guide. Reuse shared disclosure row, copy and content styles. Keep explanatory text for profiles without name changes.
 
+### Visualization accessibility
+
+Preserve graphical accents independently of text foregrounds. Line and lollipop points retain their series-colored hover/touch halo; keyboard focus instead uses a full-opacity, non-scaling 2px interaction-color ring. Radar axis labels underline on keyboard focus, including unavailable scores. Donut segments and legend items retain a visible 2px focus outline. Grouped event distributions use a transparent hit area behind every bar, zero and unavailable value, with a visible keyboard outline. Zero remains a short series-colored line; unavailable remains an em dash. Preserve circle/square/diamond radar identity and solid/dashed paths. Tooltip surfaces use the theme panel, border and shadow with readable 12px support text, independent of series colors. Decorative guides remain subordinate; exact values remain available via accessible names and tooltips. Verify both themes, keyboard and touch, and do not claim full accessibility from automated checks alone.
+
 ## Navigation and interaction
 
 ### Header and contextual Back

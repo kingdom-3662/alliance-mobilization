@@ -250,7 +250,7 @@ function compareGroupedDistribution(rows,events,measure){
   const bars=sides.map((side,j)=>{
    const v=r[side],px=x(i)+(3-sides.length)*8+j*16,h=Number.isFinite(v)?v*scale:null;
    const tip=chartTooltipAttributes(events[j].name+' · '+r.label,compareFormat(v,'%'),'Share of '+(measure==='points'?'reconstructed valid points':'all recorded account entries'));
-   return '<g tabindex="0" role="img" class="chart-tooltip-target compare-distribution-target" '+tip+' data-compare-band-side="'+side+'">'+(h===null?'<text x="'+(px+6)+'" y="'+(base-4)+'" text-anchor="middle">—</text>':h===0?'<line x1="'+px+'" x2="'+(px+12)+'" y1="'+(base-1)+'" y2="'+(base-1)+'" class="compare-distribution-zero '+side+'"/>':'<rect class="compare-distribution-bar '+side+'" x="'+px+'" y="'+(base-h)+'" width="12" height="'+h+'" rx="2"/>')+'</g>';
+   return '<g tabindex="0" role="img" class="chart-tooltip-target compare-distribution-target" '+tip+' data-compare-band-side="'+side+'"><rect class="compare-distribution-hit" aria-hidden="true" x="'+(px-2)+'" y="'+Math.min(base-18,base-(h||0))+'" width="16" height="'+Math.max(20,(h||0)+2)+'" rx="2"/>'+(h===null?'<text x="'+(px+6)+'" y="'+(base-4)+'" text-anchor="middle">—</text>':h===0?'<line x1="'+px+'" x2="'+(px+12)+'" y1="'+(base-1)+'" y2="'+(base-1)+'" class="compare-distribution-zero '+side+'"/>':'<rect class="compare-distribution-bar '+side+'" x="'+px+'" y="'+(base-h)+'" width="12" height="'+h+'" rx="2"/>')+'</g>';
   }).join('');
   return '<g class="compare-distribution-band">'+bars+'<text x="'+(x(i)+22)+'" y="197" text-anchor="middle">'+esc(labels[i])+'</text></g>';
  }).join('');

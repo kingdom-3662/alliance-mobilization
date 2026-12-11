@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#218](https://github.com/kingdom-3662/alliance-mobilization/pull/218), main `08bebb7`; [validation 48785219337](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48785219337) succeeded; deployment verification outstanding. |
+| Latest merged refinement | [#220](https://github.com/kingdom-3662/alliance-mobilization/pull/220), main `c32dbc3`; [validation 48789765666](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48789765666) passed. Deployment and visual verification outstanding. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed; [accessibility artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16520038777) available. Inconclusive findings require review; no conformance claim. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. [New baseline artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519144084) not yet evaluated. No field Core Web Vitals claim. |
@@ -33,11 +33,21 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Shared interaction-state consistency — proposed
+### Visualization accessibility — proposed
+
+- Validation investigation: Firefox light axe `target-size` finding on Copy comparison link reported a 194.1 × 13px exposed rectangle, not a missing minimum button dimension (artifact 16526849451). The focus probe left the document scrolled underneath sticky navigation. Restore entry viewport after interaction probes and before resting-state axe scans; keep all axe gates and independent focus assertions. Retain the minimum action dimensions. Fresh CI required; no claim that all scrolled states have been verified.
+
+- Preserve normal graphical palette and geometry; strengthen keyboard-only focus on line/lollipop points, radar axes, donut segments and distribution targets. Add transparent hit rectangles to grouped distribution marks (including zero and unavailable); retain distinct shapes and exact accessible labels. Align tooltip reading surface and typography to theme. Add computed-focus regression checks to both appearance scans. No calculation changes or audit rescore; CI and visual review pending.
+
+### Shared interaction-state consistency — merged
+
+- PR #220 merged at `c32dbc3` after CI 48789765666 passed.
 
 - Stack on #219 (palette CI pending). Consolidate classification filter rows, attention controls and event metric selectors with neutral hover, persistent selected border, independent keyboard outline and readable disabled listing controls. Preserve segmented control elevation, in-page underline, semantic values, native ARIA, behavior and geometry. Browser tests check actual computed states on real controls in both appearances; no audit rescore. Fresh CI and rendered review pending.
 
-### Light semantic palette refinement — proposed
+### Light semantic palette refinement — merged
+
+- PR #219 merged at `64a1ef1` after CI 48789168595 passed.
 
 - User requested softer text foregrounds closer to the graphical palette, particularly Contribution gold, without changing hue. Use same-hue white-reading variants with at least 4.6:1 contrast and stronger defaults on tinted/interactive surfaces. Preserve matched labels and values, graphical mark tokens, dark appearance, data, geometry and brand assets. Update both palette contracts and documentation. CI, rendered contrast and perceptual verification pending. No rescore.
 

@@ -2427,7 +2427,7 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-selector input{width:100%;min-width:0;max-width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;padding:8px 10px}
 .compare-swap{height:44px;width:44px;display:grid;place-items:center;align-self:center;padding:0}
 .compare-setup-footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
-.compare-setup-footer #compareCopy{margin-left:auto;min-height:44px;display:inline-flex;align-items:center;gap:7px}
+.compare-setup-footer #compareCopy{margin-left:auto;min-height:44px;min-width:44px;flex-shrink:0;display:inline-flex;align-items:center;gap:7px;max-width:100%}
 .compare-setup-footer #compareCopy>.signal-metric-icon{width:16px;height:16px;flex-shrink:0;color:inherit}
 .compare-setup-footer #compareStatus:empty{display:none}
 .compare-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -2600,7 +2600,7 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-distribution-zero.b{stroke:var(--compare-subject-b)}
 .compare-distribution-zero.c{stroke:var(--compare-subject-c)}
 .compare-distribution-target{cursor:help}
-.compare-distribution-target:is(:hover,:focus-visible,.is-chart-hovered) rect{stroke:var(--ui-primary);stroke-width:1.2}
+.compare-distribution-target:is(:hover,:focus-visible,.is-chart-hovered) .compare-distribution-bar{stroke:var(--ui-primary);stroke-width:1.2}
 @media(min-width:681px) and (max-width:900px){
  .compare-selector-three{gap:8px;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr) 36px minmax(0,1fr)}
  .compare-selector-three .compare-selector{padding:9px}
@@ -3096,3 +3096,24 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
  opacity:1;color:var(--ui-secondary);background:var(--surface-recessed);border-color:var(--line);box-shadow:none;cursor:default;
 }
 @media(prefers-reduced-motion:reduce){:is(.classification-filter-row,.attention-group,.event-integrated-metric,.watchlist-filter,.pagination button){transition:none}}
+
+/* Visualization accessibility: keyboard focus is independent of series identity.
+   Preserve the lighter series halo on pointer hover and touch. */
+.chart-tooltip-target:focus-visible .chart-marker-hit{
+ stroke:var(--ui-focus);stroke-opacity:1;stroke-width:2px;vector-effect:non-scaling-stroke;
+}
+:is(.profile-dna-target,.compare-radar-target):focus-visible .profile-dna-label{
+ text-decoration:underline;text-decoration-thickness:1.5px;
+}
+.rank-donut-segment:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.rank-donut-legend-item.chart-tooltip-target:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.compare-distribution-zero{stroke-width:2px;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.compare-distribution-zero.b{stroke:var(--compare-b-mark)}
+.compare-distribution-zero.c{stroke:var(--compare-c-mark)}
+.compare-distribution-target .compare-distribution-hit{fill:transparent;stroke:none;pointer-events:all}
+.compare-distribution-target:focus-visible{outline:none}
+.compare-distribution-target:focus-visible .compare-distribution-hit{stroke:var(--ui-focus);stroke-width:2px;vector-effect:non-scaling-stroke}
+.compare-distribution-target:is(:hover,:focus-visible,.is-chart-hovered) .compare-distribution-zero{stroke-width:3px}
+.chart-hover-tooltip{border-color:var(--tooltip-border);box-shadow:var(--shadow);background:var(--panel)}
+.chart-hover-tooltip .chart-tip-title,.chart-hover-tooltip .chart-tip-detail{color:var(--ui-secondary);font-size:var(--type-support)}
+.chart-hover-tooltip .chart-tip-value{color:var(--ui-primary)}
