@@ -42,11 +42,11 @@ WIDTH, HEIGHT = 1200, 630
 CARDS = {
     "dashboard": ("Alliance Mobilization", "Alliance performance and latest results", "Alliance intelligence"),
     "events": ("Alliance events", "Event history and collective performance", "Alliance intelligence"),
-    "players": ("Governor directory", "Explore individual performance and classifications", "Player intelligence"),
-    "player": ("Governor profile", "Performance assessment and recorded results", "Player intelligence"),
-    "event": ("Event results", "Alliance outcome and governor contributions", "Alliance intelligence"),
+    "players": ("Player directory", "Explore individual performance and classifications", "Player intelligence"),
+    "player": ("Player profile", "Performance assessment and recorded results", "Player intelligence"),
+    "event": ("Event results", "Alliance outcome and player contributions", "Alliance intelligence"),
     "signals": ("Performance signals", "Performance changes and attention priorities", "Performance intelligence"),
-    "compare-players": ("Player comparison", "Compare two or three governors", "Performance intelligence"),
+    "compare-players": ("Player comparison", "Compare two or three players", "Performance intelligence"),
     "compare-events": ("Event comparison", "Compare two or three alliance events", "Alliance intelligence"),
 }
 
@@ -227,13 +227,13 @@ def main():
         page(key, title, description, key, "#" + key)
     for player in data["players"]:
         identity = str(player["id"])
-        page("player/" + identity.encode("utf-8").hex(), "Governor profile · " + player["currentName"],
+        page("player/" + identity.encode("utf-8").hex(), "Player profile · " + player["currentName"],
              "Individual performance assessment, development and recorded Alliance Mobilization results.",
              "player", "#player/" + quote(identity, safe=""))
     for event in data["events"]:
         identity = str(event["id"])
         page("event/" + identity.encode("utf-8").hex(), event["name"] + " · Event results",
-             "Alliance outcome, contribution distribution and governor results.",
+             "Alliance outcome, contribution distribution and player results.",
              "event", "#event/" + quote(identity, safe=""))
     for mode in ("players", "events"):
         card = "compare-" + mode
