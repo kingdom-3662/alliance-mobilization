@@ -33,6 +33,11 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Next development cycle — proposed
+
+- Fourth provisional assessment merged in #233 at `ca0fc2e` after all eight jobs passed in CI 48821128697. Establish [ROADMAP.md](ROADMAP.md) for the approved six-phase consolidation cycle. Retrieve latest five browser screenshot archives and sharing previews. Initial light desktop overview and three-player radar detail review in desktop Chromium, mobile Chromium and mobile WebKit confirms readable sampled stacked labels; plot-to-card proportion is a refinement candidate. Remaining detailed visual review is outstanding; no application changes or rescore.
+
+
 ### Final rollout QA and documentation — merged
 
 - #232 merged at `253ce85` after all eight jobs passed in CI 48819889308.
