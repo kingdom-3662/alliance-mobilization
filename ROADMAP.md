@@ -31,7 +31,9 @@ Review matrix: Dashboard, Events, event detail, Players, player profile, Signals
 
 | V05 | All eight generated social preview PNGs, CI 48824621882 | Comparison graphics retain obsolete mode title wording and event eyebrow; other preview compositions coherent. | #236 merged after CI 48827267239 passed all eight jobs. Revised comparison graphics reviewed from CI 48828170772; correct titles, eyebrow and unclipped subtitle. Actual Discord embedding remains outstanding. |
 
-| V06 | Screenshot archive inventory, CI 48828170772 | Light route scans capture three-subject comparisons only; two-subject and expanded event comparison evidence missing. | Add neutral light captures for these four states in all five browser projects; retain existing route/accessibility scans and geometry checks. |
+| V06 | Screenshot archive inventory, CI 48828170772 | Light route scans capture three-subject comparisons only; two-subject and expanded event comparison evidence missing. | #238 merged at `88300e7` after all eight jobs passed in CI 48830704203. All four new captures verified in desktop/tablet/mobile archive inventories and overview montages; no gross layout anomalies observed at overview scale. Firefox/WebKit archive contents not manually inspected. |
+
+| V07 | Light overview montages from CI 48830704203, empty Compare on tablet/mobile | Visible H1 focus outline in neutral route evidence, unlike newly added comparison captures. | Use one neutral capture helper for original and added light states, verify focus cleared and scroll at top; keep interaction assertions. Not established as production defect. |
 
 Remaining: detailed review of other pages, dark appearance, tablet and Firefox, other comparison states, preview images and interaction states. Archive retrieval does not mean every screenshot was inspected. Physical devices and real Discord preview verification remain separate manual tasks.
 
