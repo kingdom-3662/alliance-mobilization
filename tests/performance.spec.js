@@ -1,0 +1,112 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const zlib = require('node:zlib');
+
+const round=n=>Number.isFinite(n)?Math.round(n*100)/100:null;
+const median=values=>{
+ const sorted=values.filter(Number.isFinite).sort((a,b)=>a-b);
+ if(!sorted.length)return null;
+ const i=Math.floor(sorted.length/2);
+ return round(sorted.length%2?sorted[i]:(sorted[i-1]+sorted[i])/2);
+};
+const timingKeys=['responseStartMs','domContentLoadedMs','loadMs','firstContentfulPaintMs','observedLcpMs','observedCls','taskMs','scriptMs','transferBytes','encodedBytes','decodedBytes'];
+async function cdpMetrics(cdp){
+ const {metrics}=await cdp.send('Performance.getMetrics');
+ return Object.fromEntries(metrics.map(m=>[m.name,m.value]));
+}
+function deltaMs(before,after,key){
+ return Number.isFinite(before[key])&&Number.isFinite(after[key])?round((after[key]-before[key])*1000):null;
+}
+async function sourceSizes(){
+ const entries=await Promise.all(['index.html','styles.css','data.js','app.js'].map(async file=>{
+  const data=await fs.readFile(file);
+  return {file,rawBytes:data.length,gzipBytes:zlib.gzipSync(data).length,brotliBytes:zlib.brotliCompressSync(data).length};
+ }));
+ return entries;
+}
+async function settle(page){
+ await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+}
+test('runtime performance baseline @performance',async({browser,browserName},testInfo)=>{
+ test.setTimeout(180000);
+ expect(browserName).toBe('chromium');
+ const use=testInfo.project.use;
+ const samples=[],dir=path.join('performance-reports',testInfo.project.name);
+ await fs.mkdir(dir,{recursive:true});
+ const output=path.join(dir,'runtime-baseline.json');
+ const assets=await sourceSizes();
+ const persist=async()=>{
+  const coldMedian=Object.fromEntries(timingKeys.map(key=>[key,median(samples.map(s=>s.cold[key]))]));
+  const routeMedian=Object.fromEntries((samples[0]?.routes||[]).map(route=>[route.name,Object.fromEntries(['readyMs','taskMs','scriptMs'].map(key=>[key,median(samples.map(s=>s.routes.find(r=>r.name===route.name)?.[key]))]))]));
+  await fs.writeFile(output,JSON.stringify({schemaVersion:1,project:testInfo.project.name,browser:browser.version(),viewport:use.viewport,revision:process.env.GITHUB_SHA||null,environment:'unthrottled local HTTP, serial Chromium, fresh context per sample',observationWindowMsAfterLoad:250,samples,medians:{cold:coldMedian,routes:routeMedian},assets},null,2));
+ };
+ for(let i=0;i<3;i++){
+  const context=await browser.newContext({baseURL:use.baseURL||'http://127.0.0.1:8000',viewport:use.viewport,isMobile:!!use.isMobile,hasTouch:!!use.hasTouch,deviceScaleFactor:use.deviceScaleFactor||1,reducedMotion:'reduce'});
+  try{
+   const page=await context.newPage();
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.addInitScript(()=>{
+    window.__lab={lcp:null,cls:0};
+    try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__lab.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true})}catch{}
+    try{new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__lab.cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch{}
+   });
+   const cdp=await context.newCDPSession(page);
+   await cdp.send('Performance.enable');
+   const start=await cdpMetrics(cdp);
+   await page.goto('/',{waitUntil:'load'});
+   await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
+   await settle(page);
+   // Deliberate fixed observation window, not a final field LCP/CLS measure.
+   await page.waitForTimeout(250);
+   const cold=await page.evaluate(()=>{
+    const nav=performance.getEntriesByType('navigation')[0];
+    const resources=[nav,...performance.getEntriesByType('resource')].filter(Boolean).map(e=>({path:new URL(e.name).pathname,type:e.entryType,initiator:e.initiatorType||'navigation',transferBytes:e.transferSize,encodedBytes:e.encodedBodySize,decodedBytes:e.decodedBodySize,durationMs:e.duration}));
+    const paint=performance.getEntriesByType('paint').find(e=>e.name==='first-contentful-paint');
+    const sum=key=>resources.reduce((n,r)=>n+(r[key]||0),0);
+    return {responseStartMs:nav.responseStart,domContentLoadedMs:nav.domContentLoadedEventEnd,loadMs:nav.loadEventEnd,firstContentfulPaintMs:paint?.startTime??null,observedLcpMs:window.__lab.lcp,observedCls:window.__lab.cls,transferBytes:sum('transferBytes'),encodedBytes:sum('encodedBytes'),decodedBytes:sum('decodedBytes'),resources};
+   });
+   const end=await cdpMetrics(cdp);
+   cold.taskMs=deltaMs(start,end,'TaskDuration');
+   cold.scriptMs=deltaMs(start,end,'ScriptDuration');
+   expect(cold.loadMs).toBeGreaterThan(0);
+   expect(cold.decodedBytes).toBeGreaterThan(0);
+   expect(cold.resources.some(r=>r.path.endsWith('/app.js'))).toBeTruthy();
+   const data=await page.evaluate(()=>{
+    const d=window.ALLIANCE_DATA;
+    return {events:d.events.slice(-3).reverse().map(e=>({id:String(e.id),name:e.name})),players:d.players.filter(p=>p.events?.length>=3).slice(0,3).map(p=>({id:String(p.id),name:p.currentName}))};
+   });
+   expect(data.events.length).toBeGreaterThanOrEqual(2);
+   expect(data.players.length).toBeGreaterThanOrEqual(2);
+   const compare=(mode,subjects)=>'#compare?'+new URLSearchParams({mode,a:subjects[0].id,b:subjects[1].id,...(subjects[2]?{c:subjects[2].id}:{})});
+   const targets=[
+    ['events','#events','Events','#eventInsights'],
+    ['event-detail','#event/'+encodeURIComponent(data.events[0].id),data.events[0].name,'#eventPlayersTable'],
+    ['players','#players','Players','#playersTable'],
+    ['player-profile','#player/'+encodeURIComponent(data.players[0].id),data.players[0].name,'#playerEventsTable'],
+    ['signals','#signals','Signals','#app h1'],
+    ['compare-events',compare('events',data.events),'Compare','.compare-event-metric-table'],
+    ['compare-players',compare('players',data.players),'Compare','.compare-radar'],
+    ['dashboard','#dashboard','Alliance Mobilization','#dashboardTopTable']
+   ];
+   const routes=[];
+   for(const [name,hash,heading,selector] of targets){
+    const before=await cdpMetrics(cdp);
+    await page.evaluate(next=>{window.__routeStart=performance.now();location.hash=next},hash);
+    await expect(page.locator('#app h1')).toHaveText(heading);
+    await expect(page.locator(selector)).toBeVisible();
+    await settle(page);
+    const readyMs=await page.evaluate(()=>performance.now()-window.__routeStart);
+    const after=await cdpMetrics(cdp);
+    expect(readyMs).toBeGreaterThanOrEqual(0);
+    routes.push({name,readyMs:round(readyMs),taskMs:deltaMs(before,after,'TaskDuration'),scriptMs:deltaMs(before,after,'ScriptDuration')});
+   }
+   expect(await page.evaluate(()=>performance.getEntriesByType('navigation').length)).toBe(1);
+   expect(errors).toEqual([]);
+   samples.push({sample:i+1,cold,routes});
+   await persist();
+  }finally{await context.close()}
+ }
+ expect(samples).toHaveLength(3);
+ await testInfo.attach('runtime-baseline',{path:output,contentType:'application/json'});
+});
