@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #246, main `f10899e`; [CI 48855506496](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48855506496) passed all eight jobs. Keyboard section-navigation reveal verified across five projects; detailed rendered review remains open. |
+| Latest merged refinement | #247, main `31f4a46`; [CI 48857652186](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48857652186) passed all eight jobs after infrastructure retry. Sticky table keyboard focus verified; manual review remains open. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Sticky table focus visibility — proposed
+### Browser installation resilience — proposed
+
+- Repeated Microsoft Ubuntu feed HTTP 403 failures interrupted Playwright dependency installation, including tablet CI 48857652186. Use a shared runner-only installation script for browser and runtime jobs: temporarily isolate dedicated Microsoft-only apt source files, restore on exit, retry dependency and browser installation independently up to three times, preserve apt signature verification and fail closed. Add shell syntax preflight. CI pending.
+
+### Sticky table focus visibility — merged
+
+- #247 merged at `31f4a46` after all eight jobs passed on infrastructure retry in CI 48857652186; all five browsers verified the corrected sticky table focus behavior.
 
 - CI 48856640537 failed in all five browser projects on approximately 32 CSS px of sticky-column occlusion (2 px tolerance). Source review found existing focus reveal only handled section navigation and vertical sticky bars. Reuse horizontal reveal for keyboard-focused table controls, deriving occlusion from actual left-sticky sibling cells; preserve pointer interaction, current selection, and original test thresholds. Improve assertion diagnostics with header index. Revalidation pending.
 
