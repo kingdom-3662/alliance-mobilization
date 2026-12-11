@@ -272,3 +272,7 @@ Inactive table sort glyphs use the opaque secondary text color, rather than redu
 ### Horizontal keyboard focus reveal
 
 Use the shared horizontal reveal helper for section controls and scrollable table controls. For non-sticky table cells, account for the occupied inline-start viewport width of actual left-sticky sibling cells; expose the leading edge when a control is wider than the remaining viewport. Preserve native keyboard focus, pointer interactions, section state and vertical reveal behavior. Validate against forward and reverse traversal at narrow CSS viewports.
+
+### Player comparison radar marker outlines
+
+Player B (square) and Player C (diamond) share a 2px non-scaling resting outline and a 3px non-scaling active-axis outline (hover, keyboard focus or chart interaction). Preserve each subject's established shape and color; do not use unequal outline thickness as a series distinction. Player A retains the filled circle. Regression checks cover computed widths in populated comparisons across appearances and supported browser projects.
