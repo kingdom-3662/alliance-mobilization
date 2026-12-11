@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Table header and section navigation contrast — proposed
 
+- CI 48845178700 failed across five projects on the inactive sort glyph (aria-hidden, opacity .45), not a header text color pair. Exclude aria-hidden glyphs from text-run checks while preserving visible button-label checks and 4.5:1 threshold. Sort indicators' graphical contrast, including composited opacity and active state, remains a separate A03/A04 verification task; no exemption from non-text accessibility requirements. Revalidation pending.
+
 - A03: verify actual computed text colors of visible table headers, nested header controls and section-navigation labels (including current section) against nearest opaque ancestor surface at 4.5:1. Log distinct color pairs across both appearances and five browser projects. Exclude intentionally visually hidden compact table headings; do not assume complex backgrounds. Keep existing axe checks. Clipping, overlapping sticky cells and focus reveal remain separate. No production changes; validation pending.
 
 ### Native keyboard table scrolling — merged
