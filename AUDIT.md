@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Paired appearance system and brighter analytical accents — pending validation
 
+- [CI run 48763108356](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48763108356): 108 browser tests passed; all five light-route accessibility tests failed at the player-profile negative trend badge and prefix. Downloaded axe evidence (artifact 16510149378) confirms #B04255 on #F0DBDF at 4.23:1, below 4.5:1. Commit `494d0d4` introduces opaque light trend surfaces mixed from the panel with 8% semantic foreground, preserving brighter text and existing dark badge treatments. Commit `69da2e1` adds computed foreground/background contrast assertions for both light directional badges; all existing axe gates retained. Calculated new ratios approximately 5.12:1 positive and 4.99:1 negative; rendered revalidation and runtime stage pending.
+
 - PR #205 merged at `a2d89a8` after [CI 48761032228](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48761032228) passed all automated gates. Pair the dark and light palettes around the invariant deep slate/gold brand. Refine dark surfaces and semantic accents; retain light surfaces and brighten light foregrounds and graphic marks. Share component surface, control selection, chart guide and radar opacity roles. Synchronize dark theme metadata and update both-theme token-pair assertions. Compare bars/radar/distribution marks and reliability/contribution chart lines use paired graphic tokens separate from text.
 - Representative palette calculations and source edits are not a rendered contrast or visual parity audit. Full CI and matched visual review pending; no rescore.
 
