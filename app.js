@@ -183,15 +183,36 @@ function sectionNavOffset(nav){
  const header=document.querySelector('.topbar');
  return Math.ceil((header?.getBoundingClientRect().height||0)+(nav?.getBoundingClientRect().height||0)+12);
 }
-// Reveal a section control within its horizontal viewport without moving the page.
+// Reveal a control horizontally, accounting for an optional sticky identity cell.
+function revealHorizontalControl(container,target,occlusion=0){
+ const a=container.getBoundingClientRect(),b=target.getBoundingClientRect();
+ const left=a.left+container.clientLeft+occlusion,right=a.left+container.clientLeft+container.clientWidth;
+ if(right<=left)return;
+ // If the control is wider than the available viewport, expose its leading edge.
+ if(b.width>right-left||b.left<left)container.scrollLeft+=b.left-left;
+ else if(b.right>right)container.scrollLeft+=b.right-right;
+}
 function revealSectionButton(button){
  const items=button.closest('.in-page-nav-items');
  if(!items)return;
- const a=items.getBoundingClientRect(),b=button.getBoundingClientRect();
- const left=a.left+items.clientLeft,right=left+items.clientWidth;
- if(b.left<left)items.scrollLeft+=b.left-left;
- else if(b.right>right)items.scrollLeft+=b.right-right;
+ revealHorizontalControl(items,button);
  syncSectionOverflow(items.closest('.in-page-navigation'));
+}
+function revealTableControl(target){
+ const container=target.closest('.table-scroll,.compare-table-scroll');
+ const cell=target.closest('th,td');
+ if(!container||!cell||container.scrollWidth<=container.clientWidth+1)return;
+ // A sticky identity cell is already anchored in the viewport.
+ if(getComputedStyle(cell).position==='sticky')return;
+ const left=container.getBoundingClientRect().left+container.clientLeft;
+ let occlusion=0;
+ for(const sibling of cell.parentElement.cells){
+  const style=getComputedStyle(sibling);
+  if(style.position!=='sticky'||style.left==='auto')continue;
+  const r=sibling.getBoundingClientRect();
+  if(r.left<=left+occlusion+2&&r.right>left)occlusion=Math.max(occlusion,r.right-left);
+ }
+ revealHorizontalControl(container,target,occlusion);
 }
 function setCurrentSection(nav,id,reveal=true){
  const items=nav.querySelector('.in-page-nav-items');
@@ -256,6 +277,7 @@ app.addEventListener('focusin',e=>{
  if(!target.matches?.('a[href],button,input,select,textarea,summary,[tabindex="0"]')||target.closest('.in-page-navigation')||target.dataset.sectionFocus||!target.matches(':focus-visible'))return;
  requestAnimationFrame(()=>{
   if(document.activeElement!==target||!target.isConnected)return;
+  revealTableControl(target);
   const header=document.querySelector('.topbar')?.getBoundingClientRect();
   const nav=app.querySelector(':scope > .in-page-navigation')?.getBoundingClientRect();
   const clearance=Math.max(header?.bottom||0,nav&&nav.top<=(header?.bottom||0)+2?nav.bottom:0)+8;
