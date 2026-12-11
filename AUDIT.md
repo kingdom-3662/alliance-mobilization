@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Native keyboard table scrolling — proposed
 
+- CI 48843067670 failed in all five browser projects before keyboard assertions: the test referenced listing key `players` instead of the rendered `directory` key. Correct all three selectors without weakening focus, scroll or reflow requirements. Revalidation pending.
+
 - A03: verify the named Full player table region is keyboard-focusable with a visible focus outline at 320 CSS px; exercise ArrowRight and ArrowLeft scrolling, retain document reflow and return to Compact. All five browser projects run the compatibility test. This is native keyboard behavior at a narrow emulated viewport, not a physical device or actual zoom test. No production changes; validation pending.
 
 ### Essential chart graphical contrast — merged
