@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { semanticColor, expectSemanticColor } = require('./semantic-colors.cjs');
 const axe = require('axe-core');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -128,9 +129,11 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await expect(control.locator('label').filter({has:page.locator('input[value="system"]')})).toContainText('Follows device settings');
  await expect(control.getByRole('radio',{name:'Automatic Follows device settings'})).toBeVisible();
  await summary.click();
- await expect(html).toHaveCSS('background-color','rgb(239, 241, 244)');
- await expect(page.locator('.dashboard-latest-card')).toHaveCSS('background-color','rgb(252, 252, 253)');
+ await expectSemanticColor(html, 'background-color', '--bg');
+ await expectSemanticColor(page.locator('.dashboard-latest-card'), 'background-color', '--panel');
  await expect(page.locator('.dashboard-latest-card')).not.toHaveCSS('box-shadow','none');
+ const lightSurfaces=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue(k).trim()])),["--bg","--panel","--surface-recessed","--ui-selected","--line","--control-selected","--neutral-fill"]);
+ expect(lightSurfaces).toEqual({"--bg":"#eff1f4","--panel":"#fcfcfd","--surface-recessed":"#f3f5f8","--ui-selected":"#e4eaf3","--line":"#d6dbe2","--control-selected":"#fcfcfd","--neutral-fill":"#d9e3ed"});
  const lightColors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--ui-primary','--ui-secondary','--performance-reliability','--performance-contribution','--compare-subject-b','--compare-subject-c','--outcome-positive','--outcome-negative','--analytical-reliability-mark','--analytical-contribution-mark','--compare-b-mark','--compare-c-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
  expect(lightColors).toEqual({'--ui-primary':'#455465','--ui-secondary':'#596675','--performance-reliability':'#396ca0','--performance-contribution':'#896110','--compare-subject-b':'#8056a9','--compare-subject-c':'#237270','--outcome-positive':'#287448','--outcome-negative':'#b04255','--analytical-reliability-mark':'#5082b4','--analytical-contribution-mark':'#a27824','--compare-b-mark':'#8e69b5','--compare-c-mark':'#328986'});
  const luminance=hex=>{const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
@@ -145,15 +148,17 @@ test('appearance: system default, live changes and persistent explicit preferenc
  expect(displayValues.map(v=>v.color).sort()).toEqual(['rgb(162, 120, 36)','rgb(80, 130, 180)'].sort());
  const badgeColors=await page.evaluate(()=>['positive','negative'].map(tone=>{const el=document.createElement('span');el.className='trend-metric-badge '+tone;document.body.append(el);const s=getComputedStyle(el),canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');const hex=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return '#'+Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');};const result={tone,foreground:hex(s.color),background:hex(s.backgroundColor)};el.remove();return result;}));
  for(const badge of badgeColors)expect(ratio(badge.foreground,badge.background),badge.tone+' trend badge contrast').toBeGreaterThanOrEqual(4.5);
- await expect(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]')).toHaveCSS('background-color','rgb(252, 252, 253)');
+ await expectSemanticColor(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]'), 'background-color', '--control-selected');
  await expect(summary).toBeVisible();
  await expect(control.locator('input[value="system"]')).toBeChecked();
  await page.emulateMedia({colorScheme:'dark'});
  await expect(html).toHaveAttribute('data-theme','dark');
  await checkLogo('dark');
- await expect(html).toHaveCSS('background-color','rgb(19, 28, 40)');
- await expect(page.locator('.dashboard-latest-card')).toHaveCSS('background-color','rgb(34, 46, 61)');
- await expect(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]')).toHaveCSS('background-color','rgb(46, 59, 77)');
+ await expectSemanticColor(html, 'background-color', '--bg');
+ await expectSemanticColor(page.locator('.dashboard-latest-card'), 'background-color', '--panel');
+ await expectSemanticColor(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]'), 'background-color', '--control-selected');
+ const darkSurfaces=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue(k).trim()])),["--bg","--panel","--surface-recessed","--ui-selected","--line","--control-selected","--neutral-fill"]);
+ expect(darkSurfaces).toEqual({"--bg":"#131c28","--panel":"#222e3d","--surface-recessed":"#1a2533","--ui-selected":"#2e3b4d","--line":"#39495d","--control-selected":"#2e3b4d","--neutral-fill":"#39495d"});
  const darkColors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--ui-primary','--ui-secondary','--performance-reliability','--performance-contribution','--compare-subject-b','--compare-subject-c','--outcome-positive','--outcome-negative','--analytical-reliability-mark','--analytical-contribution-mark','--compare-b-mark','--compare-c-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
  expect(darkColors).toEqual({'--ui-primary':'#f1f4f7','--ui-secondary':'#abb6c3','--performance-reliability':'#8baed3','--performance-contribution':'#e8c66d','--compare-subject-b':'#b79ad8','--compare-subject-c':'#70c4bf','--outcome-positive':'#8ad8af','--outcome-negative':'#f0a0aa','--analytical-reliability-mark':'#8baed3','--analytical-contribution-mark':'#e8c66d','--compare-b-mark':'#b79ad8','--compare-c-mark':'#70c4bf'});
  for(const [key,value] of Object.entries(darkColors)){
