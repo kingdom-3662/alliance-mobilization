@@ -2455,7 +2455,7 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-swatch{display:inline-block;width:10px;height:10px;flex:0 0 10px;box-sizing:border-box}
 .compare-swatch.a{background:var(--compare-a-mark);border-radius:50%}
 .compare-swatch.b{background:transparent;border:2px solid var(--compare-b-mark);border-radius:1px}
-.compare-swatch.c{background:transparent;border:2px solid var(--compare-c-mark);border-radius:0;width:8px;height:8px;flex:0 0 8px;transform:rotate(45deg)}
+.compare-swatch.c{background:transparent;border:2px solid var(--compare-c-mark);border-radius:0;transform:rotate(45deg)}
 .compare-fill.a{background:var(--compare-a-mark)}
 .compare-fill.b{background:var(--compare-subject-b)}
 .compare-event-group h3,.compare-subheading{font-size:var(--type-card);margin:0 0 var(--space-md)}
