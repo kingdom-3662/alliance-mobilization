@@ -144,6 +144,9 @@ async function checkHeaderNavigationContrast(page,route){
   for(const root of nodes){
    if(root.closest('thead')&&root.closest('thead').getBoundingClientRect().width<=1)continue;
    for(const el of [root,...root.querySelectorAll('button,span,strong,small,a')]){
+    // Sort glyphs are non-text indicators; retain the button's visible label check.
+    // Their graphical contrast and aria-sort state are verified separately.
+    if(el.closest('[aria-hidden="true"]'))continue;
     const s=getComputedStyle(el),rect=el.getBoundingClientRect();
     const label=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
     if(!label||rect.width<=1||rect.height<=1||s.visibility!=='visible'||s.display==='none')continue;
