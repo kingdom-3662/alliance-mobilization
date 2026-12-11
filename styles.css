@@ -2744,3 +2744,9 @@ figure.dashboard-recent-points{margin:0}
  .compare-event-metric-summary .compare-chart-header{gap:var(--space-xs)}
  .compare-event-metric-summary .compare-chart-header>.muted{font-size:11px}
 }
+
+/* Preserve readable group and metric names in narrow comparison tables. */
+.compare-event-metric-table tbody .compare-metric-group{letter-spacing:normal;text-transform:none;white-space:nowrap;overflow-wrap:normal}
+.compare-event-metric-table tbody th{letter-spacing:normal;text-transform:none}
+@media(max-width:680px){.compare-event-metric-table tbody .compare-metric-group{gap:3px;font-size:10px}.compare-metric-group svg{width:12px;height:12px;flex-shrink:0}}
+@media(max-width:370px){.compare-metric-group svg{display:none}}
