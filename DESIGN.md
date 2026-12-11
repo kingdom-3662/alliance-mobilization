@@ -4,6 +4,10 @@ This document owns current visual, interaction, responsive and accessibility sta
 
 **Documentation:** [README](README.md) · [Design system](DESIGN.md) · [Calculation methodology](METHODOLOGY.md) · [Audit and improvement record](AUDIT.md)
 
+## Appearance
+
+Use one semantic token system for dark and light appearance. Dark preserves the established graphite palette; light uses neutral pale canvas, white surfaces, dark text and darker semantic gold, slate blue, violet, turquoise, green and red. Keep geometry, icons, typography, spacing and metric semantics identical. Shared tint and neutral-overlay RGB tokens adapt translucent component treatments. Native controls use the resolved color-scheme. Default to System; explicit Light or Dark persists locally. Apply before stylesheet loading and respond to system changes only in System mode. The initial selector is a labelled native control in the footer, avoiding added pressure on the narrow header; placement can be revisited after responsive review. Verify both themes independently; no WCAG conformance claim from palette or automated scans alone.
+
 ## Contents
 
 - [Principles and information architecture](#principles-and-information-architecture)
