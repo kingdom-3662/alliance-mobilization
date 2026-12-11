@@ -103,3 +103,49 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
  // Confirmed violations and the remediated ARIA pattern are regression gates.
  // Other incomplete checks remain visible for manual review; this is not a compliance claim.
 });
+
+test('appearance: system default, live changes and persistent explicit preference',async({page})=>{
+ await page.emulateMedia({colorScheme:'light'});
+ await page.goto('/');
+ const html=page.locator('html'),select=page.locator('#appearancePreference');
+ await expect(html).toHaveAttribute('data-theme','light');
+ await expect(select).toHaveValue('system');
+ await expect(html).toHaveCSS('background-color','rgb(242, 243, 245)');
+ await page.emulateMedia({colorScheme:'dark'});
+ await expect(html).toHaveAttribute('data-theme','dark');
+ await select.selectOption('light');
+ await expect(html).toHaveAttribute('data-theme','light');
+ await page.reload();
+ await expect(select).toHaveValue('light');
+ await expect(html).toHaveAttribute('data-theme','light');
+ await page.emulateMedia({colorScheme:'light'});
+ await select.selectOption('dark');
+ await expect(html).toHaveAttribute('data-theme','dark');
+ await page.reload();
+ await expect(select).toHaveValue('dark');
+ await select.selectOption('system');
+ await expect(html).toHaveAttribute('data-theme','light');
+ await page.emulateMedia({colorScheme:'dark'});
+ await expect(html).toHaveAttribute('data-theme','dark');
+});
+test('light appearance: route reflow and accessibility evidence',async({page},testInfo)=>{
+ test.setTimeout(180000);
+ await page.emulateMedia({colorScheme:'light'});
+ const data=await fixtures(page),findings=[];
+ const dir=path.join('accessibility-reports',testInfo.project.name);
+ await fs.mkdir(dir,{recursive:true});
+ for(const [name,hash,heading] of routes(data)){
+  await test.step(name,async()=>{
+   await ready(page,hash,heading);
+   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+   expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),name+' reflow').toBeLessThanOrEqual(2);
+   await page.addScriptTag({content:axe.source});
+   const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
+   const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,nodes:rule.nodes.map(n=>({target:n.target,html:n.html,failureSummary:n.failureSummary}))}));
+   findings.push({route:name,violations:summarize(result.violations),incomplete:summarize(result.incomplete)});
+   await fs.writeFile(path.join(dir,'axe-light.json'),JSON.stringify({engine:axe.version,project:testInfo.project.name,findings},null,2));
+   expect.soft(result.violations.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)})),name+' light confirmed violations').toEqual([]);
+   expect.soft(result.incomplete.filter(r=>r.id==='aria-prohibited-attr').map(r=>r.nodes.map(n=>n.target)),name+' light prohibited ARIA').toEqual([]);
+  });
+ }
+});
