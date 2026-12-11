@@ -1293,8 +1293,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .profile-period-header .muted{font-size:12px}
 .profile-period-classification{margin:0 0 16px}
 .profile-period-classification .profile-classification-title{display:inline-flex;align-items:center;gap:8px;font-size:17px}
-.profile-score-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;gap:0}
-.profile-score-strip .performance-score-card{padding:0 18px;gap:7px}
+.profile-score-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;gap:0}
+.profile-score-strip .performance-score-card{padding:var(--space-lg) 18px;gap:7px}
 .profile-score-strip .performance-score-card:first-child{padding-left:0}
 .profile-score-strip .performance-score-card+.performance-score-card{border-left:1px solid var(--line)}
 .profile-period-overview .player-performance-profile{border:0;box-shadow:none;background:none;padding:0;margin:24px 0 0}
@@ -1309,7 +1309,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 @media(max-width:760px){
  .profile-period-overview{padding:14px}
  .profile-period-header h2{font-size:var(--type-section)}
- .profile-score-strip .performance-score-card{padding:0 8px;gap:6px}
+ .profile-score-strip .performance-score-card{padding:var(--space-lg) 8px;gap:6px}
  .profile-score-strip .performance-score-label{font-size:.72rem;gap:4px;flex-wrap:wrap}
  .profile-score-strip .performance-score-value{font-size:clamp(1.05rem,4.8vw,1.5rem)}
  .profile-score-strip .performance-score-value small{font-size:10px}
@@ -1327,7 +1327,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
  .profile-recorded-strip .dashboard-overview-item:nth-child(4){border-left:1px solid var(--line);border-top:0;padding-top:0}
 }
 @media(max-width:680px){
- .profile-recorded-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .profile-recorded-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:0}
+ .profile-recorded-strip>.dashboard-overview-item:nth-child(-n+2){padding-bottom:var(--space-md)}
  .profile-recorded-strip .dashboard-overview-item:last-child{grid-column:auto}
 }
 
@@ -1962,7 +1963,8 @@ main{padding-top:var(--space-major)}
 .alliance-development-note,.dashboard-pulse-note{font-size:12px;line-height:1.5;margin:8px 0 0}
 .performance-summary-card{padding:var(--card-padding)}
 .performance-summary-context{font-size:12px}
-.performance-summary-strip{padding:16px 0;border-bottom:0}
+.performance-summary-strip{padding:0;border-bottom:0}
+.performance-summary-strip>.dashboard-overview-item{padding-block:var(--space-lg)}
 .performance-summary-strip .dashboard-overview-item:first-child{padding-left:0}
 .performance-summary-strip .dashboard-overview-item:last-child{padding-right:0}
 .performance-summary-strip .dashboard-overview-value.positive{color:var(--outcome-positive)}
@@ -1975,11 +1977,13 @@ main{padding-top:var(--space-major)}
  .alliance-development-card,.performance-summary-card{padding:var(--card-padding-compact)}
  .alliance-development-header{align-items:stretch}
  .alliance-development-header .watchlist-filters{width:100%}
- .alliance-development-summary{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;margin:16px 0 8px}
+ .alliance-development-summary{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:0;margin:16px 0 8px}
  .alliance-development-summary>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);padding:0 0 12px}
- .alliance-development-summary>div:nth-child(2){border-left:0;padding-left:0}
- .alliance-development-summary>div:nth-child(3){padding-right:0;padding-left:12px}
+ .alliance-development-summary>div:nth-child(2){border-left:0;padding-left:0;padding-top:var(--space-md)}
+ .alliance-development-summary>div:nth-child(3){padding-right:0;padding-left:12px;padding-top:var(--space-md)}
  .alliance-development-summary strong{font-size:var(--number-secondary)}
+ .performance-summary-strip{row-gap:0}
+ .performance-summary-strip>.dashboard-overview-item{padding-block:var(--space-md)}
  .performance-summary-strip .dashboard-overview-item:nth-child(odd){padding-left:0}
  .performance-summary-strip .dashboard-overview-item:nth-child(even){padding-right:0}
  
@@ -2015,7 +2019,7 @@ main{padding-top:var(--space-major)}
 .profile-requirement-history .player-requirement-line{display:block;width:100%;height:auto;margin-top:12px;--chart-line-color:var(--performance-overall)}
 .profile-development-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);align-items:stretch}
 .profile-development-signal{min-width:0;gap:8px}
-.profile-signal-dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+.profile-signal-dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line);margin-top:8px}
 .profile-signal-dimension{display:flex;flex-direction:column;gap:8px;min-width:0}
 .profile-signal-dimension>span{display:flex;align-items:flex-start;gap:5px;font-size:12px;line-height:1.35;min-height:2.7em}
 .profile-signal-dimension .signal-metric-icon{flex-shrink:0;width:16px;height:16px}
@@ -2058,8 +2062,7 @@ main{padding-top:var(--space-major)}
 .trend-metric-badge[data-chart-tip]{cursor:help}
 .performance-summary-context{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .profile-signal-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.profile-signal-dimensions{gap:0;padding-top:14px}
-.profile-signal-dimension{gap:8px;padding:0 12px}
+.profile-signal-dimension{gap:8px;padding:14px 12px 0}
 .profile-signal-dimension:first-child{padding-left:0}
 .profile-signal-dimension:last-child{padding-right:0;border-left:1px solid var(--line)}
 .profile-signal-dimension>.profile-signal-dimension-label{display:flex;align-items:center;gap:7px;min-height:2.7em;font-weight:600;line-height:1.35}
@@ -2521,7 +2524,7 @@ figure.dashboard-recent-attainment{margin:0}
 
 /* Player comparison: one score-and-radar surface, with a named subject legend. */
 .compare-player-summaries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:0}
-.compare-player-summary{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto auto;justify-items:center;align-items:center;text-align:center;gap:7px;min-width:0;padding:4px 16px 12px}
+.compare-player-summary{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto auto;justify-items:center;align-items:center;text-align:center;gap:7px;min-width:0;padding:4px 16px 20px}
 .compare-player-summary+.compare-player-summary{border-left:1px solid var(--line)}
 .compare-player-summary .compare-subject-label{display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .compare-player-summary h3{margin:0;align-self:start;line-height:1.35;font-size:clamp(16px,2vw,22px);min-width:0;max-width:100%;overflow-wrap:anywhere}
@@ -2535,11 +2538,11 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-player-overall{font-size:clamp(28px,4vw,44px);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--compare-subject-a)}
 .compare-player-overall small{font-size:12px;font-weight:400;color:var(--muted)}
 .compare-coverage{font-size:12px}
-.compare-inline-difference{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:12px;border-top:1px solid var(--line);padding:10px 0 0;margin-top:8px}
+.compare-inline-difference{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:12px;border-top:1px solid var(--line);padding:10px 0 0;margin-top:0}
 .compare-inline-difference strong{font-variant-numeric:tabular-nums;font-size:14px}
 .compare-player-radar-card .compare-assessment-note{text-align:center;font-size:12px;margin:6px 0 0}
 @media(max-width:680px){
- .compare-player-summary{padding:4px 6px 10px;gap:5px}
+ .compare-player-summary{padding:4px 6px 18px;gap:5px}
  .compare-player-summary h3{font-size:14px}
  .compare-player-overall{font-size:clamp(25px,7vw,34px)}
  .compare-player-classification{font-size:11px;padding-inline:2px}
@@ -2710,7 +2713,8 @@ figure.dashboard-recent-attainment{margin:0}
 .compact-event-comparison .compare-event-subject{gap:var(--space-sm)}
 .compare-event-placement{font-size:var(--type-support);display:flex;align-items:baseline;gap:var(--space-sm);color:var(--subject-color)}
 .compare-event-placement strong{font-size:var(--type-card);font-variant-numeric:tabular-nums}
-.compact-event-comparison .compare-outcome-differences{margin-top:var(--space-md);padding-top:var(--space-xs)}
+.compact-event-comparison .compare-event-subject{padding-bottom:var(--space-md)}
+.compact-event-comparison .compare-outcome-differences{margin-top:0;padding-top:var(--space-xs)}
 .compact-event-comparison .compare-outcome-difference-heading,.compact-event-comparison .compare-event-difference-group{padding:var(--space-xs) 0}
 .compare-event-metric-summary{border-top:1px solid var(--line);margin-top:var(--space-md);padding-top:var(--space-lg);min-width:0}
 .compare-event-metric-summary .compare-chart-header{margin-bottom:var(--space-sm)}
@@ -2761,3 +2765,12 @@ button.trend-metric-badge{font-family:inherit}
 .dashboard-mini-value{background:var(--panel)}
 .dashboard-mini-reference-caption{font-size:var(--type-chart-axis);color:var(--ui-secondary);line-height:1.3}
 .dashboard-mini-reference-caption .attainment-reference-key{border-top-width:1px}
+
+/* Connected analytical dividers: a single boundary within one shared surface.
+   Leave isolated cards, selectable metric tiles and chart guides independent. */
+.alliance-development-summary{align-items:stretch}
+@media(max-width:680px){
+ .dashboard-player-section>.dashboard-period-heading{gap:var(--space-sm)}
+ .compact-event-comparison .compare-event-subject:last-child{padding-bottom:var(--space-md)}
+ .compare-three .compare-player-summary:last-child{padding-bottom:18px}
+}
