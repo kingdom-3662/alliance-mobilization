@@ -493,8 +493,10 @@ function trendMetricBadge(change,unit='%',decimals=1,showPrefix=true,reference='
  if(change===null||change===undefined||!Number.isFinite(change))return `<span class="trend-metric-badge neutral">${prefix}No comparison</span>`;
  const rounded=Number(change.toFixed(decimals)),sign=rounded>0?'+':'',status=rounded>0?'positive':rounded<0?'negative':'neutral';
  const detail=[reference?'Compared with '+reference+'.':'',unit.trim()==='pp'?percentagePointHelp:'Relative percentage change.'].filter(Boolean).join(' ');
- const help=unit.trim()==='pp'||reference?' tabindex="0" '+chartTooltipAttributes('Change',sign+rounded.toFixed(decimals)+unit,detail):'';
- return `<span class="trend-metric-badge ${status}"${help}>${prefix}${sign}${rounded.toFixed(decimals)}${unit}</span>`;
+ const hasHelp=unit.trim()==='pp'||reference;
+ const help=hasHelp?' type="button" '+chartTooltipAttributes('Change',sign+rounded.toFixed(decimals)+unit,detail):'';
+ const tag=hasHelp?'button':'span';
+ return `<${tag} class="trend-metric-badge ${status}"${help}>${prefix}${sign}${rounded.toFixed(decimals)}${unit}</${tag}>`;
 }
 /* Recent player performance uses the latest three alliance-wide events, not the last
    three events of each individual player. Older events cannot fill gaps. */
@@ -725,7 +727,7 @@ function dashboard(){
  ${dashboardLatestEvent(eventDeepRecords())}
  ${dashboardPerformancePulse()}
  <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading"><div class="dashboard-period-heading"><div class="section-heading"><h2 id="dashboardPlayerHeading" class="semantic-heading">${signalMetricIcon("users")}Player performance</h2><span class="muted">${pool.length} eligible governors</span></div><div class="watchlist-filters" role="group" aria-label="Dashboard assessment period">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
- <section class="leader-section" aria-labelledby="dashboardLeadersHeading"><h3 id="dashboardLeadersHeading" class="semantic-heading analytical-subheading">${signalMetricIcon("rank")}Performance leaders</h3><div class="grid leader-grid" aria-label="Player leaders">
+ <section class="leader-section" aria-labelledby="dashboardLeadersHeading"><h3 id="dashboardLeadersHeading" class="semantic-heading analytical-subheading">${signalMetricIcon("rank")}Performance leaders</h3><div class="grid leader-grid" role="group" aria-label="Player leaders">
  ${leaderCard('Overall leader',dnaLeader,'dnaScore','Combined Reliability and Contribution','gauge','dna')}
  ${leaderCard('Reliability leader',reliabilityLeader,'reliabilityScore','Dependability','target','reliability')}
  ${leaderCard('Contribution leader',contributionLeader,'contributionScore','Relative alliance value','bars','contribution')}
@@ -1292,7 +1294,7 @@ function performanceScoreCards(profile,period){
   {label:'Reliability',value:profile?.reliabilityScore,tone:'reliability',note:'Requirement fulfillment, participation and quest completion',icon:'target'},
   {label:'Contribution',value:profile?.contributionScore,tone:'contribution',note:'Contribution relative to alliance benchmarks',icon:'bars'}
  ];
- return '<div class="profile-score-strip" aria-label="Performance scores">'+items.map(item=>{
+ return '<div class="profile-score-strip" role="group" aria-label="Performance scores">'+items.map(item=>{
   const valid=Number.isFinite(item.value);
   return '<div class="performance-score-card '+item.tone+(valid?'':' unavailable')+'"><span class="performance-score-label">'+signalMetricIcon(item.icon)+esc(item.label)+'</span><strong class="performance-score-value">'+(valid?item.value.toFixed(1)+'<small> / 100</small>':'—')+'</strong><span class="kpi-note">'+esc(item.note)+'</span></div>';
  }).join('')+'</div>';
@@ -1301,7 +1303,7 @@ function profileSignalCard(player,entry,report){
  const momentum=performanceMomentum(entry),valid=Number.isFinite(momentum?.value),tone=!valid?'unavailable':momentum.value>=5?'positive':momentum.value<=-5?'negative':'stable';
  const scope=report.events.length>=4?'<div class="profile-signal-scope"><span class="muted">Latest event</span><strong>'+esc(report.events[3].name)+'</strong><span class="muted">Baseline events</span><span>'+esc(report.events.slice(0,3).map(e=>e.name).join(' · '))+'</span></div>':'<p class="muted profile-signal-scope">At least four recorded alliance events are required.</p>';
  const dimensions=[['Reliability change','reliability','target',momentum?.reliability],['Contribution change','contribution','bars',momentum?.contribution]];
- return '<div class="card performance-score-card signal '+tone+' profile-development-signal"><div class="profile-signal-heading"><h3 class="performance-score-label">'+signalMetricIcon('signal')+'Performance signal</h3>'+percentagePointInfo()+'</div><strong class="performance-score-value">'+(valid?esc(signalSigned(momentum.value,' pp')):'—')+'</strong><span class="kpi-note">'+esc(performanceMomentumLabel(momentum?.value,recentPlayerPerformance(player)?.category))+' · latest vs. previous 3</span><div class="profile-signal-dimensions" aria-label="Performance signal components">'+dimensions.map(([label,key,icon,value])=>'<div class="profile-signal-dimension '+key+'"><span class="profile-signal-dimension-label">'+signalMetricIcon(icon)+'<span>'+esc(label)+'</span></span><strong data-signal-component="'+key+'">'+(Number.isFinite(value)?esc(signalSigned(value,' pp')):'—')+'</strong></div>').join('')+'</div><p class="muted profile-signal-explanation">'+(valid?'Overall change equally weights both dimensions. Points and attainment share one weight within Contribution.':'A comparable signal requires all six metric changes. Missing comparisons are not treated as zero.')+'</p>'+scope+'</div>';
+ return '<div class="card performance-score-card signal '+tone+' profile-development-signal"><div class="profile-signal-heading"><h3 class="performance-score-label">'+signalMetricIcon('signal')+'Performance signal</h3>'+percentagePointInfo()+'</div><strong class="performance-score-value">'+(valid?esc(signalSigned(momentum.value,' pp')):'—')+'</strong><span class="kpi-note">'+esc(performanceMomentumLabel(momentum?.value,recentPlayerPerformance(player)?.category))+' · latest vs. previous 3</span><div class="profile-signal-dimensions" role="group" aria-label="Performance signal components">'+dimensions.map(([label,key,icon,value])=>'<div class="profile-signal-dimension '+key+'"><span class="profile-signal-dimension-label">'+signalMetricIcon(icon)+'<span>'+esc(label)+'</span></span><strong data-signal-component="'+key+'">'+(Number.isFinite(value)?esc(signalSigned(value,' pp')):'—')+'</strong></div>').join('')+'</div><p class="muted profile-signal-explanation">'+(valid?'Overall change equally weights both dimensions. Points and attainment share one weight within Contribution.':'A comparable signal requires all six metric changes. Missing comparisons are not treated as zero.')+'</p>'+scope+'</div>';
 }
 function profileSelectedPeriod(player,period){
  if(period!=='recent')return historicalProfileFor(player);
