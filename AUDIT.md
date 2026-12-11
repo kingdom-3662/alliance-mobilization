@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #253, main `ec2c4ba`; [CI 48868990184](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48868990184) passed all eight jobs. Independent analytical baseline established. |
+| Latest merged refinement | #254, main `4675957`; [CI 48872307829](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48872307829) passed all eight jobs; analytical digest unchanged. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Radar outline consistency, comparison color separation and analytical summaries — proposed
+### Radar value-row symbol correction — proposed
+
+- User clarified the inconsistency is in the outline symbols beside axis values, not the plotted points. Restore pre-#254 plotted point styles and replace font-dependent square/diamond/circle glyphs with explicit SVG symbols in each value row. Shared 1.5px non-scaling B/C strokes; responsive measured centering, preserve colors and exact values. Update geometry and visibility selectors and test actual symbol strokes, spacing and shape. No scoring changes. Source reviewed; full CI pending.
+
+### Radar outline consistency, comparison color separation and analytical summaries — merged
+
+- #254 merged at `4675957` after all eight jobs passed in CI 48872307829. Analytical digest matched #253 exactly. User identified wrong marker target; corrected in follow-up, not evidence of visual parity.
 
 - CI 48870705533 exposed an overlooked legacy website.spec.js palette assertion expecting the former dark C color; update it to #64CCE3. CI 48871781295: all five browser projects measured 2.997843646:1 on the recessed Events chart surface (#F3F5F8), below 3:1. Source/data and runtime passed. Adjust graphical gold to #B18410, calculated 3.113:1 on recessed and 3.022:1 on panel2 (#EEF2F6). Keep white/default text gold unchanged; add explicit graphical-gold preflight checks on both actual surfaces. Preserve all thresholds. Fresh CI required; no claim of rendered verification yet.
 

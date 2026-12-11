@@ -444,8 +444,13 @@ function normalizeSvgChartMarkers(svg){
     values.style.fontSize=valueFont+'px';
     const firstBaseline=y+lineHeight+Math.max(17,valueFont*1.35),rowStep=Math.max(16,valueFont*1.3);
     Array.from(values.children).forEach((row,j)=>{
-     row.setAttribute('x',String(x));
-     row.setAttribute('y',String(firstBaseline+j*rowStep));
+     const text=row.querySelector('.compare-radar-value'),symbol=row.querySelector('.compare-radar-value-symbol');
+     // Center each symbol/value pair as a unit using the actual rendered text width.
+     const size=valueFont*.8,space=valueFont*.25;
+     row.setAttribute('transform','translate('+x+' '+(firstBaseline+j*rowStep)+')');
+     text.setAttribute('x',String((size+space)/2));
+     const width=text.getComputedTextLength();
+     symbol.setAttribute('transform','translate('+(-(width+space)/2)+' '+(-valueFont*.34)+') scale('+(size/12)+')');
     });
    }
   });

@@ -376,7 +376,7 @@ async function checkVisualizationStates(page,route){
       const label=el.querySelector('.profile-dna-label').getBBox();
       const grid=svg.querySelector('.profile-dna-grid:last-of-type')||[...svg.querySelectorAll('.profile-dna-grid')].at(-1);
       const plot=grid.getBBox();
-      const rows=[...el.querySelectorAll('.compare-radar-values > text')].map(e=>{const b=e.getBBox();return {x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height,text:e.querySelector('[data-compare-value-side]').textContent}});
+      const rows=[...el.querySelectorAll('.compare-radar-values > .compare-radar-value-row')].map(e=>{const b=e.getBBox(),m=e.transform.baseVal.consolidate().matrix;return {x:b.x+m.e,y:b.y+m.f,right:b.x+b.width+m.e,bottom:b.y+b.height+m.f,text:e.querySelector('[data-compare-value-side]').textContent}});
       return {rows,plot:{x:plot.x,y:plot.y,right:plot.x+plot.width,bottom:plot.y+plot.height},width:view.width,height:view.height,labelBottom:label.y+label.height};
      });
      expect(layout.plot.bottom-layout.plot.y).toBeCloseTo(200,1);
@@ -578,30 +578,27 @@ async function checkDashboardHierarchy(page){
   expect(actual.value).toBe(actual.label);expect(actual.valueSize).toBeGreaterThan(actual.labelSize);
  }
 }
-// B and C use the same physical outline width regardless of viewport or theme.
+// Verify the actual symbols beside the numerical radar values, not the plotted points.
 async function checkRadarOutlineParity(page,count){
- await page.mouse.move(0,0);
- await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement||document.activeElement instanceof SVGElement)document.activeElement.blur?.();document.querySelectorAll('.compare-radar-target.is-chart-hovered').forEach(el=>el.classList.remove('is-chart-hovered'));});
- const b=page.locator('.compare-radar-dot.b'),c=page.locator('.compare-radar-dot.c');
- await expect(b.first()).toBeVisible();
- for(const marker of await b.all()){
-  await expect(marker).toHaveCSS('stroke-width','2px');
-  await expect(marker).toHaveCSS('vector-effect','non-scaling-stroke');
+ const rows=page.locator('.compare-radar-value-row');
+ await expect(rows).toHaveCount(count*6);
+ for(const side of ['b',...(count===3?['c']:[])]){
+  const marks=page.locator('.compare-radar-value-symbol.'+side+' > '+(side==='b'?'rect':'path'));
+  await expect(marks).toHaveCount(6);
+  for(const marker of await marks.all()){
+   await expect(marker).toHaveCSS('stroke-width','1.5px');
+   await expect(marker).toHaveCSS('vector-effect','non-scaling-stroke');
+   await expect(marker).toHaveCSS('fill','none');
+   const geometry=await marker.evaluate(el=>{
+    const row=el.closest('.compare-radar-value-row'),m=el.getBoundingClientRect(),t=row.querySelector('text').getBoundingClientRect();
+    const s=getComputedStyle(el),value=getComputedStyle(row.querySelector('text'));
+    return {gap:t.left-m.right,stroke:s.stroke,fill:value.fill,offset:Math.abs((m.top+m.bottom-t.top-t.bottom)/2)};
+   });
+   expect(geometry.gap).toBeGreaterThan(0);
+   expect(geometry.offset).toBeLessThan(5);
+   expect(geometry.stroke).toBe(geometry.fill);
+  }
  }
- if(count!==3)return;
- await expect(c.first()).toBeVisible();
- for(const marker of await c.all()){
-  await expect(marker).toHaveCSS('stroke-width','2px');
-  await expect(marker).toHaveCSS('vector-effect','non-scaling-stroke');
- }
- // Apply the application's existing active-axis class to a group containing both markers.
- const axis=page.locator('.compare-radar-target').filter({has:page.locator('.compare-radar-dot.b')}).filter({has:page.locator('.compare-radar-dot.c')}).first();
- await expect(axis).toBeVisible();
- await axis.evaluate(el=>el.classList.add('is-chart-hovered'));
- try{
-  await expect(axis.locator('.compare-radar-dot.b')).toHaveCSS('stroke-width','3px');
-  await expect(axis.locator('.compare-radar-dot.c')).toHaveCSS('stroke-width','3px');
- }finally{await axis.evaluate(el=>el.classList.remove('is-chart-hovered'));}
 }
 async function checkComparisonHierarchy(page,mode,count){
  if(mode==='players')await checkRadarOutlineParity(page,count);
