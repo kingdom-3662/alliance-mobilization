@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Sticky table focus visibility — proposed
 
+- CI 48856640537 failed in all five browser projects on approximately 32 CSS px of sticky-column occlusion (2 px tolerance). Source review found existing focus reveal only handled section navigation and vertical sticky bars. Reuse horizontal reveal for keyboard-focused table controls, deriving occlusion from actual left-sticky sibling cells; preserve pointer interaction, current selection, and original test thresholds. Improve assertion diagnostics with header index. Revalidation pending.
+
 - A03: at 320 CSS px, switch profile event history to Full table and traverse sortable headings with Tab and Shift+Tab. Check focus outline and visible width outside the sticky identity column, allowing a maximum 2 CSS px deficit relative to the available non-sticky viewport. Preserve document reflow and restore Compact. Run all five compatibility projects. No production changes; CI pending. Actual painted overlap and physical-device verification remain separate.
 
 ### Section navigation keyboard reveal — merged
