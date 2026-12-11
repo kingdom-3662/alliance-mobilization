@@ -16,16 +16,16 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#228](https://github.com/kingdom-3662/alliance-mobilization/pull/228), main `c6d095b`; [validation 48811288052](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48811288052) passed after the authorized merge. Deployment and visual verification outstanding. |
+| Latest merged refinement | [#231](https://github.com/kingdom-3662/alliance-mobilization/pull/231), main `74e3d22`; [validation 48818472315](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315) passed all eight jobs. [Deployment 48819648463](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48819648463) initiated; rendered review outstanding. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
-| Accessibility | Latest automated gates passed; [accessibility artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16520038777) available. Inconclusive findings require review; no conformance claim. |
-| Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. [New baseline artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519144084) not yet evaluated. No field Core Web Vitals claim. |
+| Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
+| Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
 | Modularization | Compare and Dashboard scripts extracted; shared analytics and application lifecycle remain in app.js. |
 | Current follow-up | Rendered contrast and interaction-state review, keyboard/reflow testing, performance comparison and incremental modularization. |
 
 ### Outstanding verification and priorities
 
-- Review [latest rendered screenshots](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519284035) for both appearances and relevant viewports; deployment succeeded but fresh visual inspection is outstanding.
+- Review the latest rendered screenshots from [desktop](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16539987896), [tablet](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16539703153), [mobile](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540498277), [Firefox](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16538368220) and [WebKit](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16539427506); manual visual review remains outstanding.
 - Review inconclusive axe findings and actual rendered contrast, including interaction states; test keyboard navigation, zoom/reflow, screen readers and physical iOS/Safari. WebKit emulation is not a real-device test.
 - Compare the latest serial lab performance evidence with PR #195; measure production/network and real-user performance separately.
 - Test task comprehension with governors and leadership; continue small, evidence-led modularization only where useful. Avoid needless rewrites or new metrics.
@@ -33,12 +33,21 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Comparison radar value stacks — proposed
+### Final rollout QA and documentation — proposed
+
+- Consolidate the completed rollout evidence without adding features or changing scoring. The final validated implementation at #231 passed 108 Chromium browser test executions, four Firefox and four WebKit executions, and two serial runtime tests (118 total), with all eight workflow jobs successful. Source/data and generated sharing checks are covered by preflight. Nine logged route accessibility scans per project reported no confirmed rule violations; incomplete findings require manual review. Both-theme and narrow viewport automated checks passed. Capture latest screenshots, accessibility reports, performance baseline and share previews from CI 48818472315. Keep the 9.4/10 historical score tied to its reviewed revision; no automatic rescore. Manual screenshot inspection, physical Safari, assistive technology, zoom, production performance and real Discord preview verification remain open. No new functionality or calculation changes.
+
+
+### Comparison radar value stacks — merged
+
+- #231 merged at `74e3d22` after all eight jobs passed in CI 48818472315.
 
 - Stack exact percentages with circle, square and diamond identifiers for both comparison counts. Reserve label clearance in the SVG and compensate row spacing at narrow widths. Preserve subject tokens, visibility, tooltips, single-player profiles and analytical calculations. Update geometry and visibility regression checks. Initial CI 48814326449 passed source, runtime, Chromium and Firefox but failed mobile WebKit light-mode row geometry; use independent SVG text rows with absolute baselines rather than nested relative-position spans. Revalidation and manual review pending. Also synchronize the Compare page heading, subtitle and browser title with the selected mode; preserve the primary navigation label and test mode switching and reload. CI 48815617541 failed because canonical route and runtime fixtures still expected the old generic Compare heading; synchronize all three test suites with the exact mode-specific headings. CI 48816638301 then passed source, runtime, Chromium and Firefox; mobile WebKit failed the separate event disclosure alignment check (3.95px versus 3px). Use explicit three-column disclosure heading geometry and disable the chevron transition during unrotated measurement, retaining the 3px tolerance. Full revalidation pending.
 
 
-### Signals matrix desktop fit — proposed
+### Signals matrix desktop fit — merged
+
+- #230 merged at `92b0c1a` after CI 48812462903 passed; #229 closed as superseded.
 
 - Reduce full matrix minimum width from 1320px to 1080px using explicit nine-column allocation (15/6×9/13/18%), compact inline gutters and wrapping aggregate/exception descriptions. Preserve canonical names, typography, colors, data and compact behavior. Add desktop 1280/1440/1920px no-scroll regression and actual rendered text-range geometry checks in both appearances. CI and manual review pending.
 
