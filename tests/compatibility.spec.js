@@ -3,6 +3,7 @@ const { semanticColor, expectSemanticColor } = require('./semantic-colors.cjs');
 const axe = require('axe-core');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { installContrastTools } = require('./contrast-tools.cjs');
 
 // Capture neutral overviews only after interaction assertions have completed.
 async function captureLightOverview(page,file){
@@ -22,10 +23,7 @@ async function checkDashboardMiniContrast(page){
  const labels=page.locator('.dashboard-mini-value');
  if(!await labels.count())return;
  const evidence=await labels.evaluateAll(nodes=>{
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
-  const ctx=canvas.getContext('2d');
-  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
-  const luminance=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  const {rgba,luminance:luminance}=window.__qaContrastTools();
   return nodes.map(el=>{const s=getComputedStyle(el),fg=rgba(s.color),bg=rgba(s.backgroundColor),a=luminance(fg),b=luminance(bg);return {text:el.textContent,foreground:s.color,background:s.backgroundColor,opaque:fg[3]===255&&bg[3]===255,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};});
  });
  for(const entry of evidence){
@@ -39,10 +37,7 @@ async function checkDashboardMiniContrast(page){
 async function checkSvgTextContrast(page,route){
  const selector='svg :is(.unified-chart-x,.unified-chart-y,.metric-axis-tick,.metric-axis-event,.profile-dna-label,.profile-dna-value,.compare-radar-value)';
  const evidence=await page.locator(selector).evaluateAll(nodes=>{
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
-  const ctx=canvas.getContext('2d');
-  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
-  const luminance=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  const {rgba,luminance:luminance}=window.__qaContrastTools();
   return nodes.filter(el=>el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility==='visible'&&el.textContent.trim()).map(el=>{
    const style=getComputedStyle(el),fg=rgba(style.fill);
    let surface=el.closest('svg'),background=null,reason=null;
@@ -70,10 +65,7 @@ async function checkSvgTextContrast(page,route){
 async function checkSvgMarkContrast(page,route){
  const selector='svg :is(.profile-dna-shape,.profile-dna-segment,.compare-radar-shape,.compare-radar-line,.compare-radar-dot,.compare-distribution-bar,.compare-distribution-zero,.chart-marker-dot,.compare-grouped-distribution text)';
  const evidence=await page.locator(selector).evaluateAll(nodes=>{
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
-  const ctx=canvas.getContext('2d');
-  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
-  const luminance=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  const {rgba,luminance:luminance}=window.__qaContrastTools();
   return nodes.filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').map(el=>{
    const style=getComputedStyle(el),isText=el.matches('text'),stroke=el.matches('.profile-dna-shape,.profile-dna-segment,.compare-radar-shape,.compare-radar-line,.compare-radar-dot.b,.compare-radar-dot.c,.compare-distribution-zero'),paint=stroke?style.stroke:style.fill;
    let background=null;
@@ -136,10 +128,7 @@ async function checkKeyboardTableScroll(page){
 // category headings and sortable controls can have different foregrounds.
 async function checkHeaderNavigationContrast(page,route){
  const evidence=await page.locator('#app thead th,#app .in-page-nav-action').evaluateAll(nodes=>{
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
-  const ctx=canvas.getContext('2d');
-  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
-  const luminance=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  const {rgba,luminance:luminance}=window.__qaContrastTools();
   const out=[];
   for(const root of nodes){
    if(root.closest('thead')&&root.closest('thead').getBoundingClientRect().width<=1)continue;
@@ -175,10 +164,7 @@ async function checkHeaderNavigationContrast(page,route){
 // Sort direction is conveyed by aria-sort and an independent visual glyph.
 async function checkSortIndicatorContrast(page,route){
  const evidence=await page.locator('#app thead .sort-icon,#app thead .signal-aggregate-sort span[aria-hidden="true"]').evaluateAll(nodes=>{
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
-  const ctx=canvas.getContext('2d');
-  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
-  const lum=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  const {rgba,luminance:lum}=window.__qaContrastTools();
   return nodes.filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility==='visible'&&el.closest('thead').getBoundingClientRect().width>1).map(el=>{
    const style=getComputedStyle(el),pseudo=getComputedStyle(el,'::after'),paint=pseudo.content!=='none'&&pseudo.content!=='normal'?pseudo:style,fg=rgba(paint.color);
    let background=null,opacity=Number(style.opacity)*(paint===style?1:Number(paint.opacity));
@@ -286,10 +272,7 @@ function logAxeEvidence(result,project,theme,route){
 async function checkScoreCardContrast(page,route){
  const selector='.profile-score-strip .performance-score-value small,.compare-player-summary .compare-player-overall small,.compare-series-toggle span:not([aria-hidden]),.compare-event-subject .compare-subject-label,.compare-event-subject .kpi-label,.compare-event-subject .compare-summary-value,.compare-event-point-delta';
  const evidence=await page.locator(selector).evaluateAll(nodes=>{
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
-  const ctx=canvas.getContext('2d');
-  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
-  const lum=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  const {rgba,luminance:lum}=window.__qaContrastTools();
   return nodes.filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility==='visible'&&el.textContent.trim()).map(el=>{
    const style=getComputedStyle(el),fg=rgba(style.color);
    let background=null;
@@ -312,6 +295,7 @@ async function checkScoreCardContrast(page,route){
  console.log('Score card computed contrast '+route+': '+JSON.stringify([...new Map(evidence.map(({text,...e})=>[JSON.stringify(e),e])).values()]));
 }
 async function fixtures(page){
+ await page.addInitScript(installContrastTools);
  await page.goto('/');
  return page.evaluate(()=>{
   const d=window.ALLIANCE_DATA;
