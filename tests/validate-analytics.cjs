@@ -48,10 +48,7 @@ console.log('ANALYTICAL_RECENT_DIGEST '+require('node:crypto').createHash('sha25
 const attention=vm.runInContext(`(()=>{
  const data=window.ALLIANCE_DATA,profiles=buildHistoricalProfiles(data).profiles;
  const categories=['elite','strong','reliable','developing','underperformer','unavailable'];
- const recent=Array.from(buildRecentProfiles(data,data.events.slice(-3),profiles).values()).filter(Boolean).sort((a,b)=>
-  categories.indexOf(a.category)-categories.indexOf(b.category)
-  ||(a.percent===null?b.count-a.count:b.percent-a.percent)
-  ||a.player.currentName.localeCompare(b.player.currentName));
+ const recent=orderRecentPerformancePlayers(Array.from(buildRecentProfiles(data,data.events.slice(-3),profiles).values()),categories);
  const summarize=a=>({groups:Object.fromEntries(Object.entries(a.groups).map(([key,rows])=>[key,rows.map(r=>({id:String(r.player.id),category:r.recent.category,momentum:r.momentum.value}))])),stable:a.stable,unavailable:a.unavailable,active:a.active});
  const cases=[
   ['p5','Zed','developing',-5],['p10','Alpha','underperformer',-10],['p5a','Alpha','developing',-5],
@@ -100,6 +97,11 @@ const directory=vm.runInContext(`(()=>{
   const count=(player.events||[]).filter(row=>windowEvents.some(e=>String(row.eventId)===String(e.id)||(!row.eventId&&String(row.event)===String(e.name)))).length;
   return {...player,eventsParticipated:count,overall:finite(r.profile.dnaScore),reliability:finite(r.profile.reliabilityScore),contribution:finite(r.profile.contributionScore),requirementScore:{category:r.category,percent:r.percent}};
  });
+ const sharedAll=data.players.map(player=>buildPlayerPeriodStats(player,'all',profiles.get(String(player.id)),null,windowEvents));
+ const sharedRecent=data.players.map(player=>buildPlayerPeriodStats(player,'recent',null,recent.get(String(player.id)),windowEvents));
+ // Compare the extracted production row builder with the pre-extraction independent formulas.
+ const projection=row=>row?{id:row.id,eventsParticipated:row.eventsParticipated,overall:row.overall,reliability:row.reliability,contribution:row.contribution,category:row.requirementScore.category,percent:row.requirementScore.percent}:null;
+ const rowParity=JSON.stringify(allRows.map(projection))===JSON.stringify(sharedAll.map(projection))&&JSON.stringify(recentRows.map(projection))===JSON.stringify(sharedRecent.map(projection));
  const categories=['all','elite','strong','reliable','developing','underperformer','unavailable'];
  const cases=[
   ['2','Alpha',80,'reliable',['Former Alpha']],['1','Alpha',80,'strong',[]],
@@ -109,7 +111,7 @@ const directory=vm.runInContext(`(()=>{
  const fixture=cases.map(([id,currentName,overall,category,names])=>({id,currentName,overall,names,reliability:overall,contribution:overall,eventsParticipated:2,requirementScore:{category,percent:overall}}));
  const summarize=rows=>rows.map(r=>({id:String(r.id),name:r.currentName,names:r.names||[],rank:r.originalPosition,overall:r.overall,reliability:r.reliability,contribution:r.contribution,percent:r.requirementScore.percent,count:r.eventsParticipated,category:r.requirementScore.category}));
  const actual=[];
- for(const [period,rows] of [['all',allRows],['recent',recentRows]]){
+ for(const [period,rows] of [['all',sharedAll],['recent',sharedRecent]]){
   const before=JSON.stringify(rows),baseline=summarize(rankPlayerDirectory(rows,'','all',{col:2,dir:'desc'}));
   const alias=baseline.flatMap(r=>r.names.filter(n=>n!==r.name))[0]||baseline[0]?.name||'';
   const lists=[];
@@ -121,8 +123,9 @@ const directory=vm.runInContext(`(()=>{
   actual.push({period,baseline,lists,unchanged:before===JSON.stringify(rows),population:rows.filter(Boolean).length});
  }
  const run=(q,cat,col,dir)=>summarize(rankPlayerDirectory(fixture,q,cat,{col,dir}));
- return {actual,fixture:{rank:run('','all',2,'desc'),ascending:run('','all',2,'asc'),alias:run(' FORMER ALPHA ','all',2,'desc'),filtered:run('','reliable',2,'desc'),category:run('','all',7,'desc')}};
+ return {actual,rowParity,fixture:{rank:run('','all',2,'desc'),ascending:run('','all',2,'asc'),alias:run(' FORMER ALPHA ','all',2,'desc'),filtered:run('','reliable',2,'desc'),category:run('','all',7,'desc')}};
 })()`,context,{timeout:10000});
+assert.ok(directory.rowParity,'Extracted period rows must match independent pre-extraction formulas');
 const rowIds=rows=>Array.from(rows,r=>r.id);
 assert.deepEqual(rowIds(directory.fixture.rank),['3','1','2','5','6','4']);
 assert.deepEqual(rowIds(directory.fixture.ascending),['5','1','2','3','6','4']);
@@ -155,3 +158,35 @@ for(const {period,baseline,lists,unchanged,population} of directory.actual){
  }
 }
 console.log('ANALYTICAL_DIRECTORY_DIGEST '+require('node:crypto').createHash('sha256').update(JSON.stringify(directory.actual.map(({period,baseline,lists})=>({period,baseline,lists})))).digest('hex'));
+
+// Assessment helper boundaries, transition matrix and name/count ordering.
+const assessmentHelpers=vm.runInContext(`(()=>{
+ const categories=['elite','strong','reliable','developing','underperformer','unavailable'];
+ const profile={count:3,attainment:123,dnaScore:90,reliabilityScore:95,contributionScore:90,raw:{reliability:100}};
+ const player={id:'fixture',currentName:'Fixture',events:[{eventId:'1',event:'Renamed'},{event:'Legacy'},{eventId:'other',event:'Legacy'}]};
+ const recent={profile,category:'elite',percent:123};
+ const events=[{id:'1',name:'Current'},{id:'2',name:'Legacy'}];
+ const recentRows=[null,{category:'unavailable',percent:null,count:1,player:{currentName:'B'}},{category:'elite',percent:120,count:3,player:{currentName:'Z'}},{category:'elite',percent:120,count:3,player:{currentName:'A'}},{category:'unavailable',percent:null,count:2,player:{currentName:'A'}}];
+ return {
+  eligible:buildPlayerRequirementScore(profile),
+  ineligible:buildPlayerRequirementScore({...profile,count:2,dnaScore:null}),
+  all:buildPlayerPeriodStats(player,'all',profile,null,events),
+  recent:buildPlayerPeriodStats(player,'recent',null,recent,events),
+  absent:buildPlayerPeriodStats(player,'recent',null,null,events),
+  ordered:orderRecentPerformancePlayers(recentRows,categories).map(r=>[r.category,r.player.currentName,r.count]),
+  transitions:categories.flatMap(from=>[...categories,null].map(to=>({from,to,direction:buildClassificationTransition(player,{category:from},to?{category:to}:null).direction})))
+ };
+})()`,context,{timeout:10000});
+assert.equal(assessmentHelpers.eligible.category,'elite');
+assert.equal(assessmentHelpers.eligible.percent,123);
+assert.equal(assessmentHelpers.eligible.count,3);
+assert.equal(assessmentHelpers.ineligible.category,'unavailable');
+assert.equal(assessmentHelpers.ineligible.percent,null);
+assert.equal(assessmentHelpers.all.eventsParticipated,3);
+assert.equal(assessmentHelpers.recent.eventsParticipated,2);
+assert.equal(assessmentHelpers.absent,null);
+assert.equal(JSON.stringify(assessmentHelpers.ordered),JSON.stringify([['elite','A',3],['elite','Z',3],['unavailable','A',2],['unavailable','B',1]]));
+for(const {from,to,direction} of assessmentHelpers.transitions){
+ const a=categoryRank[from],b=categoryRank[to];
+ assert.equal(direction,a===undefined||b===undefined?'unavailable':b>a?'up':b<a?'down':'same');
+}
