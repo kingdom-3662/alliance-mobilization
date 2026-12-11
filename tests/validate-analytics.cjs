@@ -287,3 +287,68 @@ assert.equal(JSON.stringify(comparisonHelpers.fixture.raw.map(r=>[r.a,r.b,r.c]))
 assert.equal(JSON.stringify(comparisonHelpers.differences),JSON.stringify([10,-10,null,0,3,2.2,-2.2,2,null]));
 assert.equal(JSON.stringify(comparisonHelpers.points),JSON.stringify([{delta:50,relative:50,round:50},{delta:-50,relative:-50,round:-50},{delta:50,relative:null,round:null},{delta:null,relative:null,round:null},{delta:0,relative:0,round:0}]));
 console.log('ANALYTICAL_PLAYER_COMPARE_DIGEST '+require('node:crypto').createHash('sha256').update(JSON.stringify(comparisonHelpers.actual.map(({period,ids,model})=>({period,ids,model})))).digest('hex'));
+
+// Dashboard leaderboard: independently verify eligibility, rankings, leaders and top-ten order.
+const dashboardChecks=vm.runInContext(`(()=>{
+ const data=window.ALLIANCE_DATA,profiles=buildHistoricalProfiles(data).profiles;
+ const recent=buildRecentProfiles(data,data.events.slice(-3),profiles),report=buildPerformanceSignals(data);
+ const rows=data.players.map(p=>{
+  const historical=profiles.get(String(p.id)),r=recent.get(String(p.id))||null;
+  return {p,historical,recent:r,transition:buildClassificationTransition(p,buildPlayerRequirementScore(historical),r)};
+ });
+ const identity=(a,b)=>a.p.currentName.localeCompare(b.p.currentName)||String(a.p.id).localeCompare(String(b.p.id));
+ const summarize=pool=>pool.map(e=>({id:String(e.p.id),name:e.p.currentName,rank:e.rank,overall:e.profile.dnaScore,reliability:e.profile.reliabilityScore,contribution:e.profile.contributionScore,from:e.transition.from,to:e.transition.to,momentum:e.momentum}));
+ const actual=['all','recent'].map(period=>{
+  const pool=buildDashboardPerformancePool(rows,period,report);
+  const expected=rows.filter(r=>r.recent&&['elite','strong','reliable'].includes(r.recent.category)&&(period==='recent'||['elite','strong','reliable'].includes(r.transition.from))).map(r=>({
+   ...r,profile:period==='recent'?{dnaScore:r.recent.dna,reliabilityScore:r.recent.reliabilityScore,contributionScore:r.recent.contributionScore}:r.historical,
+   momentum:performanceMomentum(report.entries.find(e=>String(e.player.id)===String(r.p.id)))
+  })).filter(e=>[e.profile.dnaScore,e.profile.reliabilityScore,e.profile.contributionScore].every(Number.isFinite)).sort((a,b)=>b.profile.dnaScore-a.profile.dnaScore||identity(a,b)).map((r,i)=>({...r,rank:i+1}));
+  const leaders=['dnaScore','reliabilityScore','contributionScore'].map(key=>{
+   const leader=dashboardMetricLeader(pool,key),max=pool.length?Math.max(...pool.map(e=>e.profile[key])):null;
+   const tied=pool.filter(e=>max!==null&&Math.abs(e.profile[key]-max)<1e-9);
+   return {key,id:leader?String(leader.p.id):null,value:leader?.profile[key]??null,ties:leader?.ties??0,max,expectedTies:tied.length};
+  });
+  const sorts=[];
+  for(let col=0;col<6;col++)for(const dir of ['asc','desc'])sorts.push({col,dir,rows:summarize(sortDashboardTopRows(pool,period,{col,dir}))});
+  return {period,pool:summarize(pool),expected:summarize(expected),leaders,sorts};
+ });
+ const make=(id,name,score,category='reliable',recentCategory=category,valid=true)=>{
+  const p={id,currentName:name},historical={dnaScore:score,reliabilityScore:80,contributionScore:75};
+  const recent={category:recentCategory,dna:score,reliabilityScore:valid?80:null,contributionScore:75};
+  return {p,historical,recent,transition:{from:category,to:recentCategory}};
+ };
+ const fixture=[make('2','Alpha',90),make('1','Alpha',90),make('3','Beta',85,'developing','reliable'),make('4','Gamma',99,'elite','developing'),make('5','Delta',95,'elite','elite',false),...Array.from({length:10},(_,i)=>make('x'+i,'Extra '+i,70-i))];
+ fixture.push({...make('absent','Absent',100),recent:null});
+ const all=buildDashboardPerformancePool(fixture,'all',{entries:[]}),last=buildDashboardPerformancePool(fixture,'recent',{entries:[]});
+ return {actual,fixture:{all:all.map(e=>e.p.id),recent:last.map(e=>e.p.id),leader:dashboardMetricLeader(last,'dnaScore')?.p.id,ties:dashboardMetricLeader(last,'dnaScore')?.ties,top:sortDashboardTopRows(last,'recent',{col:2,dir:'asc'}).map(e=>e.p.id),empty:dashboardMetricLeader([],'dnaScore')}};
+})()`,context,{timeout:10000});
+for(const {period,pool,expected,leaders,sorts} of dashboardChecks.actual){
+ assert.equal(JSON.stringify(pool),JSON.stringify(expected),'Dashboard population parity: '+period);
+ assert.equal(new Set(pool.map(r=>r.id)).size,pool.length);
+ for(const l of leaders){assert.equal(l.value,l.max);assert.equal(l.ties,l.expectedTies);}
+ const top=pool.slice(0,10),rankById=new Map(top.map(r=>[r.id,r.rank]));
+ const value=(r,col)=>[r.rank,r.name.toLocaleLowerCase(),r.overall,r.reliability,r.contribution,categoryRank[period==='recent'?r.to:r.from]][col];
+ for(const {col,dir,rows} of sorts){
+  assert.equal(rows.length,top.length);
+  assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
+  for(const row of rows)assert.equal(row.rank,rankById.get(row.id));
+  for(let i=1;i<rows.length;i++){
+   const a=value(rows[i-1],col),b=value(rows[i],col);
+   assert.ok(dir==='asc'?a<=b:a>=b,'Dashboard sort order');
+   if(a===b)assert.ok(rows[i-1].rank<rows[i].rank,'Dashboard rank tie-break');
+  }
+ }
+}
+assert.equal(JSON.stringify(dashboardChecks.fixture.all.slice(0,3)),JSON.stringify(['5','1','2']));
+assert.equal(JSON.stringify(dashboardChecks.fixture.recent.slice(0,3)),JSON.stringify(['1','2','3']));
+assert.ok(!dashboardChecks.fixture.recent.includes('5')&&!dashboardChecks.fixture.recent.includes('4')&&!dashboardChecks.fixture.recent.includes('absent'));
+assert.equal(dashboardChecks.fixture.leader,'1');
+assert.equal(dashboardChecks.fixture.ties,2);
+assert.equal(dashboardChecks.fixture.top.length,10);
+assert.equal(JSON.stringify(dashboardChecks.fixture.top),JSON.stringify(dashboardChecks.fixture.recent.slice(0,10).map((id,i)=>({id,i})).sort((a,b)=>{
+ const score=id=>id==='1'||id==='2'?90:id==='3'?85:70-Number(id.slice(1));
+ return score(a.id)-score(b.id)||a.i-b.i;
+}).map(x=>x.id)));
+assert.equal(dashboardChecks.fixture.empty,null);
+console.log('ANALYTICAL_DASHBOARD_DIGEST '+require('node:crypto').createHash('sha256').update(JSON.stringify(dashboardChecks.actual.map(({expected,...row})=>row))).digest('hex'));
