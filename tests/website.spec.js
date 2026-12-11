@@ -1532,7 +1532,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   const logoUrl=document.querySelector('.topbar img.brand-mark').src;
   const parse=async url=>new DOMParser().parseFromString(await (await fetch(url)).text(),'image/svg+xml');
   const [vector,logo,appIcon]=await Promise.all([parse(svgUrl),parse(logoUrl),parse(new URL('icons/app-icon.svg',manifestUrl).href)]);
-  const [frame,inner]=logo.querySelectorAll('svg > rect'),brandColor=getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim().toLowerCase();
+  const [frame,inner]=logo.querySelectorAll('svg > rect'),brandColor=getComputedStyle(document.documentElement).getPropertyValue('--brand-gold').trim().toLowerCase();
   const geometry=svg=>[...svg.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('|');
   const sources=[
    [logoUrl,null,'logo'],
@@ -1546,7 +1546,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
    const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
    const n=canvas.width,mid=Math.floor(n/2),edge=Math.ceil(n*.07);
-   const bg=[29,32,38],fg=[232,198,109],sides=[[],[],[],[]];
+   const bg=[38,49,60],fg=[232,198,109],sides=[[],[],[],[]];
    const rgba=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data);
    for(let p=0;p<edge;p++){
     sides[0].push([mid,p]);sides[1].push([mid,n-1-p]);
@@ -1584,7 +1584,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  expect(f.innerWidth).toBeCloseTo(f.outerWidth-2*f.innerX,2);
  expect(f.innerHeight).toBeCloseTo(f.outerHeight-2*f.innerY,2);
  expect(f.innerRadius).toBeCloseTo(f.outerRadius-f.innerX,2);
- expect(f.innerFill).toBe('#1d2026');
+ expect(f.innerFill).toBe('#26313c');
  expect(asset.frameFree).toBe(true);
  expect(asset.radius).toBe(20);
  expect(asset.appRadius).toBe(0);
@@ -1597,10 +1597,10 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
    for(const corner of item.corners)expect(corner[3],item.src+' transparent exterior corner').toBe(0);
   }else{
    expect(Math.max(...item.peakCoverage),item.src+' no gold perimeter').toBeLessThan(.02);
-   for(const side of item.sidePixels)expect(side).toEqual([29,32,38,255]);
+   for(const side of item.sidePixels)expect(side).toEqual([38,49,60,255]);
    for(const corner of item.corners){
     if(item.kind==='favicon')expect(corner[3]).toBe(0);
-    else expect(corner).toEqual([29,32,38,255]);
+    else expect(corner).toEqual([38,49,60,255]);
    }
   }
   if(item.expected)expect(item.w).toBe(item.expected);
