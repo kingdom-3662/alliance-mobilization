@@ -119,6 +119,14 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await expect(html).toHaveCSS('background-color','rgb(239, 241, 244)');
  await expect(page.locator('.dashboard-latest-card')).toHaveCSS('background-color','rgb(255, 255, 255)');
  await expect(page.locator('.dashboard-latest-card')).not.toHaveCSS('box-shadow','none');
+ const lightColors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--ui-primary','--ui-secondary','--performance-reliability','--performance-contribution','--compare-subject-b','--compare-subject-c','--outcome-positive','--outcome-negative','--analytical-reliability-mark','--analytical-contribution-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
+ expect(lightColors).toEqual({'--ui-primary':'#26313c','--ui-secondary':'#52606e','--performance-reliability':'#365f89','--performance-contribution':'#805b16','--compare-subject-b':'#75509a','--compare-subject-c':'#216b6a','--outcome-positive':'#256a4c','--outcome-negative':'#a23c4b','--analytical-reliability-mark':'#527eaa','--analytical-contribution-mark':'#977026'});
+ const luminance=hex=>{const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
+ const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+ for(const [key,value] of Object.entries(lightColors)){
+  const mark=key.endsWith('-mark');
+  for(const background of mark?['#ffffff','#d9e3ed']:['#ffffff','#eff1f4','#e4eaf3'])expect(ratio(value,background),key+' on '+background).toBeGreaterThanOrEqual(mark?3:4.5);
+ }
  await expect(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]')).toHaveCSS('background-color','rgb(255, 255, 255)');
  await expect(summary).toBeVisible();
  await expect(control.locator('input[value="system"]')).toBeChecked();
