@@ -21,6 +21,32 @@
   <link rel="icon" type="image/svg+xml" sizes="any" href="icons/favicon.svg?v=__ASSET_VERSION__">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=__ASSET_VERSION__">
   <link rel="manifest" href="manifest.webmanifest?v=__ASSET_VERSION__">
+  <script>
+    (() => {
+      const key = 'am-appearance', media = matchMedia('(prefers-color-scheme: dark)');
+      let choice = 'system';
+      try { const saved = localStorage.getItem(key); if (['system','light','dark'].includes(saved)) choice = saved; } catch {}
+      const apply = () => {
+        const theme = choice === 'system' ? (media.matches ? 'dark' : 'light') : choice;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.appearance = choice;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#1d2026' : '#ffffff';
+      };
+      apply();
+      const change = () => { if (choice === 'system') apply(); };
+      if (media.addEventListener) media.addEventListener('change', change);
+      else if (media.addListener) media.addListener(change);
+      document.addEventListener('DOMContentLoaded', () => {
+        const select = document.getElementById('appearancePreference');
+        select.value = choice;
+        select.addEventListener('change', () => {
+          choice = ['system','light','dark'].includes(select.value) ? select.value : 'system';
+          try { localStorage.setItem(key, choice); } catch {}
+          apply();
+        });
+      });
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css?v=__ASSET_VERSION__">
 </head>
 <body>
@@ -52,6 +78,7 @@
   <footer>
     <span>Rise of Kingdoms · Kingdom 3662</span>
     <span id="footerUpdated"></span>
+    <label class="appearance-preference">Appearance <select id="appearancePreference"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   </footer>
 
   <script src="data.js?v=__ASSET_VERSION__"></script>
