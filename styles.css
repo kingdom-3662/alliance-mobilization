@@ -2982,7 +2982,7 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
 
 /* Remaining shared-module display overrides pending Signals review. */
 @media(min-width:1000px){
- html[data-theme="light"] .dashboard-overview-value:not(.positive):not(.negative){color:var(--display-neutral)}
+ html[data-theme="light"] .dashboard-overview-value:not(.positive):not(.negative):not(:where(.profile-recorded-strip *)){color:var(--display-neutral)}
  html[data-theme="light"] .performance-summary-strip .dashboard-overview-value.positive{color:var(--positive-mark)}
  html[data-theme="light"] .performance-summary-strip .dashboard-overview-value.negative{color:var(--negative-mark)}
 }
