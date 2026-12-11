@@ -1713,12 +1713,13 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await chooseCompareSubject(page,'b',b);
  await expect(page.locator('[data-compare-points="a"]')).toHaveText(Number.isFinite(a.points)?a.points.toLocaleString('en-US'):'—');
  await expect(page.locator('[data-compare-points="b"]')).toHaveText(Number.isFinite(b.points)?b.points.toLocaleString('en-US'):'—');
- await expect(page.locator('section[aria-labelledby="compareMetrics"] tbody tr')).toHaveCount(6);
- await expect(page.locator('.compact-event-comparison .compare-key-metric')).toHaveCount(3);
- await expect(page.locator('.compact-event-comparison .compare-key-metric-row')).toHaveCount(6);
+ await expect(page.locator('.compact-event-comparison .compare-key-metric')).toHaveCount(6);
+ await expect(page.locator('.compact-event-comparison .compare-key-metric-row')).toHaveCount(12);
  await expect(page.locator('.compare-key-bar').first()).toHaveCSS('height','4px');
- await expect(page.locator('.compare-event-metric-table')).not.toBeVisible();
- await expect(page.locator('.compare-quality-details .compare-native-delta')).toHaveCount(6);
+ await expect(page.locator('.compare-event-metric-table')).toHaveCount(0);
+ await expect(page.locator('.compare-metric-dimension.reliability .compare-key-metric')).toHaveCount(3);
+ await expect(page.locator('.compare-metric-dimension.contribution .compare-key-metric')).toHaveCount(3);
+ await expect(page.locator('[data-compare-point-delta="b"]')).toHaveAttribute('data-tip-detail',/Event B minus Event A/);
  await expect(page.locator('.compare-quality-details')).not.toHaveAttribute('open','');
  await expect(page.locator('section[aria-labelledby="compareDistribution"] .compare-distribution-band')).toHaveCount(7);
  await page.locator('.compare-quality-details summary').click();
@@ -1737,7 +1738,7 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await quality.locator('summary').click();
  await expect(diagnostics).toBeVisible();
  await expect(quality.locator('.compare-event-metadata tbody tr')).toHaveCount(3);
- await expect(quality.getByRole('region',{name:'Contribution concentration comparison'}).locator('tbody tr')).toHaveCount(4);
+ await expect(quality.getByRole('region',{name:'Contribution concentration comparison'}).locator('tbody tr')).toHaveCount(3);
  await quality.locator('summary').click();
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
@@ -1861,23 +1862,33 @@ test('Optional third event: grouped distribution, native values, reference diffe
  expect(source.length).toBe(3);
  const [a,b,c]=source,params=new URLSearchParams({mode:'events',a:a.id,b:b.id});
  await page.goto('/#compare?'+params);
- const outcome=page.locator('section[aria-labelledby="compareOutcome"]'),metrics=page.locator('section[aria-labelledby="compareMetrics"]'),distribution=page.locator('section[aria-labelledby="compareDistribution"]');
+ const outcome=page.locator('section[aria-labelledby="compareOutcome"]') ,metrics=page.locator('section[aria-labelledby="compareKeyMetrics"]'),distribution=page.locator('section[aria-labelledby="compareDistribution"]');
  await expect(outcome.locator('.compare-event-subject')).toHaveCount(2);
  await page.locator('#compareAdd').click();
  await expect(outcome.locator('.compare-event-subject')).toHaveCount(2);
  await chooseCompareSubject(page,'c',c);
  await expect(outcome.locator('.compare-event-subject')).toHaveCount(3);
  await expect(outcome.locator('[data-compare-points="c"]')).toHaveText(Number.isFinite(c.points)?c.points.toLocaleString('en-US'):'—');
- await expect(outcome.locator('.compare-event-difference-group')).toHaveCount(2);
- await expect(outcome.locator('.compare-key-metric')).toHaveCount(3);
- await expect(outcome.locator('.compare-key-metric-row')).toHaveCount(9);
- await expect(outcome.locator('[data-compare-metric-side="c"]')).toHaveCount(3);
- await expect(metrics).not.toBeVisible();
- await expect(metrics.locator('tbody tr')).toHaveCount(6);
- await expect(metrics.locator('tbody td.compare-column-c')).toHaveCount(6);
- await expect(metrics.locator('.compare-native-delta')).toHaveCount(12);
+ await expect(outcome.locator('[data-compare-point-delta]')).toHaveCount(2);
+ await expect(outcome.locator('.compare-key-metric')).toHaveCount(6);
+ await expect(outcome.locator('.compare-key-metric-row')).toHaveCount(18);
+ await expect(outcome.locator('[data-compare-metric-side="c"]')).toHaveCount(6);
+ await expect(metrics).toBeVisible();
+ await expect(metrics.locator('.compare-key-metric')).toHaveCount(6);
  await expect(outcome.locator('[data-compare-placement]')).toHaveCount(3);
- await expect(metrics.locator('tbody td.compare-column-c button').first()).toHaveAttribute('data-tip-detail',/Event A minus Event C/);
+ const expectedDelta=(v,ref)=>Number.isFinite(v)&&Number.isFinite(ref)&&ref>0?(Math.round((v-ref)/ref*1000)/10>0?'+':'')+(Math.round((v-ref)/ref*1000)/10).toFixed(1)+'%':null;
+ for(const [side,event] of [['b',b],['c',c]]){const expected=expectedDelta(event.points,a.points);if(expected!==null)await expect(outcome.locator('[data-compare-point-delta="'+side+'"]')).toHaveText(expected);}
+ for(const key of ['requirementRate','activeShare','questCompletion','averagePoints','questEfficiency','requirementAttainment']){
+  const metric=metrics.locator('[data-compare-key-metric="'+key+'"]');const scale=Number(await metric.getAttribute('data-scale-max'));expect(scale).toBeGreaterThan(0);
+  for(const [side,event] of [['a',a],['b',b],['c',c]]){const value=event.metrics[key];if(Number.isFinite(value))expect(scale).toBeGreaterThanOrEqual(value);await expect(metric.locator('[data-compare-metric-side="'+side+'"] button')).toHaveText(!Number.isFinite(value)?'—':key==='averagePoints'?Math.round(value).toLocaleString('en-US'):value.toFixed(1)+(key==='questEfficiency'?'':'%'));}
+ }
+ const eventSize=await outcome.locator('[data-compare-points="a"]').evaluate(el=>({font:getComputedStyle(el).fontSize,line:getComputedStyle(el).lineHeight,weight:getComputedStyle(el).fontWeight}));
+ const playerIds=await page.evaluate(()=>D.players.filter(p=>Number.isFinite(profileSelectedPeriod(p,'all').dnaScore)).slice(0,3).map(p=>String(p.id)));
+ await page.goto('/#compare?'+new URLSearchParams({mode:'players',a:playerIds[0],b:playerIds[1],c:playerIds[2]}));
+ await expect(page.locator('[data-compare-score="a"]')).toBeVisible();
+ expect(await page.locator('[data-compare-score="a"]').evaluate(el=>({font:getComputedStyle(el).fontSize,line:getComputedStyle(el).lineHeight,weight:getComputedStyle(el).fontWeight}))).toEqual(eventSize);
+ await page.goto('/#compare?'+new URLSearchParams({mode:'events',a:a.id,b:b.id,c:c.id}));
+ await expect(metrics.locator('[data-compare-metric-side="c"] button').first()).toHaveAttribute('data-tip-detail',/Event C minus Event A/);
  await expect(distribution.locator('.compare-distribution-band')).toHaveCount(7);
  await expect(distribution.locator('[data-compare-band-side="c"]')).toHaveCount(7);
  const share=(numerator,denominator)=>denominator>0&&Number.isFinite(numerator)?(100*numerator/denominator).toFixed(1)+'%':'—';
@@ -2161,7 +2172,7 @@ test('Dashboard section navigation and inset analytical divider geometry',async(
  checkInset(playerCompare.cells[1],'Player comparison divider');expect(playerCompare.after.bt).toBe(1);
  close(playerCompare.cells[1].bottom,playerCompare.after.top,'Player comparison lower junction');
  await page.goto(route('events',data.events));
- const eventCompare=await geometry('.compare-event-subjects',':scope>.compare-event-subject','.compare-outcome-differences');
+ const eventCompare=await geometry('.compare-event-subjects',':scope>.compare-event-subject','.compare-event-reference-note');
  expect(eventCompare.after.bt).toBe(1);
  if(!mobile)checkInset(eventCompare.cells[1],'Event comparison divider');
  else expect(eventCompare.cells[1].stroke).toBe(false);
