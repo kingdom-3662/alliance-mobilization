@@ -226,6 +226,8 @@ Documentation-only changes do not trigger deployment. Normal data maintenance co
 
 ## Automated website validation
 
+The compatibility route scan also checks a 320 CSS-pixel viewport, document reflow and the geometry of header and sharing controls. This supplements normal desktop, tablet and mobile coverage; it is not a real browser-zoom or physical-device test.
+
 Visualization checks include keyboard focus on chart points, radar axes and grouped distributions, preserving exact accessible values, independent graphical colors and visible zero/unavailable distinctions. See DESIGN for the chart interaction contract.
 
 The **Validate website** workflow runs on pull requests targeting main and can be launched manually in Actions once it is on the default branch. It checks JavaScript syntax, rebuilds the workbook data without committing it, validates basic event/player identity integrity, and runs the full Chromium regression suite at desktop (1440×900), tablet (768×1024) and mobile (390×844) sizes, plus focused Firefox desktop and WebKit mobile-emulation compatibility and accessibility checks.
