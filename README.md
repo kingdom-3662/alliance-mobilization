@@ -289,3 +289,7 @@ Listings and analytical comparison tables share the table header, divider, numer
 Comparison subject columns align all values to the same right edge in Full table, including textual recorded metadata; Compact retains left-aligned subject stacks. Plain values and tooltip controls share a 44px minimum content height. The Signals matrix uses the six canonical two-word metric names with centered stacked icons and the respective Reliability or Contribution foreground colors in both appearances. Directional signal colors remain independent.
 
 The full Signals matrix uses explicit nine-column allocation and a 1080px minimum width, retaining canonical metric names, all six signal columns, aggregate and exceptions. Desktop regression coverage targets 1280, 1440 and 1920 CSS px without horizontal scrolling; narrower views retain contained full-table scrolling and the existing Compact option.
+
+### CI browser installation
+
+The website validation workflow uses `scripts/install-ci-browser.sh` for browser and serial runtime jobs. On GitHub-hosted Ubuntu runners it temporarily isolates dedicated Microsoft-only apt feeds, restores them on exit, and retries Playwright dependency installation and browser downloads independently (up to three attempts each). Package signature checks and all required validation gates remain enabled.
