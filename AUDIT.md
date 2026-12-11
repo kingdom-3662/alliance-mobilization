@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Appearance refinement and divider consistency — pending validation
 
+- Supersede the interim footer placement with one shared Dashboard section-action pattern (Events, Signals, Players; neutral text and outline chevron). Remove the redundant eligible-player count and retain an explicitly labelled section-wide Assessment period row before both affected modules. Consolidate visible terminology to Player / Players, including share metadata and accessibility names; retain internal identifiers, calculations and historical audit evidence. Update regression expectations and current design/methodology guidance. Full CI and rendered review pending.
+
 - Simplify Dashboard Player performance: move the single Explore players action from the section heading to the Top 10 listing footer, keeping period/count controls immediately below the heading. This supersedes the placement decision in PR #196 because navigation and assessment controls competed visually. Update navigation regression coverage and current documentation; rendered review pending.
 
 - [CI run 48752329878](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48752329878): 110 browser tests passed, three failed on the legacy stroke-based logo frame assertion. Commit `607d957` updates the assertion for concentric filled rectangles, verifies uniform inset and matching corner radii, and checks transparent rasterized logo corners while retaining perimeter coverage, glyph and borderless icon checks. No accessibility or appearance-control failures reported. Runtime validation was not reached; full revalidation pending.
