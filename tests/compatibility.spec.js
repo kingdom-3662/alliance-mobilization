@@ -172,6 +172,35 @@ async function checkHeaderNavigationContrast(page,route){
  const pairs=[...new Map(evidence.map(({label,...e})=>[JSON.stringify(e),e])).values()];
  console.log('Header/navigation computed contrast '+route+': '+JSON.stringify(pairs));
 }
+// Sort direction is conveyed by aria-sort and an independent visual glyph.
+async function checkSortIndicatorContrast(page,route){
+ const evidence=await page.locator('#app thead .sort-icon,#app thead .signal-aggregate-sort span[aria-hidden="true"]').evaluateAll(nodes=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+  const ctx=canvas.getContext('2d');
+  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
+  const lum=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  return nodes.filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility==='visible'&&el.closest('thead').getBoundingClientRect().width>1).map(el=>{
+   const style=getComputedStyle(el),pseudo=getComputedStyle(el,'::after'),paint=pseudo.content!=='none'&&pseudo.content!=='normal'?pseudo:style,fg=rgba(paint.color);
+   let background=null,opacity=Number(style.opacity)*(paint===style?1:Number(paint.opacity));
+   for(let p=el.parentElement;p;p=p.parentElement){
+    const s=getComputedStyle(p),bg=rgba(s.backgroundColor);
+    if(s.backgroundImage!=='none'||Number(s.opacity)!==1)break;
+    if(bg[3]===255){background=s.backgroundColor;break;}
+    if(bg[3]!==0)break;
+   }
+   const bg=background?rgba(background):null,alpha=opacity*fg[3]/255;
+   const composite=bg?fg.slice(0,3).map((v,i)=>v*alpha+bg[i]*(1-alpha)):null;
+   const a=composite?lum(composite):null,b=bg?lum(bg):null;
+   return {state:el.closest('th').getAttribute('aria-sort'),foreground:paint.color,background,opacity,ratio:bg?(Math.max(a,b)+.05)/(Math.min(a,b)+.05):null};
+  });
+ });
+ for(const entry of evidence){
+  expect(entry.background,route+' sort indicator surface').not.toBeNull();
+  expect(['ascending','descending','none']).toContain(entry.state);
+  expect(entry.ratio,route+' sort indicator '+entry.state+' graphical contrast').toBeGreaterThanOrEqual(3);
+ }
+ console.log('Sort indicator computed contrast '+route+': '+JSON.stringify([...new Map(evidence.map(e=>[JSON.stringify(e),e])).values()]));
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -553,6 +582,7 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
    await checkSvgTextContrast(page,name);
    await checkSvgMarkContrast(page,name);
    await checkHeaderNavigationContrast(page,name);
+   await checkSortIndicatorContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,description:rule.description,help:rule.help,helpUrl:rule.helpUrl,nodes:rule.nodes.map(n=>({target:n.target,impact:n.impact,html:n.html,failureSummary:n.failureSummary}))}));
@@ -692,6 +722,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    await checkSvgTextContrast(page,name);
    await checkSvgMarkContrast(page,name);
    await checkHeaderNavigationContrast(page,name);
+   await checkSortIndicatorContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,nodes:rule.nodes.map(n=>({target:n.target,html:n.html,failureSummary:n.failureSummary}))}));
