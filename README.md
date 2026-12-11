@@ -203,9 +203,9 @@ Open [http://localhost:8000](http://localhost:8000). Update the workbook and rer
 | `generate_share.py` | Static share pages and branded Open Graph preview PNGs |
 | `data.js` | Generated browser data |
 | `shared-ui.js` | Shared number/date formatting, escaping, sort normalization and outline icon vocabulary; loaded before page scripts |
-| `analytics.js` | Shared event analytics, historical and recent profile metrics, classification, scores, performance signals, signal filtering/sorting, attention-centre grouping, player assessment summaries and period-row preparation, and player-directory ranking/filtering/sorting, and native-unit event comparison preparation and scaling; independent of the DOM |
+| `analytics.js` | Shared event analytics, historical and recent profile metrics, classification, scores, performance signals, signal filtering/sorting, attention-centre grouping, player assessment summaries and period-row preparation, and player-directory ranking/filtering/sorting, and native-unit event comparison preparation and scaling, player comparison preparation and numeric reference differences; independent of the DOM |
 | `app.js` | Routing, shared rendering, analytical caches, filtering, page state and Compare event binding |
-| `compare.js` | Compare state, subject selection, event and player comparison rendering; analytical event models supplied by analytics.js; loaded before app.js |
+| `compare.js` | Compare state, subject selection, event and player comparison rendering; analytical comparison models supplied by analytics.js; loaded before app.js |
 | `dashboard.js` | Dashboard rendering, recent attainment, ranking and independent assessment period state; loaded before app.js |
 | `AUDIT.md` | Historical assessments, implementation log and verification evidence |
 | `METHODOLOGY.md` | Detailed formulas, worked examples, KPI glossary and event analytics definitions |
