@@ -174,7 +174,7 @@ function comparePlayerContent(a,b,s,c){
 }
 function compareEventKeyMetrics(m,events){
  const sides=compareSides.slice(0,events.length);
- return '<div class="compare-key-metrics" aria-label="Key event performance metrics">'+['requirementRate','questCompletion','requirementAttainment'].map(key=>{
+ return '<div class="compare-key-metrics" role="group" aria-label="Key event performance metrics">'+['requirementRate','questCompletion','requirementAttainment'].map(key=>{
   const values=m.map(x=>x[key]),max=key==='requirementAttainment'?Math.max(150,Math.ceil(Math.max(0,...values.filter(Number.isFinite))/50)*50):100;
   const label=key==='requirementAttainment'?'Average requirement attainment':eventProfileMetrics[key][0];
   return '<div class="compare-key-metric" data-compare-key-metric="'+key+'" data-scale-max="'+max+'"><div class="compare-key-metric-heading"><h4>'+label+'</h4><span class="muted">0–'+max+'%</span></div>'+values.map((v,i)=>{
