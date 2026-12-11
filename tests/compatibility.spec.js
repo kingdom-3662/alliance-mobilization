@@ -120,7 +120,7 @@ test('appearance: system default, live changes and persistent explicit preferenc
   expect(asset.width).toBe('100');expect(asset.height).toBe('100');
   expect(asset.gold).toBe('#e8c66d');expect(asset.glyph).toBe(asset.gold);
   expect(asset.field).toBe('#26313c');
-  if(theme==='light')expect(asset.field).toBe(asset.primary);
+  if(theme==='light')expect(asset.primary).toBe('#455465');
  };
  await checkLogo('light');
  await expect(summary).toHaveAccessibleName('Appearance settings: Automatic — follows device settings');
@@ -129,19 +129,23 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await expect(control.getByRole('radio',{name:'Automatic Follows device settings'})).toBeVisible();
  await summary.click();
  await expect(html).toHaveCSS('background-color','rgb(239, 241, 244)');
- await expect(page.locator('.dashboard-latest-card')).toHaveCSS('background-color','rgb(255, 255, 255)');
+ await expect(page.locator('.dashboard-latest-card')).toHaveCSS('background-color','rgb(252, 252, 253)');
  await expect(page.locator('.dashboard-latest-card')).not.toHaveCSS('box-shadow','none');
  const lightColors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--ui-primary','--ui-secondary','--performance-reliability','--performance-contribution','--compare-subject-b','--compare-subject-c','--outcome-positive','--outcome-negative','--analytical-reliability-mark','--analytical-contribution-mark','--compare-b-mark','--compare-c-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
- expect(lightColors).toEqual({'--ui-primary':'#26313c','--ui-secondary':'#596675','--performance-reliability':'#396ca0','--performance-contribution':'#896110','--compare-subject-b':'#8056a9','--compare-subject-c':'#237270','--outcome-positive':'#287448','--outcome-negative':'#b04255','--analytical-reliability-mark':'#5082b4','--analytical-contribution-mark':'#a27824','--compare-b-mark':'#8e69b5','--compare-c-mark':'#328986'});
+ expect(lightColors).toEqual({'--ui-primary':'#455465','--ui-secondary':'#596675','--performance-reliability':'#396ca0','--performance-contribution':'#896110','--compare-subject-b':'#8056a9','--compare-subject-c':'#237270','--outcome-positive':'#287448','--outcome-negative':'#b04255','--analytical-reliability-mark':'#5082b4','--analytical-contribution-mark':'#a27824','--compare-b-mark':'#8e69b5','--compare-c-mark':'#328986'});
  const luminance=hex=>{const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
  const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
  for(const [key,value] of Object.entries(lightColors)){
   const mark=key.endsWith('-mark');
-  for(const background of mark?['#ffffff','#d9e3ed']:['#ffffff','#eff1f4','#e4eaf3'])expect(ratio(value,background),key+' on '+background).toBeGreaterThanOrEqual(mark?3:4.5);
+  for(const background of mark?['#fcfcfd','#d9e3ed']:['#fcfcfd','#eff1f4','#e4eaf3'])expect(ratio(value,background),key+' on '+background).toBeGreaterThanOrEqual(mark?3:4.5);
  }
+ const displayValues=await page.locator('.dashboard-metric-leader.reliability .leader-value,.dashboard-metric-leader.contribution .leader-value').evaluateAll(nodes=>nodes.map(el=>{const s=getComputedStyle(el);return {size:parseFloat(s.fontSize),weight:Number(s.fontWeight),color:s.color};}));
+ expect(displayValues).toHaveLength(2);
+ for(const value of displayValues){expect(value.size).toBeGreaterThanOrEqual(18.67);expect(value.weight).toBeGreaterThanOrEqual(700);}
+ expect(displayValues.map(v=>v.color).sort()).toEqual(['rgb(162, 120, 36)','rgb(80, 130, 180)'].sort());
  const badgeColors=await page.evaluate(()=>['positive','negative'].map(tone=>{const el=document.createElement('span');el.className='trend-metric-badge '+tone;document.body.append(el);const s=getComputedStyle(el),canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');const hex=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return '#'+Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');};const result={tone,foreground:hex(s.color),background:hex(s.backgroundColor)};el.remove();return result;}));
  for(const badge of badgeColors)expect(ratio(badge.foreground,badge.background),badge.tone+' trend badge contrast').toBeGreaterThanOrEqual(4.5);
- await expect(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]')).toHaveCSS('background-color','rgb(255, 255, 255)');
+ await expect(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]')).toHaveCSS('background-color','rgb(252, 252, 253)');
  await expect(summary).toBeVisible();
  await expect(control.locator('input[value="system"]')).toBeChecked();
  await page.emulateMedia({colorScheme:'dark'});
