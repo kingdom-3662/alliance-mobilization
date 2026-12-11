@@ -249,3 +249,41 @@ assert.equal(entryFixture.actual[0].metadata[1],'2/5');
 assert.equal(entryFixture.actual[1].concentration[2],100*2/3);
 assert.equal(JSON.stringify(eventCompare.scaleCases),JSON.stringify([200,150,100,1,500]));
 console.log('ANALYTICAL_EVENT_COMPARE_DIGEST '+require('node:crypto').createHash('sha256').update(JSON.stringify(eventCompare.actual.map(({expected,...item})=>item))).digest('hex'));
+
+// Player comparison model and numeric reference differences are independent of HTML.
+const comparisonHelpers=vm.runInContext(`(()=>{
+ const data=window.ALLIANCE_DATA,profiles=buildHistoricalProfiles(data).profiles;
+ const recent=buildRecentProfiles(data,data.events.slice(-3),profiles);
+ const players=data.players.slice(0,12),sides=['a','b','c'];
+ const selected=(player,period)=>period==='recent'?(recent.get(String(player.id))?.profile||{dnaScore:null}):profiles.get(String(player.id));
+ const actual=[];
+ for(const period of ['all','recent'])for(let i=0;i<players.length;i++)for(let j=0;j<players.length;j++)if(i!==j){
+  const pair=[players[i],players[j]],third=players.find(p=>p!==pair[0]&&p!==pair[1]);
+  for(const subjects of [pair,third?[...pair,third]:pair]){
+   const pp=subjects.map(p=>selected(p,period)),model=buildPlayerComparison(subjects,pp,sides);
+   const scores=pp.map(p=>p.dnaScore),expectedSpread=scores.every(Number.isFinite)?Math.max(...scores)-Math.min(...scores):null;
+   const numeric=v=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?null:Number(v);
+   const keys=['averagePoints','eventsParticipated','bestRank','averagePPQ'];
+   const expected=keys.map(k=>subjects.map(p=>numeric(p[k])));
+   const values=model.raw.map(row=>subjects.map((p,n)=>row[sides[n]]));
+   actual.push({period,ids:subjects.map(p=>String(p.id)),model,expectedSpread,expected,values,scores});
+  }
+ }
+ const fixturePlayers=[{averagePoints:20,eventsParticipated:3,bestRank:2,averagePPQ:4.5},{averagePoints:'',eventsParticipated:0,bestRank:null,averagePPQ:'3.2'},{averagePoints:40,eventsParticipated:5,bestRank:1}];
+ return {actual,fixture:buildPlayerComparison(fixturePlayers,[{dnaScore:80},{dnaScore:null},{dnaScore:90}],sides),
+  differences:[comparisonDifference(20,10),comparisonDifference(10,20),comparisonDifference(null,20),comparisonDifference(0,0),roundedComparisonDifference(2,5,'count','rank'),roundedComparisonDifference(4.24,2,'score'),roundedComparisonDifference(2,4.24,'score'),roundedComparisonDifference(1.5,0,'count'),roundedComparisonDifference(null,0,'count')],
+  points:[eventPointComparisonDifference(150,100),eventPointComparisonDifference(50,100),eventPointComparisonDifference(50,0),eventPointComparisonDifference(null,100),eventPointComparisonDifference(100,100)],
+  spread:buildPlayerComparison(fixturePlayers,[{dnaScore:80},{dnaScore:70},{dnaScore:90}],sides).spread};
+})()`,context,{timeout:10000});
+for(const row of comparisonHelpers.actual){
+ assert.equal(JSON.stringify(row.values),JSON.stringify(row.expected),'Player comparison recorded results parity');
+ assert.equal(JSON.stringify(row.model.scores),JSON.stringify(row.scores));
+ assert.equal(row.model.spread,row.expectedSpread);
+ assert.equal(JSON.stringify(row.model.raw.map(r=>Object.keys(r).filter(k=>['a','b','c'].includes(k)))),JSON.stringify(Array.from({length:4},()=>['a','b','c'].slice(0,row.ids.length))));
+}
+assert.equal(comparisonHelpers.fixture.spread,null);
+assert.equal(comparisonHelpers.spread,20);
+assert.equal(JSON.stringify(comparisonHelpers.fixture.raw.map(r=>[r.a,r.b,r.c])),JSON.stringify([[20,null,40],[3,0,5],[2,null,1],[4.5,3.2,null]]));
+assert.equal(JSON.stringify(comparisonHelpers.differences),JSON.stringify([10,-10,null,0,3,2.2,-2.2,2,null]));
+assert.equal(JSON.stringify(comparisonHelpers.points),JSON.stringify([{delta:50,relative:50,round:50},{delta:-50,relative:-50,round:-50},{delta:50,relative:null,round:null},{delta:null,relative:null,round:null},{delta:0,relative:0,round:0}]));
+console.log('ANALYTICAL_PLAYER_COMPARE_DIGEST '+require('node:crypto').createHash('sha256').update(JSON.stringify(comparisonHelpers.actual.map(({period,ids,model})=>({period,ids,model})))).digest('hex'));

@@ -337,3 +337,23 @@ function buildEventComparison(events,measure,sides){
  const metaRows=[row('minimum','Minimum requirement','count','neutral'),{label:'Levels completed',unit:'text',...Object.fromEntries(events.map((e,i)=>[sides[i],e.level??null]))},{label:'Reward',unit:'text',...Object.fromEntries(events.map((e,i)=>[sides[i],e.reward??null]))}];
  return {m,p,rank,concentration,bandRows,quality,metaRows};
 }
+
+// Reference differences remain numeric; the comparison renderer owns wording and formatting.
+function comparisonDifference(value,reference){
+ return Number.isFinite(value)&&Number.isFinite(reference)?value-reference:null;
+}
+function roundedComparisonDifference(value,reference,unit,kind='higher'){
+ const delta=comparisonDifference(value,reference);
+ if(delta===null)return null;
+ const d=delta*(kind==='rank'?-1:1);
+ return unit==='count'?Math.round(d):Math.round(d*10)/10;
+}
+function eventPointComparisonDifference(value,reference){
+ const delta=comparisonDifference(value,reference),relative=delta!==null&&reference>0?100*delta/reference:null,round=relative===null?null:Math.round(relative*10)/10;
+ return {delta,relative,round};
+}
+function buildPlayerComparison(players,profiles,sides){
+ const raw=[['Average points / event','averagePoints','count','higher'],['Recorded events','eventsParticipated','count','neutral'],['Best event rank','bestRank','count','rank'],['Average points / quest','averagePPQ','decimal','higher']].map(([label,key,unit,kind])=>({label,unit,kind,...Object.fromEntries(players.map((p,i)=>[sides[i],signalNumber(p[key])]))}));
+ const scores=profiles.map(p=>p.dnaScore),spread=scores.every(Number.isFinite)?Math.max(...scores)-Math.min(...scores):null;
+ return {raw,scores,spread};
+}
