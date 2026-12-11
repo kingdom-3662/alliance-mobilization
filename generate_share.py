@@ -25,7 +25,8 @@ def palette_color(token):
     return match.group(1)
 
 
-BRAND_PRIMARY = palette_color("brand-primary")
+BRAND_PRIMARY = palette_color("brand-gold")
+BRAND_FOUNDATION = palette_color("brand-foundation")
 PANEL = palette_color("panel")
 BACKGROUND = palette_color("bg")
 UI_PRIMARY = palette_color("ui-primary")
@@ -65,7 +66,7 @@ def draw_card(key, destination):
     im = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((36, 36, 1164, 594), radius=30, fill=PANEL, outline=BORDER, width=2)
-    d.rounded_rectangle((76, 76, 164, 164), radius=18, fill=BACKGROUND)
+    d.rounded_rectangle((76, 76, 164, 164), radius=18, fill=BRAND_FOUNDATION)
     source = Path(__file__).parent / "icons" / "app-icon.svg"
     paths = re.findall(r'<path d="([^"]+)"', source.read_text(encoding="utf-8"))
     # The monogram consists exclusively of straight, round-joined paths.
