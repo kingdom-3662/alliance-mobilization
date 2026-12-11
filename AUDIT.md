@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Light comparison visual evidence coverage — proposed
+### Neutral light overview capture — proposed
+
+- V07: current desktop/tablet/mobile light montages cover all 13 states, including four added comparison states. Empty Compare shows a focus outline in neutral tablet/mobile evidence. Consolidate light capture procedures with explicit focus and scroll checks after interaction assertions, preserving axe scans and production focus behavior. No production changes. Full CI and regenerated screenshot review pending.
+
+### Light comparison visual evidence coverage — merged
+
+- #238 merged at `88300e7` after all eight jobs passed in CI 48830704203. Desktop/tablet/mobile screenshot archive inventories and overview montages confirm four additional light comparison captures. No gross layout anomalies observed at overview scale; Firefox/WebKit archive contents not manually inspected.
 
 - V06: archive inventory revealed no explicit light two-subject or expanded event comparison captures. Add four neutral captures per browser project, with existing comparison geometry/hierarchy checks, top-of-page and reflow assertions. Preserve nine-route axe scan scope and dark evidence. CI pending.
 
