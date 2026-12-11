@@ -1641,6 +1641,38 @@ async function chooseCompareSubject(page,side,subject,method='click'){
  await expect(field).toHaveAttribute('aria-expanded','false');
 }
 
+// Read the actual newly rendered SVG, without normalizing it in the test.
+async function assertCompareRadarLayout(root,visibleCount){
+ const geometry=await root.locator('.compare-radar').evaluate(svg=>{
+  const scale=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;
+  const font=Math.max(12,Math.min(20,11/scale)),lineHeight=Math.max(13,font*1.15);
+  const step=Math.max(16,font*1.3);
+  const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};};
+  return {scale,axes:Array.from(svg.querySelectorAll('.compare-radar-target'),group=>{
+   const label=group.querySelector('.profile-dna-label'),spans=label.querySelectorAll('tspan');
+   const x=Number(label.getAttribute('x')),y=Number(label.dataset.labelY);
+   const baseline=y+lineHeight+Math.max(17,font*1.35);
+   return {label:rect(spans[spans.length-1]),rows:Array.from(group.querySelectorAll('.compare-radar-value-row'),(row,i)=>{
+    const text=row.querySelector('.compare-radar-value'),symbol=row.querySelector('.compare-radar-value-symbol');
+    const matrix=row.transform.baseVal.consolidate()?.matrix;
+    return {text:rect(text),symbol:rect(symbol),normalized:symbol.hasAttribute('transform')&&Math.abs(Number(text.getAttribute('x'))-(font*.8+font*.25)/2)<.01&&!!matrix&&Math.abs(matrix.e-x)<.01&&Math.abs(matrix.f-(baseline+i*step))<.01};
+   })};
+  })};
+ });
+ expect(geometry.scale).toBeGreaterThan(0);
+ expect(geometry.axes).toHaveLength(6);
+ for(const axis of geometry.axes){
+  expect(axis.rows).toHaveLength(visibleCount);
+  let bottom=axis.label.bottom;
+  for(const row of axis.rows){
+   expect(row.normalized,'Fresh SVG must have measured value-row positioning').toBe(true);
+   expect(row.text.left,'Symbol must not overlap value text').toBeGreaterThanOrEqual(row.symbol.right-.75);
+   expect(Math.min(row.text.top,row.symbol.top),'Value row must not overlap the preceding label or row').toBeGreaterThanOrEqual(bottom-.75);
+   bottom=Math.max(row.text.bottom,row.symbol.bottom);
+  }
+ }
+}
+
 test('Compare workspace: contextual links, profile parity, swap, period and shareable routes',async ({page},testInfo)=>{
  await page.goto('/');
  const source=await page.evaluate(()=>{
@@ -1726,11 +1758,17 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.recent));
  await checkAxes(a,b,'recent');
  await checkSummaries(a,b,'recent');
+ await assertCompareRadarLayout(metrics,2);
+ await periodControls.locator('[data-compare-value="all"]').click();
+ await assertCompareRadarLayout(metrics,2);
+ await periodControls.locator('[data-compare-value="recent"]').click();
+ await assertCompareRadarLayout(metrics,2);
  await page.locator('#compareSwap').click();
  await expect(page.locator('#compare-a')).toHaveAttribute('data-compare-id',b.id);
  await expect(page.locator('#compare-b')).toHaveAttribute('data-compare-id',a.id);
  await checkAxes(b,a,'recent');
  await checkSummaries(b,a,'recent');
+ await assertCompareRadarLayout(metrics,2);
  await expect(metrics.locator('.compare-radar')).toBeVisible();
  await expect(metrics.locator('table')).toHaveCount(0);
  await expect(page.locator('section[aria-labelledby="compareRecorded"] table')).toBeVisible();
@@ -1856,6 +1894,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await expect(page.locator('#compare-c-options [data-compare-option="'+a.id+'"],#compare-c-options [data-compare-option="'+b.id+'"]')).toHaveCount(0);
  await chooseCompareSubject(page,'c',c);
  await expect(card.locator('.compare-player-summary')).toHaveCount(3);
+ await assertCompareRadarLayout(card,3);
  await expect(page.locator('#compareAdd')).toHaveCount(0);
  await page.locator('#compare-a').click();
  await expect(page.locator('#compare-a-options [data-compare-option="'+c.id+'"]')).toHaveCount(0);
@@ -1885,6 +1924,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await expect(card.locator('[data-compare-series="c"]')).toHaveCount(0);
  await expect(card.locator('[data-compare-value-side="c"]')).toHaveCount(0);
  await expect(card.locator('.compare-radar-values > .compare-radar-value-row')).toHaveCount(12);
+ await assertCompareRadarLayout(card,2);
  await expect(toggle.locator('svg')).toBeVisible();
  await expect(toggle).toContainText('Hidden');
  expect(await card.locator('[data-compare-axis]').first().getAttribute('data-tip-value')).not.toContain(c.name+':');
@@ -1895,6 +1935,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await toggleB.click();
  await expect(card.locator('[data-compare-value-side="b"]')).toHaveCount(0);
  await expect(card.locator('.compare-radar-values > .compare-radar-value-row')).toHaveCount(6);
+ await assertCompareRadarLayout(card,1);
  await card.locator('[data-compare-series-toggle="a"]').click();
  await expect(card.locator('[data-compare-series-toggle="a"]')).toHaveAttribute('aria-pressed','true');
  await toggleB.click();
@@ -1904,14 +1945,22 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await expect(card.locator('[data-compare-series="c"]').first()).toBeVisible();
  await expect(card.locator('[data-compare-value-side="c"]')).toHaveCount(6);
  await expect(card.locator('.compare-radar-values > .compare-radar-value-row')).toHaveCount(18);
+ await assertCompareRadarLayout(card,3);
  await expect(card.locator('rect.compare-radar-dot.b').first()).toBeVisible();
  await page.locator('[data-compare-key="period"][data-compare-value="recent"]').click();
  await check([a,b,c],'recent');
+ await assertCompareRadarLayout(card,3);
+ await page.locator('[data-compare-key="period"][data-compare-value="all"]').click();
+ await assertCompareRadarLayout(card,3);
+ await page.locator('[data-compare-key="period"][data-compare-value="recent"]').click();
+ await assertCompareRadarLayout(card,3);
  await page.locator('#compareSwap').click();
  await check([b,a,c],'recent');
+ await assertCompareRadarLayout(card,3);
  await expect(page.getByRole('button',{name:'Swap Player B and Player C',exact:true})).toBeEnabled();
  await page.locator('#compareSwapBC').click();
  await check([b,c,a],'recent');
+ await assertCompareRadarLayout(card,3);
  await expect(page.locator('#compare-c')).toHaveAttribute('data-compare-id',a.id);
  await page.locator('#compareSwapBC').click();
  await check([b,a,c],'recent');
@@ -1931,6 +1980,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await expect(page.locator('#compare-c')).toHaveCount(0);
  await expect(card.locator('.compare-player-summary')).toHaveCount(2);
  await expect(card.locator('[data-compare-delta="overall"]')).toBeVisible();
+ await assertCompareRadarLayout(card,2);
  await expect(page.locator('#compareAdd')).toBeFocused();
  await page.goto('/#compare?'+params+'&c='+encodeURIComponent(a.id));
  await expect(card.locator('.compare-player-summary')).toHaveCount(2);

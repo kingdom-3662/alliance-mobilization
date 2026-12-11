@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #260, main `434357b`; [CI 48880102100](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48880102100) passed all eight jobs; all four analytical digests matched. |
+| Latest merged refinement | #261, main `84b0ed9`; [CI 48881001606](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48881001606) passed all eight jobs; four existing analytical digests matched; event comparison baseline established. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Event comparison analytical extraction — proposed
+### Player comparison radar redraw lifecycle — proposed
+
+- User reported value labels jumping upward and colliding after switching assessment periods. Source review identifies replacement SVGs bypassing route-level marker normalization and resize-observer registration. Rebind the existing responsive chart routine synchronously after comparison updates and series visibility changes; clear stale chart tooltips on full redraw. Add measured geometry regression checks for two/three subjects, both period directions, swaps, subject changes and series visibility. Preserve scores, chart layout rules and marker styling. Source reviewed; CI and manual rendered review outstanding.
+
+### Event comparison analytical extraction — merged
+
+- #261 merged at `84b0ed9` after all eight jobs passed in CI 48881001606. Four prior fingerprints unchanged; event comparison baseline `68916b877a85b548f975de048a2074b6515795fdedd222afc5019c0bd0ee84b0` established.
 
 - Extract native-unit event comparison model construction, shared alliance development values and per-metric scale selection into analytics.js. Preserve reference order, raw metadata, concentration, distribution denominators, data-quality rows, labels, units and null handling; retain formatting, HTML/SVG and selection state in compare.js. Add independent workbook parity checks for all ordered pairs in both measures and recent triples, plus zero/missing denominator and scale fixtures. Existing four digests must match; new event-comparison digest is a baseline, not retroactive parity proof. Source reviewed; CI is first execution.
 
