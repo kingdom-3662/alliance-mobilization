@@ -33,6 +33,10 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Parallel validation pipeline — proposed
+
+- Baseline from successful PR #222 CI 48795788717: 63 preflight tests in 3.1 minutes, 50 remaining in 1.4 minutes, two serial performance tests in 14.6 seconds; 113 non-performance test/project identities, roughly 4m45s execution excluding setup and uploads. Move static/data verification and share generation to one build job; reuse its artifact in five browser jobs and an independent serial performance job. Verify matrix identity coverage and per-project staged partitions; preserve all accessibility rules, diagnostics, pinned versions, cancellation and aggregate `Website validation` required-check name. No production test skips. Compare actual wall time and runner minutes after CI; no speedup or audit rescore claimed yet.
+
 ### Keyboard and disclosure consistency — proposed
 
 - Stack on corrected #221. Move the Name history chevron next to its label using the existing 12px spacing token; preserve full-width analytical disclosures, native summary behavior and touch height. Extend ordinary keyboard focus reveal to the bottom viewport edge. Add geometry regression checks; CI and visual review pending.
