@@ -31,6 +31,33 @@ function routes(data){
   ['compare-players',comparison('players',data.players),'Compare']
  ];
 }
+async function checkVisualizationStates(page,route){
+ const selector={events:'.unified-line-chart .chart-tooltip-target:has(.chart-marker-hit)', 'player-profile':'.profile-dna-target:has(.chart-marker-hit)', 'compare-players':'.compare-radar-target', 'compare-events':'.compare-distribution-target'}[route];
+ if(!selector)return;
+ const target=page.locator(selector).first();
+ if(!await target.count()||!await target.isVisible())return;
+ await expect(target).toHaveAttribute('aria-label',/\\S/);
+ await page.keyboard.press('Tab');await target.focus();
+ await expect.poll(()=>target.evaluate(el=>el.matches(':focus-visible'))).toBe(true);
+ const ring=target.locator('.chart-marker-hit,.compare-distribution-hit').first();
+ if(await ring.count()){
+  await expectSemanticColor(ring,'stroke','--ui-focus');
+  await expect(ring).toHaveCSS('stroke-opacity','1');
+  await expect(ring).toHaveCSS('stroke-width','2px');
+ }
+ if(route==='player-profile'||route==='compare-players')await expect(target.locator('.profile-dna-label')).toHaveCSS('text-decoration-line','underline');
+ if(route==='compare-events'){
+  const all=page.locator('.compare-distribution-target');
+  await expect(page.locator('.compare-distribution-hit')).toHaveCount(await all.count());
+  for(const zero of await page.locator('.compare-distribution-zero.b,.compare-distribution-zero.c').all()){
+   const side=await zero.evaluate(el=>el.classList.contains('b')?'b':'c');
+   await expectSemanticColor(zero,'stroke','--compare-'+side+'-mark');
+  }
+ }
+ await page.keyboard.press('Escape');
+ await target.evaluate(el=>el.blur());
+ await page.mouse.move(0,0);
+}
 async function checkInteractionStates(page,route){
  const selector={players:'.classification-filter-row',signals:'.attention-group',events:'.event-integrated-metric'}[route];
  if(!selector)return;
@@ -225,6 +252,7 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
    if(name==='compare-players')await expect(page.locator('[data-compare-axis]')).toHaveCount(6);
    await checkSharedHierarchy(page,name);
    await checkInteractionStates(page,name);
+   await checkVisualizationStates(page,name);
    if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
   });
@@ -369,6 +397,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
    await checkSharedHierarchy(page,name);
    await checkInteractionStates(page,name);
+   await checkVisualizationStates(page,name);
    if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
    const screenshots=path.join('screenshots',testInfo.project.name,'light');
