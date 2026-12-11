@@ -2837,16 +2837,16 @@ button.trend-metric-badge{font-family:inherit}
 html[data-theme="light"]{
  color-scheme:light;
  --bg:#f1f3f6;--panel:#ffffff;--panel2:#eef2f6;--line:#dce0e5;--surface-recessed:#f3f5f8;
- --ui-primary:#34465b;--ui-secondary:#5c6b7b;--ui-selected:#e4eaf3;--ui-interaction:#31577e;--ui-interaction-rgb:49,87,126;
+ --ui-primary:#34465b;--ui-secondary:#4f6073;--ui-selected:#e4eaf3;--ui-interaction:#31577e;--ui-interaction-rgb:49,87,126;
  --performance-overall:#34465b;--performance-overall-mark:#5b6b7e;--performance-reliability:#486b8e;--performance-reliability-white:#5178a0;--performance-contribution:#836424;--performance-contribution-white:#926f28;
  --compare-subject-a:#34465b;--compare-a-mark:#5b6b7e;--compare-subject-b:#785d96;--compare-subject-b-white:#8668a7;--compare-subject-c:#33726f;--compare-subject-c-white:#39807d;
  --brand-primary:#836424;--brand-primary-rgb:131,100,36;
- --outcome-positive:#347553;--outcome-positive-white:#39825c;--outcome-negative:#9e515f;--outcome-negative-white:#b15a6a;--outcome-stable:#5c6b7b;--outcome-unavailable:#566575;
+ --outcome-positive:#347553;--outcome-positive-white:#39825c;--outcome-negative:#9e515f;--outcome-negative-white:#b15a6a;--outcome-stable:#4f6073;--outcome-unavailable:#566575;
  --positive-rgb:52,117,83;--negative-rgb:158,81,95;--neutral-rgb:92,107,123;
  --control-surface-initial:#f3f5f8;--search-focus-border:#31577e;--table-control-surface-initial:#f3f5f8;--progress-track:#e1e6ed;
- --hover-border:#768394;--table-header-surface:#f0f3f7;--table-divider:#dce0e5;--nav-label:#5c6b7b;--search-surface:#f3f5f8;--search-border:#8794a3;
+ --hover-border:#768394;--table-header-surface:#f0f3f7;--table-divider:#dce0e5;--nav-label:#4f6073;--search-surface:#f3f5f8;--search-border:#8794a3;
  --neutral-detail-text:#3d4c5a;--tooltip-border:#768394;--mobile-menu-control-surface:#f0f3f7;--mobile-menu-surface:#ffffff;
- --neutral-change-text:#5c6b7b;--chart-label-shadow:#ffffff;--metric-axis-label:#5c6b7b;--metric-label-outline:#ffffff;--chart-axis-label:#5c6b7b;--detail-control-surface:#f3f5f8;
+ --neutral-change-text:#4f6073;--chart-label-shadow:#ffffff;--metric-axis-label:#4f6073;--metric-label-outline:#ffffff;--chart-axis-label:#4f6073;--detail-control-surface:#f3f5f8;
  --neutral-chart:#628fbc;--neutral-fill:#f4f6f9;--surface-tint-rgb:91,107,126;--neutral-overlay-rgb:92,107,123;
  --shadow:0 12px 30px rgba(91,107,126,.10);
  --surface-elevation:0 1px 2px rgba(91,107,126,.045),0 4px 12px rgba(91,107,126,.035);
