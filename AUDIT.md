@@ -1,4 +1,4 @@
-| Latest merged refinement | [#207](https://github.com/kingdom-3662/alliance-mobilization/pull/207), main `b796207`; [CI 48767198507](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48767198507) passed all automated gates. |
+| Latest merged refinement | [#209](https://github.com/kingdom-3662/alliance-mobilization/pull/209), main `4c2537d`; [CI 48770608780](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48770608780) passed automated gates. |nement | [#207](https://github.com/kingdom-3662/alliance-mobilization/pull/207), main `b796207`; [CI 48767198507](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48767198507) passed all automated gates. |
 
 Current evidence date: 11 December 2026. This is a living audit, not a release changelog or a standardized certification. Newest evidence and decisions come first. Historical scores describe the reviewed versions, not every later merge.
 
@@ -33,13 +33,21 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Adaptive gold identity and brighter light appearance — pending validation
+### Event comparison dimensions and outcome alignment — pending validation
+
+- Harmonize comparison slot markers across Players and Events: globally filled circle A, outlined square B, outlined diamond C. Remove context-specific swatch overrides; use the corresponding graphical subject tokens. Add regression assertions for fill, border, rotation and semantic color in player summaries, event summaries, metric rows and distribution legend. Quantitative data bars remain filled. CI pending.
+
+- Reuse all six established native-unit event metrics grouped by Reliability/Contribution, with 4px bars, exact values and common per-metric scales. Replace separate A-minus-reference outcome table with B/C-minus-A differences immediately beneath each subject value; expose absolute point delta and formula context in tooltips. Keep A as explicit reference, handle zero and unavailable denominators, preserve player difference direction and all existing metric formulas. Align headline font size, weight and line-height across both comparison modes; center wide event columns, use right-aligned mobile event values. Remove duplicated detailed metric table and average-points concentration row; preserve distribution, metadata, diagnostics and disclosure state. Update functional, compatibility, geometry and runtime readiness assertions. Full staged CI and rendered review pending.
+
+### Adaptive gold identity and brighter light appearance — merged
+
+- PR #209 merged at `4c2537d` after [CI 48770608780](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48770608780) passed. PR #208 merged at `78359a8`; prior staged CI passed. No new audit score.
 
 - User selected the adaptive unframed gold website monogram and inverted fixed gold-field icon family. Retain the 3662 paths; strengthen rounded stroke to 6.8 units, regenerate all four PNG sizes, maintain transparent favicon corners and opaque app fields, and align social previews. Light logo aliases the Contribution graphical mark #AC812E; dark uses #E8C66D. Fixed icon glyph #34465B.
 - Refine light typography (#536275 primary, #5D6977 secondary), canvas #F1F3F6 and warm reading surface #FDFCF9. Graphic blue #5989B9, gold #AC812E, violet #9671B9, teal #398D89, positive #3D9064 and negative #C35F70; lighter inactive tracks #E9EEF4 preserve representative graphical contrast. Keep small-text semantic foregrounds and dark interface palette unchanged. Update appearance metadata, semantic/palette assertions and brand asset coverage. Full staged CI and actual visual review pending.
 - Branch based on PR #208 head `3d9f857`; merge the infrastructure PR first. [CI 48768074466](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48768074466) passed all automated gates on that head, including staged partition and serial runtime. PR #207 merged at `b796207` after [CI 48767198507](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48767198507) passed all automated gates. No audit rescore.
 
-### Validation infrastructure and semantic regression testing — validated; merge pending
+### Validation infrastructure and semantic regression testing — merged
 
 - Branch based on the corrected PR #207 head `cbf4c89` to avoid conflicting test edits; merge #207 first. Introduce independent explicit surface palette assertions and semantic component color helpers. Convert 20 component/interaction color assertions including shadow color; preserve fixed geometry, palette and behavior checks.
 - Static source preflight covers production/test syntax and JSON manifests before data regeneration. Change-aware browser preflight stops on the first failure; remaining browser suite runs only after preflight passes. Playwright enumeration verifies a disjoint, complete partition of all non-performance test/project identities. Preserve existing browser projects, axe rules, separate serial runtime gate, concurrency cancellation and artifact paths; add preflight diagnostics and npm/browser download caches.

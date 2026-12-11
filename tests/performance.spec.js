@@ -98,8 +98,8 @@ test('runtime performance baseline @performance',async({browser,browserName},tes
     await expect(page.locator('#app h1')).toHaveText(heading);
     await expect(page.locator(selector)).toBeVisible();
     if(name==='compare-events'){
-     await expect(page.locator('.compare-key-metric')).toHaveCount(3);
-     await expect(page.locator('.compare-key-metric-row')).toHaveCount(3*data.events.length);
+     await expect(page.locator('.compare-key-metric')).toHaveCount(6);
+     await expect(page.locator('.compare-key-metric-row')).toHaveCount(6*data.events.length);
      await expect(page.locator('.compare-quality-details')).not.toHaveAttribute('open','');
     }
     await settle(page);
