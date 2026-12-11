@@ -348,7 +348,7 @@ test('Dashboard latest-event brief, Events development and performance pulse', a
  for(const item of recent)expect(await mini.getAttribute('aria-label')).toContain(item.name+': '+item.formatted);
  await expect(mini.locator('.dashboard-mini-value')).toHaveText(recent.map(item=>item.formatted==='Unavailable'?'—':item.formatted));
  await expect(mini).toHaveAttribute('aria-label',/100% = minimum requirement/);
- await expect(mini.locator('.dashboard-mini-reference')).toHaveCSS('border-top-color','rgb(161, 168, 183)');
+ await expect(mini.locator('.dashboard-mini-reference')).toHaveCSS('border-top-color','rgb(171, 182, 195)');
  await expect(brief.locator('.dashboard-mini-reference-caption')).toContainText('100% = minimum requirement');
  const attainmentInfo=brief.locator('.dashboard-attainment-info'),attainmentTooltip=page.locator('.chart-hover-tooltip');
  await expect(attainmentInfo).toHaveAttribute('data-tip-detail',/Average points per valid recorded account entry divided by the event minimum/);
@@ -754,8 +754,8 @@ test('analytical clarity: scope, attainment reference and coverage match existin
  if(data.latest){
   await expect(history).toContainText(data.attainment);
   await expect(history.locator('.attainment-reference-line')).toHaveAttribute('data-reference-value','100');
-  await expect(history.locator('.attainment-reference-line')).toHaveCSS('stroke','rgb(161, 168, 183)');
-  await expect(history.locator('.attainment-reference-key')).toHaveCSS('border-top-color','rgb(161, 168, 183)');
+  await expect(history.locator('.attainment-reference-line')).toHaveCSS('stroke','rgb(171, 182, 195)');
+  await expect(history.locator('.attainment-reference-key')).toHaveCSS('border-top-color','rgb(171, 182, 195)');
   await expect(history.locator('.chart-metric-foot')).toContainText('100% = minimum requirement');
  }
  if(data.previous){
@@ -918,7 +918,7 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  }
  await page.goto('/#events');
  const selected=page.locator('.event-integrated-metric.selected').first();
- await expect(selected).toHaveCSS('background-color','rgb(23, 26, 31)');
+ await expect(selected).toHaveCSS('background-color','rgb(23, 29, 37)');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
@@ -963,8 +963,8 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
   for(const group of await groups.all()){
    await group.click();
    await expect(group).toHaveAttribute('aria-pressed','true');
-   await expect(group).toHaveCSS('background-color','rgb(23, 26, 31)');
-   await expect(group).toHaveCSS('border-top-color','rgb(184, 194, 208)');
+   await expect(group).toHaveCSS('background-color','rgb(23, 29, 37)');
+   await expect(group).toHaveCSS('border-top-color','rgb(185, 201, 220)');
    await expect(page.locator('.attention-group[aria-pressed="true"]')).toHaveCount(1);
   }
  }
@@ -975,8 +975,8 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
    const metric=metrics.nth(i);
    await metric.click();
    await expect(metric).toHaveAttribute('aria-pressed','true');
-   await expect(metric).toHaveCSS('background-color','rgb(23, 26, 31)');
-   await expect(metric).toHaveCSS('border-top-color','rgb(184, 194, 208)');
+   await expect(metric).toHaveCSS('background-color','rgb(23, 29, 37)');
+   await expect(metric).toHaveCSS('border-top-color','rgb(185, 201, 220)');
    await expect(group.locator('.event-integrated-metric[aria-pressed="true"]')).toHaveCount(1);
   }
  }
@@ -1246,7 +1246,7 @@ test('shared in-page navigation focuses every section without changing route or 
    await expect(nav.getByText('On this page',{exact:true})).toHaveCount(0);
    await expect(nav).toHaveCSS('position','sticky');
    await expect(nav).toHaveCSS('border-bottom-width','0px');
-   await expect(nav.locator('[aria-current="location"]')).toHaveCSS('box-shadow','rgb(184, 194, 208) 0px -2px 0px 0px inset');
+   await expect(nav.locator('[aria-current="location"]')).toHaveCSS('box-shadow','rgb(185, 201, 220) 0px -2px 0px 0px inset');
    await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
    const items=nav.locator('.in-page-nav-items'),startCue=nav.locator('.section-overflow-cue.start'),endCue=nav.locator('.section-overflow-cue.end');
    await expect(startCue).toHaveAttribute('aria-hidden','true');
@@ -1693,12 +1693,12 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
   }
  };
  await checkAxes(a,b,'all');
- await expect(metrics.locator('.compare-radar-value.b').first()).toHaveCSS('fill','rgb(177, 156, 236)');
+ await expect(metrics.locator('.compare-radar-value.b').first()).toHaveCSS('fill','rgb(183, 154, 216)');
  await expect(metrics.locator('rect.compare-radar-dot.b').first()).toBeVisible();
  await expect(metrics.locator('circle.compare-radar-dot.b')).toHaveCount(0);
  await expect(metrics.locator('.compare-player-summary.b .compare-swatch')).toHaveCSS('border-radius','1px');
  await expect(metrics.locator('.compare-radar-dot.b').first()).toHaveCSS('fill','none');
- await expect(metrics.locator('.compare-radar-dot.b').first()).toHaveCSS('stroke','rgb(177, 156, 236)');
+ await expect(metrics.locator('.compare-radar-dot.b').first()).toHaveCSS('stroke','rgb(183, 154, 216)');
  await expect(metrics.locator('[data-compare-axis]').first()).toHaveAttribute('data-chart-tip','');
  await periodControls.locator('[data-compare-value="recent"]').click();
  await expect(info).toHaveAttribute('data-tip-value','Last 3 events · Six equally weighted metrics');
@@ -1835,7 +1835,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
   await expect(card.locator('[data-compare-spread]')).toHaveText(scores.every(Number.isFinite)?(Math.max(...scores)-Math.min(...scores)).toFixed(1)+' pts':'—');
  };
  await check([a,b,c],'all');
- await expect(card.locator('path.compare-radar-dot.c').first()).toHaveCSS('stroke','rgb(83, 200, 197)');
+ await expect(card.locator('path.compare-radar-dot.c').first()).toHaveCSS('stroke','rgb(112, 196, 191)');
  await expect(card.locator('.compare-radar-info')).toHaveCount(0);
  await expect(page.locator('.compare-radar-info')).toHaveAttribute('data-tip-detail',/outlined diamonds Player C/);
  const toggle=card.locator('[data-compare-series-toggle="c"]');
