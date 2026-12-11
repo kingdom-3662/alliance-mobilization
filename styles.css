@@ -2807,3 +2807,26 @@ button.trend-metric-badge{font-family:inherit}
  .dashboard-latest-strip>.dashboard-overview-item:first-child>.dashboard-overview-value{margin-top:auto}
  .dashboard-latest-strip>.dashboard-overview-item:first-child>.kpi-note{margin-bottom:auto}
 }
+
+/* Compact event comparison: reuse the shared analytical bar geometry and slot colors. */
+.compare-key-metrics{display:grid;gap:var(--space-md)}
+.compare-key-metric{display:grid;gap:var(--space-xs);min-width:0}
+.compare-key-metric+.compare-key-metric{border-top:1px solid var(--line);padding-top:var(--space-sm)}
+.compare-key-metric-heading{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-sm)}
+.compare-key-metric-heading h4{font-size:var(--type-subheading);margin:0}
+.compare-key-metric-heading>.muted{font-size:var(--type-support);white-space:nowrap}
+.compare-key-metric-row{display:grid;grid-template-columns:30px minmax(0,1fr) 76px;align-items:center;gap:var(--space-sm);min-width:0}
+.compare-key-metric-row.a{--bar-color:var(--compare-subject-a)}
+.compare-key-metric-row.b{--bar-color:var(--compare-subject-b)}
+.compare-key-metric-row.c{--bar-color:var(--compare-subject-c)}
+.compare-key-slot{display:flex;align-items:center;gap:6px;color:var(--bar-color);font-size:12px}
+.compare-key-metric-row .compare-swatch.a,.compare-event-subject .compare-swatch.a{border-radius:50%}
+.compare-key-metric-row .compare-swatch.c,.compare-event-subject .compare-swatch.c{transform:rotate(45deg);border-radius:0;width:8px;height:8px;flex-basis:8px}
+.compare-key-value{border:0;background:transparent;color:var(--bar-color);font:inherit;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;padding:0;min-height:24px;cursor:help}
+.compare-key-unavailable{visibility:hidden}
+.compare-quality-content>.compare-section{margin:var(--space-lg) 0}
+.compare-quality-content>.compare-section>.card{background:transparent;border:0;padding:0}
+@media(max-width:680px){
+ .compare-key-metric-row{grid-template-columns:30px minmax(0,1fr) 64px}
+ .compare-key-value{min-height:44px}
+}
