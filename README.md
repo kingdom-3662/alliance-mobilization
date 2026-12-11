@@ -22,7 +22,7 @@ The website helps governors understand results and leadership recognize strong p
 
 ## Website overview
 
-Appearance follows the device color preference by default. The native Appearance selector in the footer offers System, Light and Dark; explicit choices persist locally, System reacts to live device changes, and the theme is applied before the stylesheet loads. No account or network request is required. Both appearances share the same layout, data and analytical semantics. Dark regression and separate light route/accessibility scans run in all configured browser projects; full light interaction and visual review remain follow-up work.
+Appearance follows the device color preference by default. The icon-led Appearance control in the header offers System, Light and Dark; explicit choices persist locally, System reacts to live device changes, and the theme is applied before the stylesheet loads. No account or network request is required. Both appearances share the same layout, data and analytical semantics. Dark regression and separate light route/accessibility scans run in all configured browser projects; full light interaction and visual review remain follow-up work.
 
 | Page | Purpose |
 | --- | --- |
