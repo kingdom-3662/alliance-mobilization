@@ -1,4 +1,4 @@
-| Latest merged refinement | [#209](https://github.com/kingdom-3662/alliance-mobilization/pull/209), main `4c2537d`; [CI 48770608780](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48770608780) passed automated gates. |nement | [#207](https://github.com/kingdom-3662/alliance-mobilization/pull/207), main `b796207`; [CI 48767198507](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48767198507) passed all automated gates. |
+| Latest merged refinement | [#210](https://github.com/kingdom-3662/alliance-mobilization/pull/210), main `0efff52`; [CI 48772783408](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48772783408) passed automated gates. |
 
 Current evidence date: 11 December 2026. This is a living audit, not a release changelog or a standardized certification. Newest evidence and decisions come first. Historical scores describe the reviewed versions, not every later merge.
 
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Event comparison dimensions and outcome alignment — pending validation
+### Neutral light surfaces, display hierarchy and unified brand tile — pending validation
+
+- Reviewed actual PR #209 desktop light Dashboard and Player profile screenshots from artifact 16515842489: warm cards and visually weak unframed glyph; several display metrics retained the text-role colors. Replace warm white with #FFFFFF and retain the neutral cool canvas. Use softer primary #5B6B7E and secondary #5C6B7B, separate large neutral display #6E8196, and brighter blue #628FBC, gold #AF8530, violet #9F7BC2, teal #439691, green #469B71 and red #CE697B. Lighten inactive graphic tracks to #F4F6F9. Keep ordinary-size semantic foregrounds and the dark analytical palette. Apply display roles to additional large values, retaining stronger colors at smaller sizes. Header now uses the fixed gold-field/slate-glyph brand tile in both appearances, with unchanged favicon and app assets. Update metadata, appearance and asset regression assertions. Full staged CI and fresh screenshot review pending; no rescore.
+
+### Event comparison dimensions and outcome alignment — merged
+
+- PR #210 merged at `0efff52` after [CI 48772783408](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48772783408) passed.
 
 - Harmonize comparison slot markers across Players and Events: globally filled circle A, outlined square B, outlined diamond C. Remove context-specific swatch overrides; use the corresponding graphical subject tokens. Add regression assertions for fill, border, rotation and semantic color in player summaries, event summaries, metric rows and distribution legend. Quantitative data bars remain filled. CI pending.
 
