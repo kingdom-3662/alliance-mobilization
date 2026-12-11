@@ -2169,7 +2169,10 @@ test('Comparison share links: mode-specific metadata, Unicode selections, period
   expect(url.searchParams.get('mode')).toBeNull();
   for(const key of ['a','b','c',mode==='players'?'period':'measure'])expect(url.searchParams.get(key)).toBe(query.get(key));
   const meta=await readShareMetadata(page,request,copied);
-  expect(meta.title).toBe(mode==='players'?'Player comparison':'Event comparison');
+  const title=mode==='players'?'Compare players':'Compare events';
+  expect(meta.title).toBe(title);
+  expect(meta.imageAlt).toBe(title+' · Kingdom 3662');
+  expect(meta.description).toContain(mode==='players'?'Compare two or three players':'Compare two or three recorded alliance events');
   expect(meta.canonical).toBeNull(); // do not collapse parameterized comparison links
   expect(meta.fallback).toContain('#compare?mode='+mode);
   await checkShareCard(request,meta);
