@@ -2,9 +2,9 @@ const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 
 const cli = require.resolve('@playwright/test/cli');
-const smoke = 'appearance: system default|all current routes render without runtime errors|responsive visual foundations|accessibility baseline: WCAG|light appearance: route reflow';
+const smoke = 'appearance: system default|all current routes render without runtime errors|responsive visual foundations';
 const targeted = {
-  appearance: 'accessible search, keyboard navigation|premium polish:|Compare workspace:|Optional third player:',
+  appearance: 'accessible search, keyboard navigation|premium polish:|accessibility baseline: WCAG|light appearance: route reflow',
   layout: 'shared analytical components|Dashboard section navigation|final QA: extended viewport|mobile priority listings',
   charts: 'analytical clarity:|Compare workspace:|Compare events:|Optional third',
   navigation: 'clean primary navigation|shared in-page navigation|accessible search, keyboard navigation|Comparison picker:',
