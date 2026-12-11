@@ -234,6 +234,8 @@ Both radar types share centered icon and two-word labels with exact values under
 
 The **Validate website** workflow runs on pull requests targeting main and can be launched manually in Actions once it is on the default branch. It checks JavaScript syntax, rebuilds the workbook data without committing it, validates basic event/player identity integrity, and runs the full Chromium regression suite at desktop (1440×900), tablet (768×1024) and mobile (390×844) sizes, plus focused Firefox desktop and WebKit mobile-emulation compatibility and accessibility checks.
 
+For pull requests, analytical parity is a required preflight check: the target commit's existing validator runs against both target and proposed analytics.js using the same regenerated data.js. Every existing fingerprint must match. Workbook-only updates are therefore evaluated against their new data rather than a frozen historical fingerprint. The proposed validator also runs separately, allowing additional coverage. The gate fails on missing, duplicate or changed fingerprints and is self-tested independently. Locally, after regenerating data, run `node tests/check-analytical-parity.cjs <full-base-commit-sha>`. Manual workflow dispatch runs the ordinary analytical validation and gate self-test but has no pull-request target for comparison. Intentional methodology changes require a separately agreed parity-contract migration; do not bypass the gate.
+
 The full Chromium regression suite covers all seven canonical page types, including event and player details, plus legacy event redirects, check page headings, key content, browser errors and horizontal document overflow, and exercise navigation, independent event distribution controls and the requirement filter. Additional responsive assertions verify the dark canvas, hamburger behavior and search width, equal-width leader cards on desktop/tablet, stacked mobile leaders and event metrics, and metric chart selection with visible notes. Full-page screenshot appearance still requires visual inspection. Representative event and player IDs are selected from the current dataset rather than hardcoded. Full-page and targeted interaction screenshots are written to screenshots/<viewport>/, and HTML reports and failure traces are uploaded as Actions artifacts for seven days, including on failed runs where available. These are review screenshots, not pixel-comparison baselines.
 
 To run locally with Node.js 22 and Python installed:
@@ -249,6 +251,7 @@ node --check dashboard.js
 node --check data.js
 node tests/validate-data.cjs
 node tests/validate-analytics.cjs
+node tests/validate-analytical-parity.cjs
 npm install
 npx playwright install chromium firefox webkit
 npm test
