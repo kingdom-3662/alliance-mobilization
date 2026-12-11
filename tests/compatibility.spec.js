@@ -31,6 +31,48 @@ function routes(data){
   ['compare-players',comparison('players',data.players),'Compare']
  ];
 }
+async function checkInteractionStates(page,route){
+ const selector={players:'.classification-filter-row',signals:'.attention-group',events:'.event-integrated-metric'}[route];
+ if(!selector)return;
+ const controls=page.locator(selector);
+ if(!await controls.count())return;
+ // Check real controls without changing filters, scope or route.
+ const snapshot=async locator=>locator.evaluate(el=>{
+  const s=getComputedStyle(el),probe=document.createElement('span');
+  probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none';
+  el.append(probe);
+  const color=token=>{probe.style.color='var('+token+')';return getComputedStyle(probe).color;};
+  const result={background:s.backgroundColor,border:s.borderTopColor,outline:s.outlineColor,outlineWidth:s.outlineWidth,outlineStyle:s.outlineStyle,focus:color('--ui-focus'),hover:color('--control-hover-surface'),pressed:color('--control-pressed-surface'),stateBorder:color('--control-state-border'),hoverBorder:color('--hover-border')};
+  probe.remove();return result;
+ });
+ const selected=controls.and(page.locator('[aria-pressed="true"]')).first();
+ if(await selected.count()){
+  const state=await snapshot(selected);
+  expect(state.background).toBe(state.pressed);expect(state.border).toBe(state.stateBorder);
+ }
+ const unselected=controls.and(page.locator('[aria-pressed="false"]')).first();
+ if(await unselected.count()){
+  // Force keyboard modality before focusing the actual control.
+  await page.keyboard.press('Tab');await unselected.focus();
+  const state=await snapshot(unselected);
+  expect(state.outlineStyle).toBe('solid');expect(state.outlineWidth).toBe('2px');expect(state.outline).toBe(state.focus);
+  if(await page.evaluate(()=>matchMedia('(hover: hover)').matches)){
+   await unselected.hover();
+   await expect.poll(async()=>{const s=await snapshot(unselected);return [s.background,s.border];}).toEqual([state.hover,state.hoverBorder]);
+   if(await selected.count()){
+    await selected.hover();
+    await expect.poll(async()=>{const s=await snapshot(selected);return [s.background,s.border];}).toEqual([state.pressed,state.stateBorder]);
+   }
+  }
+  await unselected.evaluate(el=>el.blur());
+  await page.mouse.move(0,0);
+ }
+ for(const button of await page.locator('.listing-footer .pagination button:disabled,.listing-reset:disabled,.distribution-footer button:disabled').all()){
+  if(!await button.isVisible())continue;
+  await expect(button).toHaveCSS('opacity','1');
+  await expectSemanticColor(button,'color','--ui-secondary');
+ }
+}
 async function checkSharedHierarchy(page,route){
  const neutral=page.locator('.dashboard-overview-value:not(.positive):not(.negative)');
  for(const value of await neutral.all())await expectSemanticColor(value,'color','--ui-primary');
@@ -182,6 +224,7 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
    }
    if(name==='compare-players')await expect(page.locator('[data-compare-axis]')).toHaveCount(6);
    await checkSharedHierarchy(page,name);
+   await checkInteractionStates(page,name);
    if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
   });
@@ -325,6 +368,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    await ready(page,hash,heading);
    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
    await checkSharedHierarchy(page,name);
+   await checkInteractionStates(page,name);
    if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
    const screenshots=path.join('screenshots',testInfo.project.name,'light');

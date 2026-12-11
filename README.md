@@ -118,6 +118,8 @@ Two subjects remain the default and sufficient for analysis, even when an empty 
 
 ## Navigation and listings
 
+Shared filter rows and metric/attention selectors distinguish hover, selection and keyboard focus with neutral surfaces and borders. Segmented controls retain their selected elevation; disabled listing controls remain readable without hover feedback. See DESIGN for the interaction-state contract.
+
 ### Primary navigation and contextual Back
 
 Dashboard, Events, Players, Signals and Compare are the five primary navigation destinations. The header uses a single-line alliance identity, flat desktop icon-and-text navigation with one neutral selected state and visible player search. Tablet/mobile retain an icon-and-text hamburger menu with 44px targets, Escape dismissal and outside-click dismissal. Primary pages no longer render redundant Back buttons. Player and event details retain a contextual text Back action above the heading, labelled for the actual preceding internal route, or Players / Events for a direct bookmark. In-page history entries carry a session-specific position to distinguish ordinary navigation from browser Back/Forward, including repeat visits to the same route. Search, filters, sorting, pagination and scroll restoration retain their existing mechanisms; browser Back/Forward also captures outgoing view state.

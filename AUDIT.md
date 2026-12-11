@@ -33,6 +33,10 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Shared interaction-state consistency — proposed
+
+- Stack on #219 (palette CI pending). Consolidate classification filter rows, attention controls and event metric selectors with neutral hover, persistent selected border, independent keyboard outline and readable disabled listing controls. Preserve segmented control elevation, in-page underline, semantic values, native ARIA, behavior and geometry. Browser tests check actual computed states on real controls in both appearances; no audit rescore. Fresh CI and rendered review pending.
+
 ### Light semantic palette refinement — proposed
 
 - User requested softer text foregrounds closer to the graphical palette, particularly Contribution gold, without changing hue. Use same-hue white-reading variants with at least 4.6:1 contrast and stronger defaults on tinted/interactive surfaces. Preserve matched labels and values, graphical mark tokens, dark appearance, data, geometry and brand assets. Update both palette contracts and documentation. CI, rendered contrast and perceptual verification pending. No rescore.
