@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #257, main `093e74d`; [CI 48876785440](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48876785440) passed all eight jobs; both analytical digests matched; comparison swatch geometry verified by browser checks. |
+| Latest merged refinement | #258, main `a54efd2`; [CI 48878004963](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48878004963) passed all eight jobs; original and recent digests unchanged; attention baseline established. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Attention centre analytical extraction — proposed
+### Player directory analytical extraction — proposed
+
+- Extract ranking before filtering, current/former-name search, category filtering, eight-column sorting and shared classification order into analytics.js. Keep period-row assembly, caches, UI state and rendering in app.js. Preserve rank and tie-break semantics, null-last ordering, and existing three fingerprints. Add independent synthetic rank/tie/alias/filter checks and both-period workbook checks covering all sort columns and directions, category filters, population, nonmutation and global rank retention. New directory digest is a baseline, not prior parity proof. Source reviewed; CI is first execution.
+
+### Attention centre analytical extraction — merged
+
+- #258 merged at `a54efd2` after all eight jobs passed in CI 48878004963. Original and recent fingerprints unchanged; attention baseline `8e214588f17f4c16c2d77687ac2b1c02e56f3138524a9e896e64a0b244822feb` established.
 
 - Extract attention grouping, population counts and ordering into analytics.js with explicit report and recent-player inputs; keep UI labels, selection and rendering in app.js. Preserve ±5 pp boundaries, classification membership and sorting. Add independent synthetic boundary, missing-evidence, tie-order and population reconciliation checks plus a separate workbook-data attention digest; existing two digests must match. First attention digest is a baseline, not prior parity evidence. Source reviewed; CI is first execution.
 
