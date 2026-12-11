@@ -42,6 +42,8 @@ if(baseSha){
   await baselinePage.route(cssPattern,route=>route.fulfill({contentType:'text/css; charset=utf-8',body:baseline}));
   const props=['display','position','color','background-color','border-top-color','border-top-width','border-radius','font-size','font-weight','line-height','padding-top','padding-right','padding-bottom','padding-left','margin-top','margin-right','margin-bottom','margin-left','gap','grid-template-columns','width','height','opacity','visibility','overflow-x','cursor','fill','stroke','transform'];
   const snapshot=async(target,theme,route,openAppearance=false)=>{
+   // Firefox can preserve hover across navigations and background-tab changes.
+   await target.bringToFront();
    await target.emulateMedia({colorScheme:theme,reducedMotion:'reduce'});
    // Unique query per state forces fresh document creation even for hash-only routes.
    await target.goto('/?css-parity='+encodeURIComponent(theme+'-'+route+'-'+openAppearance)+route);
@@ -50,7 +52,15 @@ if(baseSha){
    if(route.startsWith('#compare?mode=events'))await target.locator('.compare-quality-details summary').click();
    if(openAppearance)await target.locator('#appearanceControl summary').click();
    await expect(target.locator('#appearanceControl')).toHaveJSProperty('open',openAppearance);
+   // Clicking disclosures leaves the pointer on their summary. Blur alone does not clear :hover.
+   // Park the pointer at the same noninteractive viewport corner for both variants.
+   await target.mouse.move(1,1);
    await target.evaluate(async()=>{await document.fonts.ready;document.activeElement?.blur();window.scrollTo(0,0);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+   await expect.poll(()=>target.evaluate(()=>({
+    appearanceHover:document.querySelector('#appearanceControl summary').matches(':hover'),
+    evidenceHover:!!document.querySelector('.compare-quality-details summary:hover'),
+    appHover:!!document.querySelector('#app:hover')
+   })),{message:'Both variants must have a neutral pointer state before measuring'}).toEqual({appearanceHover:false,evidenceHover:false,appHover:false});
    return target.evaluate(props=>{
     const nodes=[...document.querySelectorAll('html,body,.topbar,.topbar *,#app,#app *')];
     return nodes.map(el=>{
