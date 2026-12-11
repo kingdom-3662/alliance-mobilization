@@ -2840,9 +2840,9 @@ html[data-theme="light"]{
  color-scheme:light;
  --bg:#f1f3f6;--panel:#ffffff;--panel2:#eef2f6;--line:#dce0e5;--surface-recessed:#f3f5f8;
  --ui-primary:#34465b;--ui-secondary:#4f6073;--ui-selected:#e4eaf3;--ui-interaction:#31577e;--ui-interaction-rgb:49,87,126;
- --performance-overall:#34465b;--performance-overall-mark:#5b6b7e;--performance-reliability:#486b8e;--performance-reliability-white:#5178a0;--performance-contribution:#836424;--performance-contribution-white:#926f28;
+ --performance-overall:#34465b;--performance-overall-mark:#5b6b7e;--performance-reliability:#486b8e;--performance-reliability-white:#5178a0;--performance-contribution:#876318;--performance-contribution-white:#966e10;
  --compare-subject-a:#34465b;--compare-a-mark:#5b6b7e;--compare-subject-b:#785d96;--compare-subject-b-white:#8668a7;--compare-subject-c:#006e83;--compare-subject-c-white:#00788f;
- --brand-primary:#836424;--brand-primary-rgb:131,100,36;
+ --brand-primary:#876318;--brand-primary-rgb:135,99,24;
  --outcome-positive:#347553;--outcome-positive-white:#39825c;--outcome-negative:#9e515f;--outcome-negative-white:#b15a6a;--outcome-stable:#4f6073;--outcome-unavailable:#566575;
  --positive-rgb:52,117,83;--negative-rgb:158,81,95;--neutral-rgb:92,107,123;
  --control-surface-initial:#f3f5f8;--search-focus-border:#31577e;--table-control-surface-initial:#f3f5f8;--progress-track:#e1e6ed;
@@ -2854,7 +2854,7 @@ html[data-theme="light"]{
  --surface-elevation:0 1px 2px rgba(91,107,126,.045),0 4px 12px rgba(91,107,126,.035);
  --control-elevation:0 1px 3px rgba(91,107,126,.10);
  --chart-guide-color:rgba(92,107,123,.22);
- --analytical-reliability-mark:#628fbc;--analytical-contribution-mark:#af8530;--positive-mark:#469b71;--negative-mark:#ce697b;
+ --analytical-reliability-mark:#628fbc;--analytical-contribution-mark:#b48710;--positive-mark:#469b71;--negative-mark:#ce697b;
  --trend-positive-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-positive));--trend-negative-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-negative));
  --control-selected:var(--panel);--radar-fill-opacity:.07;--compare-fill-opacity:.045;
 }
@@ -3061,6 +3061,10 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
    Scope softer foregrounds only to stable white reading surfaces. */
 html[data-theme="light"] :is(.dashboard-metric-leader,.profile-score-strip,.profile-development-signal){
  --performance-reliability:var(--performance-reliability-white);
+ --performance-contribution:var(--performance-contribution-white);
+}
+/* Radar metric labels sit on stable white card surfaces. */
+html[data-theme="light"] :is(.player-performance-profile,.compare-player-radar-card) .profile-dna-chart{
  --performance-contribution:var(--performance-contribution-white);
 }
 html[data-theme="light"] :is(.compare-player-summaries,.compare-event-subjects){
