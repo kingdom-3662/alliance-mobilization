@@ -31,6 +31,30 @@ function routes(data){
   ['compare-players',comparison('players',data.players),'Compare']
  ];
 }
+async function checkDashboardHierarchy(page){
+ for(const [selector,token,count] of [
+  ['.dashboard-latest-strip .dashboard-overview-value','--ui-primary',4],
+  ['.dashboard-metric-leader.dna .leader-value','--ui-primary',1],
+  ['.dashboard-metric-leader.reliability .leader-value','--performance-reliability',1],
+  ['.dashboard-metric-leader.contribution .leader-value','--performance-contribution',1],
+  ['.dashboard-pulse-strip .dashboard-overview-value.neutral','--ui-primary',2],
+  ['.dashboard-pulse-strip .dashboard-overview-value.positive','--outcome-positive',1],
+  ['.dashboard-pulse-strip .dashboard-overview-value.negative','--outcome-negative',1]
+ ]){
+  const values=page.locator(selector);
+  if(selector.includes('dashboard-pulse-strip')&&await page.locator('.dashboard-pulse-strip').count()===0)continue;
+  await expect(values).toHaveCount(count);
+  for(const value of await values.all())await expectSemanticColor(value,'color',token);
+ }
+ for(const tone of ['dna','reliability','contribution']){
+  const card=page.locator('.dashboard-metric-leader.'+tone);
+  const actual=await card.evaluate(el=>{
+   const style=s=>getComputedStyle(el.querySelector(s));
+   return {label:style('.leader-label').color,value:style('.leader-value').color,valueSize:parseFloat(style('.leader-value').fontSize),labelSize:parseFloat(style('.leader-label').fontSize)};
+  });
+  expect(actual.value).toBe(actual.label);expect(actual.valueSize).toBeGreaterThan(actual.labelSize);
+ }
+}
 async function checkComparisonHierarchy(page,mode,count){
  const rows=page.locator(mode==='players'?'.compare-player-summary':'.compare-event-subject');
  await expect(rows).toHaveCount(count);
@@ -170,11 +194,12 @@ test('appearance: system default, live changes and persistent explicit preferenc
  const displayValues=await page.locator('.dashboard-metric-leader.reliability .leader-value,.dashboard-metric-leader.contribution .leader-value').evaluateAll(nodes=>nodes.map(el=>{const s=getComputedStyle(el);return {size:parseFloat(s.fontSize),weight:Number(s.fontWeight),color:s.color};}));
  expect(displayValues).toHaveLength(2);
  for(const value of displayValues){expect(value.size).toBeGreaterThanOrEqual(18.67);expect(value.weight).toBeGreaterThanOrEqual(700);}
- expect(displayValues.map(v=>v.color).sort()).toEqual(['rgb(175, 133, 48)','rgb(98, 143, 188)'].sort());
+ expect(displayValues.map(v=>v.color).sort()).toEqual(['rgb(57, 108, 160)','rgb(137, 97, 16)'].sort());
+ await checkDashboardHierarchy(page);
  const neutralDisplay=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--display-neutral').trim());
  expect(neutralDisplay).toBe('#6e8196');
  expect(ratio(neutralDisplay,'#ffffff')).toBeGreaterThanOrEqual(3);
- await expectSemanticColor(page.locator('.dashboard-latest-strip>.dashboard-overview-item:first-child>.dashboard-overview-value'),'color','--display-neutral');
+ await expectSemanticColor(page.locator('.dashboard-latest-strip>.dashboard-overview-item:first-child>.dashboard-overview-value'),'color','--ui-primary');
  const badgeColors=await page.evaluate(()=>['positive','negative'].map(tone=>{const el=document.createElement('span');el.className='trend-metric-badge '+tone;document.body.append(el);const s=getComputedStyle(el),canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');const hex=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return '#'+Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');};const result={tone,foreground:hex(s.color),background:hex(s.backgroundColor)};el.remove();return result;}));
  for(const badge of badgeColors)expect(ratio(badge.foreground,badge.background),badge.tone+' trend badge contrast').toBeGreaterThanOrEqual(4.5);
  await expectSemanticColor(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]'), 'background-color', '--control-selected');
@@ -183,6 +208,7 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await page.emulateMedia({colorScheme:'dark'});
  await expect(html).toHaveAttribute('data-theme','dark');
  await checkLogo('dark');
+ await checkDashboardHierarchy(page);
  await expectSemanticColor(html, 'background-color', '--bg');
  await expectSemanticColor(page.locator('.dashboard-latest-card'), 'background-color', '--panel');
  await expectSemanticColor(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]'), 'background-color', '--control-selected');
