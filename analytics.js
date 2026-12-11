@@ -266,3 +266,22 @@ function buildAttentionAssessment(report,recentPlayers){
  for(const key of Object.keys(groups))groups[key].sort((a,b)=>((key==='recovering'||key==='positive')?b.momentum.value-a.momentum.value:a.momentum.value-b.momentum.value)||a.player.currentName.localeCompare(b.player.currentName));
  return {groups,stable,unavailable,active};
 }
+
+// Rank the complete period population before applying directory filters or alternative sorting.
+const transitionRanks={underperformer:0,developing:1,reliable:2,strong:3,elite:4};
+function rankPlayerDirectory(rows,query,categoryFilter,sort){
+ const q=query.trim().toLowerCase();
+ const byIdentity=(a,b)=>a.currentName.localeCompare(b.currentName)||String(a.id).localeCompare(String(b.id));
+ const ranked=rows.filter(Boolean)
+  .sort((a,b)=>{
+   if((a.overall===null)!==(b.overall===null))return a.overall===null?1:-1;
+   return (b.overall-a.overall)||byIdentity(a,b);
+  }).map((p,i)=>({...p,originalPosition:p.overall===null?null:i+1}));
+ const list=ranked.filter(p=>(!q||p.currentName.toLowerCase().includes(q)||(p.names||[]).some(n=>n.toLowerCase().includes(q)))&&(categoryFilter==='all'||p.requirementScore.category===categoryFilter));
+ const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>p.overall,p=>p.reliability,p=>p.contribution,p=>p.requirementScore.percent,p=>p.eventsParticipated,p=>transitionRanks[p.requirementScore.category]??null][sort.col];
+ return list.sort((a,b)=>{
+  const av=get(a),bv=get(b);
+  if((av===null)!==(bv===null))return av===null?1:-1;
+  return ((av<bv?-1:av>bv?1:0)*(sort.dir==='asc'?1:-1))||((a.originalPosition??Infinity)-(b.originalPosition??Infinity))||byIdentity(a,b);
+ });
+}
