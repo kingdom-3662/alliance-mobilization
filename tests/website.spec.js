@@ -350,10 +350,25 @@ test('Dashboard latest-event brief, Events development and performance pulse', a
  await expect(mini).toHaveAttribute('aria-label',/100% = minimum requirement/);
  await expect(mini.locator('.dashboard-mini-reference')).toHaveCSS('border-top-color','rgb(161, 168, 183)');
  await expect(brief.locator('.dashboard-mini-reference-caption')).toContainText('100% = minimum requirement');
+ const attainmentInfo=brief.locator('.dashboard-attainment-info'),attainmentTooltip=page.locator('.chart-hover-tooltip');
+ await expect(attainmentInfo).toHaveAttribute('data-tip-detail',/Average points per valid recorded account entry divided by the event minimum/);
+ await expect(attainmentInfo).toHaveAttribute('data-tip-detail',/not the share of players meeting the requirement/);
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await attainmentInfo.scrollIntoViewIfNeeded();
+ await attainmentInfo.focus();
+ await expect(attainmentTooltip).toBeVisible();
+ await expect(attainmentTooltip).toContainText('125% means the average is 25% above it');
+ await page.keyboard.press('Escape');
+ await expect(attainmentTooltip).toBeHidden();
+ if(await page.evaluate(()=>navigator.maxTouchPoints>0))await attainmentInfo.tap();
+ else await attainmentInfo.click();
+ await expect(attainmentTooltip).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(attainmentTooltip).toBeHidden();
  const scaled=await mini.locator('.dashboard-mini-track').evaluateAll(nodes=>nodes.map(n=>parseFloat(n.style.getPropertyValue('--mini-height'))));
  const max=Math.max(125,...recent.map(r=>r.value).filter(Number.isFinite));
  for(let i=0;i<recent.length;i++)expect(scaled[i]).toBeCloseTo(Number.isFinite(recent[i].value)?100*recent[i].value/max:0,6);
- for(const track of await page.locator('.leader-progress').all())await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);
+ for(const track of await page.locator('.leader-progress').all()){await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);await expect(track).toHaveCSS('height','6px');}
  const typeSizes=await brief.locator('.dashboard-overview-value').evaluateAll(nodes=>nodes.map(el=>parseFloat(getComputedStyle(el).fontSize)));
  expect(typeSizes[0]).toBeGreaterThan(Math.max(...typeSizes.slice(1)));
  if(data.hasSignals){
@@ -1085,7 +1100,7 @@ test('shared performance summary has identical metrics and one coverage boundary
  expect(dashboardMetrics).toHaveLength(4);
  const dashboardCoverage=await card.locator('.assessment-coverage-heading strong').textContent();
  const coverageTrack=card.locator('.assessment-coverage-track');
- await expect(coverageTrack).toHaveCSS('height','10px');
+ await expect(coverageTrack).toHaveCSS('height','6px');
  await expect(coverageTrack).toHaveCSS('display','grid');
  await expect(coverageTrack.locator('.analytical-bar-segment')).toHaveCount(10);
  const drawnShare=await coverageTrack.locator('.analytical-bar-segment').evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+parseFloat(node.style.getPropertyValue('--bar-fill')),0)/nodes.length);
@@ -1351,7 +1366,7 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
   await expect(rank).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(rank).toHaveCSS('border-top-width','0px');
  };
- for(const track of await card.locator('.classification-distribution-track,.assessment-coverage-track').all())await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);
+ for(const track of await card.locator('.classification-distribution-track,.assessment-coverage-track').all()){await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);await expect(track).toHaveCSS('height','6px');}
  await checkRank('directory','#playersTable');
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
@@ -1372,7 +1387,7 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
  await page.locator('#eventAdditionalAnalysis').click();
  const detail=page.locator('#eventDetailDistribution');
  expect(await detail.locator('.event-deep-band:not(.attainment-unavailable) .event-band-track').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n.querySelector('.analytical-bar-segment'),':before').backgroundColor))).toEqual(colors);
- for(const track of await detail.locator('.event-band-track').all())await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);
+ for(const track of await detail.locator('.event-band-track').all()){await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);await expect(track).toHaveCSS('height','6px');}
  await checkRank('results','#eventPlayersTable');
  await page.goto('/#dashboard');
  await checkRank('dashboard','#dashboardTopTable');
