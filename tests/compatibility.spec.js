@@ -115,12 +115,15 @@ test('appearance: system default, live changes and persistent explicit preferenc
  const logo=page.locator('.topbar .brand-mark');
  const checkLogo=async(theme)=>{
   await expect(logo).toBeVisible();
-  await expectSemanticColor(logo,'background-color','--brand-gold');
+  await expect(logo).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  const rendered=await logo.evaluate(el=>({color:getComputedStyle(el,'::before').backgroundColor,composite:getComputedStyle(el,'::before').maskComposite}));
+  expect(rendered.color).toBe(theme==='light'?'rgb(175, 133, 48)':'rgb(232, 198, 109)');
+  expect(rendered.composite).toContain('exclude');
   await expect(logo).toHaveCSS('border-radius','8px');
   const asset=await logo.evaluate(async el=>{const mask=getComputedStyle(el,'::before').maskImage;const url=mask.match(/url\(["']?(.*?)["']?\)/)?.[1];if(!url)throw new Error('Logo mask missing');const response=await fetch(url);if(!response.ok)throw new Error('Logo mask failed to load');const svg=new DOMParser().parseFromString(await response.text(),'image/svg+xml');return {width:svg.documentElement.getAttribute('width'),height:svg.documentElement.getAttribute('height'),rects:svg.querySelectorAll('rect').length,paths:svg.querySelectorAll('g path').length,stroke:svg.querySelector('g').getAttribute('stroke-width'),gold:getComputedStyle(document.documentElement).getPropertyValue('--brand-mark-color').trim()};});
   expect(asset.width).toBe('100');expect(asset.height).toBe('100');
   expect(asset.rects).toBe(0);expect(asset.paths).toBe(4);expect(asset.stroke).toBe('6.8');
-  expect(asset.gold).toBe('#e8c66d');
+  expect(asset.gold).toBe(theme==='light'?'#af8530':'#e8c66d');
  };
  await checkLogo('light');
  await expect(summary).toHaveAccessibleName('Appearance settings: Automatic — follows device settings');
