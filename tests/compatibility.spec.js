@@ -31,6 +31,43 @@ function routes(data){
   ['compare-players',comparison('players',data.players),'Compare']
  ];
 }
+async function checkProfileHierarchy(page,route){
+ const recorded=page.locator('.profile-recorded-strip .dashboard-overview-value');
+ if(route==='events'||route==='player-profile')await expect(recorded).toHaveCount(4);
+ for(const value of await recorded.all())await expectSemanticColor(value,'color','--ui-primary');
+ if(route==='player-profile'){
+  for(const [tone,token] of [['dna','--ui-primary'],['reliability','--performance-reliability'],['contribution','--performance-contribution']]){
+   const card=page.locator('.profile-score-strip .performance-score-card.'+tone);
+   await expect(card).toHaveCount(1);
+   await expectSemanticColor(card.locator('.performance-score-label'),'color',token);
+   const unavailable=await card.evaluate(el=>el.classList.contains('unavailable'));
+   await expectSemanticColor(card.locator('.performance-score-value'),'color',unavailable?'--ui-secondary':token);
+  }
+  const signal=page.locator('.profile-development-signal');
+  if(await signal.count()){
+   const tone=await signal.evaluate(el=>['positive','negative','stable','unavailable'].find(t=>el.classList.contains(t)));
+   await expectSemanticColor(signal.locator(':scope > .performance-score-value'),'color',{'positive':'--outcome-positive','negative':'--outcome-negative','stable':'--ui-primary','unavailable':'--ui-secondary'}[tone]);
+   for(const dimension of ['reliability','contribution']){
+    const component=signal.locator('.profile-signal-dimension.'+dimension);
+    await expectSemanticColor(component.locator('strong'),'color','--performance-'+dimension);
+   }
+  }
+ }else{
+  for(const dimension of ['reliability','contribution']){
+   const group=page.locator('.event-profile-metric-group.event-metric-'+dimension);
+   await expect(group).toHaveCount(1);
+   await expectSemanticColor(group.locator('h3'),'color','--performance-'+dimension);
+   const values=group.locator('.event-profile-metrics strong');
+   await expect(values).toHaveCount(3);
+   for(const value of await values.all())await expectSemanticColor(value,'color','--performance-'+dimension);
+   if(route==='events'){
+    const selected=group.locator('.event-integrated-metric[aria-pressed="true"]');
+    await expect(selected).toHaveCount(1);
+    await expectSemanticColor(selected.locator('strong'),'color','--performance-'+dimension);
+   }
+  }
+ }
+}
 async function checkDashboardHierarchy(page){
  for(const [selector,token,count] of [
   ['.dashboard-latest-strip .dashboard-overview-value','--ui-primary',4],
@@ -112,6 +149,7 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
     await summary.press('Enter');await expect(details).not.toHaveAttribute('open','');
    }
    if(name==='compare-players')await expect(page.locator('[data-compare-axis]')).toHaveCount(6);
+   if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
   });
  }
@@ -253,6 +291,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
   await test.step(name,async()=>{
    await ready(page,hash,heading);
    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+   if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
    const screenshots=path.join('screenshots',testInfo.project.name,'light');
    await fs.mkdir(screenshots,{recursive:true});

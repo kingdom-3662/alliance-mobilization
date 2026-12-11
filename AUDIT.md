@@ -33,6 +33,12 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Player and event profile foreground hierarchy — proposed
+
+- CI 48784462950 failed on desktop light Events recorded KPIs: legacy desktop selector specificity retained #6E8196 instead of #5B6B7E. Exclude profile recorded values from the legacy selector without increasing specificity; retain the regression assertion. Fresh CI pending.
+
+- Extend the text/graphic hierarchy to player score cards, performance signal and dimension changes, recorded results, and event overview/detail metrics. Remove desktop-only graphical text overrides; preserve semantic foregrounds across breakpoints, use primary neutral text and secondary unavailable player scores. Retain selected event metric backgrounds, chart colors, data and calculations. Add both-theme computed-color checks for profile routes including selected event metrics and unavailable scores when present. Based on PR #216 head; merge #215 then #216 first, reconcile if either changes. Full CI and rendered review pending; no rescore.
+
 ### Dashboard KPI foreground hierarchy — proposed
 
 - Extend the Compare hierarchy principle to Dashboard latest-event values, performance leaders and performance pulse. Neutral values use primary text; leader values match their metric labels; improving/declining counts retain stronger outcome foregrounds. Preserve chart marks, scores, layouts, and non-Dashboard shared-module appearance pending subsequent review. Add both-theme computed-color and size checks. Based on PR #215 head; merge #215 first and revalidate if the base changes. CI and fresh rendered review pending; no rescore.
