@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Softer light appearance and blue-slate dark surfaces — pending validation
 
+- [CI run 48766280975](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48766280975): 107 browser tests passed, six failed across Chromium desktop/tablet/mobile due to outdated recessed-surface RGB expectations for selected event metrics and attention groups. Commit `1bd17c1` updates all three matching assertions, including the later event metric selection assertion, from #171D25 to #1A2533. Both-theme accessibility tests passed. No production changes or weakened assertions; full revalidation and runtime stage pending.
+
 - User approved the softer light direction and requested stronger blue-slate coherence in dark mode, especially the canvas. Dark canvas #131C28, panel #222E3D, raised panel #2A394B, recessed #1A2533, divider/track #39495D, selected #2E3B4D. Align related control surfaces, browser/manifest metadata, generated preview palette, and regression expectations. Preserve light appearance, analytical foregrounds and invariant brand assets. Representative dark text/mark contrast calculations retain existing thresholds; rendered CI and visual review pending.
 
 - Retain invariant brand assets and dark theme. Light primary typography moves to #455465 and reading surfaces to #FCFCFD. Use brighter graphical accents for large bold leader values and comparison scores; preserve normal-size text colors. Update theme metadata and representative contrast checks. Full CI and rendered review pending.
