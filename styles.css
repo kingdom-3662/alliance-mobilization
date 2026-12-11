@@ -2880,6 +2880,16 @@ html[data-appearance="dark"] .appearance-control>summary>.appearance-dark{displa
 html[data-theme="light"] .topbar{background:var(--panel)}
 html[data-theme="light"] .topbar #mainNavigation .nav-btn.active{color:var(--ui-interaction)}
 
-/* Player performance has its own scope controls; keep the directory action at the listing end. */
-.dashboard-top-footer>.section-action{margin-inline-start:auto;min-height:44px;white-space:nowrap}
-@media(max-width:680px){.dashboard-top-footer{align-items:flex-start;gap:var(--space-xs)}.dashboard-top-footer>.section-action{margin-inline-start:0}}
+
+/* Dashboard section navigation: one quiet destination action per heading. */
+.dashboard-section-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);min-height:44px;flex-wrap:nowrap}
+.dashboard-section-heading>h2{min-width:0;margin:0}
+.dashboard-section-heading>.section-action{color:var(--ui-secondary);font-weight:600;min-height:44px;flex-shrink:0;gap:4px;padding-inline:4px;white-space:nowrap}
+.dashboard-section-heading>.section-action:hover{color:var(--ui-interaction);text-decoration:none}
+.section-action-chevron{display:block;width:16px;height:16px;flex:none}
+.dashboard-assessment-scope{border-bottom:1px solid var(--line);padding-bottom:var(--space-sm);gap:var(--space-sm)}
+.dashboard-assessment-scope>span{font-size:var(--type-support)}
+@media(max-width:680px){
+ .dashboard-assessment-scope .watchlist-filters{width:auto;max-width:100%}
+ .dashboard-section-heading>.section-action{min-height:44px}
+}
