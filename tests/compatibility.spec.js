@@ -151,14 +151,14 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await page.emulateMedia({colorScheme:'dark'});
  await expect(html).toHaveAttribute('data-theme','dark');
  await checkLogo('dark');
- await expect(html).toHaveCSS('background-color','rgb(16, 21, 27)');
- await expect(page.locator('.dashboard-latest-card')).toHaveCSS('background-color','rgb(32, 39, 48)');
- await expect(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]')).toHaveCSS('background-color','rgb(48, 59, 71)');
+ await expect(html).toHaveCSS('background-color','rgb(19, 28, 40)');
+ await expect(page.locator('.dashboard-latest-card')).toHaveCSS('background-color','rgb(34, 46, 61)');
+ await expect(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]')).toHaveCSS('background-color','rgb(46, 59, 77)');
  const darkColors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--ui-primary','--ui-secondary','--performance-reliability','--performance-contribution','--compare-subject-b','--compare-subject-c','--outcome-positive','--outcome-negative','--analytical-reliability-mark','--analytical-contribution-mark','--compare-b-mark','--compare-c-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
  expect(darkColors).toEqual({'--ui-primary':'#f1f4f7','--ui-secondary':'#abb6c3','--performance-reliability':'#8baed3','--performance-contribution':'#e8c66d','--compare-subject-b':'#b79ad8','--compare-subject-c':'#70c4bf','--outcome-positive':'#8ad8af','--outcome-negative':'#f0a0aa','--analytical-reliability-mark':'#8baed3','--analytical-contribution-mark':'#e8c66d','--compare-b-mark':'#b79ad8','--compare-c-mark':'#70c4bf'});
  for(const [key,value] of Object.entries(darkColors)){
   const mark=key.endsWith('-mark');
-  for(const background of mark?['#202730','#39434f']:['#202730','#10151b','#303b47'])expect(ratio(value,background),key+' on '+background).toBeGreaterThanOrEqual(mark?3:4.5);
+  for(const background of mark?['#222e3d','#39495d']:['#222e3d','#131c28','#2e3b4d'])expect(ratio(value,background),key+' on '+background).toBeGreaterThanOrEqual(mark?3:4.5);
  }
  await choose('light');
  await expect(html).toHaveAttribute('data-theme','light');
