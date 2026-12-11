@@ -120,7 +120,7 @@ function compareTable(rows,label,subjects=[],mode='events'){
 // Distinct circle, square and diamond markers remain visible at coincident scores.
 function compareRadar(profiles,a,b,c,visibleSides=compareSides){
  const players=[a,b,...(c?[c]:[])],three=players.length===3,sides=compareSides.slice(0,players.length),visibleIndexes=sides.map((side,i)=>i).filter(i=>visibleSides.includes(sides[i]));
- const center=[210,225],radius=94;
+ const center=[210,250],radius=94;
  const point=(i,value)=>{const angle=i*Math.PI/3-Math.PI/2;return [center[0]+Math.cos(angle)*radius*value/100,center[1]+Math.sin(angle)*radius*value/100]};
  const polygon=values=>values.map((v,i)=>point(i,v).join(',')).join(' ');
  const grid=[25,50,75,100].map(v=>'<polygon class="profile-dna-grid'+(v===50?' profile-dna-mid':'')+'" points="'+polygon(Array(6).fill(v))+'"/>').join('');
@@ -136,7 +136,7 @@ function compareRadar(profiles,a,b,c,visibleSides=compareSides){
  }).join('');
  const fmtScore=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
  const names=players.map(p=>p.currentName);
- const labelPositions=[[210,34],[357,128],[357,286],[210,365],[63,286],[63,128]];
+ const labelPositions=[[210,42],[357,147],[357,310],[210,390],[63,310],[63,147]];
  const labels=profileAxes.map((axis,i)=>{
   const [x,y]=labelPositions[i];
   const details=visibleIndexes.map(j=>{
@@ -154,7 +154,7 @@ function compareRadar(profiles,a,b,c,visibleSides=compareSides){
    '<text x="'+x+'" y="'+(lastY+17)+'" class="compare-radar-values" text-anchor="middle">'+visibleIndexes.map((j,k)=>'<tspan x="'+x+'" dy="'+(k?16:0)+'" class="compare-radar-value '+sides[j]+'"><tspan aria-hidden="true">'+['●','□','◇'][j]+' </tspan><tspan data-compare-value-side="'+sides[j]+'">'+fmtScore(values[j][i])+'</tspan></tspan>').join('')+'</text></g>';
  }).join('');
  const desc=profileAxes.map((axis,i)=>axis.label+': '+visibleIndexes.map(j=>names[j]+' '+fmtScore(values[j][i])).join(', ')).join('; ');
- return '<svg class="profile-dna-chart compare-radar'+(three?' compare-radar-three':'')+'" data-chart-pixel-markers viewBox="0 0 420 465" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
+ return '<svg class="profile-dna-chart compare-radar'+(three?' compare-radar-three':'')+'" data-chart-pixel-markers viewBox="0 0 420 510" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
 }
 function comparePlayerContent(a,b,s,c){
  const players=[a,b,...(c?[c]:[])],three=players.length===3,profiles=players.map(p=>profileSelectedPeriod(p,s.period)),period=s.period==='recent'?'Last 3 events':'All-time';
