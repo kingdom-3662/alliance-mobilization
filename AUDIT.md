@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Neutral visual evidence capture — proposed
+### Comparison share preview terminology — proposed
+
+- Inspect all eight generated social-preview graphics from CI 48824621882. Align comparison graphics, Open Graph title/alt and description wording with current Compare players / Compare events headings and shared Performance intelligence eyebrow. Preserve preview layout, subject marks, generated route paths and selection query parameters. Add exact metadata title/alt and description regression checks; validation and revised graphic inspection pending. No scoring changes.
+
+### Neutral visual evidence capture — merged
+
+- #235 merged at `0be8188` after all eight jobs passed in CI 48824621882. Regenerated dark two-/three-event, expanded/collapsed screenshots reviewed at desktop, tablet and mobile overview scale; misplaced sticky navigation and focus shortcut no longer visible in sampled captures. Finding V04 closed for these states.
 
 - Dark desktop/mobile overview screenshots expose sticky header and skip-link capture artifacts in event comparison after interactions. Normalize full-page overview captures to top-of-page and neutral focus, wait for fonts and two animation frames, and assert top scroll position. Keep dedicated interaction-state captures unchanged. No production layout changes; validation pending.
 
