@@ -2935,8 +2935,6 @@ html[data-theme="light"]{--compare-b-mark:#9f7bc2;--compare-c-mark:#439691}
 
 /* Light display values: use the graphical accent only for guaranteed large text.
    Compact values and explanatory labels retain the normal-text foreground. */
-html[data-theme="light"] .dashboard-metric-leader.reliability .leader-value{color:var(--analytical-reliability-mark)}
-html[data-theme="light"] .dashboard-metric-leader.contribution .leader-value{color:var(--analytical-contribution-mark)}
 
 /* Adaptive brand shares the Contribution graphic token, not small-text gold. */
 :root,html[data-theme="light"]{--brand-mark-color:var(--analytical-contribution-mark)}
@@ -2983,7 +2981,6 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
 }
 
 /* Light display hierarchy: larger values use brighter role-specific colors. Small values retain text-role contrast. */
-html[data-theme="light"] .dashboard-latest-strip>.dashboard-overview-item:first-child>.dashboard-overview-value{color:var(--display-neutral)}
 @media(min-width:1000px){
  html[data-theme="light"] .profile-score-strip .performance-score-card.reliability .performance-score-value,
  html[data-theme="light"] .event-metric-reliability .event-profile-metrics strong,
@@ -2992,8 +2989,7 @@ html[data-theme="light"] .dashboard-latest-strip>.dashboard-overview-item:first-
  html[data-theme="light"] .event-metric-contribution .event-profile-metrics strong,
  html[data-theme="light"] .profile-signal-dimension.contribution strong{color:var(--analytical-contribution-mark)}
  html[data-theme="light"] .profile-score-strip .performance-score-card.dna .performance-score-value,
- html[data-theme="light"] .dashboard-overview-value:not(.positive):not(.negative),
- html[data-theme="light"] .dashboard-metric-leader:not(.reliability):not(.contribution) .leader-value{color:var(--display-neutral)}
+ html[data-theme="light"] .dashboard-overview-value:not(.positive):not(.negative){color:var(--display-neutral)}
  html[data-theme="light"] .performance-summary-strip .dashboard-overview-value.positive,
  html[data-theme="light"] .profile-development-signal.positive>.performance-score-value{color:var(--positive-mark)}
  html[data-theme="light"] .performance-summary-strip .dashboard-overview-value.negative,
@@ -3059,3 +3055,8 @@ html[data-theme="light"] .dashboard-latest-strip>.dashboard-overview-item:first-
 .compare-player-summary.a h3,.compare-player-summary.a .compare-summary-value{color:var(--compare-subject-a)}
 .compare-player-summary.b .compare-summary-value{color:var(--compare-subject-b)}
 .compare-player-summary.c .compare-summary-value{color:var(--compare-subject-c)}
+
+/* Dashboard KPI hierarchy: foreground roles for text; graphic accents for marks. */
+html[data-theme] .dashboard-section .dashboard-overview-value:not(.positive):not(.negative){color:var(--ui-primary)}
+html[data-theme] .dashboard-pulse-strip .dashboard-overview-value.positive{color:var(--outcome-positive)}
+html[data-theme] .dashboard-pulse-strip .dashboard-overview-value.negative{color:var(--outcome-negative)}
