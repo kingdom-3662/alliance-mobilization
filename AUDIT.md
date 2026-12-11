@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #244, main `f879785`; [CI 48845798934](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48845798934) passed all eight jobs. Computed table header and section navigation text contrast verified; detailed rendered review remains open. |
+| Latest merged refinement | #245, main `53fee15`; [CI 48853902026](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48853902026) passed all eight jobs. Improved sort indicator contrast verified; detailed rendered review remains open. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,15 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Sort indicator contrast — proposed
+### Section navigation keyboard reveal — proposed
+
+- CI 48854733288 failed in all five browser configurations: focused navigation labels remained horizontally clipped by 44.09–114.95 CSS px (allowed 2 px). The existing focus handler deliberately bypassed section-navigation controls and native reveal was insufficient in this layout. Add an explicit keyboard-focus reveal using the horizontal scroller's client bounds, shared with current-section reveal; preserve route, section activation and vertical page behavior. Keep the original geometry assertions and revalidate.
+
+- A03: at 320 CSS px, traverse the Events section navigation with native Tab and Shift+Tab after establishing initial focus. Require visible focus outline and full horizontal label reveal, scroll movement in both directions, one current section, unchanged route and contained document width. Run in all five browser compatibility projects. No production changes; validation pending. Physical keyboard/device and screen-reader testing remain separate.
+
+### Sort indicator contrast — merged
+
+- #245 merged at `53fee15` after all eight jobs passed in CI 48853902026. Across five projects, 116 measured graphical pairs ranged from 5.80 to 14.03:1; all exceeded 3:1. Actual pixel-level inspection remains separate.
 
 - A03/A04: inactive sort arrows previously used 45% opacity, which may reduce graphical contrast below 3:1. Replace opacity reduction with the established secondary text role; active arrows retain primary role and directional glyph. Verify composited paint against the nearest opaque ancestor, including pseudo-element arrows, and require valid aria-sort state. Run both appearances across all five projects. No sorting behavior changes. CI pending.
 
