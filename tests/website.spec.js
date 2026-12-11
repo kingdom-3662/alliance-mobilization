@@ -3,6 +3,19 @@ const { semanticColor, expectSemanticColor } = require('./semantic-colors.cjs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
+// Neutral full-page evidence is separate from deliberate interaction-state captures.
+async function captureOverview(page, file){
+ await page.evaluate(async()=>{
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+  await document.fonts.ready;
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ });
+ expect(await page.evaluate(()=>window.scrollY)).toBeLessThanOrEqual(1);
+ await page.screenshot({path:file,fullPage:true,animations:'disabled'});
+}
+
+
 test('all current routes render without runtime errors', async ({ page }, testInfo) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -43,7 +56,7 @@ test('all current routes render without runtime errors', async ({ page }, testIn
         await document.fonts.ready;
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       });
-      await page.screenshot({ path: path.join(output, name + '.png'), fullPage: true, animations: 'disabled' });
+      await captureOverview(page,path.join(output,name + '.png'));
       const overflow = await page.evaluate(() => ({
         document: document.documentElement.scrollWidth,
         viewport: document.documentElement.clientWidth
@@ -1220,7 +1233,7 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
      }
     }
     if(width===widths[0]&&['dashboard','signals','events','players'].includes(route)){
-     await page.screenshot({path:path.join(output,'qa-'+width+'-'+route+'.png'),fullPage:true,animations:'disabled'});
+     await captureOverview(page,path.join(output,'qa-'+width+'-'+route+'.png'));
     }
    });
   }
@@ -1735,7 +1748,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await checkAxes(b,a,'recent');
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
- await page.screenshot({path:path.join(output,'compare-players.png'),fullPage:true,animations:'disabled'});
+ await captureOverview(page,path.join(output,'compare-players.png'));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  await page.locator('.compare-player-summary.a h3 a').click();
  await expect(page.locator('#app h1')).toHaveText(b.name);
@@ -1804,12 +1817,12 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await expect(page.locator('.compare-event-metric-summary .compare-chart-header')).toHaveCSS('margin-bottom','16px');
  const expandedOutput=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(expandedOutput,{recursive:true});
- await page.screenshot({path:path.join(expandedOutput,'compare-events-expanded.png'),fullPage:true,animations:'disabled'});
+ await captureOverview(page,path.join(expandedOutput,'compare-events-expanded.png'));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  await quality.locator('summary').click();
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
- await page.screenshot({path:path.join(output,'compare-events.png'),fullPage:true,animations:'disabled'});
+ await captureOverview(page,path.join(output,'compare-events.png'));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  await page.locator('[data-compare-key="mode"][data-compare-value="players"]').click();
  await expect(page.locator('#compare-a')).toHaveValue('');
@@ -1908,7 +1921,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await check([b,a,c],'recent');
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
- await page.screenshot({path:path.join(output,'compare-three-players.png'),fullPage:true,animations:'disabled'});
+ await captureOverview(page,path.join(output,'compare-three-players.png'));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  await page.locator('.compare-player-summary.c h3 a').click();
  await expect(page.locator('#app h1')).toHaveText(c.name);
@@ -1988,7 +2001,7 @@ test('Optional third event: grouped distribution, native values, reference diffe
  await expect(page.locator('.compare-evidence-table').first().locator('tbody tr').first().locator('td button').first()).toHaveAttribute('data-tip-detail',/Event B minus Event A/);
  const expandedOutput=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(expandedOutput,{recursive:true});
- await page.screenshot({path:path.join(expandedOutput,'compare-three-events-expanded.png'),fullPage:true,animations:'disabled'});
+ await captureOverview(page,path.join(expandedOutput,'compare-three-events-expanded.png'));
 
  await page.locator('[data-compare-key="measure"][data-compare-value="points"]').click();
  await expect(page.locator('.compare-quality-details')).toHaveAttribute('open','');
@@ -2007,7 +2020,7 @@ test('Optional third event: grouped distribution, native values, reference diffe
  await page.locator('#compareSwapBC').click();
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
- await page.screenshot({path:path.join(output,'compare-three-events.png'),fullPage:true,animations:'disabled'});
+ await captureOverview(page,path.join(output,'compare-three-events.png'));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  await page.locator('#compareRemove').click();
  await expect(outcome.locator('.compare-event-subject')).toHaveCount(2);
