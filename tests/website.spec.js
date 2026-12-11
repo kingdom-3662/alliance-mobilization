@@ -1854,7 +1854,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
    await expect(summary.locator('h3 a')).toHaveText(p.name);
    await expect(summary.locator('[data-compare-classification]')).toHaveText(profile.category);
    await expect(summary.locator('[data-compare-score]')).toContainText(Number.isFinite(profile.score)?profile.score.toFixed(1):'—');
-   for(const axis of profile.axes)await expect(card.locator('[data-compare-axis="'+axis.key+'"] [data-compare-value-side="'+side+'"]')).toHaveText(Number.isFinite(axis.score)?axis.score.toFixed(1):'—');
+   for(const axis of profile.axes)await expect(card.locator('[data-compare-axis="'+axis.key+'"] [data-compare-value-side="'+side+'"]')).toHaveText(Number.isFinite(axis.score)?axis.score.toFixed(1)+'%':'—');
   }
   const scores=players.map(p=>p.profiles[period].score);
   await expect(card.locator('[data-compare-spread]')).toHaveText(scores.every(Number.isFinite)?(Math.max(...scores)-Math.min(...scores)).toFixed(1)+' pts':'—');
@@ -1868,7 +1868,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await expect(toggle).toHaveAttribute('aria-pressed','false');
  await expect(card.locator('[data-compare-series="c"]')).toHaveCount(0);
  await expect(card.locator('[data-compare-value-side="c"]')).toHaveCount(0);
- await expect(card.locator('.compare-radar-separator')).toHaveCount(6);
+ await expect(card.locator('.compare-radar-values > tspan')).toHaveCount(12);
  await expect(toggle.locator('svg')).toBeVisible();
  await expect(toggle).toContainText('Hidden');
  expect(await card.locator('[data-compare-axis]').first().getAttribute('data-tip-value')).not.toContain(c.name+':');
@@ -1878,7 +1878,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  const toggleB=card.locator('[data-compare-series-toggle="b"]');
  await toggleB.click();
  await expect(card.locator('[data-compare-value-side="b"]')).toHaveCount(0);
- await expect(card.locator('.compare-radar-separator')).toHaveCount(0);
+ await expect(card.locator('.compare-radar-values > tspan')).toHaveCount(6);
  await card.locator('[data-compare-series-toggle="a"]').click();
  await expect(card.locator('[data-compare-series-toggle="a"]')).toHaveAttribute('aria-pressed','true');
  await toggleB.click();
@@ -1887,7 +1887,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  expect(await toggle.locator('svg').innerHTML()).not.toBe(hiddenIcon);
  await expect(card.locator('[data-compare-series="c"]').first()).toBeVisible();
  await expect(card.locator('[data-compare-value-side="c"]')).toHaveCount(6);
- await expect(card.locator('.compare-radar-separator')).toHaveCount(12);
+ await expect(card.locator('.compare-radar-values > tspan')).toHaveCount(18);
  await expect(card.locator('rect.compare-radar-dot.b').first()).toBeVisible();
  await page.locator('[data-compare-key="period"][data-compare-value="recent"]').click();
  await check([a,b,c],'recent');
