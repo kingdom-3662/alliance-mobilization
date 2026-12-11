@@ -40,7 +40,7 @@ Raw axe reports from [CI 48836111339](https://github.com/kingdom-3662/alliance-m
 | ID | Component / issue | Planned verification |
 | --- | --- | --- |
 | A01 | Dashboard mini-chart percentage labels over reference/track pseudo-elements | #240 merged at `270399e` after CI 48837830076 passed on infrastructure retry. All five projects measured identical ratios: light historical 6.46:1, latest 9.66:1; dark historical 6.69:1, latest 12.46:1. Computed color pairs verified; visual layering remains separate. |
-| A02 | SVG axes, radar labels and comparison distributions | In progress: verify visible SVG axis/radar text fill against nearest opaque ancestor surface in both themes; require 4.5:1 and log distinct pairs. Complex surfaces fail rather than assume a background. Distribution graphics, overlap and marker-only content remain separate. |
+| A02 | SVG axes, radar labels and comparison distributions | #241 merged at `a6eba07` after all eight jobs passed in CI 48840497295; 150 route-level computed text color-pair measurements across five projects, range 5.51–12.46:1. Next: verify essential radar outlines/marks, shared chart dots and expanded event distribution bars/zero marks at 3:1, distribution text at 4.5:1. Internal overlap and rendered-pixel verification remain separate. |
 | A03 | Partially obscured section navigation and table headers | Test keyboard reveal, scroll containment and contrast in visible states. |
 | A04 | Remaining pseudo-element, short-text and non-text cases | Classify individually; verify actual surface and semantic purpose, not blanket exemptions. |
 | A05 | Physical iOS, real zoom, screen reader and task navigation | Manual verification remains outstanding; no WCAG conformance claim. |
