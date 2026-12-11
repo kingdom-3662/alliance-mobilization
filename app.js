@@ -659,8 +659,7 @@ const profileAxes=[
 ];
 const profileMinimumEvents=3,profileMinimumQuests=15;
 const signalThreshold=10,signalMinorThreshold=5;
-const signalShortLabels={reliability:'Met',participation:'Part.',completion:'Compl.',points:'Points',efficiency:'Eff.',attainment:'Attain.'};
-const signalMetrics=profileAxes.map(axis=>({...axis,short:signalShortLabels[axis.key],unit:'%',deltaUnit:' pp',binary:axis.key==='reliability'||axis.key==='participation'}));
+const signalMetrics=profileAxes.map(axis=>({...axis,unit:'%',deltaUnit:' pp',binary:axis.key==='reliability'||axis.key==='participation'}));
 
 /* Shared outline iconography for metric identity and additional signals. */
 // Shared outline icon vocabulary for navigation, headings and analytical metrics.
@@ -704,7 +703,7 @@ function percentagePointInfo(){
  return '<button type="button" class="profile-signals-info pp-info" '+chartTooltipAttributes('Percentage points','pp',percentagePointHelp)+'>'+signalMetricIcon('info')+'</button>';
 }
 function signalMetricHeading(metric){
- return '<th scope="col" class="signal-metric-column"><button type="button" class="signal-metric-heading '+metric.group+'" '+chartTooltipAttributes(metric.label,metric.group==='reliability'?'Reliability':'Contribution',metric.description)+'>'+signalMetricIcon(metric.icon)+'<span>'+esc(metric.short)+'</span></button></th>';
+ return '<th scope="col" class="signal-metric-column"><button type="button" class="signal-metric-heading '+metric.group+'" '+chartTooltipAttributes(metric.label,metric.group==='reliability'?'Reliability':'Contribution',metric.description)+'>'+signalMetricIcon(metric.icon)+'<span class="signal-metric-name">'+metric.lines.map(line=>'<span>'+esc(line)+'</span>').join(' ')+'</span></button></th>';
 }
 function signalAlertBadge(alert){
  const style=alert.direction==='up'?'positive':alert.direction==='down'?'negative':'neutral';

@@ -1706,8 +1706,10 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 /* Signals matrix: dimension identity at group level; outcome color at data level. */
 .signal-matrix .signal-dimension-heading{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .signal-matrix .signal-dimension-heading .signal-metric-icon{width:17px;height:17px;color:inherit;stroke-width:1.75}
-.signal-matrix .signal-metric-heading,.signal-matrix .signal-metric-heading .signal-metric-icon{color:var(--ui-secondary)}
-.signal-matrix .signal-metric-heading:hover,.signal-matrix .signal-metric-heading:focus-visible{color:var(--ui-primary)}
+.signal-matrix .signal-metric-heading.reliability{color:var(--performance-reliability)}
+.signal-matrix .signal-metric-heading.contribution{color:var(--performance-contribution)}
+.signal-matrix .signal-metric-heading .signal-metric-icon{color:inherit}
+.signal-matrix .signal-metric-heading:hover .signal-metric-name,.signal-matrix .signal-metric-heading:focus-visible .signal-metric-name{text-decoration:underline}
 .signal-matrix .signal-marker.trend-metric-badge{background:transparent;border-color:transparent;border-radius:var(--indicator-radius);width:28px;height:28px}
 .signal-matrix .signal-marker svg{width:15px;height:15px;stroke-width:1.8}
 .signal-matrix .signal-marker.signal-up{color:var(--outcome-positive)}
@@ -3164,7 +3166,7 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 .compare-table tbody th{background:transparent;text-transform:none;letter-spacing:normal;color:var(--ui-primary);font-weight:550;font-size:var(--table-body-type);text-align:left}
 .compare-table th:first-child{width:40%;text-align:left}
 .compare-table :is(td,th).num{text-align:right;white-space:normal;overflow-wrap:anywhere}
-.compare-table .compare-text-cell{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.compare-table .compare-text-cell{text-align:right;white-space:normal;overflow-wrap:anywhere}
 .compare-table .compare-table-value{max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:right;padding:0}
 .compare-evidence-scroll{border:0;border-radius:0}
 .compare-evidence-table .compare-evidence-label{width:40%}
@@ -3187,3 +3189,20 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
  [data-mobile-listing^="compare-"][data-mobile-mode="compact"] .compare-table-value{width:100%;min-height:44px;text-align:left;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:flex-start}
 }
 @media(max-width:360px){[data-mobile-listing^="compare-"][data-mobile-mode="compact"] .compare-table tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Comparison columns follow subject alignment, regardless of native value type.
+   The same minimum content height centers plain values and interactive tooltip values. */
+.compare-table .compare-cell-value{display:inline-flex;min-height:44px;max-width:100%;align-items:center;justify-content:flex-end;vertical-align:middle;overflow-wrap:anywhere}
+.compare-table .compare-table-value{vertical-align:middle}
+@media(max-width:900px){
+ [data-mobile-listing^="compare-"][data-mobile-mode="compact"] .compare-table .compare-cell-value{justify-content:flex-start}
+}
+/* Full metric names: shared icon / word / word stack, without abbreviations. */
+.signal-matrix #signalTable{min-width:1320px}
+.signal-matrix #signalTable thead tr:nth-child(2) th{width:9%;padding:var(--space-md) var(--space-xs);vertical-align:middle}
+.signal-matrix #signalTable .signal-group-head th:first-child{width:15%}
+.signal-matrix #signalTable .aggregate-signal-heading{width:14%}
+.signal-matrix #signalTable .signal-group-head th:last-child{width:17%}
+.signal-matrix .signal-metric-heading{width:100%;min-height:44px;gap:var(--space-xs);font-size:var(--type-support);text-transform:none;letter-spacing:normal;line-height:1.35;white-space:normal;text-align:center}
+.signal-metric-name{display:flex;flex-direction:column;align-items:center;gap:0;max-width:100%}
+.signal-metric-name>span{display:block;max-width:100%;overflow-wrap:normal}

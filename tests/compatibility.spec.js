@@ -133,6 +133,25 @@ async function checkInteractionStates(page,route){
  }
 }
 async function checkSharedHierarchy(page,route){
+ if(route==='signals'){
+  const headers=page.locator('#signalTable .signal-metric-heading');
+  if(await headers.count()){
+   await expect(headers).toHaveCount(6);
+   const names=['Requirement met','Event participation','Quest completion','Points contribution','Quest efficiency','Requirement attainment'];
+   for(const [i,heading] of (await headers.all()).entries()){
+    const token=i<3?'--performance-reliability':'--performance-contribution';
+    await expect(heading.locator('.signal-metric-name')).toHaveText(names[i]);
+    await expect(heading.locator('.signal-metric-name>span')).toHaveCount(2);
+    await expectSemanticColor(heading,'color',token);
+    await expectSemanticColor(heading.locator('.signal-metric-icon'),'color',token);
+    const geometry=await heading.evaluate(el=>{
+     const icon=el.querySelector('svg').getBoundingClientRect(),lines=[...el.querySelectorAll('.signal-metric-name>span')].map(n=>n.getBoundingClientRect()),cell=el.closest('th').getBoundingClientRect();
+     return {visible:cell.width>0,stack:icon.bottom<=lines[0].top+.5&&lines[0].bottom<=lines[1].top+.5,fit:lines.every(r=>r.left>=cell.left-.5&&r.right<=cell.right+.5),center:Math.max(...lines.map(r=>Math.abs((r.left+r.right-icon.left-icon.right)/2)))};
+    });
+    if(geometry.visible){expect(geometry.stack).toBe(true);expect(geometry.fit).toBe(true);expect(geometry.center).toBeLessThanOrEqual(1);}
+   }
+  }
+ }
  const neutral=page.locator('.dashboard-overview-value:not(.positive):not(.negative)');
  for(const value of await neutral.all())await expectSemanticColor(value,'color','--ui-primary');
  for(const [tone,token] of [['positive','--outcome-positive'],['negative','--outcome-negative']]){

@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#224](https://github.com/kingdom-3662/alliance-mobilization/pull/224), main `33c746d`; [validation 48801725845](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48801725845) passed after WebKit rerun. Deployment and visual verification outstanding. |
+| Latest merged refinement | [#226](https://github.com/kingdom-3662/alliance-mobilization/pull/226), main `4487a50`; [validation 48807360650](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48807360650) passed all eight jobs. Includes #225. Deployment and visual verification outstanding. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed; [accessibility artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16520038777) available. Inconclusive findings require review; no conformance claim. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. [New baseline artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519144084) not yet evaluated. No field Core Web Vitals claim. |
@@ -33,11 +33,17 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Shared table system and comparison views — proposed
+### Comparison table alignment and Signals metric identity — proposed
+
+- User identified mixed alignment in recorded event metadata and requested understandable, dimension-colored Signals headings. Align full comparison subject cells consistently right, keep compact stacks left, normalize plain and interactive value minimum height. Use all six canonical metric names in a centered icon/word/word stack with theme-specific Reliability/Contribution foregrounds, retaining tooltips and neutral aggregate/exception headers. Expand contained full matrix minimum width to accommodate words. Add both-theme semantic color/heading geometry assertions and comparison alignment checks. No formula or workbook changes; CI and visual review pending.
+
+### Shared table system and comparison views — merged
+
+- #226 merged at `4487a50` after all eight jobs passed in CI 48807360650. Rename new delta cell class to avoid collision with the removed legacy comparison component; retain original regression gate. Includes #225; GitHub records both as merged. Rendered review pending.
 
 - Stack on #225 to consolidate the proposed #226/#227 scopes in one PR. Share header, divider, numeric typography, focus and responsive view controls with existing listings; comparison compact rows retain all subjects, exact values and two-player differences, full mode retains sticky metric column and contained scrolling. Remove nested evidence borders; maintain fixed evidence order and existing tooltips. Add two/three-event view-state and content-parity tests. Also carry #225 corrective test updates: derive radar bounds from the approved 420×380 SVG viewBox, and round disclosure gap to hundredths of a CSS pixel before applying the existing 3px tolerance (observed 3.003815px). Fresh CI and rendered review pending; no rescore.
 
-### Final visual consistency and adaptive accessibility — proposed
+### Final visual consistency and adaptive accessibility — merged via #226
 
 - Implement approved monochrome identity in header, SVG and four raster icon assets, and generated preview cards. Keep original path geometry and independent analytical palette. Use shared centered radar label stacks in profile and Compare, keeping all exact values and semantic meanings. Add forced-color focus, selection and radar treatments. Measure disclosure alignment without rotation to address intermittent WebKit geometry assertion without increasing tolerance. CI, rendered review and real-device high-contrast testing pending; no rescore.
 
