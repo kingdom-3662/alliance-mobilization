@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Section navigation keyboard reveal — proposed
 
+- CI 48854733288 failed in all five browser configurations: focused navigation labels remained horizontally clipped by 44.09–114.95 CSS px (allowed 2 px). The existing focus handler deliberately bypassed section-navigation controls and native reveal was insufficient in this layout. Add an explicit keyboard-focus reveal using the horizontal scroller's client bounds, shared with current-section reveal; preserve route, section activation and vertical page behavior. Keep the original geometry assertions and revalidate.
+
 - A03: at 320 CSS px, traverse the Events section navigation with native Tab and Shift+Tab after establishing initial focus. Require visible focus outline and full horizontal label reveal, scroll movement in both directions, one current section, unchanged route and contained document width. Run in all five browser compatibility projects. No production changes; validation pending. Physical keyboard/device and screen-reader testing remain separate.
 
 ### Sort indicator contrast — merged
