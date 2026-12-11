@@ -66,16 +66,16 @@ def draw_card(key, destination):
     im = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((36, 36, 1164, 594), radius=30, fill=PANEL, outline=BORDER, width=2)
-    d.rounded_rectangle((76, 76, 164, 164), radius=18, fill=BRAND_FOUNDATION)
+    d.rounded_rectangle((76, 76, 164, 164), radius=18, fill=BRAND_PRIMARY)
     source = Path(__file__).parent / "icons" / "app-icon.svg"
     paths = re.findall(r'<path d="([^"]+)"', source.read_text(encoding="utf-8"))
     # The monogram consists exclusively of straight, round-joined paths.
     for path in paths:
         coords = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", path)]
         points = [(76 + x*.88, 76 + y*.88) for x, y in zip(coords[::2], coords[1::2])]
-        d.line(points, fill=BRAND_PRIMARY, width=5, joint="curve")
+        d.line(points, fill=BRAND_FOUNDATION, width=6, joint="curve")
         for x, y in points:
-            d.ellipse((x-2.5,y-2.5,x+2.5,y+2.5), fill=BRAND_PRIMARY)
+            d.ellipse((x-3,y-3,x+3,y+3), fill=BRAND_FOUNDATION)
     d.text((188, 87), "KINGDOM 3662", font=font(27, True), fill=BRAND_PRIMARY)
     d.text((188, 126), "Last of 300 Spartan", font=font(24), fill=UI_SECONDARY)
     d.line((76, 192, 1124, 192), fill=BORDER, width=2)
