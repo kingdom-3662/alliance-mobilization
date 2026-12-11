@@ -36,6 +36,7 @@ async function checkVisualizationStates(page,route){
  if(!selector)return;
  const target=page.locator(selector).first();
  if(!await target.count()||!await target.isVisible())return;
+ const scroll=await page.evaluate(()=>({x:window.scrollX,y:window.scrollY}));
  await expect(target).toHaveAttribute('aria-label',/\S/);
  await page.keyboard.press('Tab');await target.focus();
  await expect.poll(()=>target.evaluate(el=>el.matches(':focus-visible'))).toBe(true);
@@ -57,6 +58,8 @@ async function checkVisualizationStates(page,route){
  await page.keyboard.press('Escape');
  await target.evaluate(el=>el.blur());
  await page.mouse.move(0,0);
+ // Restore the entry viewport before the resting-state axe scan; focus behavior is checked above.
+ await page.evaluate(async ({x,y})=>{window.scrollTo({left:x,top:y,behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));},scroll);
 }
 async function checkInteractionStates(page,route){
  const selector={players:'.classification-filter-row',signals:'.attention-group',events:'.event-integrated-metric'}[route];
@@ -400,6 +403,9 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    await checkVisualizationStates(page,name);
    if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
+   // Resting-state accessibility evidence must start at the route entry, not an arbitrary
+   // scroll position left by keyboard/hover probes underneath sticky navigation.
+   await page.evaluate(async()=>{window.scrollTo({top:0,left:0,behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
    const screenshots=path.join('screenshots',testInfo.project.name,'light');
    await fs.mkdir(screenshots,{recursive:true});
    await page.screenshot({path:path.join(screenshots,name+'.png'),fullPage:true,animations:'disabled'});
