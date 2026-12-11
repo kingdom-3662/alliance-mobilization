@@ -267,3 +267,7 @@ Keep the four documents in sync with each pull request. Each has one primary res
 - Give each detailed rule one authoritative home. Cross-reference rather than duplicating color palettes, formulas or test results. Retain short orientation summaries where they help readers.
 - Use consistent sentence-case headings, one H1, ordered heading levels, descriptive link text, and tables for structured reference data. Preserve exact interface labels, code identifiers, units and explicit missing-data handling.
 - Review affected documents before requesting merge; update the audit status after verification. Do not invent evidence or silently change calculations. No documentation-only PR should change generated data or production behavior.
+
+## Contribution and validation workflow
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for impact analysis, semantic test assertions, preflight and complete validation requirements. `npm test` remains the full browser suite; `npm run test:staged` prioritizes changed-area tests, proves complete disjoint test coverage before executing, and then runs all remaining browser tests. The serial runtime performance gate remains separate. GitHub Actions caches dependency downloads and preserves diagnostics for both stages.
