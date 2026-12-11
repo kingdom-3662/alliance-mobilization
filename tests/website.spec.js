@@ -415,6 +415,12 @@ test('Signals prioritizes leadership attention without changing assessments', as
  const scope=page.locator('.signal-review-scope'),attention=page.locator('.attention-centre'),overview=page.locator('.signal-overview-strip'),matrix=page.locator('.signal-matrix');
  await expect(scope).toContainText('Latest event:');
  await expect(scope).toContainText('Baseline:');
+ await expect(scope).not.toHaveClass(/\bcard\b/);
+ await expect(scope).toHaveAttribute('aria-label','Signal comparison period');
+ await expect(scope).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ const period=await page.evaluate(()=>{const e=buildPerformanceSignals(D).events;return {latest:e[3].name,baseline:e.slice(0,3).map(x=>x.name).join(' · ')}});
+ await expect(scope.locator('.signal-period-item').first()).toHaveText('Latest event: '+period.latest);
+ await expect(scope.locator('.signal-period-item').last()).toHaveText('Baseline: '+period.baseline);
  await expect(attention.locator('.attention-coverage')).toContainText('Recent population:');
  await expect(page.locator('.signal-summary-card .assessment-coverage')).toContainText('Baseline-qualified population: three eligible baseline results');
  const order=await page.evaluate(()=>['.signal-review-scope','.attention-centre','.signal-overview-strip','.signal-matrix'].map(s=>document.querySelector(s).getBoundingClientRect().top));
@@ -1101,6 +1107,8 @@ test('shared performance summary has identical metrics and one coverage boundary
  const dashboardCoverage=await card.locator('.assessment-coverage-heading strong').textContent();
  const coverageTrack=card.locator('.assessment-coverage-track');
  await expect(coverageTrack).toHaveCSS('height','6px');
+ const barTokens=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return ['--analytical-bar-height','--analytical-bar-gap','--analytical-bar-gap-wide','--analytical-bar-gap-narrow','--analytical-bar-radius'].map(k=>s.getPropertyValue(k).trim())});
+ expect(barTokens).toEqual(['6px','2px','3px','1px','1px']);
  await expect(coverageTrack).toHaveCSS('display','grid');
  await expect(coverageTrack.locator('.analytical-bar-segment')).toHaveCount(10);
  const drawnShare=await coverageTrack.locator('.analytical-bar-segment').evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+parseFloat(node.style.getPropertyValue('--bar-fill')),0)/nodes.length);
@@ -2067,7 +2075,7 @@ test('Comparison share links: mode-specific metadata, Unicode selections, period
  expect(value.hash).toBe('');
 });
 
-test('Dashboard section navigation and connected analytical divider geometry',async({page},testInfo)=>{
+test('Dashboard section navigation and inset analytical divider geometry',async({page},testInfo)=>{
  await page.goto('/');
  const data=await page.evaluate(()=>({events:D.events.slice(-2).map(e=>String(e.id)),players:D.players.filter(p=>p.events?.length>=3).slice(0,2).map(p=>String(p.id)),hasSignals:D.events.length>=4}));
  const sections=page.locator('.dashboard-section>.section-heading>a.section-action');
@@ -2078,18 +2086,33 @@ test('Dashboard section navigation and connected analytical divider geometry',as
  await expect(page.locator('#app h1')).toHaveText('Players');
  const close=(a,b,label)=>expect(Math.abs(a-b),label).toBeLessThanOrEqual(1);
  const geometry=async(parent,children,after=null)=>page.locator(parent).evaluate((el,{children,after})=>{
-  const box=node=>{const r=node.getBoundingClientRect(),s=getComputedStyle(node);return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,bt:parseFloat(s.borderTopWidth),bb:parseFloat(s.borderBottomWidth),bl:parseFloat(s.borderLeftWidth)}};
+  const box=node=>{const r=node.getBoundingClientRect(),s=getComputedStyle(node),p=getComputedStyle(node,'::before');return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,bt:parseFloat(s.borderTopWidth),bb:parseFloat(s.borderBottomWidth),bl:parseFloat(s.borderLeftWidth),borderColor:s.borderLeftColor,stroke:p.content!=='none'&&p.content!=='normal'&&p.position==='absolute'&&p.width==='1px',insetTop:parseFloat(p.top),insetBottom:parseFloat(p.bottom),strokeColor:p.backgroundColor}};
   return {parent:box(el),cells:[...el.querySelectorAll(children)].map(box),after:after?box(el.parentElement.querySelector(after)):null};
  },{children,after});
  const mobile=page.viewportSize().width<=680;
+ const inset=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return parseFloat(s.getPropertyValue('--analytical-divider-inset'))});
+ expect(inset).toBe(8);
+ const checkInset=(cell,label)=>{
+  expect(cell.bl,label+' reserved border').toBe(1);
+  expect(cell.borderColor,label+' transparent original border').toBe('rgba(0, 0, 0, 0)');
+  expect(cell.stroke,label+' painted rule').toBe(true);
+  expect(cell.insetTop,label+' upper breathing room').toBe(inset);
+  expect(cell.insetBottom,label+' lower breathing room').toBe(inset);
+ };
+ await page.goto('/#dashboard');
+ const latest=await geometry('.dashboard-latest-strip',':scope>.dashboard-overview-item,:scope>.dashboard-recent-attainment');
+ checkInset(latest.cells[3],'Latest event lower divider');
+ checkInset(latest.cells[4],'Latest event lower divider');
+ if(!mobile)checkInset(latest.cells[1],'Latest event chart divider');
+ else expect(latest.cells[1].stroke).toBe(false);
  const checkRowJunction=async(parent)=>{
   const g=await geometry(parent,':scope>.dashboard-overview-item');
   expect(g.cells).toHaveLength(4);
-  expect(g.cells[1].bl).toBe(1);
+  checkInset(g.cells[1],parent+' first vertical divider');
   if(mobile){
    expect(g.cells[2].bt).toBe(1);
-   expect(g.cells[3].bl).toBe(1);
-   close(g.cells[1].bottom,g.cells[3].top,parent+' vertical/horizontal crossing');
+   checkInset(g.cells[3],parent+' second-row divider');
+   close(g.cells[1].bottom,g.cells[3].top,parent+' aligned cell boundary');
    close(g.cells[2].right,g.cells[3].left,parent+' horizontal continuity');
    close(g.cells[1].left,g.cells[3].left,parent+' aligned vertical boundaries');
   }
@@ -2108,7 +2131,7 @@ test('Dashboard section navigation and connected analytical divider geometry',as
  const development=await geometry('.alliance-development-summary',':scope>div');
  if(mobile){
   expect(development.cells[0].bb).toBe(1);
-  expect(development.cells[2].bl).toBe(1);
+  checkInset(development.cells[2],'Alliance development divider');
   close(development.cells[0].bottom,development.cells[2].top,'Alliance development junction');
  }
  await page.goto('/#event/'+encodeURIComponent(data.events[1]));
@@ -2117,23 +2140,24 @@ test('Dashboard section navigation and connected analytical divider geometry',as
  await checkRowJunction('.profile-recorded-strip');
  const score=await geometry('.profile-score-strip',':scope>.performance-score-card');
  expect(score.parent.bt).toBe(1);expect(score.parent.bb).toBe(1);
- expect(score.cells[1].bl).toBe(1);
+ checkInset(score.cells[1],'Performance score divider');
  close(score.cells[1].top,score.parent.top+score.parent.bt,'Performance score upper junction');
  close(score.cells[1].bottom,score.parent.bottom-score.parent.bb,'Performance score lower junction');
  const signal=await geometry('.profile-signal-dimensions',':scope>.profile-signal-dimension');
- expect(signal.parent.bt).toBe(1);expect(signal.cells[1].bl).toBe(1);
+ expect(signal.parent.bt).toBe(1);checkInset(signal.cells[1],'Player signal divider');
  close(signal.cells[1].top,signal.parent.top+signal.parent.bt,'Player signal upper junction');
  const route=(mode,ids)=>'/#compare?'+new URLSearchParams({mode,a:ids[0],b:ids[1]});
  await page.goto(route('players',data.players));
  const playerCompare=await geometry('.compare-player-summaries',':scope>.compare-player-summary','.compare-inline-difference');
- expect(playerCompare.cells[1].bl).toBe(1);expect(playerCompare.after.bt).toBe(1);
+ checkInset(playerCompare.cells[1],'Player comparison divider');expect(playerCompare.after.bt).toBe(1);
  close(playerCompare.cells[1].bottom,playerCompare.after.top,'Player comparison lower junction');
  await page.goto(route('events',data.events));
  const eventCompare=await geometry('.compare-event-subjects',':scope>.compare-event-subject','.compare-outcome-differences');
  expect(eventCompare.after.bt).toBe(1);
- if(!mobile)expect(eventCompare.cells[1].bl).toBe(1);
+ if(!mobile)checkInset(eventCompare.cells[1],'Event comparison divider');
+ else expect(eventCompare.cells[1].stroke).toBe(false);
  close(eventCompare.cells.at(-1).bottom,eventCompare.after.top,'Event comparison lower junction');
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
- await page.locator('.compact-event-comparison').screenshot({path:path.join(output,'connected-comparison-dividers.png'),animations:'disabled'});
+ await page.locator('.compact-event-comparison').screenshot({path:path.join(output,'inset-comparison-dividers.png'),animations:'disabled'});
 });
