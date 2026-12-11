@@ -16,12 +16,12 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#199](https://github.com/kingdom-3662/alliance-mobilization/pull/199), main `bc3de5e` (documentation only). Its [CI run 48743679422](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48743679422) was in progress at review. Latest verified frontend: [#198](https://github.com/kingdom-3662/alliance-mobilization/pull/198) · [CI 48740517914](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48740517914), main `654b975`; automated checks passed. |
+| Latest merged refinement | [#205](https://github.com/kingdom-3662/alliance-mobilization/pull/205), main `a2d89a8`; [CI 48761032228](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48761032228) passed automated gates. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | PR #194 and #195 reported zero confirmed axe violations in 45 scans; PR #197 passed the blocking gates. Inconclusive contrast findings still require manual review. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. No field Core Web Vitals claim. |
 | Modularization | Compare and Dashboard scripts extracted; shared analytics and application lifecycle remain in app.js. |
-| Current follow-up | Align in-page navigation with the content grid; implementation awaiting CI and rendered review. Manual screenshot and deployment verification of the previous visual changes are not recorded here. |
+| Current follow-up | Paired dark/light appearance refinement; CI and matched visual review pending. Manual contrast, keyboard, reflow and screen-reader testing remain outstanding. |
 
 ### Outstanding verification and priorities
 
@@ -33,7 +33,12 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Light analytical color identity and contrast foundations — pending validation
+### Paired appearance system and brighter analytical accents — pending validation
+
+- PR #205 merged at `a2d89a8` after [CI 48761032228](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48761032228) passed all automated gates. Pair the dark and light palettes around the invariant deep slate/gold brand. Refine dark surfaces and semantic accents; retain light surfaces and brighten light foregrounds and graphic marks. Share component surface, control selection, chart guide and radar opacity roles. Synchronize dark theme metadata and update both-theme token-pair assertions. Compare bars/radar/distribution marks and reliability/contribution chart lines use paired graphic tokens separate from text.
+- Representative palette calculations and source edits are not a rendered contrast or visual parity audit. Full CI and matched visual review pending; no rescore.
+
+### Light analytical color identity and contrast foundations — merged
 
 - [CI run 48759975816](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48759975816): 112 browser tests passed, one WebKit Mobile appearance test failed at the exact browser-reported intrinsic SVG width predicate. Commit `e7ef635` separates successful image loading and visibility from exact source SVG width/height checks; retains brand color assertions. The log does not establish the reported intrinsic size or whether loading failed. Both-theme route/accessibility tests passed; remaining preference assertions and runtime validation require revalidation.
 
