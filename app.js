@@ -153,18 +153,22 @@ function listingPageInfo(page,size,total){
 }
 // Compact and full views share the same actual table, sorting and pagination.
 const mobileListingModes=new Map();
+function mobileListingScope(key){
+ return key.startsWith('compare-')?'#compare|'+key:(location.hash||'#dashboard')+'|'+key;
+}
+function mobileListingDescription(key,mode){return mode==='full'?'All columns shown.':key.startsWith('compare-')?'All subjects shown in a stacked layout.':'Essential columns only.';}
 function mobileListingStart(key,classes,label){
- const mode=mobileListingModes.get((location.hash||'#dashboard')+'|'+key)||(matchMedia('(max-width:680px)').matches?'compact':'full');
- return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><div class="mobile-listing-choice"><span class="muted mobile-listing-caption" id="listingModeLabel-'+key+'">Table view</span><div class="watchlist-filters mobile-listing-options" role="group" aria-labelledby="listingModeLabel-'+key+'">'+[['compact','Compact'],['full','Full table']].map(([value,name])=>'<button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" data-listing-mode="'+value+'" aria-controls="mobileListing-'+key+'" aria-pressed="'+(mode===value)+'" onclick="setMobileListing(\''+key+'\',\''+value+'\')">'+name+'</button>').join('')+'</div></div><p class="muted mobile-listing-description" aria-live="polite">'+(mode==='full'?'All columns shown.':'Essential columns only.')+'</p></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(label)+'">';
+ const mode=mobileListingModes.get(mobileListingScope(key))||(matchMedia('(max-width:680px)').matches?'compact':'full');
+ return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><div class="mobile-listing-choice"><span class="muted mobile-listing-caption" id="listingModeLabel-'+key+'">Table view</span><div class="watchlist-filters mobile-listing-options" role="group" aria-labelledby="listingModeLabel-'+key+'">'+[['compact','Compact'],['full','Full table']].map(([value,name])=>'<button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" data-listing-mode="'+value+'" aria-controls="mobileListing-'+key+'" aria-pressed="'+(mode===value)+'" onclick="setMobileListing(\''+key+'\',\''+value+'\')">'+name+'</button>').join('')+'</div></div><p class="muted mobile-listing-description" aria-live="polite">'+(mobileListingDescription(key,mode))+'</p></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(label)+'">';
 }
 function setMobileListing(key,mode){
  const scroll=document.getElementById('mobileListing-'+key),toolbar=document.querySelector('[data-mobile-toolbar="'+key+'"]');
  if(!scroll||!toolbar||!['compact','full'].includes(mode)||scroll.dataset.mobileMode===mode)return;
  scroll.dataset.mobileMode=mode;
- mobileListingModes.set((location.hash||'#dashboard')+'|'+key,mode);
+ mobileListingModes.set(mobileListingScope(key),mode);
  scroll.scrollLeft=0;
  toolbar.querySelectorAll('[data-listing-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.listingMode===mode)));
- toolbar.querySelector('.mobile-listing-description').textContent=mode==='full'?'All columns shown.':'Essential columns only.';
+ toolbar.querySelector('.mobile-listing-description').textContent=mobileListingDescription(key,mode);
  syncReviewScrollHint(scroll);
 }
 // Sticky, scroll-aware section navigation: independent of SPA routing and filter state.
@@ -425,19 +429,18 @@ function normalizeSvgChartMarkers(svg){
  if(svg.classList.contains('profile-dna-chart')){
   const font=Math.max(12,Math.min(20,11/scale)),lineHeight=Math.max(13,font*1.15);
   const iconSize=Math.max(12,Math.min(17,10/scale)),gap=3;
-  svg.querySelectorAll('.profile-dna-target').forEach((group,i)=>{
+  svg.querySelectorAll('.profile-dna-target,.compare-radar-target').forEach(group=>{
    const label=group.querySelector('.profile-dna-label'),icon=group.querySelector('.profile-dna-icon');
-   const spans=Array.from(label.querySelectorAll('tspan')),first=spans[0];
-   const x=Number(label.getAttribute('x'));
-   const y=[23,80,226,279,226,80][i]+(scale<.9?([0,-8,6,0,6,-8][i]):0);
+   const spans=Array.from(label.querySelectorAll('tspan'));
+   const x=Number(label.getAttribute('x')),y=Number(label.dataset.labelY);
    label.setAttribute('y',String(y));label.style.fontSize=font+'px';
    spans.forEach((span,j)=>{
-    span.setAttribute('x',String(j===0?x+(iconSize+gap)/2:x));
-    span.setAttribute('dy',String(j===0?0:lineHeight));
+    span.setAttribute('x',String(x));span.setAttribute('dy',String(j===0?0:lineHeight+(j===2?3:0)));
     span.style.fontSize=font+'px';
    });
-   const textWidth=first.getComputedTextLength();
-   icon.setAttribute('transform','translate('+(x-(textWidth+iconSize+gap)/2)+' '+(y-iconSize*.83)+') scale('+(iconSize/24)+')');
+   icon.setAttribute('transform','translate('+(x-iconSize/2)+' '+(y-font-gap-iconSize)+') scale('+(iconSize/24)+')');
+   const values=group.querySelector('.compare-radar-values');
+   if(values)values.setAttribute('y',String(y+lineHeight+17));
   });
  }
  // The player lollipop chart has more event labels: retain first/middle/last on narrow charts.
@@ -647,10 +650,10 @@ function performanceSignalSummary(report,variant,coverageContext){
    Every metric has its own meaningful-change threshold; absence is not zero. */
 const profileContributionTarget=150;
 const profileAxes=[
- {key:'reliability',icon:'target',group:'reliability',label:'Requirement met',lines:['Requirement met'],description:'Eligible recorded events meeting their minimum requirement divided by all eligible recorded events.'},
+ {key:'reliability',icon:'target',group:'reliability',label:'Requirement met',lines:['Requirement','met'],description:'Eligible recorded events meeting their minimum requirement divided by all eligible recorded events.'},
  {key:'participation',icon:'participation',group:'reliability',label:'Event participation',lines:['Event','participation'],description:'Recorded eligible events divided by events since the first eligible recorded result, through the latest alliance event. Actual membership dates are unknown.'},
  {key:'completion',icon:'completion',group:'reliability',label:'Quest completion',lines:['Quest','completion'],description:'Pooled completed quests divided by started quests, excluding incomplete or inconsistent quest records.'},
- {key:'points',icon:'bars',group:'contribution',label:'Points contribution',lines:['Points contribution'],description:'Total points divided by the sum of alliance mean points per recorded player in the same eligible events.'},
+ {key:'points',icon:'bars',group:'contribution',label:'Points contribution',lines:['Points','contribution'],description:'Total points divided by the sum of alliance mean points per recorded player in the same eligible events.'},
  {key:'efficiency',icon:'efficiency',group:'contribution',label:'Quest efficiency',lines:['Quest','efficiency'],description:'Pooled player points per completed quest compared with the alliance pooled efficiency for the same events, weighted by player quest counts.'},
  {key:'attainment',icon:'gauge',group:'contribution',label:'Requirement attainment',lines:['Requirement','attainment'],description:'Mean player requirement attainment divided by mean alliance requirement attainment over the same eligible events.'}
 ];
@@ -1129,8 +1132,13 @@ function historicalProfileFindings(profile){
  };
 }
 
+// Shared two-word radar labels: icon, first word, second word, optional value.
+function radarAxisLabel(axis,x,y,value=null){
+ const icon='<g class="profile-dna-icon '+axis.group+'" aria-hidden="true" transform="translate('+(x-7)+' '+(y-30)+') scale('+(14/24)+')">'+signalMetricIcons[axis.icon]+'</g>';
+ return icon+'<text class="profile-dna-label '+axis.group+'" x="'+x+'" y="'+y+'" data-label-y="'+y+'" text-anchor="middle">'+axis.lines.map((line,j)=>'<tspan x="'+x+'" dy="'+(j?13:0)+'">'+esc(line)+'</tspan>').join('')+(value===null?'':'<tspan class="profile-dna-value" x="'+x+'" dy="16">'+esc(value)+'</tspan>')+'</text>';
+}
 function profileDnaChart(profile){
- const center=[210,158],radius=104;
+ const center=[210,180],radius=100;
  const point=(i,value)=>{const a=i*Math.PI/3-Math.PI/2;return [center[0]+Math.cos(a)*radius*value/100,center[1]+Math.sin(a)*radius*value/100]};
  const polygon=values=>values.map((v,i)=>point(i,v).join(',')).join(' ');
  const grid=[25,50,75,100].map(v=>'<polygon class="profile-dna-grid'+(v===50?' profile-dna-mid':'')+'" points="'+polygon(Array(6).fill(v))+'"/>').join('');
@@ -1144,16 +1152,14 @@ function profileDnaChart(profile){
   const [x1,y1]=point(i,v),[x2,y2]=point(j,scores[j]);
   return '<line class="profile-dna-segment" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
  }).join('');
- const labelPositions=[[210,23],[347,80],[347,226],[210,279],[73,226],[73,80]];
+ const labelPositions=[[210,40],[347,103],[347,254],[210,326],[73,254],[73,103]];
  const labels=profile.axes.map((axis,i)=>{
   const [x,y]=labelPositions[i],value=axis.score;
   const tooltip=chartTooltipAttributes(axis.label,Number.isFinite(value)?value.toFixed(1)+'% performance metric':'Not rated',historicalProfileValue(axis)+(axis.group==='contribution'?' of matched alliance benchmark · 150% target = 100% performance metric':' actual reliability')+' · '+axis.evidence+' · '+axis.description+(Number.isFinite(value)?'':' · Insufficient data: '+(profile.period==='recent'?'minimum two of the latest three eligible events and three historical eligible results':'minimum three eligible events')+'; quest metrics require at least 15 valid starts or completed quests, respectively.'));
   const marker=Number.isFinite(value)?chartMarkerSvg(...point(i,value),false,'player'):'';
-  const iconX=x-axis.lines[0].length*3.2-7;
-  const icon='<g class="profile-dna-icon '+axis.group+'" aria-hidden="true" transform="translate('+iconX+' '+(y-10)+') scale(.5)">'+signalMetricIcons[axis.icon]+'</g>';
-  return '<g class="chart-tooltip-target profile-dna-target '+axis.group+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+marker+icon+'<text class="profile-dna-label '+axis.group+'" x="'+x+'" y="'+y+'" text-anchor="middle">'+axis.lines.map((line,j)=>'<tspan x="'+(j?x:x+8)+'" dy="'+(j?13:0)+'">'+esc(line)+'</tspan>').join('')+'<tspan class="profile-dna-value" x="'+x+'" dy="14">'+(Number.isFinite(value)?value.toFixed(1)+'%':'—')+'</tspan></text></g>';
+  return '<g class="chart-tooltip-target profile-dna-target '+axis.group+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+marker+radarAxisLabel(axis,x,y,Number.isFinite(value)?value.toFixed(1)+'%':'—')+'</g>';
  }).join('');
- return '<svg class="profile-dna-chart" data-chart-pixel-markers viewBox="0 0 420 320" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+profile.axes.map(a=>a.label+' '+(Number.isFinite(a.score)?a.score.toFixed(1)+'%':'not rated')).join('; '))+'">'+grid+spokes+shape+labels+'</svg>';
+ return '<svg class="profile-dna-chart" data-chart-pixel-markers viewBox="0 0 420 380" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+profile.axes.map(a=>a.label+' '+(Number.isFinite(a.score)?a.score.toFixed(1)+'%':'not rated')).join('; '))+'">'+grid+spokes+shape+labels+'</svg>';
 }
 function profileRequirementHistory(history){
  const latest=history[history.length-1],previous=history[history.length-2];

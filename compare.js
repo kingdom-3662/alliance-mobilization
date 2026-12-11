@@ -105,21 +105,22 @@ function compareRadarInfo(period,count=2){
 function compareTable(rows,label,subjects=[],mode='events'){
  const three=subjects.length===3;
  const sides=compareSides.slice(0,three?3:2);
- const column=i=>'<th scope="col" class="num compare-column-'+sides[i]+'"><span'+(subjects[i]?' title="'+esc(compareName(subjects[i],mode))+'"':'')+'>'+compareSlotLabel(mode,sides[i])+'</span></th>';
+ const column=i=>'<th scope="col" class="num compare-column-'+sides[i]+'"><span class="compare-evidence-column"><i class="compare-swatch '+sides[i]+'" aria-hidden="true"></i><span'+(subjects[i]?' title="'+esc(compareName(subjects[i],mode))+'"':'')+'>'+compareSlotLabel(mode,sides[i])+'</span></span></th>';
  const cell=(r,side,i)=>{
   const value=compareFormat(r[side],r.unit);
-  if(!three||i===0)return '<td class="num compare-column-'+side+(side==='b'?' compare-reference':'')+'">'+value+'</td>';
+  const prefix='<span class="compare-compact-cell-label" aria-hidden="true"><i class="compare-swatch '+side+'"></i>'+compareSlotLabel(mode,side)+'</span>';
+  if(!three||i===0)return '<td class="num compare-column-'+side+(side==='b'?' compare-reference':'')+'">'+prefix+'<span class="compare-cell-value">'+value+'</span></td>';
   const d=Number.isFinite(r.a)&&Number.isFinite(r[side])?r.a-r[side]:null;
   const detail=d===null?'Difference unavailable':r.kind==='rank'?(d===0?'Unchanged':(compareSlotLabel(mode,'a')+(d<0?' is up ':' is down '))+fmt(Math.abs(d))+' places'):(d>0?'+':'')+(r.unit==='count'?fmt(Math.round(d)):d.toFixed(1))+(r.unit==='%'?' pp':r.unit==='score'?' pts':'');
-  return '<td class="num compare-column-'+side+'"><button type="button" class="compare-table-value" '+chartTooltipAttributes(r.label+' · '+compareName(subjects[i],mode),value,compareSlotLabel(mode,'a')+' minus '+compareSlotLabel(mode,side)+': '+detail)+'>'+value+'</button></td>';
+  return '<td class="num compare-column-'+side+'">'+prefix+'<button type="button" class="compare-table-value" '+chartTooltipAttributes(r.label+' · '+compareName(subjects[i],mode),value,compareSlotLabel(mode,'a')+' minus '+compareSlotLabel(mode,side)+': '+detail)+'>'+value+'</button></td>';
  };
- return '<div class="card compare-table-card"><div class="compare-table-scroll" role="region" aria-label="'+esc(label)+'" tabindex="0"><table class="compare-table'+(three?' compare-table-three':'')+'"><thead><tr><th scope="col">Metric</th>'+sides.map((_,i)=>column(i)).join('')+(three?'':'<th scope="col" class="num">A − B</th>')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th>'+sides.map((side,i)=>cell(r,side,i)).join('')+(three?'':'<td class="num">'+compareDelta(r.a,r.b,r.unit,r.kind)+'</td>')+'</tr>').join('')+'</tbody></table></div></div>';
+ return '<div class="card table-card compare-table-card">'+mobileListingStart('compare-player-recorded','compare-table-scroll',label)+'<table class="compare-table'+(three?' compare-table-three':'')+'" data-subject-count="'+sides.length+'"><thead><tr><th scope="col">Metric</th>'+sides.map((_,i)=>column(i)).join('')+(three?'':'<th scope="col" class="num compare-table-delta">A − B</th>')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th>'+sides.map((side,i)=>cell(r,side,i)).join('')+(three?'':'<td class="num compare-table-delta"><span class="compare-compact-cell-label" aria-hidden="true">A − B</span><span class="compare-cell-value">'+compareDelta(r.a,r.b,r.unit,r.kind)+'</span></td>')+'</tr>').join('')+'</tbody></table></div></div>';
 }
 // Same six axes, full names, icons and direct metric values as the player profile.
 // Distinct circle, square and diamond markers remain visible at coincident scores.
 function compareRadar(profiles,a,b,c,visibleSides=compareSides){
  const players=[a,b,...(c?[c]:[])],three=players.length===3,sides=compareSides.slice(0,players.length),visibleIndexes=sides.map((side,i)=>i).filter(i=>visibleSides.includes(sides[i]));
- const center=[210,173],radius=104;
+ const center=[210,180],radius=100;
  const point=(i,value)=>{const angle=i*Math.PI/3-Math.PI/2;return [center[0]+Math.cos(angle)*radius*value/100,center[1]+Math.sin(angle)*radius*value/100]};
  const polygon=values=>values.map((v,i)=>point(i,v).join(',')).join(' ');
  const grid=[25,50,75,100].map(v=>'<polygon class="profile-dna-grid'+(v===50?' profile-dna-mid':'')+'" points="'+polygon(Array(6).fill(v))+'"/>').join('');
@@ -135,7 +136,7 @@ function compareRadar(profiles,a,b,c,visibleSides=compareSides){
  }).join('');
  const fmtScore=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
  const names=players.map(p=>p.currentName);
- const labelPositions=[[210,23],[347,82],[347,238],[210,303],[73,238],[73,82]];
+ const labelPositions=[[210,40],[347,103],[347,254],[210,326],[73,254],[73,103]];
  const labels=profileAxes.map((axis,i)=>{
   const [x,y]=labelPositions[i];
   const details=visibleIndexes.map(j=>{
@@ -148,15 +149,12 @@ function compareRadar(profiles,a,b,c,visibleSides=compareSides){
    const [mx,my]=point(i,value),side=sides[j],attrs='class="compare-radar-dot '+side+'" data-compare-series="'+side+'"';
    return j===2?'<path '+attrs+' d="M'+mx+' '+(my-8)+'L'+(mx+8)+' '+my+' '+mx+' '+(my+8)+' '+(mx-8)+' '+my+'Z"/>':j===1?'<rect '+attrs+' x="'+(mx-5.3)+'" y="'+(my-5.3)+'" width="10.6" height="10.6" rx=".7"/>':'<circle '+attrs+' cx="'+mx+'" cy="'+my+'" r="3.1"/>';
   }).join('');
-  const iconX=x-axis.lines[0].length*3.2-7;
-  const icon='<g class="profile-dna-icon '+axis.group+'" aria-hidden="true" transform="translate('+iconX+' '+(y-10)+') scale(.5)">'+signalMetricIcons[axis.icon]+'</g>';
-  const lastY=y+13*(axis.lines.length-1);
-  return '<g class="chart-tooltip-target compare-radar-target '+axis.group+'" data-compare-axis="'+axis.key+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+markers+icon+
-   '<text class="profile-dna-label '+axis.group+'" x="'+x+'" y="'+y+'" text-anchor="middle">'+axis.lines.map((line,j)=>'<tspan x="'+(j?x:x+8)+'" dy="'+(j?13:0)+'">'+esc(line)+'</tspan>').join('')+'</text>'+
+  const lastY=y+13;
+  return '<g class="chart-tooltip-target compare-radar-target '+axis.group+'" data-compare-axis="'+axis.key+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+markers+radarAxisLabel(axis,x,y)+
    '<text x="'+x+'" y="'+(lastY+17)+'" class="compare-radar-values" text-anchor="middle">'+visibleIndexes.map((j,k)=>(k?'<tspan class="compare-radar-separator"> / </tspan>':'')+'<tspan class="compare-radar-value '+sides[j]+'" data-compare-value-side="'+sides[j]+'">'+(three&&visibleIndexes.length>1&&Number.isFinite(values[j][i])?values[j][i].toFixed(1):fmtScore(values[j][i]))+'</tspan>').join('')+'</text></g>';
  }).join('');
  const desc=profileAxes.map((axis,i)=>axis.label+': '+visibleIndexes.map(j=>names[j]+' '+fmtScore(values[j][i])).join(', ')).join('; ');
- return '<svg class="profile-dna-chart compare-radar'+(three?' compare-radar-three':'')+'" viewBox="0 0 420 340" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
+ return '<svg class="profile-dna-chart compare-radar'+(three?' compare-radar-three':'')+'" data-chart-pixel-markers viewBox="0 0 420 380" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
 }
 function comparePlayerContent(a,b,s,c){
  const players=[a,b,...(c?[c]:[])],three=players.length===3,profiles=players.map(p=>profileSelectedPeriod(p,s.period)),period=s.period==='recent'?'Last 3 events':'All-time';
@@ -204,13 +202,13 @@ function compareEventRankDifference(value,reference,side){
  return '<span class="'+(d===0?'muted':d>0?'positive':'negative')+'" data-compare-rank-delta="'+side+'">'+label+'</span>';
 }
 // Event evidence uses one consistent native-unit table, regardless of subject count.
-function compareEventEvidenceTable(rows,label,events){
+function compareEventEvidenceTable(rows,label,events,key){
  const sides=compareSides.slice(0,events.length),format=(row,value)=>row.unit==='text'?(value==null?'—':String(value)):compareFormat(value,row.unit);
- return '<div class="compare-table-scroll compare-evidence-scroll" role="region" aria-label="'+esc(label)+'" tabindex="0"><table class="compare-table compare-evidence-table" data-subject-count="'+events.length+'"><colgroup><col class="compare-evidence-label">'+sides.map(()=>'<col class="compare-evidence-value">').join('')+'</colgroup><thead><tr><th scope="col">Metric</th>'+sides.map((side,i)=>'<th scope="col" class="num compare-column-'+side+'"><span class="compare-evidence-column"><i class="compare-swatch '+side+'" aria-hidden="true"></i><span title="'+esc(events[i].name)+'">Event '+side.toUpperCase()+'</span></span></th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr><th scope="row">'+esc(row.label)+'</th>'+sides.map((side,i)=>{
+ return mobileListingStart(key,'compare-table-scroll compare-evidence-scroll',label)+'<table class="compare-table compare-evidence-table" data-subject-count="'+events.length+'"><colgroup><col class="compare-evidence-label">'+sides.map(()=>'<col class="compare-evidence-value">').join('')+'</colgroup><thead><tr><th scope="col">Metric</th>'+sides.map((side,i)=>'<th scope="col" class="num compare-column-'+side+'"><span class="compare-evidence-column"><i class="compare-swatch '+side+'" aria-hidden="true"></i><span title="'+esc(events[i].name)+'">Event '+side.toUpperCase()+'</span></span></th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr><th scope="row">'+esc(row.label)+'</th>'+sides.map((side,i)=>{
   const value=format(row,row[side]),reference=row.a;
   const delta=i>0&&row.unit!=='text'&&Number.isFinite(row[side])&&Number.isFinite(reference)?row[side]-reference:null;
   const detail=delta===null?'Difference unavailable':(delta>0?'+':'')+(row.unit==='count'?fmt(Math.round(delta)):delta.toFixed(1))+(row.unit==='%'?' pp':'');
-  return '<td class="num compare-column-'+side+'">'+(i>0&&row.unit!=='text'?'<button type="button" class="compare-table-value" '+chartTooltipAttributes(row.label+' · '+events[i].name,value,'Event '+side.toUpperCase()+' minus Event A: '+detail)+'>'+esc(value)+'</button>':esc(value))+'</td>';
+  return '<td class="'+(row.unit==='text'?'compare-text-cell':'num')+' compare-column-'+side+'"><span class="compare-compact-cell-label" aria-hidden="true"><i class="compare-swatch '+side+'"></i>Event '+side.toUpperCase()+'</span>'+(i>0&&row.unit!=='text'?'<button type="button" class="compare-table-value" '+chartTooltipAttributes(row.label+' · '+events[i].name,value,'Event '+side.toUpperCase()+' minus Event A: '+detail)+'>'+esc(value)+'</button>':'<span class="compare-cell-value">'+esc(value)+'</span>')+'</td>';
  }).join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 function compareEventEvidenceSection(id,title,icon,body,note=''){
@@ -230,9 +228,9 @@ function compareEventContent(a,b,s,c){
  const quality=[row('recordedEntries','Recorded account entries','count','neutral'),row('validPointEntries','Valid point entries','count','neutral'),row('invalidPointEntries','Invalid point entries','count','neutral'),row('invalidQuestRows','Invalid quest rows','count','neutral'),row('recordedPoints','Reconstructed points','count','neutral'),row('pointsDiscrepancy','Reported minus reconstructed','count','neutral')];
  const sides=compareSides.slice(0,events.length);
  const metaRows=[row('minimum','Minimum requirement','count','neutral'),{label:'Levels completed',unit:'text',...Object.fromEntries(events.map((e,i)=>[sides[i],e.level??null]))},{label:'Reward',unit:'text',...Object.fromEntries(events.map((e,i)=>[sides[i],e.reward??null]))}];
- const metadata=compareEventEvidenceTable(metaRows,'Recorded event metadata',events);
+ const metadata=compareEventEvidenceTable(metaRows,'Recorded event metadata',events,'compare-event-metadata');
  const distribution='<div class="compare-evidence-chart"><div class="compare-chart-header"><span class="muted">'+(s.measure==='points'?'Share of reconstructed valid points':'Share of all recorded account entries')+' · 100% attainment threshold</span>'+compareSegment('measure',[['entries','Entries'],['points','Points']],s.measure,'Distribution measure')+'</div><div class="compare-compact-legend">'+sides.map(side=>'<span><i class="compare-swatch '+side+'" aria-hidden="true"></i>Event '+side.toUpperCase()+'</span>').join('')+'</div>'+compareGroupedDistribution(bandRows,events,s.measure)+'</div>';
- const evidence=compareEventEvidenceSection('compareDistribution','Contribution distribution','distribution',distribution)+compareEventEvidenceSection('compareConcentration','Contribution profile','bars',compareEventEvidenceTable(concentration,'Contribution concentration comparison',events))+compareEventEvidenceSection('compareMetadata','Recorded results','results',metadata)+compareEventEvidenceSection('compareDataQuality','Data quality','database',compareEventEvidenceTable(quality,'Event data quality',events),'Account entries are not historical membership rosters. Missing or invalid observations are excluded only from the affected metric. Reported totals and reconstructed totals are not interchangeable.');
+ const evidence=compareEventEvidenceSection('compareDistribution','Contribution distribution','distribution',distribution)+compareEventEvidenceSection('compareConcentration','Contribution profile','bars',compareEventEvidenceTable(concentration,'Contribution concentration comparison',events,'compare-event-concentration'))+compareEventEvidenceSection('compareMetadata','Recorded results','results',metadata)+compareEventEvidenceSection('compareDataQuality','Data quality','database',compareEventEvidenceTable(quality,'Event data quality',events,'compare-event-quality'),'Account entries are not historical membership rosters. Missing or invalid observations are excluded only from the affected metric. Reported totals and reconstructed totals are not interchangeable.');
  const help='<button type="button" class="profile-signals-info" '+chartTooltipAttributes('Event comparison methodology','Recorded results · Native units','Event metrics are descriptive, not normalized player scores. Event A is the reference. Headline points differences compare each event minus A, divided by A for relative percentages; exact point changes are available in the tooltip. Metric differences in tooltips use native units, or percentage points (pp) for rates. Smaller placement numbers are better. Missing values are unavailable. No composite event score.')+'>'+signalMetricIcon('info')+'</button>';
  return compareSection('compareOutcome','Event comparison','results','<div class="card compare-event-outcome compact-event-comparison"><div class="compare-event-subjects'+(three?' compare-three':'')+'">'+subjects+'</div><p class="compare-event-reference-note muted">Differences relative to Event A</p><section class="compare-event-metric-summary" aria-labelledby="compareKeyMetrics"><div class="compare-chart-header"><h3 id="compareKeyMetrics" class="semantic-heading">'+signalMetricIcon('gauge')+'Metric comparison</h3><span class="muted">Exact values · shared scale per metric</span></div>'+compareEventKeyMetrics(m,events)+'</section></div>','','',help)+
  '<section class="compare-section" aria-labelledby="compareQuality"><details class="card compare-quality-details"><summary id="compareQuality" class="disclosure-row"><h2 class="disclosure-heading">'+signalMetricIcon('database','disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">Additional event analysis</span><span class="disclosure-meta">Distribution, recorded results and data quality</span></span><svg class="disclosure-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></h2></summary><div class="compare-quality-content">'+evidence+'</div></details></section>';

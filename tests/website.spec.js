@@ -700,8 +700,9 @@ test('final review: readable radar, accessible sort state and compact table cont
   })).toBeGreaterThanOrEqual(10.5);
   const label=await radar.getAttribute('aria-label');
   for(const a of data.axes)expect(label).toContain(a.label+' '+a.value);
-  const boxes=await radar.evaluate(svg=>Array.from(svg.querySelectorAll('.profile-dna-label')).map(e=>{const b=e.getBBox();return {x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height}}));
-  for(const b of boxes){expect(b.x).toBeGreaterThanOrEqual(-1);expect(b.right).toBeLessThanOrEqual(421);expect(b.y).toBeGreaterThanOrEqual(-1);expect(b.bottom).toBeLessThanOrEqual(321)}
+  const bounds=await radar.evaluate(svg=>{const v=svg.viewBox.baseVal;return {width:v.width,height:v.height,boxes:Array.from(svg.querySelectorAll('.profile-dna-label')).map(e=>{const b=e.getBBox();return {x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height}})}});
+  expect(bounds.width).toBe(420);expect(bounds.height).toBe(380);
+  for(const b of bounds.boxes){expect(b.x).toBeGreaterThanOrEqual(-1);expect(b.right).toBeLessThanOrEqual(bounds.width+1);expect(b.y).toBeGreaterThanOrEqual(-1);expect(b.bottom).toBeLessThanOrEqual(bounds.height+1)}
   const history=page.locator('#playerEventsTable');
   await expect(history.locator('th[data-col="0"]')).toHaveAttribute('aria-sort','descending');
   await history.locator('th[data-col="2"] button').click();
@@ -1547,7 +1548,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
    const n=canvas.width,mid=Math.floor(n/2),rgba=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data);
    const pixels=ctx.getImageData(0,0,n,n).data;let glyph=0;
    for(let y=Math.floor(n*.12);y<Math.ceil(n*.88);y++)for(let x=Math.floor(n*.12);x<Math.ceil(n*.88);x++){
-    const i=4*(y*n+x);if(pixels[i]<105&&pixels[i+1]<120&&pixels[i+2]<135&&pixels[i+3]===255)glyph++;
+    const i=4*(y*n+x);if(pixels[i+3]===255&&(kind==='logo'?(pixels[i]<105&&pixels[i+1]<120&&pixels[i+2]<135):(pixels[i]>210&&pixels[i+1]>210&&pixels[i+2]>210)))glyph++;
    }
    return {src,expected,kind,w:n,h:canvas.height,glyph,corners:[[0,0],[n-1,0],[0,n-1],[n-1,n-1]].map(([x,y])=>rgba(x,y)),sidePixels:[[mid,0],[mid,n-1],[0,mid],[n-1,mid]].map(([x,y])=>rgba(x,y))};
   }));
@@ -1556,18 +1557,45 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  expect(asset.ok).toBe(true);expect(asset.display).toBe('standalone');expect(asset.start).toBe('./#dashboard');expect(asset.scope).toBe('./');expect(asset.name).toBe('3662 AM');
  expect(asset.distinct).toBe(true);expect(asset.logoRectCount).toBe(0);
  expect(asset.frameFree).toBe(true);expect(asset.radius).toBe(20);expect(asset.appRadius).toBe(0);
- expect(asset.matchingGlyph).toBe(true);expect(asset.strokeWidths).toEqual(['6.8','6.8','6.8']);
- expect(asset.fields).toEqual(['#e8c66d','#e8c66d']);expect(asset.glyphColors).toEqual(['#34465b','#34465b']);
+ expect(asset.matchingGlyph).toBe(true);expect(asset.strokeWidths).toEqual(['6.8','8','6.8']);
+ expect(asset.fields).toEqual(['#34465b','#34465b']);expect(asset.glyphColors).toEqual(['#f1f4f7','#f1f4f7']);
  for(const item of asset.images){
   expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);
   expect(item.glyph,item.src+' retained readable monogram').toBeGreaterThan(item.w*item.h*.06);
-  for(const side of item.sidePixels)if(item.kind==='logo')expect(side[3]).toBe(0);else expect(side).toEqual([232,198,109,255]);
-  for(const corner of item.corners)if(item.kind==='app')expect(corner).toEqual([232,198,109,255]);else expect(corner[3]).toBe(0);
+  for(const side of item.sidePixels)if(item.kind==='logo')expect(side[3]).toBe(0);else expect(side).toEqual([52,70,91,255]);
+  for(const corner of item.corners)if(item.kind==='app')expect(corner).toEqual([52,70,91,255]);else expect(corner[3]).toBe(0);
   if(item.expected)expect(item.w).toBe(item.expected);
  }
 });
 
 
+
+
+async function checkComparisonTableViews(page,scope){
+ const regions=scope.locator('[data-mobile-listing^="compare-"]');
+ const count=await regions.count();expect(count).toBeGreaterThan(0);
+ for(const region of await regions.all()){
+  const key=await region.getAttribute('data-mobile-listing'),toolbar=scope.locator('[data-mobile-toolbar="'+key+'"]');
+  const table=region.locator('table'),before=await table.locator('tbody').textContent();
+  await expect(region).toHaveAttribute('role','region');
+  if(page.viewportSize().width<=900){
+   await toolbar.getByRole('button',{name:'Compact',exact:true}).click();
+   await expect(region).toHaveAttribute('data-mobile-mode','compact');
+   await expect(toolbar.locator('.mobile-listing-description')).toHaveText('All subjects shown in a stacked layout.');
+   for(const row of await table.locator('tbody tr').all()){
+    const cells=await row.locator('td').all();for(const cell of cells){await expect(cell).toBeVisible();await expect(cell.locator('.compare-compact-cell-label')).toBeVisible();}
+   }
+   expect(await region.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+   await toolbar.getByRole('button',{name:'Full table',exact:true}).click();
+   await expect(region).toHaveAttribute('data-mobile-mode','full');
+   await expect(toolbar.locator('.mobile-listing-description')).toHaveText('All columns shown.');
+   await expect(table.locator('thead')).toBeVisible();
+   for(const label of await table.locator('.compare-compact-cell-label').all())await expect(label).toBeHidden();
+   // Both views retain the same cells and values; no selection or data changes.
+   expect(await table.locator('tbody').textContent()).toBe(before);
+  }
+ }
+}
 
 async function chooseCompareSubject(page,side,subject,method='click'){
  const field=page.getByRole('combobox',{name:new RegExp('^(Player|Event) '+side.toUpperCase()+'$')});
@@ -1742,6 +1770,7 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await expect(quality.locator('.compare-evidence-section>h3')).toHaveText(['Contribution distribution','Contribution profile','Recorded results','Data quality']);
  await expect(quality.locator('.compare-table-card')).toHaveCount(0);
  await expect(quality.locator('.compare-evidence-table')).toHaveCount(3);
+ await checkComparisonTableViews(page,quality);
  for(const table of await quality.locator('.compare-evidence-table').all()){
   await expect(table.locator('thead th')).toHaveCount(3);
   await expect(table.locator('thead th')).toHaveText(['Metric','Event A','Event B']);
@@ -1930,6 +1959,7 @@ test('Optional third event: grouped distribution, native values, reference diffe
  await expect(distribution.locator('[data-compare-band-side="c"]').first()).toHaveAttribute('data-tip-value',share(c.metrics.bands.zero.count,c.metrics.recordedEntries));
  await page.locator('.compare-quality-details summary').click();
  await markerContract(distribution.locator('.compare-compact-legend'));
+ await checkComparisonTableViews(page,page.locator('.compare-quality-details'));
  for(const table of await page.locator('.compare-evidence-table').all()){
   await expect(table.locator('thead th')).toHaveText(['Metric','Event A','Event B','Event C']);
   await expect(table.locator('thead th')).toHaveCount(4);

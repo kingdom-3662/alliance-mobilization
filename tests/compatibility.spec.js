@@ -39,11 +39,28 @@ async function checkDisclosureAlignment(page,route){
   await expect(compact).toHaveClass(/disclosure-compact/);
  }
  for(const summary of await page.locator('.card > .disclosure-row').all()){
-  const gap=await summary.evaluate(el=>el.getBoundingClientRect().right-el.querySelector('.disclosure-chevron').getBoundingClientRect().right);
-  expect(Math.abs(gap)).toBeLessThanOrEqual(3);
+  const gap=await summary.evaluate(el=>{const icon=el.querySelector('.disclosure-chevron');const previous=icon.style.transform;icon.style.transform='none';const gap=el.getBoundingClientRect().right-icon.getBoundingClientRect().right;icon.style.transform=previous;return gap;});
+  expect(Math.round(Math.abs(gap)*100)/100).toBeLessThanOrEqual(3);
  }
 }
 async function checkVisualizationStates(page,route){
+ if(route==='player-profile'||route==='compare-players'){
+  const groups=page.locator(route==='player-profile'?'.profile-dna-target':'.compare-radar-target');
+  if(await groups.count()) {
+   await expect(groups).toHaveCount(6);
+   for(const g of await groups.all()){
+    const geometry=await g.evaluate(el=>{
+     const label=el.querySelector('.profile-dna-label'),spans=[...label.querySelectorAll('tspan')],icon=el.querySelector('.profile-dna-icon');
+     const transform=icon.transform.baseVal.consolidate().matrix;
+     return {lines:spans.slice(0,2).map(s=>s.textContent),x:[...spans].map(s=>Number(s.getAttribute('x'))),center:Number(label.getAttribute('x')),iconCenter:transform.e+12*transform.a,iconBottom:transform.f+24*transform.d,labelY:Number(label.getAttribute('y'))};
+    });
+    expect(geometry.lines.every(line=>line.trim()&&!/\s/.test(line.trim()))).toBe(true);
+    expect(geometry.x.every(x=>x===geometry.center)).toBe(true);
+    expect(Math.abs(geometry.iconCenter-geometry.center)).toBeLessThan(.1);
+    expect(geometry.iconBottom).toBeLessThan(geometry.labelY-5);
+   }
+  }
+ }
  const selector={events:'.unified-line-chart .chart-tooltip-target:has(.chart-marker-hit)', 'player-profile':'.profile-dna-target:has(.chart-marker-hit)', 'compare-players':'.compare-radar-target', 'compare-events':'.compare-distribution-target'}[route];
  if(!selector)return;
  const target=page.locator(selector).first();
@@ -349,13 +366,13 @@ test('appearance: system default, live changes and persistent explicit preferenc
   await expect(logo).toBeVisible();
   await expect(logo).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   const rendered=await logo.evaluate(el=>({color:getComputedStyle(el,'::before').backgroundColor,composite:getComputedStyle(el,'::before').maskComposite}));
-  expect(rendered.color).toBe(theme==='light'?'rgb(175, 133, 48)':'rgb(232, 198, 109)');
+  expect(rendered.color).toBe(theme==='light'?'rgb(52, 70, 91)':'rgb(241, 244, 247)');
   expect(rendered.composite).toContain('exclude');
   await expect(logo).toHaveCSS('border-radius','8px');
   const asset=await logo.evaluate(async el=>{const mask=getComputedStyle(el,'::before').maskImage;const url=mask.match(/url\(["']?(.*?)["']?\)/)?.[1];if(!url)throw new Error('Logo mask missing');const response=await fetch(url);if(!response.ok)throw new Error('Logo mask failed to load');const svg=new DOMParser().parseFromString(await response.text(),'image/svg+xml');return {width:svg.documentElement.getAttribute('width'),height:svg.documentElement.getAttribute('height'),rects:svg.querySelectorAll('rect').length,paths:svg.querySelectorAll('g path').length,stroke:svg.querySelector('g').getAttribute('stroke-width'),gold:getComputedStyle(document.documentElement).getPropertyValue('--brand-mark-color').trim()};});
   expect(asset.width).toBe('100');expect(asset.height).toBe('100');
   expect(asset.rects).toBe(0);expect(asset.paths).toBe(4);expect(asset.stroke).toBe('6.8');
-  expect(asset.gold).toBe(theme==='light'?'#af8530':'#e8c66d');
+  expect(asset.gold).toBe(theme==='light'?'#34465b':'#f1f4f7');
  };
  await checkLogo('light');
  await expect(summary).toHaveAccessibleName('Appearance settings: Automatic — follows device settings');
