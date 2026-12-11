@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#226](https://github.com/kingdom-3662/alliance-mobilization/pull/226), main `4487a50`; [validation 48807360650](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48807360650) passed all eight jobs. Includes #225. Deployment and visual verification outstanding. |
+| Latest merged refinement | [#227](https://github.com/kingdom-3662/alliance-mobilization/pull/227), main `2d5bcf5`; [validation 48809837755](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48809837755) passed all eight jobs. Deployment and visual verification outstanding. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed; [accessibility artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16520038777) available. Inconclusive findings require review; no conformance claim. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. [New baseline artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519144084) not yet evaluated. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Comparison table alignment and Signals metric identity — proposed
+### Light primary and secondary foreground separation — proposed
+
+- User requested darker light-mode primary text to distinguish it from Reliability. Adopt the approved monochrome logo slate #34465B as the neutral primary, Overall and comparison A foreground; Use coordinated #4F6073 for secondary text, stable outcome, navigation, neutral change and axis labels; preserve unavailable-state text, chromatic semantic text, dark appearance, surfaces and shadows. Separate established Overall and A chart marks into dedicated tokens retaining #5B6B7E in light and #F1F4F7 in dark. Verify actual Dashboard H1 color, neutral tokens and existing contrast and semantic palette gates. Stacked on #227; CI and visual review pending. No analytical changes.
+
+### Comparison table alignment and Signals metric identity — merged
+
+- #227 merged at `2d5bcf5` after all eight jobs passed in CI 48809837755. Rendered review pending.
 
 - User identified mixed alignment in recorded event metadata and requested understandable, dimension-colored Signals headings. Align full comparison subject cells consistently right, keep compact stacks left, normalize plain and interactive value minimum height. Use all six canonical metric names in a centered icon/word/word stack with theme-specific Reliability/Contribution foregrounds, retaining tooltips and neutral aggregate/exception headers. Expand contained full matrix minimum width to accommodate words. Add both-theme semantic color/heading geometry assertions and comparison alignment checks. No formula or workbook changes; CI and visual review pending.
 
