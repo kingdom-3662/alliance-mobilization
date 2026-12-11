@@ -87,8 +87,8 @@ test('runtime performance baseline @performance',async({browser,browserName},tes
     ['players','#players','Players','#playersTable'],
     ['player-profile','#player/'+encodeURIComponent(data.players[0].id),data.players[0].name,'#playerEventsTable'],
     ['signals','#signals','Signals','#app h1'],
-    ['compare-events',compare('events',data.events),'Compare','.compact-event-comparison .compare-key-metrics'],
-    ['compare-players',compare('players',data.players),'Compare','.compare-radar'],
+    ['compare-events',compare('events',data.events),'Compare events','.compact-event-comparison .compare-key-metrics'],
+    ['compare-players',compare('players',data.players),'Compare players','.compare-radar'],
     ['dashboard','#dashboard','Alliance Mobilization','#dashboardTopTable']
    ];
    const routes=[];
