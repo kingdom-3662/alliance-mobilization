@@ -86,9 +86,9 @@ test('navigation and shared event distribution controls', async ({ page }) => {
 test('responsive visual foundations', async ({ page }, testInfo) => {
   await page.goto('/');
   await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(13, 16, 20)');
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(16, 21, 27)');
   await expect(page.locator('body')).toHaveCSS('background-image', 'none');
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(13, 16, 20)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 21, 27)');
 
   const compact = testInfo.project.name !== 'desktop';
   const menu = page.locator('#mobileMenuButton');
@@ -1210,7 +1210,7 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
  // Check the principal text palette on its intended opaque surfaces;
  // not a substitute for complete rendered WCAG contrast testing.
  const palette=await page.evaluate(()=>{const style=getComputedStyle(document.documentElement);return Object.fromEntries(['--chart-reference','--compare-subject-a','--compare-subject-b','--compare-subject-c','--performance-reliability'].map(token=>[token,style.getPropertyValue(token).trim().toLowerCase()]));});
- expect(palette).toEqual({'--chart-reference':'#a1a8b7','--compare-subject-a':'#f7f8fb','--compare-subject-b':'#b19cec','--compare-subject-c':'#53c8c5','--performance-reliability':'#7299d0'});
+ expect(palette).toEqual({'--chart-reference':'#abb6c3','--compare-subject-a':'#f1f4f7','--compare-subject-b':'#b79ad8','--compare-subject-c':'#70c4bf','--performance-reliability':'#8baed3'});
  const ratios=await page.evaluate(()=>{
   const style=getComputedStyle(document.documentElement);
   const channel=s=>{const v=parseInt(s,16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
