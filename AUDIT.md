@@ -33,12 +33,18 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Appearance foundation — pending validation
+
+- PR #201 merged at `6de7e11` after [CI 48748435308](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48748435308) passed source/data, browser, accessibility and runtime gates. Deployment and fresh visual inspection remain unverified.
+- Introduce system-first appearance resolution, persisted overrides, live media changes and a preliminary light semantic palette. Keep dark geometry and semantic assignments; use a native footer selector initially.
+- Add preference tests and 45 additional light route/axe scans across five projects. Full light interaction-state coverage, contrast review and visual inspection remain pending. No new audit score.
+
 ### 11 December 2026 — compact event comparison (proposed PR)
 
 - Consolidate the visible comparison into one outcome and key-metric card for two or three events. Retain all six descriptive metrics, distribution controls, metadata and diagnostics in Additional event analysis.
 - Reuse the 4px analytical bar and existing A/B/C colors; label a common per-metric scale and expand the uncapped attainment scale when necessary. Confirm the existing 8px divider inset and leave it unchanged.
 - Regression assertions cover compact metric counts, hidden detailed metrics, bar height and disclosure persistence. Browser CI and visual review pending; no new audit score or deployment claim.
-- [PR #201](https://github.com/kingdom-3662/alliance-mobilization/pull/201): [initial CI run 48746608787](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48746608787) failed the prohibited-ARIA-attribute check in all five browser projects on `.compare-key-metrics`. Added the semantic `group` role in `c7f3928`; existing accessibility gate retained. Revalidation in [CI run 48747489742](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48747489742) passed all 103 browser tests, including the accessibility gates. The separate runtime baseline failed on desktop and mobile because its readiness selector still required the now-collapsed detailed metric table to be visible. Commit `afae1df` switches readiness to the visible key-metric group and checks three metric groups, the correct number of subject rows and the closed disclosure. Full revalidation pending; timings across the changed readiness definition are not strictly comparable.
+- [PR #201](https://github.com/kingdom-3662/alliance-mobilization/pull/201): [initial CI run 48746608787](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48746608787) failed the prohibited-ARIA-attribute check in all five browser projects on `.compare-key-metrics`. Added the semantic `group` role in `c7f3928`; existing accessibility gate retained. Revalidation in [CI run 48747489742](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48747489742) passed all 103 browser tests, including the accessibility gates. The separate runtime baseline failed on desktop and mobile because its readiness selector still required the now-collapsed detailed metric table to be visible. Commit `afae1df` switches readiness to the visible key-metric group and checks three metric groups, the correct number of subject rows and the closed disclosure. Final [CI 48748435308](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48748435308) passed and PR #201 merged at `6de7e11`; timings across the changed readiness definition are not strictly comparable.
 
 Each entry records the change, rationale, verification and remaining limitations. A passed CI run establishes the named automated checks, not manual visual review or production deployment. Earlier decisions superseded by later entries are retained explicitly.
 
