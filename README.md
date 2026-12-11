@@ -203,6 +203,7 @@ Open [http://localhost:8000](http://localhost:8000). Update the workbook and rer
 | `generate_share.py` | Static share pages and branded Open Graph preview PNGs |
 | `data.js` | Generated browser data |
 | `shared-ui.js` | Shared number/date formatting, escaping, sort normalization and outline icon vocabulary; loaded before page scripts |
+| `chart-ui.js` | Shared chart tooltip, marker rendering and responsive layout/scroll-hint observers; initialized once with the application root |
 | `analytics.js` | Shared event analytics, historical and recent profile metrics, classification, scores, performance signals, signal filtering/sorting, attention-centre grouping, player assessment summaries and period-row preparation, and player-directory ranking/filtering/sorting, and native-unit event comparison preparation and scaling, player comparison preparation, numeric reference differences, dashboard leaderboard eligibility, leader selection and top-ten sorting; independent of the DOM |
 | `app.js` | Routing, shared rendering, analytical caches, filtering, page state and Compare event binding |
 | `compare.js` | Compare state, subject selection, event and player comparison rendering; analytical comparison models supplied by analytics.js; loaded before app.js |
@@ -246,6 +247,7 @@ To run locally with Node.js 22 and Python installed:
 python -m pip install -r requirements.txt
 python build.py
 node --check shared-ui.js
+node --check chart-ui.js
 node --check analytics.js
 node --check app.js
 node --check compare.js

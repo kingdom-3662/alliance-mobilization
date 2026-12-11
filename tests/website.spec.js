@@ -1714,6 +1714,11 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(info).toHaveAttribute('data-tip-detail',/Missing scores remain unavailable/);
  await info.focus();
  await expect(info).toBeFocused();
+ const chartTooltip=page.locator('.chart-hover-tooltip');
+ await expect(chartTooltip).toHaveCount(1);
+ await expect(chartTooltip).toBeVisible();
+ await expect(chartTooltip.locator('.chart-tip-value')).toHaveText('All-time · Six equally weighted metrics');
+ const originalTooltip=await chartTooltip.elementHandle();
  await expect(periodControls.getByRole('group',{name:'Shared player assessment period'})).toBeVisible();
  await expect(page.locator('#compareOverview,[data-page-section="compareOverview"],#compareResults .compare-score-card,#compareResults .compare-difference')).toHaveCount(0);
  await expect(metrics.locator('.compare-player-radar-card')).toHaveCount(1);
@@ -1754,6 +1759,15 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(metrics.locator('[data-compare-axis]').first()).toHaveAttribute('data-chart-tip','');
  await periodControls.locator('[data-compare-value="recent"]').click();
  await expect(info).toHaveAttribute('data-tip-value','Last 3 events · Six equally weighted metrics');
+ await expect(chartTooltip).toHaveCount(1);
+ await expect(chartTooltip).toBeHidden();
+ expect(await originalTooltip.evaluate(node=>node.isConnected&&node===document.querySelector('.chart-hover-tooltip'))).toBe(true);
+ await info.focus();
+ await expect(chartTooltip).toBeVisible();
+ await expect(chartTooltip.locator('.chart-tip-value')).toHaveText('Last 3 events · Six equally weighted metrics');
+ await info.press('Escape');
+ await expect(chartTooltip).toBeHidden();
+ await originalTooltip.dispose();
  await expect(page.locator('[data-compare-score="a"]')).toContainText(format(a.recent));
  await expect(page.locator('[data-compare-score="b"]')).toContainText(format(b.recent));
  await checkAxes(a,b,'recent');
