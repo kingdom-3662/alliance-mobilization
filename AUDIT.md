@@ -33,6 +33,10 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Same-input analytical parity gate — proposed
+
+- Use the exact PR target commit's analytical validator as the contract and run it in isolated temporary directories against both target and proposed analytics.js, with identical regenerated data.js. Compare all emitted fingerprints, require the seven established names, reject missing/duplicate/malformed outputs and fail closed on mismatches. Proposed validator remains independently required. Read-only PR workflow; manual dispatch runs ordinary validation and gate self-test only. Self-tests exercise changed workbook data, modified proposed validator, changed analytical result and invalid fingerprint sets. Intentional methodology changes require a separate agreed migration. This is a regression gate, not a security sandbox. Source reviewed; CI is first execution.
+
 ### Architectural review and dashboard ranking extraction — proposed
 
 - Source inventory at `d8dd831`: app.js 150,996 characters / 170 function declarations; analytics.js 27,910 / 35; compare.js 34,956 / 33; dashboard.js 15,118 / 10; shared-ui.js 4,597 / 3; styles.css 238,717 characters, 151 media-query lines, 43 !important occurrences. These are size indicators, not complexity or quality scores. Extract dashboard eligibility, ranking, leader tie handling and top-ten sorting with explicit inputs; retain presentation and state. CI 48884070800 passed all eight jobs for code/test head `02bc3b1`, with all six established fingerprints unchanged and dashboard baseline `419d2e3e432135641683fd4c5f215d18a694e8e1af40a471667202eff2c6f8fb`. Documentation-only follow-up requires final-head validation.
