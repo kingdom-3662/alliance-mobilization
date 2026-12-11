@@ -113,11 +113,12 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await expect(html).toHaveAttribute('data-appearance','system');
  const logo=page.locator('.topbar img.brand-mark');
  const checkLogo=async(theme)=>{
-  await expect(logo).toHaveAttribute('src',theme==='light'?/icons\/logo-light\.svg/:/icons\/logo\.svg/);
+  await expect(logo).toHaveAttribute('src',/icons\/logo\.svg/);
   await expect.poll(()=>logo.evaluate(img=>img.complete&&img.naturalWidth===100)).toBe(true);
   const asset=await logo.evaluate(async img=>{const svg=new DOMParser().parseFromString(await (await fetch(img.src)).text(),'image/svg+xml');const [outer,inner]=svg.querySelectorAll('svg > rect');return {field:inner.getAttribute('fill'),gold:outer.getAttribute('fill'),glyph:svg.querySelector('g').getAttribute('stroke'),primary:getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim()};});
   expect(asset.gold).toBe('#e8c66d');expect(asset.glyph).toBe(asset.gold);
-  expect(asset.field).toBe(theme==='light'?asset.primary:'#1d2026');
+  expect(asset.field).toBe('#26313c');
+  if(theme==='light')expect(asset.field).toBe(asset.primary);
  };
  await checkLogo('light');
  await expect(summary).toHaveAccessibleName('Appearance settings: Automatic — follows device settings');
