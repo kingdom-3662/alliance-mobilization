@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Appearance refinement and divider consistency — pending validation
 
+- Correct the website logo perimeter with concentric rounded SVG fills and remove external CSS clipping. Preserve lettering, gold/dark brand colors and borderless favicon/app icons. Rendered edge quality still requires visual review in both appearances.
+
 - PR #202 merged at `2ec681a` after [CI 48750211026](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48750211026) passed all automated gates. The downloaded screenshot archive contained dark captures only; light scans did not export screenshots. Add light captures for nine route states across five projects to make the new appearance reviewable.
 - Refine the light palette toward cool slate canvas, warm off-white cards, slate text and distinct semantic accents; move appearance from footer to icon-led header disclosure with native radio options and keyboard dismissal. Extend preference regression tests and retain both-theme axe gates.
 - Keep the established 8px inset and extend it to any remaining standalone overview grids. Existing geometry tests already verify the active analytical junctions. No change to 4px analytical bar height.
