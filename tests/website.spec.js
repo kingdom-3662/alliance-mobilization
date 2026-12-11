@@ -1129,6 +1129,21 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
     expect.soft(layout.mainRight).toBeLessThanOrEqual(width+1);
     expect.soft(layout.topbar,'header reflow: '+width).toBeLessThanOrEqual(2);
     expect(layout.scrollBehavior).toBe('auto');
+    const typography=await page.evaluate(()=>{
+     const root=getComputedStyle(document.documentElement);
+     const value=name=>root.getPropertyValue(name).trim();
+     const pageTitle=getComputedStyle(document.querySelector('#app h1')).fontSize;
+     const headingIds=['dashboardLatestHeading','dashboardPulseHeading','dashboardPlayerHeading','eventRecordedHeading','eventProfileOverviewHeading','eventHistoryHeading','eventDetailPerformanceHeading','eventResultsHeading','playersPerformanceHeading','profilePeriodHeading','profileDevelopmentHeading','profileRecordedHeading','profileEventHistoryHeading','attentionHeading','signalSummaryHeading','signalMatrixHeading','compareSelection'];
+     const sections=headingIds.map(id=>document.getElementById(id)).filter(Boolean).map(el=>({id:el.id,size:getComputedStyle(el).fontSize}));
+     const cardIds=['#app .dashboard-latest-card','#app .compare-setup','#app .event-history>.table-head','#app .players-period-table-card>.table-head','#app .signal-matrix>.table-head','#app .event-results-listing>.table-head'];
+     const gutters=cardIds.map(selector=>document.querySelector(selector)).filter(Boolean).map(el=>({name:el.className,left:getComputedStyle(el).paddingLeft,right:getComputedStyle(el).paddingRight}));
+     return {pageTitle,pageToken:value('--type-page'),sectionToken:value('--type-section'),cardToken:value('--card-padding'),sections,gutters};
+    });
+    expect(typography.pageTitle).toBe(typography.pageToken);
+    expect(typography.sectionToken).toBe(width<=680?'18px':'20px');
+    expect(typography.cardToken).toBe(width<=680?'16px':'20px');
+    for(const heading of typography.sections)expect.soft(heading.size,heading.id+' heading size').toBe(typography.sectionToken);
+    for(const gutter of typography.gutters){expect.soft(gutter.left,gutter.name+' left gutter').toBe(typography.cardToken);expect.soft(gutter.right,gutter.name+' right gutter').toBe(typography.cardToken);}
     // Named table scroll regions and mutually exclusive sorting semantics.
     for(const table of await page.locator('#app [data-mobile-listing]').all()){
      await expect(table).toHaveAttribute('role','region');
@@ -1389,6 +1404,18 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  await expect(page.locator('.dashboard-mini-label').first()).toHaveCSS('white-space','nowrap');
  const chartBaseline=await page.locator('.dashboard-mini-series').evaluate(el=>getComputedStyle(el,':before').borderTopWidth);
  expect(chartBaseline).toBe('1px');
+ const latestLayout=await page.locator('.dashboard-latest-strip').evaluate(el=>{
+  const kpi=el.querySelector('.dashboard-overview-item:first-child').getBoundingClientRect();
+  const chart=el.querySelector('.dashboard-recent-points').getBoundingClientRect();
+  return {width:innerWidth,kpiWidth:kpi.width,chartWidth:chart.width,kpiLeft:kpi.left,chartLeft:chart.left,kpiRight:kpi.right,chartTop:chart.top,kpiBottom:kpi.bottom};
+ });
+ if(latestLayout.width>680){
+  expect(Math.abs(latestLayout.chartWidth-2*latestLayout.kpiWidth)).toBeLessThanOrEqual(2);
+  expect(Math.abs(latestLayout.chartLeft-latestLayout.kpiRight)).toBeLessThanOrEqual(1);
+ }else{
+  expect(Math.abs(latestLayout.chartWidth-latestLayout.kpiWidth)).toBeLessThanOrEqual(1);
+  expect(latestLayout.chartTop).toBeGreaterThanOrEqual(latestLayout.kpiBottom-1);
+ }
  const viewport=page.viewportSize();
  await page.setViewportSize({width:320,height:844});
  const labels=await page.locator('.dashboard-latest-strip>.dashboard-overview-item:nth-child(n+3)>.kpi-label').evaluateAll(nodes=>nodes.map(el=>({width:el.clientWidth,scroll:el.scrollWidth})));
