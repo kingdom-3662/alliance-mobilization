@@ -2476,8 +2476,7 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-radar-shape.b,.compare-radar-line.b{stroke:var(--compare-subject-b);fill:var(--compare-subject-b);stroke-dasharray:5 3}
 .compare-radar-line{fill:none}
 .compare-radar-dot.a{fill:var(--compare-a-mark)}
-.compare-radar-dot:is(.b,.c){fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
-.compare-radar-dot.b{stroke:var(--compare-subject-b)}
+.compare-radar-dot.b{fill:none;stroke:var(--compare-subject-b);stroke-width:1.9;vector-effect:non-scaling-stroke}
 .compare-table-card{padding:0;overflow:hidden;margin:0 0 12px;min-width:0}
 .compare-table-scroll{overflow-x:auto;max-width:100%;scrollbar-width:thin}
 .compare-table-scroll:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
@@ -2516,10 +2515,15 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-radar-values{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .compare-radar-value.a{fill:var(--compare-subject-a)}
 .compare-radar-value.b{fill:var(--compare-subject-b)}
+/* Value-row symbols, independent of the plotted marker geometry. */
+.compare-radar-value-symbol.a{fill:var(--compare-subject-a)}
+.compare-radar-value-symbol.b{color:var(--compare-subject-b)}
+.compare-radar-value-symbol.c{color:var(--compare-subject-c)}
+.compare-radar-value-symbol:is(.b,.c)>*{fill:none;stroke:currentColor;stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .compare-radar-separator{fill:var(--ui-secondary);font-weight:400}
 .compare-radar-target{cursor:help;outline:none}
 .compare-radar-target:is(:hover,:focus-visible,.is-chart-hovered) .compare-radar-dot.a{stroke:var(--compare-a-mark);stroke-width:1.5}
-.compare-radar-target:is(:hover,:focus-visible,.is-chart-hovered) .compare-radar-dot:is(.b,.c){stroke-width:3}
+.compare-radar-target:is(:hover,:focus-visible,.is-chart-hovered) .compare-radar-dot.b{stroke-width:3}
 .compare-radar-target:focus-visible .profile-dna-label{text-decoration:underline}
 .compare-player-radar-card .profile-dna-caption{text-align:center}
 @media(max-width:680px){
@@ -2578,7 +2582,7 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-three .compare-player-summaries,.compare-pair.compare-three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .compare-radar-shape.c,.compare-radar-line.c{stroke:var(--compare-subject-c);fill:var(--compare-subject-c);stroke-dasharray:2 4}
 .compare-radar-line.c{fill:none}
-.compare-radar-dot.c{stroke:var(--compare-subject-c)}
+.compare-radar-dot.c{fill:none;stroke:var(--compare-subject-c);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .compare-radar-value.c{fill:var(--compare-subject-c)}
 .compare-radar-three .compare-radar-values{font-size:11px}
 .compare-series-toggle{min-height:44px;display:inline-flex;align-items:center;gap:5px;font-size:12px}
@@ -3152,7 +3156,8 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
  .profile-dna-grid,.profile-dna-spoke{stroke:GrayText}
  .profile-dna-shape,.compare-radar-shape{fill:none;stroke:CanvasText}
  .profile-dna-segment,.compare-radar-line,.compare-radar-dot.b,.compare-radar-dot.c{stroke:CanvasText}
- .compare-radar-dot.a,.profile-dna-label,.profile-dna-value,.compare-radar-value,.compare-radar-separator{fill:CanvasText}
+ .compare-radar-dot.a,.profile-dna-label,.profile-dna-value,.compare-radar-value,.compare-radar-separator,.compare-radar-value-symbol.a{fill:CanvasText}
+ .compare-radar-value-symbol:is(.b,.c){color:CanvasText}
  .profile-dna-icon{stroke:CanvasText}
  .chart-tooltip-target:focus-visible .chart-marker-hit,.compare-distribution-target:focus-visible .compare-distribution-hit{stroke:Highlight}
 }
