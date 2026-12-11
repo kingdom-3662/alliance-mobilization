@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #265, main `ec1c12d`; [CI 48885473534](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48885473534) passed all eight jobs; parity self-test and all seven same-input fingerprints passed. |
+| Latest merged refinement | #266, main `40e3fa8`; [CI 48889399214](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48889399214) passed all eight jobs, seven analytical fingerprints and 90 CSS parity states (85,130 element observations). |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### CSS cascade inventory and top-level deduplication — proposed
+### Matching-media CSS deduplication — proposed
+
+- Fresh source scan identifies two remaining exact single-line duplicates in identical max-width:680px media contexts: event-profile metric group padding and last event comparison subject bottom padding. Remove earlier copies only; retain media groups and later rules. Extend CSSOM proof using ordered media start/end tokens and exact normalized condition chains; preserve all other at-rules as opaque tokens. Add positive same-media and negative different-media, root/media, nonduplicate removal, reordering, group removal and opaque-rule fixtures. Preserve all existing 90 route/theme/browser states, properties, tolerances and seven analytical fingerprints. CI is first execution; no manual visual review.
+
+### CSS cascade inventory and top-level deduplication — merged
+
+- #266 merged at `40e3fa8` after all eight jobs passed in CI 48889399214. Seven analytical fingerprints matched; five CSSOM proofs confirmed four root rules removed. 90 route/theme/browser states and 85,130 element observations showed no differences in measured properties or geometry. Foreground/pointer normalization resolved the previous Firefox failure. Manual visual confirmation remains open.
 
 - Second CI 48887901720 passed preflight, all three Chromium projects, WebKit and serial runtime; Firefox compatibility passed but CSS parity failed at light Dashboard with Appearance closed: only SUMMARY background-color differed (baseline rgb(228, 234, 243), candidate transparent). The baseline color matches the Appearance hover/open rule; closed state was explicitly asserted. Likely mismatched retained pointer state after disclosure clicks and page switches, not evidence of a cascade change. Bring each document to foreground, move pointer to the same neutral corner, blur and assert neutral hover state before snapshots. Keep all properties, node coverage, geometry tolerances, open/closed states and four CSS removals unchanged. Revalidation pending.
 
