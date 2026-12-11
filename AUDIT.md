@@ -33,6 +33,10 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Dashboard KPI foreground hierarchy — proposed
+
+- Extend the Compare hierarchy principle to Dashboard latest-event values, performance leaders and performance pulse. Neutral values use primary text; leader values match their metric labels; improving/declining counts retain stronger outcome foregrounds. Preserve chart marks, scores, layouts, and non-Dashboard shared-module appearance pending subsequent review. Add both-theme computed-color and size checks. Based on PR #215 head; merge #215 first and revalidate if the base changes. CI and fresh rendered review pending; no rescore.
+
 ### Comparison foreground hierarchy — proposed
 
 - User identified large comparison values appearing paler than subject names. Remove light-only graphical/display overrides for the headline values; use each subject's text foreground for the identity and value in both modes and appearances. Retain chart/bar colors, dimensions, layout and formulas. Extend actual computed-style checks on populated comparisons to confirm name/value parity, at least 4.5:1 against the nearest opaque surface, and larger headline text. Full CI and rendered review pending; other KPI modules and interaction states remain follow-up. No rescore.
