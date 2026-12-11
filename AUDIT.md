@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Next development cycle — proposed
+### Neutral visual evidence capture — proposed
+
+- Dark desktop/mobile overview screenshots expose sticky header and skip-link capture artifacts in event comparison after interactions. Normalize full-page overview captures to top-of-page and neutral focus, wait for fonts and two animation frames, and assert top scroll position. Keep dedicated interaction-state captures unchanged. No production layout changes; validation pending.
+
+### Next development cycle — merged
+
+- #234 merged at `c79132e` after all eight jobs passed in CI 48823407970.
 
 - Fourth provisional assessment merged in #233 at `ca0fc2e` after all eight jobs passed in CI 48821128697. Establish [ROADMAP.md](ROADMAP.md) for the approved six-phase consolidation cycle. Retrieve latest five browser screenshot archives and sharing previews. Initial light desktop overview and three-player radar detail review in desktop Chromium, mobile Chromium and mobile WebKit confirms readable sampled stacked labels; plot-to-card proportion is a refinement candidate. Remaining detailed visual review is outstanding; no application changes or rescore.
 
