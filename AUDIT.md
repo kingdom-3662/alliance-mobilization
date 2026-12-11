@@ -16,12 +16,12 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#198](https://github.com/kingdom-3662/alliance-mobilization/pull/198) · [CI 48740517914](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48740517914), main `654b975`. Source/data validation, browser regression, accessibility gates and serial runtime tests passed. |
+| Latest merged refinement | [#199](https://github.com/kingdom-3662/alliance-mobilization/pull/199), main `bc3de5e` (documentation only). Its [CI run 48743679422](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48743679422) was in progress at review. Latest verified frontend: [#198](https://github.com/kingdom-3662/alliance-mobilization/pull/198) · [CI 48740517914](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48740517914), main `654b975`; automated checks passed. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | PR #194 and #195 reported zero confirmed axe violations in 45 scans; PR #197 passed the blocking gates. Inconclusive contrast findings still require manual review. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. No field Core Web Vitals claim. |
 | Modularization | Compare and Dashboard scripts extracted; shared analytics and application lifecycle remain in app.js. |
-| Current follow-up | Consolidate all four documentation references; documentation-only refinement awaiting review. Latest visual changes passed CI; manual screenshot and deployment verification are not recorded here. |
+| Current follow-up | Align in-page navigation with the content grid; implementation awaiting CI and rendered review. Manual screenshot and deployment verification of the previous visual changes are not recorded here. |
 
 ### Outstanding verification and priorities
 
@@ -35,11 +35,19 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 Each entry records the change, rationale, verification and remaining limitations. A passed CI run establishes the named automated checks, not manual visual review or production deployment. Earlier decisions superseded by later entries are retained explicitly.
 
-### Documentation consolidation — pending review
+### In-page navigation alignment — pending validation
+
+- **Change:** remove accumulated outer/inner inline padding and move the 12px overflow chevrons outside the scroll region into existing page gutters. The first destination aligns with the page heading and card grid at the scroll start.
+- **Rationale:** the visible indentation remained after removing the noninteractive label; hidden chevrons consumed layout width. Preserve sticky navigation, active state, accessible region name, section focus and scroll cues.
+- **Verification:** geometry assertions check actual heading/navigation alignment, full-width scroll region and cue bounds across standard viewports. Fresh CI and rendered review pending; no scoring or data changes.
+
+### PR #199 — documentation consolidation
+
+[#199](https://github.com/kingdom-3662/alliance-mobilization/pull/199) · merged `bc3de5e`. [CI 48743679422](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48743679422) in progress when reviewed.
 
 - **Change:** organize README, DESIGN and METHODOLOGY as topic-based current-state references, with a shared contents/navigation pattern and one owner for each type of detail. Keep AUDIT newest-first for assessments and implementation evidence.
 - **Rationale:** avoid appended rollout notes, duplicate formula/palette ownership and stale pending-validation statements in current specifications.
-- **Verification:** documentation-only; no code, data, scoring or design token changes. Review relative links, heading hierarchy, preserved formulas and procedures before merge. Repository history retains the previous wording.
+- **Verification:** documentation-only; no code, data, scoring or design token changes. The PR checked 68 recognized internal links/anchors (zero unresolved), one H1 per file and all 72 methodology table lines unchanged. Repository history retains the previous wording.
 
 ### PR #198 — analytical visual weight, navigation and audit structure
 
