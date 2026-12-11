@@ -202,6 +202,7 @@ Open [http://localhost:8000](http://localhost:8000). Update the workbook and rer
 | `build.py` | Workbook parsing, validation, canonicalization and data generation |
 | `generate_share.py` | Static share pages and branded Open Graph preview PNGs |
 | `data.js` | Generated browser data |
+| `shared-ui.js` | Shared number/date formatting, escaping, sort normalization and outline icon vocabulary; loaded before page scripts |
 | `app.js` | Routing, shared rendering, scoring, classification, filtering, signals, event analytics and Compare event binding |
 | `compare.js` | Compare state, subject selection, native-unit event comparisons and player comparison rendering; loaded before app.js |
 | `dashboard.js` | Dashboard rendering, recent attainment, ranking and independent assessment period state; loaded before app.js |
@@ -214,7 +215,7 @@ Open [http://localhost:8000](http://localhost:8000). Update the workbook and rer
 | `requirements.txt` | Python dependency specification |
 | `.github/workflows/update-data.yml` | Automated data generation and Pages deployment |
 
-Compare and Dashboard scripts load before app.js. Shared data and helper functions resolve at call time; app.js owns initialization, routing and delegated interactions. All scripts are versioned and deployed together.
+Shared UI helpers load first after data.js, followed by Compare and Dashboard before app.js. Shared data and helper functions resolve at call time; app.js owns initialization, routing and delegated interactions. All scripts are versioned and deployed together.
 
 ### GitHub Pages deployment
 
@@ -239,6 +240,7 @@ To run locally with Node.js 22 and Python installed:
 ```sh
 python -m pip install -r requirements.txt
 python build.py
+node --check shared-ui.js
 node --check app.js
 node --check compare.js
 node --check dashboard.js
