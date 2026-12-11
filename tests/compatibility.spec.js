@@ -139,6 +139,8 @@ test('appearance: system default, live changes and persistent explicit preferenc
   const mark=key.endsWith('-mark');
   for(const background of mark?['#ffffff','#d9e3ed']:['#ffffff','#eff1f4','#e4eaf3'])expect(ratio(value,background),key+' on '+background).toBeGreaterThanOrEqual(mark?3:4.5);
  }
+ const badgeColors=await page.evaluate(()=>['positive','negative'].map(tone=>{const el=document.createElement('span');el.className='trend-metric-badge '+tone;document.body.append(el);const s=getComputedStyle(el),canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');const hex=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return '#'+Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');};const result={tone,foreground:hex(s.color),background:hex(s.backgroundColor)};el.remove();return result;}));
+ for(const badge of badgeColors)expect(ratio(badge.foreground,badge.background),badge.tone+' trend badge contrast').toBeGreaterThanOrEqual(4.5);
  await expect(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]')).toHaveCSS('background-color','rgb(255, 255, 255)');
  await expect(summary).toBeVisible();
  await expect(control.locator('input[value="system"]')).toBeChecked();
