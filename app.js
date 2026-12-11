@@ -80,20 +80,7 @@ function playerPeriodStats(player,period){
  return {...player,eventsParticipated:rows.length,requirementScore,overall:value(profile?.dnaScore),reliability:value(profile?.reliabilityScore),contribution:value(profile?.contributionScore)};
 }
 function sortedPlayers(query=''){
- const q=query.trim().toLowerCase(),sort=currentPlayersSort();
- const byIdentity=(a,b)=>a.currentName.localeCompare(b.currentName)||String(a.id).localeCompare(String(b.id));
- const ranked=D.players.map(p=>playerPeriodStats(p,playersPeriod)).filter(Boolean)
-  .sort((a,b)=>{
-   if((a.overall===null)!==(b.overall===null))return a.overall===null?1:-1;
-   return (b.overall-a.overall)||byIdentity(a,b);
-  }).map((p,i)=>({...p,originalPosition:p.overall===null?null:i+1}));
- const list=ranked.filter(p=>(!q||p.currentName.toLowerCase().includes(q)||(p.names||[]).some(n=>n.toLowerCase().includes(q)))&&(playersCategoryFilter==='all'||p.requirementScore.category===playersCategoryFilter));
- const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>p.overall,p=>p.reliability,p=>p.contribution,p=>p.requirementScore.percent,p=>p.eventsParticipated,p=>transitionRanks[p.requirementScore.category]??null][sort.col];
- return list.sort((a,b)=>{
-  const av=get(a),bv=get(b);
-  if((av===null)!==(bv===null))return av===null?1:-1;
-  return ((av<bv?-1:av>bv?1:0)*(sort.dir==='asc'?1:-1))||((a.originalPosition??Infinity)-(b.originalPosition??Infinity))||byIdentity(a,b);
- });
+ return rankPlayerDirectory(D.players.map(p=>playerPeriodStats(p,playersPeriod)),query,playersCategoryFilter,currentPlayersSort());
 }
 function playerTableRow(p){
  const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
@@ -546,7 +533,6 @@ function recentPerformancePlayers(){
  );
 }
 
-const transitionRanks={underperformer:0,developing:1,reliable:2,strong:3,elite:4};
 function classificationTransition(player){
  const historical=playerRequirementScore(player),recent=recentPlayerPerformance(player);
  const from=historical.category,to=recent?.category||'unavailable';
