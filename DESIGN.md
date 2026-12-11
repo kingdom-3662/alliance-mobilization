@@ -275,4 +275,4 @@ Use the shared horizontal reveal helper for section controls and scrollable tabl
 
 ### Player comparison radar marker outlines
 
-Player B (square) and Player C (diamond) share a 2px non-scaling resting outline and a 3px non-scaling active-axis outline (hover, keyboard focus or chart interaction). Preserve each subject's established shape and color; do not use unequal outline thickness as a series distinction. Player A retains the filled circle. Regression checks cover computed widths in populated comparisons across appearances and supported browser projects.
+The small subject symbols beside each numerical radar-axis value are explicit SVG shapes, not font glyphs. B square and C diamond use the same 1.5px non-scaling outline; A remains a filled circle. Center each symbol/value pair using measured text width and responsive spacing. Preserve the pre-#254 plotted point styles (B 1.9px resting / 3px active, C 1.6px), which serve overlapping-data geometry, not the value-row legend. Keep the existing summary/table swatches unchanged. Verify equal value-symbol strokes, shape, spacing, color, row geometry, and visibility across themes and projects.
