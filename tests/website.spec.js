@@ -208,7 +208,7 @@ test('event results search, sorting, pagination and route state', async ({page},
   expect(actual).toEqual(all.slice(0,25));
   await points.click();
   expect(await rows.evaluateAll(rr=>rr.map(r=>Number(r.cells[2].dataset.value)))).toEqual(all.slice().reverse().slice(0,25));
-  await search.fill('no-such-governor-000000');
+  await search.fill('no-such-player-000000');
   await expect(rows).toHaveCount(0);
   await expect(page.locator('#eventResultsEmpty')).toBeVisible();
   await page.getByRole('button',{name:'Clear filters',exact:true}).click();
@@ -252,7 +252,7 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
  await page.goto('/#players');
  const data=await page.evaluate(()=>({total:window.ALLIANCE_DATA.players.length,former:window.ALLIANCE_DATA.players.find(p=>(p.names||[]).length>1)?.names[0]}));
  const directory=page.locator('.players-period-table-card'),search=directory.locator('#playerFilter'),rows=directory.locator('tbody tr.clickable');
- await expect(directory.locator('#playersListingCount')).toHaveText(data.total+' of '+data.total+' matching governors');
+ await expect(directory.locator('#playersListingCount')).toHaveText(data.total+' of '+data.total+' matching players');
  await expect(rows).toHaveCount(Math.min(25,data.total));
  if(data.total>25){
   await directory.getByRole('button',{name:'Next page',exact:true}).click();
@@ -263,7 +263,7 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
   await expect(directory.locator('#playersPageInfo')).toContainText('Showing 26–');
  }
  if(data.former){await search.fill(data.former);expect(await rows.count()).toBeGreaterThan(0);}
- await search.fill('no-such-governor-000000');
+ await search.fill('no-such-player-000000');
  await expect(rows).toHaveCount(0);
  await expect(directory.locator('#playersPageInfo')).toHaveText('No results');
  await directory.getByRole('button',{name:'Clear filters',exact:true}).click();
@@ -275,7 +275,7 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
  await expect(category).toHaveAttribute('aria-pressed','false');
  await expect(directory.locator('#playersListingReset')).toBeDisabled();
  await page.locator('.players-period-toggle [data-period="recent"]').click();
- await expect(directory.locator('#playersListingCount')).toContainText('matching governors');
+ await expect(directory.locator('#playersListingCount')).toContainText('matching players');
  await page.locator('.players-period-toggle [data-period="all"]').click();
  if(testInfo.project.name!=='desktop'){await enableFullMobileTable(page,'directory');await checkListingSticky(directory.locator('.directory-listing-scroll'),'th:nth-child(2)','tbody tr.clickable td:nth-child(2)');}
 
@@ -288,7 +288,7 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
  await expect(matrix.locator('#signalListingReset')).toBeEnabled();
  const next=matrix.getByRole('button',{name:'Next page',exact:true});
  if(await next.count()){await next.click();await expect(matrix.locator('#signalPageInfo')).toContainText('Showing 26–');}
- await query.fill('no-such-governor-000000');
+ await query.fill('no-such-player-000000');
  await expect(signalRows).toHaveCount(0);
  await expect(matrix.locator('#signalPageInfo')).toHaveText('No results');
  await matrix.getByRole('button',{name:'Clear filters',exact:true}).click();
@@ -739,7 +739,7 @@ test('analytical clarity: scope, attainment reference and coverage match existin
   const report=buildPerformanceSignals(D),counts=signalOverviewCounts(report),event=D.events.at(-1),m=eventAnalytics(event);
   const p=D.players.find(p=>playerRequirementHistory(p).length>=2)||D.players[0];
   const history=playerRequirementHistory(p);
-  return {id:p.id,eventId:event.id,previous:history.at(-2)?.event,latest:history.at(-1)?.event,attainment:history.length?performancePercent(history.at(-1).percentage):'—',coverage:counts.assessed+' of '+report.entries.length+' baseline-qualified governors assessed',unavailable:counts.unavailable,questExcluded:m.invalidQuestRows,questValue:Number.isFinite(m.questCompletion)?m.questCompletion.toFixed(1)+'%':'—'};
+  return {id:p.id,eventId:event.id,previous:history.at(-2)?.event,latest:history.at(-1)?.event,attainment:history.length?performancePercent(history.at(-1).percentage):'—',coverage:counts.assessed+' of '+report.entries.length+' baseline-qualified players assessed',unavailable:counts.unavailable,questExcluded:m.invalidQuestRows,questValue:Number.isFinite(m.questCompletion)?m.questCompletion.toFixed(1)+'%':'—'};
  });
  await expect(page.locator('.dashboard-pulse .assessment-coverage')).toContainText(data.coverage);
  await expect(page.locator('.dashboard-pulse .assessment-coverage')).toContainText(data.unavailable+' unavailable');
@@ -870,7 +870,7 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await input.fill(data.query);
  await expect(popup).toBeVisible();
  await expect(input).toHaveAttribute('aria-expanded','true');
- await expect(page.locator('#globalSearchStatus')).toContainText(data.matchCount+' matching governor');
+ await expect(page.locator('#globalSearchStatus')).toContainText(data.matchCount+' matching player');
  if(data.former){
   const option=popup.locator('[role="option"]').filter({hasText:'Former name: '+data.former});
   if(await option.count())await expect(option.first()).toBeVisible();
@@ -886,15 +886,15 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.first)+'$'));
  await expect(page.locator('#app h1')).toBeFocused();
  await expect(popup).toBeHidden();
- await input.fill('no-such-governor-000000');
- await expect(page.locator('#globalSearchStatus')).toHaveText('No matching governors');
+ await input.fill('no-such-player-000000');
+ await expect(page.locator('#globalSearchStatus')).toHaveText('No matching players');
  await input.press('Enter');
  await expect(page).toHaveURL(/#players$/);
- await expect(page.locator('#playerFilter')).toHaveValue('no-such-governor-000000');
+ await expect(page.locator('#playerFilter')).toHaveValue('no-such-player-000000');
  await expect(page.locator('#playersPageInfo')).toHaveText('No results');
  await page.locator('.players-period-toggle [data-period="recent"]').click();
  await input.fill(data.query);
- await popup.getByRole('option',{name:/View all matching governors/}).click();
+ await popup.getByRole('option',{name:/View all matching players/}).click();
  await expect(page.locator('.players-period-toggle [data-period="all"]')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('#playerFilter')).toHaveValue(data.query);
  await expect(page.locator('#playersListingCount')).toContainText(data.matchCount+' of ');
@@ -902,7 +902,7 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await popup.getByRole('option').first().click();
  await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.id)+'$'));
  await page.goto('/#player/%E0%A4%A');
- await expect(page.locator('#app h1')).toHaveText('Governor not found');
+ await expect(page.locator('#app h1')).toHaveText('Player not found');
  await page.getByRole('link',{name:'Go to Players'}).click();
  await expect(page.locator('#app h1')).toHaveText('Players');
  await page.goto('/#unknown-route');
@@ -1422,7 +1422,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  const ids=await page.evaluate(()=>({event:D.events.at(-1).id,player:(D.players.find(p=>p.events.length>=3)||D.players[0]).id}));
  const routes=[
   ['dashboard',[['dashboardLeadersHeading',3,'Performance leaders'],['dashboardLatestHeading',2,'Latest event'],['dashboardTopHeading',3,'Top 10 overall performers']]],
-  ['players',[['playersPerformanceHeading',2,'Player performance'],['performanceMixHeading',3,'Performance distribution'],['playersListingHeading',3,'Governor directory']]],
+  ['players',[['playersPerformanceHeading',2,'Player performance'],['performanceMixHeading',3,'Performance distribution'],['playersListingHeading',3,'Player directory']]],
   ['events',[['eventHistoryHeading',2,'Event history']]],
   ['event/'+encodeURIComponent(ids.event),[['eventRecordedHeading',2,'Recorded results'],['eventDetailPerformanceHeading',2,'Performance overview']]],
   ['player/'+encodeURIComponent(ids.player),[['playerPerformanceProfileHeading',3,'Performance profile'],['profileEventHistoryHeading',2,'Event history']]],
@@ -1514,10 +1514,10 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  await page.locator('[data-page-section="playersPerformanceHeading"]').click();
  await expect(page.locator('#playersPerformanceHeading')).toBeFocused();
  await page.locator('[data-period="recent"]').click();
- await expect(page.locator('#playersListingHeading')).toHaveText('Governor directory');
+ await expect(page.locator('#playersListingHeading')).toHaveText('Player directory');
  const category=page.locator('.classification-filter-row').first();
  await category.click();
- await expect(page.locator('#playersListingHeading')).toHaveText('Governor directory');
+ await expect(page.locator('#playersListingHeading')).toHaveText('Player directory');
  await expect(page.locator('#playersListingScope')).toContainText('Last 3 events');
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
@@ -1532,7 +1532,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   const logoUrl=document.querySelector('.topbar img.brand-mark').src;
   const parse=async url=>new DOMParser().parseFromString(await (await fetch(url)).text(),'image/svg+xml');
   const [vector,logo,appIcon]=await Promise.all([parse(svgUrl),parse(logoUrl),parse(new URL('icons/app-icon.svg',manifestUrl).href)]);
-  const frame=logo.querySelector('rect[stroke]'),brandColor=getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim().toLowerCase();
+  const [frame,inner]=logo.querySelectorAll('svg > rect'),brandColor=getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim().toLowerCase();
   const geometry=svg=>[...svg.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('|');
   const sources=[
    [logoUrl,null,'logo'],
@@ -1566,7 +1566,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
     corners:[[0,0],[n-1,0],[0,n-1],[n-1,n-1]].map(([x,y])=>rgba(x,y)),
     sidePixels:[[mid,0],[mid,n-1],[0,mid],[n-1,mid]].map(([x,y])=>rgba(x,y))};
   }));
-  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images,brandColor,frameColor:frame?.getAttribute('stroke'),frameWidth:Number(frame?.getAttribute('stroke-width')),distinct:logoUrl!==svgUrl,frameFree:!vector.querySelector('rect[stroke]')&&!appIcon.querySelector('rect[stroke]'),radius:Number(vector.querySelector('rect')?.getAttribute('rx')),appRadius:Number(appIcon.querySelector('rect')?.getAttribute('rx')),matchingGlyph:geometry(logo)===geometry(vector)&&geometry(logo)===geometry(appIcon)&&logo.querySelector('g')?.getAttribute('stroke')===brandColor&&vector.querySelector('g')?.getAttribute('stroke')===brandColor&&appIcon.querySelector('g')?.getAttribute('stroke')===brandColor};
+  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images,brandColor,frameColor:frame?.getAttribute('fill'),frameWidth:Number(inner?.getAttribute('x')),frameGeometry:{outerWidth:Number(frame?.getAttribute('width')),outerHeight:Number(frame?.getAttribute('height')),outerRadius:Number(frame?.getAttribute('rx')),innerX:Number(inner?.getAttribute('x')),innerY:Number(inner?.getAttribute('y')),innerWidth:Number(inner?.getAttribute('width')),innerHeight:Number(inner?.getAttribute('height')),innerRadius:Number(inner?.getAttribute('rx')),innerFill:inner?.getAttribute('fill')},distinct:logoUrl!==svgUrl,frameFree:!vector.querySelector('rect[stroke]')&&!appIcon.querySelector('rect[stroke]'),radius:Number(vector.querySelector('rect')?.getAttribute('rx')),appRadius:Number(appIcon.querySelector('rect')?.getAttribute('rx')),matchingGlyph:geometry(logo)===geometry(vector)&&geometry(logo)===geometry(appIcon)&&logo.querySelector('g')?.getAttribute('stroke')===brandColor&&vector.querySelector('g')?.getAttribute('stroke')===brandColor&&appIcon.querySelector('g')?.getAttribute('stroke')===brandColor};
  });
  expect(asset.ok).toBe(true);
  expect(asset.display).toBe('standalone');
@@ -1576,7 +1576,15 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  expect(asset.brandColor).toBe('#e8c66d');
  expect(asset.distinct).toBe(true);
  expect(asset.frameColor).toBe(asset.brandColor);
- expect(asset.frameWidth).toBeGreaterThan(0);
+ expect(asset.frameWidth).toBeCloseTo(3.95,2);
+ const f=asset.frameGeometry;
+ expect(f.outerWidth).toBe(100);expect(f.outerHeight).toBe(100);
+ expect(f.outerRadius).toBe(21);
+ expect(f.innerX).toBeCloseTo(f.innerY,2);
+ expect(f.innerWidth).toBeCloseTo(f.outerWidth-2*f.innerX,2);
+ expect(f.innerHeight).toBeCloseTo(f.outerHeight-2*f.innerY,2);
+ expect(f.innerRadius).toBeCloseTo(f.outerRadius-f.innerX,2);
+ expect(f.innerFill).toBe('#1d2026');
  expect(asset.frameFree).toBe(true);
  expect(asset.radius).toBe(20);
  expect(asset.appRadius).toBe(0);
@@ -1586,6 +1594,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   expect(item.gold,item.src+' retained gold monogram').toBeGreaterThan(item.w*item.h*.06);
   if(item.kind==='logo'){
    expect(Math.min(...item.peakCoverage),item.src+' gold frame coverage').toBeGreaterThanOrEqual(.85);
+   for(const corner of item.corners)expect(corner[3],item.src+' transparent exterior corner').toBe(0);
   }else{
    expect(Math.max(...item.peakCoverage),item.src+' no gold perimeter').toBeLessThan(.02);
    for(const side of item.sidePixels)expect(side).toEqual([29,32,38,255]);
@@ -1619,7 +1628,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
   const players=D.players.filter(p=>Number.isFinite(historicalProfileFor(p).dnaScore)).slice(0,2);
   return players.map(p=>({id:String(p.id),name:p.currentName,all:profileSelectedPeriod(p,'all').dnaScore,recent:profileSelectedPeriod(p,'recent').dnaScore,classification:{all:performanceLabels[playerRequirementScore(p).category],recent:performanceLabels[recentPlayerPerformance(p)?.category||'unavailable']},coverage:{all:profileSelectedPeriod(p,'all').count,recent:profileSelectedPeriod(p,'recent').count},axes:Object.fromEntries(['all','recent'].map(period=>[period,profileSelectedPeriod(p,period).axes.map(axis=>({key:axis.key,label:axis.label,score:axis.score}))]))}));
  });
- test.skip(source.length<2,'Two rated governors required');
+ test.skip(source.length<2,'Two rated players required');
  const [a,b]=source,format=v=>Number.isFinite(v)?v.toFixed(1):'—';
  await page.goto('/#player/'+encodeURIComponent(a.id));
  await page.locator('.compare-entry').click();
@@ -2020,7 +2029,7 @@ async function copyShare(page,label){
  return page.evaluate(()=>window.__shareCopied);
 }
 
-test('Share metadata: root, page-specific routes, exact governor and event names and branded images',async ({page,request})=>{
+test('Share metadata: root, page-specific routes, exact player and event names and branded images',async ({page,request})=>{
  await installShareClipboard(page);
  await page.goto('/');
  const data=await page.evaluate(()=>{
@@ -2035,9 +2044,9 @@ test('Share metadata: root, page-specific routes, exact governor and event names
  const routes=[
   ['dashboard','Alliance Mobilization','Alliance Mobilization','dashboard'],
   ['events','Events','Alliance events','events'],
-  ['players','Players','Governor directory','players'],
+  ['players','Players','Player directory','players'],
   ['signals','Signals','Performance signals','signals'],
-  ['player/'+encodeURIComponent(data.player.id),data.player.name,'Governor profile · '+data.player.name,'player/'+hex(data.player.id)],
+  ['player/'+encodeURIComponent(data.player.id),data.player.name,'Player profile · '+data.player.name,'player/'+hex(data.player.id)],
   ['event/'+encodeURIComponent(data.event.id),data.event.name,data.event.name+' · Event results','event/'+hex(data.event.id)]
  ];
  for(const [route,heading,title,relative] of routes){
@@ -2113,10 +2122,16 @@ test('Dashboard section navigation and inset analytical divider geometry',async(
  await page.goto('/');
  const data=await page.evaluate(()=>({events:D.events.slice(-2).map(e=>String(e.id)),players:D.players.filter(p=>p.events?.length>=3).slice(0,2).map(p=>String(p.id)),hasSignals:D.events.length>=4}));
  const sections=page.locator('.dashboard-section>.section-heading>a.section-action');
- await expect(sections).toHaveText(['Explore events →','Explore signals →','Explore players →']);
+ await expect(sections).toHaveText(['Events','Signals','Players']);
  expect(await sections.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')))).toEqual(['#events','#signals','#players']);
+ const playersLink=page.locator('.dashboard-player-section>.dashboard-section-heading a[href="#players"]');
+ await expect(playersLink).toHaveText('Players');
+ await expect(page.locator('.dashboard-assessment-scope')).toContainText('Assessment period');
+ await expect(page.locator('.dashboard-assessment-scope')).not.toContainText('eligible players');
+ await expect(page.locator('.dashboard-assessment-scope [role="group"]')).toHaveAttribute('aria-controls','dashboardLeadersHeading dashboardTopHeading');
  await expect(page.locator('.dashboard-top-footer a[href="#players"]')).toHaveCount(0);
- await sections.last().click();
+ await expect(page.locator('.dashboard-player-section a[href="#players"]')).toHaveCount(1);
+ await playersLink.click();
  await expect(page.locator('#app h1')).toHaveText('Players');
  const close=(a,b,label)=>expect(Math.abs(a-b),label).toBeLessThanOrEqual(1);
  const geometry=async(parent,children,after=null)=>page.locator(parent).evaluate((el,{children,after})=>{

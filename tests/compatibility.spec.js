@@ -107,26 +107,32 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
 test('appearance: system default, live changes and persistent explicit preference',async({page})=>{
  await page.emulateMedia({colorScheme:'light'});
  await page.goto('/');
- const html=page.locator('html'),select=page.locator('#appearancePreference');
+ const html=page.locator('html'),control=page.locator('#appearanceControl'),summary=control.locator('summary');
+ const choose=async value=>{if(!await control.evaluate(el=>el.open))await summary.click();await control.locator('label').filter({has:page.locator('input[value="'+value+'"]')}).click();await expect(control.locator('input[value="'+value+'"]')).toBeChecked();};
  await expect(html).toHaveAttribute('data-theme','light');
- await expect(select).toHaveValue('system');
- await expect(html).toHaveCSS('background-color','rgb(242, 243, 245)');
+ await expect(html).toHaveAttribute('data-appearance','system');
+ await expect(html).toHaveCSS('background-color','rgb(233, 237, 241)');
+ await expect(summary).toBeVisible();
+ await expect(control.locator('input[value="system"]')).toBeChecked();
  await page.emulateMedia({colorScheme:'dark'});
  await expect(html).toHaveAttribute('data-theme','dark');
- await select.selectOption('light');
+ await choose('light');
  await expect(html).toHaveAttribute('data-theme','light');
  await page.reload();
- await expect(select).toHaveValue('light');
+ await expect(control.locator('input[value="light"]')).toBeChecked();
  await expect(html).toHaveAttribute('data-theme','light');
  await page.emulateMedia({colorScheme:'light'});
- await select.selectOption('dark');
+ await choose('dark');
  await expect(html).toHaveAttribute('data-theme','dark');
  await page.reload();
- await expect(select).toHaveValue('dark');
- await select.selectOption('system');
+ await expect(control.locator('input[value="dark"]')).toBeChecked();
+ await choose('system');
  await expect(html).toHaveAttribute('data-theme','light');
  await page.emulateMedia({colorScheme:'dark'});
  await expect(html).toHaveAttribute('data-theme','dark');
+ await summary.press('Escape');
+ await expect(control).not.toHaveAttribute('open','');
+ await expect(summary).toBeFocused();
 });
 test('light appearance: route reflow and accessibility evidence',async({page},testInfo)=>{
  test.setTimeout(180000);
@@ -138,6 +144,9 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
   await test.step(name,async()=>{
    await ready(page,hash,heading);
    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+   const screenshots=path.join('screenshots',testInfo.project.name,'light');
+   await fs.mkdir(screenshots,{recursive:true});
+   await page.screenshot({path:path.join(screenshots,name+'.png'),fullPage:true,animations:'disabled'});
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),name+' reflow').toBeLessThanOrEqual(2);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Mobilization · Kingdom 3662</title>
-  <meta name="description" content="Alliance performance, governor profiles, event results and comparisons for Rise of Kingdoms Kingdom 3662.">
+  <meta name="description" content="Alliance performance, player profiles, event results and comparisons for Rise of Kingdoms Kingdom 3662.">
   <meta property="og:site_name" content="Alliance Mobilization · Kingdom 3662">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Alliance Mobilization · Kingdom 3662">
-  <meta property="og:description" content="Alliance performance, governor profiles, event results and comparisons.">
+  <meta property="og:description" content="Alliance performance, player profiles, event results and comparisons.">
   <meta property="og:url" content="https://kingdom-3662.github.io/alliance-mobilization/">
   <meta property="og:image" content="https://kingdom-3662.github.io/alliance-mobilization/share/cards/dashboard.png?v=__ASSET_VERSION__">
   <meta property="og:image:type" content="image/png">
@@ -37,12 +37,29 @@
       if (media.addEventListener) media.addEventListener('change', change);
       else if (media.addListener) media.addListener(change);
       document.addEventListener('DOMContentLoaded', () => {
-        const select = document.getElementById('appearancePreference');
-        select.value = choice;
-        select.addEventListener('change', () => {
-          choice = ['system','light','dark'].includes(select.value) ? select.value : 'system';
+        const control = document.getElementById('appearanceControl');
+        const radios = [...control.querySelectorAll('input[name="appearance"]')];
+        const summary = control.querySelector('summary');
+        const sync = () => {
+          radios.forEach(radio => { radio.checked = radio.value === choice; });
+          summary.setAttribute('aria-label', 'Appearance settings: ' + choice);
+        };
+        sync();
+        control.addEventListener('change', event => {
+          if (!radios.includes(event.target)) return;
+          choice = event.target.value;
           try { localStorage.setItem(key, choice); } catch {}
           apply();
+          sync();
+        });
+        document.addEventListener('pointerdown', event => {
+          if (control.open && !control.contains(event.target)) control.open = false;
+        });
+        control.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && control.open) {
+            event.preventDefault(); event.stopPropagation();
+            control.open = false; summary.focus();
+          }
         });
       });
     })();
@@ -65,12 +82,21 @@
       <a class="nav-btn" data-view="compare" href="#compare">Compare</a>
     </nav>
     <div class="search-wrap">
-      <input id="globalSearch" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="globalSearchResults" placeholder="Search governors…" aria-label="Search governors" autocomplete="off" spellcheck="false">
+      <input id="globalSearch" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="globalSearchResults" placeholder="Search players…" aria-label="Search players" autocomplete="off" spellcheck="false">
       <div class="global-search-popup" id="globalSearchPopup" hidden>
         <p id="globalSearchStatus" class="global-search-status muted" role="status" aria-live="polite"></p>
-        <div id="globalSearchResults" role="listbox" aria-label="Matching governors"></div>
+        <div id="globalSearchResults" role="listbox" aria-label="Matching players"></div>
       </div>
     </div>
+    <details class="appearance-control" id="appearanceControl">
+      <summary aria-label="Appearance settings" title="Appearance settings"><svg class="appearance-icon appearance-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><svg class="appearance-icon appearance-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg><svg class="appearance-icon appearance-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg></summary>
+      <div class="appearance-menu" role="group" aria-label="Appearance preference">
+        <span class="appearance-menu-heading">Appearance</span>
+        <label class="appearance-option"><input type="radio" name="appearance" value="system"><svg class="appearance-icon appearance-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span>System</span><svg class="appearance-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></label>
+        <label class="appearance-option"><input type="radio" name="appearance" value="light"><svg class="appearance-icon appearance-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg><span>Light</span><svg class="appearance-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></label>
+        <label class="appearance-option"><input type="radio" name="appearance" value="dark"><svg class="appearance-icon appearance-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg><span>Dark</span><svg class="appearance-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></label>
+      </div>
+    </details>
   </header>
 
   <main id="app" tabindex="-1"></main>
@@ -78,7 +104,7 @@
   <footer>
     <span>Rise of Kingdoms · Kingdom 3662</span>
     <span id="footerUpdated"></span>
-    <label class="appearance-preference">Appearance <select id="appearancePreference"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+
   </footer>
 
   <script src="data.js?v=__ASSET_VERSION__"></script>
