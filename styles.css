@@ -2852,7 +2852,6 @@ html[data-theme="light"]{
  --control-elevation:0 1px 3px rgba(38,49,60,.10);
  --chart-guide-color:rgba(89,102,117,.22);
  --analytical-reliability-mark:#5082b4;--analytical-contribution-mark:#a27824;
- --compare-b-mark:#8e69b5;--compare-c-mark:#328986;
  --control-selected:var(--panel);--radar-fill-opacity:.07;--compare-fill-opacity:.045;
 }
 html[data-theme="light"] .trend-metric-card .trend-bar-percent{background:var(--panel)}
@@ -2908,9 +2907,8 @@ html[data-appearance="dark"] .appearance-control>summary>.appearance-dark{displa
 .watchlist-filters{background:var(--surface-recessed)}
 .watchlist-filters>.watchlist-filter:is(.active,[aria-pressed="true"]){background:var(--control-selected);color:var(--ui-primary);border-color:var(--line);box-shadow:var(--control-elevation)}
 html[data-theme="light"] .topbar{box-shadow:0 1px 4px rgba(32,43,57,.045)}
-html[data-theme="light"] :is(.global-search-popup,.compare-search-popup,.topbar #mainNavigation){--light-popup-shadow:var(--shadow)}
-html[data-theme="light"] :is(.global-search-popup,.compare-search-popup){box-shadow:var(--light-popup-shadow)}
-@media(max-width:900px){html[data-theme="light"] .topbar #mainNavigation{box-shadow:var(--light-popup-shadow)}}
+:is(.global-search-popup,.compare-search-popup){box-shadow:var(--shadow)}
+@media(max-width:900px){.topbar #mainNavigation{box-shadow:var(--shadow)}}
 .profile-dna-shape{fill-opacity:var(--radar-fill-opacity)}
 .compare-radar-shape{fill-opacity:var(--compare-fill-opacity)}
 .trend-gridline{stroke:var(--chart-guide-color)}
