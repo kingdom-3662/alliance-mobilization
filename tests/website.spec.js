@@ -392,6 +392,8 @@ test('Signals prioritizes leadership attention without changing assessments', as
  const scope=page.locator('.signal-review-scope'),attention=page.locator('.attention-centre'),overview=page.locator('.signal-overview-strip'),matrix=page.locator('.signal-matrix');
  await expect(scope).toContainText('Latest event:');
  await expect(scope).toContainText('Baseline:');
+ await expect(attention.locator('.attention-coverage')).toContainText('Recent population:');
+ await expect(page.locator('.signal-summary-card .assessment-coverage')).toContainText('Baseline-qualified population: three eligible baseline results');
  const order=await page.evaluate(()=>['.signal-review-scope','.attention-centre','.signal-overview-strip','.signal-matrix'].map(s=>document.querySelector(s).getBoundingClientRect().top));
  expect(order[0]).toBeLessThan(order[1]);
  expect(order[1]).toBeLessThan(order[2]);
@@ -1677,6 +1679,9 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await expect(page.locator('[data-compare-points="a"]')).toHaveText(Number.isFinite(a.points)?a.points.toLocaleString('en-US'):'—');
  await expect(page.locator('[data-compare-points="b"]')).toHaveText(Number.isFinite(b.points)?b.points.toLocaleString('en-US'):'—');
  await expect(page.locator('section[aria-labelledby="compareMetrics"] tbody tr')).toHaveCount(6);
+ await expect(page.locator('.compact-event-comparison .compare-event-metric-table')).toHaveCount(1);
+ await expect(page.locator('.compact-event-comparison .compare-native-delta')).toHaveCount(6);
+ await expect(page.locator('.compare-quality-details')).not.toHaveAttribute('open','');
  await expect(page.locator('section[aria-labelledby="compareDistribution"] .compare-distribution-band')).toHaveCount(7);
  await page.locator('[data-compare-key="measure"][data-compare-value="points"]').click();
  await expect(page.locator('section[aria-labelledby="compareDistribution"]')).toContainText('Share of reconstructed valid points');
@@ -1685,10 +1690,13 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await expect(page.locator('#compare-b')).toHaveAttribute('data-compare-id',a.id);
  const quality=page.locator('.compare-quality-details');
  await expect(quality).not.toHaveAttribute('open','');
- await expect(quality.locator('tbody tr')).toHaveCount(6);
- await expect(quality.locator('tbody')).not.toBeVisible();
+ const diagnostics=quality.getByRole('region',{name:'Event data quality',includeHidden:true});
+ await expect(diagnostics.locator('tbody tr')).toHaveCount(6);
+ await expect(diagnostics).not.toBeVisible();
  await quality.locator('summary').click();
- await expect(quality.locator('tbody')).toBeVisible();
+ await expect(diagnostics).toBeVisible();
+ await expect(quality.locator('.compare-event-metadata tbody tr')).toHaveCount(3);
+ await expect(quality.getByRole('region',{name:'Contribution concentration comparison'}).locator('tbody tr')).toHaveCount(4);
  await quality.locator('summary').click();
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
@@ -1822,6 +1830,8 @@ test('Optional third event: grouped distribution, native values, reference diffe
  await expect(outcome.locator('.compare-event-difference-group')).toHaveCount(2);
  await expect(metrics.locator('tbody tr')).toHaveCount(6);
  await expect(metrics.locator('tbody td.compare-column-c')).toHaveCount(6);
+ await expect(metrics.locator('.compare-native-delta')).toHaveCount(12);
+ await expect(outcome.locator('[data-compare-placement]')).toHaveCount(3);
  await expect(metrics.locator('tbody td.compare-column-c button').first()).toHaveAttribute('data-tip-detail',/Event A minus Event C/);
  await expect(distribution.locator('.compare-distribution-band')).toHaveCount(7);
  await expect(distribution.locator('[data-compare-band-side="c"]')).toHaveCount(7);
