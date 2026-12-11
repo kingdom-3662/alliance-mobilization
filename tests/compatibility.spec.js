@@ -201,6 +201,41 @@ async function checkSortIndicatorContrast(page,route){
  }
  console.log('Sort indicator computed contrast '+route+': '+JSON.stringify([...new Map(evidence.map(e=>[JSON.stringify(e),e])).values()]));
 }
+// Tab through the real section navigation sequence in both directions.
+async function checkSectionKeyboardReveal(page){
+ const nav=page.locator('#app > .in-page-navigation'),items=nav.locator('.in-page-nav-items'),buttons=nav.locator('.in-page-nav-action');
+ await expect(nav).toBeVisible();
+ const count=await buttons.count();
+ expect(count).toBeGreaterThan(1);
+ const max=await items.evaluate(el=>el.scrollWidth-el.clientWidth);
+ expect(max,'Events section navigation overflows at 320 CSS px').toBeGreaterThan(2);
+ await items.evaluate(el=>el.scrollLeft=0);
+ await page.keyboard.press('Tab');
+ await buttons.first().focus();
+ const hash=await page.evaluate(()=>location.hash);
+ const check=async i=>{
+  const button=buttons.nth(i);
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS('outline-style','solid');
+  await expect.poll(()=>button.evaluate(el=>{
+   const r=el.getBoundingClientRect(),p=el.closest('.in-page-nav-items').getBoundingClientRect();
+   return Math.max(p.left-r.left,r.right-p.right,0);
+  }), 'Focused section navigation label is fully revealed').toBeLessThanOrEqual(2);
+ };
+ for(let i=0;i<count;i++){
+  if(i)await page.keyboard.press('Tab');
+  await check(i);
+ }
+ expect(await items.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+ for(let i=count-2;i>=0;i--){
+  await page.keyboard.press('Shift+Tab');
+  await check(i);
+ }
+ expect(await items.evaluate(el=>el.scrollLeft)).toBeLessThanOrEqual(2);
+ expect(await page.evaluate(()=>location.hash)).toBe(hash);
+ await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -556,6 +591,8 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
  }
  await ready(page,'#players','Players');
  await checkKeyboardTableScroll(page);
+ await ready(page,'#events','Events');
+ await checkSectionKeyboardReveal(page);
  await page.setViewportSize(originalViewport);
  await ready(page,'#dashboard','Alliance Mobilization');
  const search=page.locator('#globalSearch');
