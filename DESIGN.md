@@ -100,6 +100,8 @@ Retain specialized metric and classification symbols. Do not add icons to every 
 
 ## Shared components
 
+Full-width disclosure headings use explicit 20px icon and chevron columns around a flexible text column; compact name-history disclosures retain their content-width layout. Verify chevron alignment without an active rotation transition, retaining the established 3px tolerance.
+
 - Section headings: reuse semantic-heading with shared icon and text; supporting descriptions remain secondary.
 - Canvas: html and body both use the solid background token, with dark native controls. Do not use fixed background gradients; full-page screenshots must be visually checked below the fold.
 - Cards: distinguish standard content, interactive links/selectors, and expandable supplementary content. Standard cards use a solid panel surface, neutral border, 12px radius and no decorative shadow. Recessed event dimension groups use neutral borders and retain semantic color in headings, values and charts. Existing selected and record treatments remain opt-in. Shared card padding is 20px desktop / 16px mobile for migrated components; major section spacing is 32px / 24px mobile.
