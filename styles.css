@@ -1258,7 +1258,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .dashboard-overview-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:16px 0}
 .dashboard-overview-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:0 clamp(12px,1.5vw,22px)}
 .dashboard-overview-item+.dashboard-overview-item{border-left:1px solid var(--line)}
-.dashboard-overview-value{font-size:var(--number-secondary);font-weight:800;line-height:1.2;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere}
+.dashboard-overview-value{font-size:var(--number-secondary);font-weight:800;line-height:1.2;color:var(--ui-primary);font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere}
 .dashboard-overview-item .kpi-note{margin-top:0;line-height:1.4}
 .dashboard-overview-item .kpi-note.positive{color:var(--positive)}
 .dashboard-overview-item .kpi-note.negative{color:var(--negative)}
@@ -2836,7 +2836,7 @@ html[data-theme="light"]{
  color-scheme:light;
  --bg:#f1f3f6;--panel:#ffffff;--panel2:#eef2f6;--line:#dce0e5;--surface-recessed:#f3f5f8;
  --ui-primary:#5b6b7e;--ui-secondary:#5c6b7b;--ui-selected:#e4eaf3;--ui-interaction:#31577e;--ui-interaction-rgb:49,87,126;
- --performance-overall:#5b6b7e;--display-neutral:#6e8196;--performance-reliability:#396ca0;--performance-contribution:#896110;
+ --performance-overall:#5b6b7e;--performance-reliability:#396ca0;--performance-contribution:#896110;
  --compare-subject-a:#5b6b7e;--compare-subject-b:#8056a9;--compare-subject-c:#237270;
  --brand-primary:#896110;--brand-primary-rgb:137,97,16;
  --outcome-positive:#287448;--outcome-negative:#b04255;--outcome-stable:#5c6b7b;--outcome-unavailable:#566575;
@@ -2980,13 +2980,6 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
  .compare-key-metric-row{grid-template-columns:30px minmax(0,1fr) minmax(64px,auto)}
 }
 
-/* Remaining shared-module display overrides pending Signals review. */
-@media(min-width:1000px){
- html[data-theme="light"] .dashboard-overview-value:not(.positive):not(.negative):not(:where(.profile-recorded-strip *)){color:var(--display-neutral)}
- html[data-theme="light"] .performance-summary-strip .dashboard-overview-value.positive{color:var(--positive-mark)}
- html[data-theme="light"] .performance-summary-strip .dashboard-overview-value.negative{color:var(--negative-mark)}
-}
-
 /* Event comparison: shared spacing rhythm and a single evidence surface. */
 .compact-event-comparison .compare-event-subject{gap:var(--space-md);padding-block:var(--space-sm) var(--space-lg)}
 .compare-event-identity{gap:var(--space-sm)}
@@ -3047,14 +3040,13 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
 .compare-player-summary.b .compare-summary-value{color:var(--compare-subject-b)}
 .compare-player-summary.c .compare-summary-value{color:var(--compare-subject-c)}
 
-/* Dashboard KPI hierarchy: foreground roles for text; graphic accents for marks. */
-html[data-theme] .dashboard-section .dashboard-overview-value:not(.positive):not(.negative){color:var(--ui-primary)}
-html[data-theme] .dashboard-pulse-strip .dashboard-overview-value.positive{color:var(--outcome-positive)}
-html[data-theme] .dashboard-pulse-strip .dashboard-overview-value.negative{color:var(--outcome-negative)}
 
 /* Profile KPI hierarchy: text foregrounds stay distinct from graphical marks. */
-html[data-theme] .profile-recorded-strip .dashboard-overview-value{color:var(--ui-primary)}
 .profile-score-strip .performance-score-card.dna .performance-score-label{color:var(--ui-primary)}
 .profile-score-strip .performance-score-card.unavailable .performance-score-value{color:var(--ui-secondary)}
 .profile-development-signal.stable>.performance-score-value{color:var(--ui-primary)}
 .profile-development-signal.unavailable>.performance-score-value{color:var(--ui-secondary)}
+
+/* Shared listing hierarchy: readable counts, secondary context and independent data marks. */
+.attention-group.neutral .attention-count,.classification-distribution-row strong{color:var(--ui-primary)}
+.classification-distribution-row>.muted{color:var(--ui-secondary)}

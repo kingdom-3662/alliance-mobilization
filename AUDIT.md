@@ -33,6 +33,10 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Shared KPI, Signals and listing foreground hierarchy — proposed
+
+- Complete the initial text/graphic hierarchy implementation by removing the legacy display-neutral token and remaining desktop-only graphical text overrides. Consolidate Dashboard and profile neutral summary values into the existing shared KPI foreground; retain directional outcome foregrounds. Explicitly align neutral attention counts, classification counts and supporting percentages. Preserve existing dimension listing colors and graphical signal markers. Add computed-color checks across both appearance route scans. PR #215 merged at `9c6970f` after CI 48783722269 passed; this branch is stacked on PR #217 and requires #216 then #217 to merge first. CI and fresh perceptual review pending. Interaction-state review follows; no audit rescore.
+
 ### Player and event profile foreground hierarchy — proposed
 
 - CI 48784462950 failed on desktop light Events recorded KPIs: legacy desktop selector specificity retained #6E8196 instead of #5B6B7E. Exclude profile recorded values from the legacy selector without increasing specificity; retain the regression assertion. Fresh CI pending.
