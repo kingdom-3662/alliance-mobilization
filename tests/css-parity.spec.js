@@ -1,4 +1,4 @@
-// Opt-in duplicate-rule consolidation contract. Both stylesheets use the same live DOM.
+// Opt-in duplicate-rule consolidation contract. Both stylesheets load normally in independently rendered, matched documents.
 'use strict';
 const {test,expect}=require('@playwright/test');
 const {execFileSync}=require('node:child_process');
@@ -6,7 +6,7 @@ const fs=require('node:fs');
 const baseSha=process.env.CSS_PARITY_BASE_SHA;
 if(baseSha){
  test('CSS parity: only redundant root rules removed; computed styles unchanged',async({page},testInfo)=>{
-  test.setTimeout(120000);
+  test.setTimeout(240000);
   expect(baseSha).toMatch(/^[a-f0-9]{40}$/i);
   const baseline=execFileSync('git',['show',baseSha+':styles.css'],{encoding:'utf8',maxBuffer:4*1024*1024});
   const candidate=fs.readFileSync('styles.css','utf8');
@@ -34,44 +34,50 @@ if(baseSha){
   const [a,b,c]=data.players,[x,y,z]=data.events;
   const compare=(mode,ids)=>'#compare?'+new URLSearchParams({mode,a:ids[0],b:ids[1],c:ids[2]});
   const routes=['#dashboard','#players','#signals','#events','#player/'+encodeURIComponent(a),'#event/'+encodeURIComponent(z),compare('players',[a,b,c]),compare('events',[x,y,z])];
-  let observations=0;
-  for(const theme of ['dark','light']){
-   await page.emulateMedia({colorScheme:theme,reducedMotion:'reduce'});
-   for(const route of routes){
-    await page.goto('/'+route);
-    await expect(page.locator('#app h1')).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
-    if(route.startsWith('#compare?mode=events'))await page.locator('.compare-quality-details summary').click();
-    await page.evaluate(async()=>{await document.fonts.ready;document.activeElement?.blur();window.scrollTo(0,0);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
-    const result=await page.evaluate(baseline=>{
-     const link=document.querySelector('link[rel="stylesheet"][href*="styles.css"]');
-     if(!link||!link.sheet||link.sheet.disabled)throw new Error('Active stylesheet unavailable');
-     const nodes=[...document.querySelectorAll('html,body,.topbar,.topbar *,#app,#app *')];
-     const props=['display','position','color','background-color','border-top-color','border-top-width','border-radius','font-size','font-weight','line-height','padding-top','padding-right','padding-bottom','padding-left','margin-top','margin-right','margin-bottom','margin-left','gap','grid-template-columns','width','height','opacity','visibility','overflow-x','cursor','fill','stroke','transform'];
-     const snapshot=()=>nodes.map(el=>{
-      const s=getComputedStyle(el),r=el.getBoundingClientRect();
-      return [...props.map(p=>s.getPropertyValue(p)),r.x,r.y,r.width,r.height];
-     });
-     const actual=snapshot(),style=document.createElement('style');style.textContent=baseline;
-     let expected;
-     try{
-      link.after(style);link.sheet.disabled=true;
-      expected=snapshot();
-     }finally{link.sheet.disabled=false;style.remove();}
+  const baselinePage=await page.context().newPage();
+  const cssPattern='**/styles.css*';
+  // Serve both variants through identical network paths. Never replace a live sheet:
+  // closed native details can expose different cached layout state after sheet replacement.
+  await page.route(cssPattern,route=>route.fulfill({contentType:'text/css; charset=utf-8',body:candidate}));
+  await baselinePage.route(cssPattern,route=>route.fulfill({contentType:'text/css; charset=utf-8',body:baseline}));
+  const props=['display','position','color','background-color','border-top-color','border-top-width','border-radius','font-size','font-weight','line-height','padding-top','padding-right','padding-bottom','padding-left','margin-top','margin-right','margin-bottom','margin-left','gap','grid-template-columns','width','height','opacity','visibility','overflow-x','cursor','fill','stroke','transform'];
+  const snapshot=async(target,theme,route,openAppearance=false)=>{
+   await target.emulateMedia({colorScheme:theme,reducedMotion:'reduce'});
+   // Unique query per state forces fresh document creation even for hash-only routes.
+   await target.goto('/?css-parity='+encodeURIComponent(theme+'-'+route+'-'+openAppearance)+route);
+   await expect(target.locator('#app h1')).toBeVisible();
+   await expect(target.locator('html')).toHaveAttribute('data-theme',theme);
+   if(route.startsWith('#compare?mode=events'))await target.locator('.compare-quality-details summary').click();
+   if(openAppearance)await target.locator('#appearanceControl summary').click();
+   await expect(target.locator('#appearanceControl')).toHaveJSProperty('open',openAppearance);
+   await target.evaluate(async()=>{await document.fonts.ready;document.activeElement?.blur();window.scrollTo(0,0);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+   return target.evaluate(props=>{
+    const nodes=[...document.querySelectorAll('html,body,.topbar,.topbar *,#app,#app *')];
+    return nodes.map(el=>{
+     const s=getComputedStyle(el),r=el.getBoundingClientRect();
+     return {tag:el.tagName,cls:el.getAttribute('class'),values:[...props.map(p=>s.getPropertyValue(p)),r.x,r.y,r.width,r.height]};
+    });
+   },props);
+  };
+  let observations=0,states=0;
+  try{
+   for(const theme of ['dark','light']){
+    for(const [route,openAppearance] of [...routes.map(r=>[r,false]),['#dashboard',true]]){
+     const actual=await snapshot(page,theme,route,openAppearance),expected=await snapshot(baselinePage,theme,route,openAppearance);
+     expect(actual.length).toBeGreaterThan(20);
+     expect(actual.map(({tag,cls})=>({tag,cls}))).toEqual(expected.map(({tag,cls})=>({tag,cls})));
      const differences=[];
-     for(let i=0;i<nodes.length;i++)for(let j=0;j<actual[i].length;j++){
-      const a=actual[i][j],b=expected[i][j];
+     for(let i=0;i<actual.length;i++)for(let j=0;j<actual[i].values.length;j++){
+      const a=actual[i].values[j],b=expected[i].values[j];
       if(typeof a==='number'?Math.abs(a-b)>.1:a!==b){
-       if(differences.length<8)differences.push({node:nodes[i].tagName,cls:nodes[i].getAttribute('class'),property:props[j]||['x','y','rect-width','rect-height'][j-props.length],candidate:a,baseline:b});
+       if(differences.length<8)differences.push({node:actual[i].tag,cls:actual[i].cls,property:props[j]||['x','y','rect-width','rect-height'][j-props.length],candidate:a,baseline:b});
       }
      }
-     return {count:nodes.length,differences};
-    },baseline);
-    expect(result.count).toBeGreaterThan(20);
-    expect(result.differences,theme+' '+route).toEqual([]);
-    observations+=result.count;
+     expect(differences,theme+' '+route+' appearance open='+openAppearance).toEqual([]);
+     observations+=actual.length;states++;
+    }
    }
-  }
-  console.log('CSS_PARITY '+JSON.stringify({project:testInfo.project.name,removed:proof.removed,routeThemeStates:routes.length*2,elementObservations:observations}));
+  }finally{await baselinePage.close();}
+  console.log('CSS_PARITY '+JSON.stringify({project:testInfo.project.name,removed:proof.removed,routeThemeStates:states,elementObservations:observations}));
  });
 }
