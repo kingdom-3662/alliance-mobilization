@@ -529,32 +529,11 @@ function classificationLabel(category,short=false){
  return '<span class="classification-label">'+classificationIcon(category)+'<span>'+esc((short?performanceShortLabels:performanceLabels)[category])+'</span></span>';
 }
 
-function playerEventRequirementResults(player,eventWindow){
- return eventWindow.map(event=>{
-  const result=(player.events||[]).find(row=>
-   String(row.eventId)===String(event.id)
-   ||(!row.eventId&&String(row.event)===String(event.name))
-  );
-  const minimum=Number(event.minimumPoints),points=Number(result?.points);
-  const percentage=result&&Number.isFinite(minimum)&&minimum>0&&Number.isFinite(points)
-   ?100*points/minimum:null;
-  return {event:event.name,percentage};
- });
-}
 let recentClassificationCache=null;
 function recentPlayerPerformance(player){
  if(!recentClassificationCache){
-  const benchmarks=profileEventBenchmarks(D);
-  recentClassificationCache=new Map(D.players.map(p=>{
-   const recent=playerEventRequirementResults(p,recentPerformanceEventWindow);
-   const h=historicalProfileMetrics(p,{events:recentPerformanceEventWindow},benchmarks,{fixedWindow:true});
-   const axes=profileAxes.map(a=>({...a,value:h.raw[a.key],score:profileMetricScore(a,h.comparable[a.key]),evidence:h.evidence[a.key]}));
-   const score=group=>signalMean(axes.filter(a=>a.group===group).map(a=>a.score));
-   const profile={...h,reliabilityScore:score('reliability'),contributionScore:score('contribution')};
-   const eligible=historicalProfileFor(p).count>=profileMinimumEvents&&h.count>=2;
-   const category=classifyPerformance(profile,eligible);
-   return [String(p.id),h.count?{player:p,percent:h.attainment,category,count:h.count,recent,profile:{...profile,axes:axes.map(a=>({...a,score:eligible?a.score:null})),dnaScore:eligible?signalMean(axes.map(a=>a.score)):null,reliabilityScore:eligible?profile.reliabilityScore:null,contributionScore:eligible?profile.contributionScore:null,period:'recent',minimumEvents:2,eligible},reliabilityScore:eligible?profile.reliabilityScore:null,contributionScore:eligible?profile.contributionScore:null,dna:eligible?signalMean(axes.map(a=>a.score)):null}:null];
-  }));
+  if(!historicalProfileCache)historicalProfileCache=buildHistoricalProfiles(D);
+  recentClassificationCache=buildRecentProfiles(D,recentPerformanceEventWindow,historicalProfileCache.profiles);
  }
  return recentClassificationCache.get(String(player.id))||null;
 }
@@ -669,29 +648,6 @@ function signalAlertBadge(alert){
 
 const signalState={metric:'all',direction:'all',scope:'signals',query:'',page:0,sort:'default'};
 const signalPageSize=25;
-function signalMatches(entry,state){
- const q=state.query.trim().toLowerCase();
- if(q&&![entry.player.currentName,...(entry.player.names||[])].some(n=>n.toLowerCase().includes(q)))return false;
- const matchesDirection=dir=>state.direction==='all'||dir===state.direction;
- const matchesMetric=key=>state.metric==='all'||state.metric===key;
- const aggregate=aggregateSignalDirection(entry);
- if(state.metric==='aggregate')return aggregate!=='unavailable'&&matchesDirection(aggregate);
- const metricHit=Object.entries(entry.metrics).some(([key,m])=>matchesMetric(key)&&matchesDirection(m.direction)&&(m.direction==='up'||m.direction==='down'));
- const alertHit=entry.alerts.some(a=>matchesMetric(a.kind==='missing'?'participation':'zero')&&matchesDirection(a.direction));
- const aggregateHit=state.metric==='all'&&(aggregate==='up'||aggregate==='down'||state.direction==='stable'&&aggregate==='stable')&&matchesDirection(aggregate);
- return metricHit||alertHit||aggregateHit||(state.scope==='assessed'&&state.metric==='all'&&state.direction==='all');
-}
-function performanceSignalRows(report,state){
- const count=e=>signalDistinctCount(e);
- return report.entries.filter(e=>signalMatches(e,state)).sort((a,b)=>{
-  if(state.sort==='asc'||state.sort==='desc'){
-   const av=performanceMomentum(a)?.value,bv=performanceMomentum(b)?.value;
-   if(Number.isFinite(av)!==Number.isFinite(bv))return Number.isFinite(av)?-1:1;
-   if(Number.isFinite(av)&&av!==bv)return (av-bv)*(state.sort==='asc'?1:-1);
-  }
-  return count(b)-count(a)||a.player.currentName.localeCompare(b.player.currentName);
- });
-}
 function signalSigned(value,suffix){
  if(!Number.isFinite(value))return '—';
  return (value>0?'+':value<0?'−':'')+Math.abs(value).toFixed(1)+suffix;
