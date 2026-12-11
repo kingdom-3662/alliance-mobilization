@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #255, main `18bdcce`; [CI 48873792241](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48873792241) passed all eight jobs. Radar value-symbol correction verified by browser checks. |
+| Latest merged refinement | #256, main `7db3fe4`; [CI 48875029270](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48875029270) passed all eight jobs; original analytical digest unchanged, recent/filter baseline established. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Recent assessment and signal query core — proposed
+### Shared comparison swatch optical size — proposed
+
+- Remove the 8px C-only swatch dimensions so all comparison subjects share the 10px box and flex basis. Keep rotation, colors and outlined B/C treatment; radar SVG geometry is untouched. Extend browser contracts to dimensions and recorded-result markers. Initial CI 48875759382 passed source, runtime, mobile, Firefox and WebKit jobs but failed desktop/tablet because the new test inspected hidden compact labels whose transform resolves to none. Restrict computed geometry checks to visible swatches, exercise compact/full recorded-result modes explicitly and assert the 45° rotation matrix. No production CSS change in the follow-up. Fresh CI and rendered review pending.
+
+### Recent assessment and signal query core — merged
+
+- #256 merged at `7db3fe4`; all eight jobs in CI 48875029270 passed. Original analytical digest unchanged; new recent/filter digest `2004a9868f02f4a34774fc170bd82c30a074134d4266bf64f3864ce73c2a757b` established as a baseline.
 
 - Phase 3: move recent assessment construction to analytics.js, with explicit input data, event window and historical profiles; keep lazy cache ownership in app.js. Extract signalMatches and performanceSignalRows unchanged. Extend independent validation to recent eligibility, score ranges, duplicate identities and filter/sort combinations; keep the original digest unchanged and establish a separate recent/filter baseline. Source reviewed, CI pending.
 
