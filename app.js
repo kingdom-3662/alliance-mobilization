@@ -242,8 +242,10 @@ app.addEventListener('focusin',e=>{
   const header=document.querySelector('.topbar')?.getBoundingClientRect();
   const nav=app.querySelector(':scope > .in-page-navigation')?.getBoundingClientRect();
   const clearance=Math.max(header?.bottom||0,nav&&nav.top<=(header?.bottom||0)+2?nav.bottom:0)+8;
-  const top=target.getBoundingClientRect().top;
-  if(top<clearance)window.scrollBy({top:top-clearance,behavior:'instant'});
+  const rect=target.getBoundingClientRect(),bottom=window.innerHeight-12;
+  // Reveal ordinary keyboard focus in either direction without moving pointer focus.
+  if(rect.top<clearance)window.scrollBy({top:rect.top-clearance,behavior:'instant'});
+  else if(rect.bottom>bottom&&rect.height<=bottom-clearance)window.scrollBy({top:rect.bottom-bottom,behavior:'instant'});
  });
 });
 function jumpToSection(id){
@@ -1277,7 +1279,7 @@ function setAttentionGroup(key){
 function profileNameHistory(player){
  const names=player.names||[];
  if(names.length<=1)return '<p class="sub">No recorded name changes</p>';
- return '<details class="profile-name-history"><summary class="disclosure-row"><svg class="disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 1 2.64 6.36M3 12V5m0 7h7"/><path d="M12 7v5l3 2"/></svg><span class="disclosure-copy"><span class="disclosure-title">Name history</span><span class="disclosure-meta">'+(names.length-1)+' former '+(names.length===2?'name':'names')+'</span></span><svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="disclosure-content">'+names.slice().reverse().map((n,i)=>'<div class="name-history-row"><span class="badge '+(i===0?'current-name-badge':'former-name-badge')+'">'+(i===0?'Current':'Former')+'</span><strong>'+esc(n)+'</strong></div>').join('')+'</div></details>';
+ return '<details class="profile-name-history"><summary class="disclosure-row disclosure-compact"><svg class="disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 1 2.64 6.36M3 12V5m0 7h7"/><path d="M12 7v5l3 2"/></svg><span class="disclosure-copy"><span class="disclosure-title">Name history</span><span class="disclosure-meta">'+(names.length-1)+' former '+(names.length===2?'name':'names')+'</span></span><svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="disclosure-content">'+names.slice().reverse().map((n,i)=>'<div class="name-history-row"><span class="badge '+(i===0?'current-name-badge':'former-name-badge')+'">'+(i===0?'Current':'Former')+'</span><strong>'+esc(n)+'</strong></div>').join('')+'</div></details>';
 }
 
 function playerView(id){
