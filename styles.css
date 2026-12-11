@@ -3198,11 +3198,25 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
  [data-mobile-listing^="compare-"][data-mobile-mode="compact"] .compare-table .compare-cell-value{justify-content:flex-start}
 }
 /* Full metric names: shared icon / word / word stack, without abbreviations. */
-.signal-matrix #signalTable{min-width:1320px}
-.signal-matrix #signalTable thead tr:nth-child(2) th{width:9%;padding:var(--space-md) var(--space-xs);vertical-align:middle}
-.signal-matrix #signalTable .signal-group-head th:first-child{width:15%}
-.signal-matrix #signalTable .aggregate-signal-heading{width:14%}
-.signal-matrix #signalTable .signal-group-head th:last-child{width:17%}
+.signal-matrix #signalTable{min-width:1080px}
+.signal-matrix #signalTable thead tr:nth-child(2) th{width:auto;padding:var(--space-md) var(--space-xs);vertical-align:middle}
+.signal-matrix #signalTable .signal-group-head th:first-child{width:auto}
+.signal-matrix #signalTable .aggregate-signal-heading{width:auto}
+.signal-matrix #signalTable .signal-group-head th:last-child{width:auto}
 .signal-matrix .signal-metric-heading{width:100%;min-height:44px;gap:var(--space-xs);font-size:var(--type-support);text-transform:none;letter-spacing:normal;line-height:1.35;white-space:normal;text-align:center}
 .signal-metric-name{display:flex;flex-direction:column;align-items:center;gap:0;max-width:100%}
 .signal-metric-name>span{display:block;max-width:100%;overflow-wrap:normal}
+
+/* Allocate all nine columns explicitly; avoid relying on colspan header widths. */
+.signal-matrix #signalTable .signal-player-col{width:15%}
+.signal-matrix #signalTable .signal-metric-col{width:9%}
+.signal-matrix #signalTable .signal-aggregate-col{width:13%}
+.signal-matrix #signalTable .signal-exceptions-col{width:18%}
+.signal-matrix #signalTable :is(th,td){padding-inline:var(--space-sm)}
+.signal-matrix #signalTable :is(th,td).signal-cell,.signal-matrix #signalTable thead tr:nth-child(2) th{padding-inline:var(--space-xs)}
+.signal-matrix #signalTable .signal-group-head th{white-space:normal}
+.signal-matrix #signalTable .aggregate-signal-cell .muted{white-space:normal;overflow-wrap:normal}
+.signal-matrix #signalTable .signal-alerts .signal-alert-badge{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:900px){
+ [data-mobile-listing="signals"][data-mobile-mode="compact"] #signalTable colgroup{display:none}
+}
