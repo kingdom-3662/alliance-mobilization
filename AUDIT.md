@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #242, main `cad1894`; [CI 48842058593](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48842058593) passed all eight jobs. Phase 2 computed chart text and graphical checks passed; detailed rendered review remains open. |
+| Latest merged refinement | #243, main `d933041`; [CI 48844167262](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48844167262) passed all eight jobs. Native keyboard table scrolling verified in five projects; detailed rendered review remains open. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,15 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Native keyboard table scrolling — proposed
+### Table header and section navigation contrast — proposed
+
+- CI 48845178700 failed across five projects on the inactive sort glyph (aria-hidden, opacity .45), not a header text color pair. Exclude aria-hidden glyphs from text-run checks while preserving visible button-label checks and 4.5:1 threshold. Sort indicators' graphical contrast, including composited opacity and active state, remains a separate A03/A04 verification task; no exemption from non-text accessibility requirements. Revalidation pending.
+
+- A03: verify actual computed text colors of visible table headers, nested header controls and section-navigation labels (including current section) against nearest opaque ancestor surface at 4.5:1. Log distinct color pairs across both appearances and five browser projects. Exclude intentionally visually hidden compact table headings; do not assume complex backgrounds. Keep existing axe checks. Clipping, overlapping sticky cells and focus reveal remain separate. No production changes; validation pending.
+
+### Native keyboard table scrolling — merged
+
+- #243 merged at `d933041` after all eight jobs passed in CI 48844167262. Corrected directory selectors; all five configurations passed native horizontal keyboard scrolling, focus, named region, reflow and Compact restoration at 320 CSS px. No physical-device claim.
 
 - CI 48843067670 failed in all five browser projects before keyboard assertions: the test referenced listing key `players` instead of the rendered `directory` key. Correct all three selectors without weakening focus, scroll or reflow requirements. Revalidation pending.
 

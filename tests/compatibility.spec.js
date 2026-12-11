@@ -132,6 +132,46 @@ async function checkKeyboardTableScroll(page){
  await page.locator('[data-mobile-toggle="directory"][data-listing-mode="compact"]').click();
  await expect(region).toHaveAttribute('data-mobile-mode','compact');
 }
+// Check text runs, not merely the header cell's inherited color: nested
+// category headings and sortable controls can have different foregrounds.
+async function checkHeaderNavigationContrast(page,route){
+ const evidence=await page.locator('#app thead th,#app .in-page-nav-action').evaluateAll(nodes=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+  const ctx=canvas.getContext('2d');
+  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
+  const luminance=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  const out=[];
+  for(const root of nodes){
+   if(root.closest('thead')&&root.closest('thead').getBoundingClientRect().width<=1)continue;
+   for(const el of [root,...root.querySelectorAll('button,span,strong,small,a')]){
+    // Sort glyphs are non-text indicators; retain the button's visible label check.
+    // Their graphical contrast and aria-sort state are verified separately.
+    if(el.closest('[aria-hidden="true"]'))continue;
+    const s=getComputedStyle(el),rect=el.getBoundingClientRect();
+    const label=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+    if(!label||rect.width<=1||rect.height<=1||s.visibility!=='visible'||s.display==='none')continue;
+    let background=null;
+    for(let p=el;p;p=p.parentElement){
+     const surface=getComputedStyle(p),bg=rgba(surface.backgroundColor);
+     if(surface.backgroundImage!=='none'||Number(surface.opacity)!==1)break;
+     if(bg[3]===255){background=surface.backgroundColor;break;}
+     if(bg[3]!==0)break;
+    }
+    const fg=rgba(s.color),a=luminance(fg),b=background?luminance(rgba(background)):null;
+    out.push({role:root.matches('th')?'table header':root.hasAttribute('aria-current')?'active navigation':'navigation',label,foreground:s.color,background,opaque:fg[3]===255&&Number(s.opacity)===1,ratio:b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)});
+   }
+  }
+  return out;
+ });
+ if(['dashboard','events','players'].includes(route))expect(evidence.length,route+' visible header/navigation coverage').toBeGreaterThan(0);
+ for(const entry of evidence){
+  expect(entry.background,route+' '+entry.label+' opaque surface').not.toBeNull();
+  expect(entry.opaque,route+' '+entry.label+' opaque foreground').toBe(true);
+  expect(entry.ratio,route+' '+entry.label+' '+entry.role+' contrast').toBeGreaterThanOrEqual(4.5);
+ }
+ const pairs=[...new Map(evidence.map(({label,...e})=>[JSON.stringify(e),e])).values()];
+ console.log('Header/navigation computed contrast '+route+': '+JSON.stringify(pairs));
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -512,6 +552,7 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
    if(name==='dashboard')await checkDashboardMiniContrast(page);
    await checkSvgTextContrast(page,name);
    await checkSvgMarkContrast(page,name);
+   await checkHeaderNavigationContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,description:rule.description,help:rule.help,helpUrl:rule.helpUrl,nodes:rule.nodes.map(n=>({target:n.target,impact:n.impact,html:n.html,failureSummary:n.failureSummary}))}));
@@ -650,6 +691,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    if(name==='dashboard')await checkDashboardMiniContrast(page);
    await checkSvgTextContrast(page,name);
    await checkSvgMarkContrast(page,name);
+   await checkHeaderNavigationContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,nodes:rule.nodes.map(n=>({target:n.target,html:n.html,failureSummary:n.failureSummary}))}));
