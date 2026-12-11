@@ -1,4 +1,4 @@
-# Website audit and improvement record
+| Latest merged refinement | [#206](https://github.com/kingdom-3662/alliance-mobilization/pull/206), main `eac95a5`; [CI 48763988308](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48763988308) passed automated gates. |nd improvement record
 
 Current evidence date: 11 December 2026. This is a living audit, not a release changelog or a standardized certification. Newest evidence and decisions come first. Historical scores describe the reviewed versions, not every later merge.
 
@@ -21,7 +21,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Accessibility | PR #194 and #195 reported zero confirmed axe violations in 45 scans; PR #197 passed the blocking gates. Inconclusive contrast findings still require manual review. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. No field Core Web Vitals claim. |
 | Modularization | Compare and Dashboard scripts extracted; shared analytics and application lifecycle remain in app.js. |
-| Current follow-up | Paired dark/light appearance refinement; CI and matched visual review pending. Manual contrast, keyboard, reflow and screen-reader testing remain outstanding. |
+| Current follow-up | Softer light appearance refinement; CI and matched visual review pending. Manual contrast, keyboard, reflow and screen-reader testing remain outstanding. |
 
 ### Outstanding verification and priorities
 
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Paired appearance system and brighter analytical accents — pending validation
+### Softer light appearance — pending validation
+
+- Retain invariant brand assets and dark theme. Light primary typography moves to #455465 and reading surfaces to #FCFCFD. Use brighter graphical accents for large bold leader values and comparison scores; preserve normal-size text colors. Update theme metadata and representative contrast checks. Full CI and rendered review pending.
+
+### Paired appearance system and brighter analytical accents — merged
+
+- PR #206 merged at `eac95a5` after [CI 48763988308](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48763988308) passed all automated gates, including the corrected trend badge tests. Manual contrast and visual review remain outstanding.
 
 - [CI run 48763108356](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48763108356): 108 browser tests passed; all five light-route accessibility tests failed at the player-profile negative trend badge and prefix. Downloaded axe evidence (artifact 16510149378) confirms #B04255 on #F0DBDF at 4.23:1, below 4.5:1. Commit `494d0d4` introduces opaque light trend surfaces mixed from the panel with 8% semantic foreground, preserving brighter text and existing dark badge treatments. Commit `69da2e1` adds computed foreground/background contrast assertions for both light directional badges; all existing axe gates retained. Calculated new ratios approximately 5.12:1 positive and 4.99:1 negative; rendered revalidation and runtime stage pending.
 
