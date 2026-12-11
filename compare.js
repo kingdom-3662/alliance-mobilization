@@ -151,7 +151,10 @@ function compareRadar(profiles,a,b,c,visibleSides=compareSides){
   }).join('');
   const lastY=y+13;
   return '<g class="chart-tooltip-target compare-radar-target '+axis.group+'" data-compare-axis="'+axis.key+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+markers+radarAxisLabel(axis,x,y)+
-   '<g class="compare-radar-values">'+visibleIndexes.map((j,k)=>'<text x="'+x+'" y="'+(lastY+17+k*16)+'" text-anchor="middle" class="compare-radar-value '+sides[j]+'"><tspan aria-hidden="true">'+['●','□','◇'][j]+' </tspan><tspan data-compare-value-side="'+sides[j]+'">'+fmtScore(values[j][i])+'</tspan></text>').join('')+'</g></g>';
+   '<g class="compare-radar-values">'+visibleIndexes.map((j,k)=>{
+    const side=sides[j],symbol=j===0?'<circle r="3"/>':j===1?'<rect x="-4" y="-4" width="8" height="8" rx=".4"/>':'<path d="M0 -5.5L5.5 0 0 5.5 -5.5 0Z"/>';
+    return '<g class="compare-radar-value-row '+side+'" transform="translate('+x+' '+(lastY+17+k*16)+')"><g class="compare-radar-value-symbol '+side+'" aria-hidden="true" focusable="false">'+symbol+'</g><text x="0" y="0" text-anchor="middle" class="compare-radar-value '+side+'" data-compare-value-side="'+side+'">'+fmtScore(values[j][i])+'</text></g>';
+   }).join('')+'</g></g>';
  }).join('');
  const desc=profileAxes.map((axis,i)=>axis.label+': '+visibleIndexes.map(j=>names[j]+' '+fmtScore(values[j][i])).join(', ')).join('; ');
  return '<svg class="profile-dna-chart compare-radar'+(three?' compare-radar-three':'')+'" data-chart-pixel-markers viewBox="0 0 420 510" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
