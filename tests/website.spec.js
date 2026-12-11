@@ -93,6 +93,20 @@ test('navigation and shared event distribution controls', async ({ page }) => {
   await page.getByRole('button', { name: 'Below requirement', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Below requirement', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#eventPlayersTable tbody tr[data-below-requirement="false"]:visible')).toHaveCount(0);
+  // Workspace state survives navigation, while each event keeps its own filters and distribution.
+  const otherId=await page.evaluate(id=>D.events.find(e=>String(e.id)!==String(id))?.id??null,eventId);
+  if(otherId!==null){
+   await page.goto('/#event/'+encodeURIComponent(otherId));
+   await expect(page.getByRole('button',{name:'All players',exact:true})).toHaveAttribute('aria-pressed','true');
+   await analysis.locator('summary').click();
+   await expect(detail.getByRole('button',{name:'Entries',exact:true})).toHaveAttribute('aria-pressed','true');
+  }
+  await page.goto('/#events');
+  await expect(distribution.getByRole('button',{name:'Points',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.goto('/#event/'+encodeURIComponent(eventId));
+  await expect(page.getByRole('button',{name:'Below requirement',exact:true})).toHaveAttribute('aria-pressed','true');
+  await analysis.locator('summary').click();
+  await expect(detail.getByRole('button',{name:'Points',exact:true})).toHaveAttribute('aria-pressed','true');
   expect(errors).toEqual([]);
 });
 

@@ -208,6 +208,7 @@ Open [http://localhost:8000](http://localhost:8000). Update the workbook and rer
 | `app.js` | Routing, shared rendering, analytical caches, filtering, page state and Compare event binding |
 | `compare.js` | Compare state, subject selection, event and player comparison rendering; analytical comparison models supplied by analytics.js; loaded before app.js |
 | `dashboard.js` | Dashboard rendering, assessment-period and sorting state; analytical leaderboard supplied by analytics.js; loaded before app.js |
+| `events.js` | Events overview and event detail rendering, event-specific distribution, metric and result-listing state; shared analytical models and application controls resolve at call time |
 | `AUDIT.md` | Historical assessments, implementation log and verification evidence |
 | `METHODOLOGY.md` | Detailed formulas, worked examples, KPI glossary and event analytics definitions |
 | `DESIGN.md` | Visual system, layout and interaction standards |
@@ -252,6 +253,7 @@ node --check analytics.js
 node --check app.js
 node --check compare.js
 node --check dashboard.js
+node --check events.js
 node --check data.js
 node tests/validate-data.cjs
 node tests/validate-analytics.cjs

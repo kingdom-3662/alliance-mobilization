@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #267, main `602f4cf`; [CI 48890320704](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48890320704) passed all eight jobs, seven analytical fingerprints and 90 CSS parity states (85,130 element observations). |
+| Latest merged refinement | #268, main `6ac0ecd`; [CI 48891532123](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48891532123) passed all eight jobs and seven analytical fingerprints. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Shared chart presentation lifecycle — proposed
+### Events workspace extraction — proposed
+
+- Move the contiguous Events overview/detail rendering and independent event state into events.js; retain generic listing pagination, route orchestration and shared table controls in app.js. Preserve function bodies and state defaults; initialize only independent constants/maps before app.js, resolving application helpers at call time. Include versioned asset in HTML, Pages triggers/packaging, syntax preflight and runtime resource evidence. Extend navigation coverage to check overview distribution and per-event filters/distribution survive route changes independently. Existing browser and analytical parity gates remain. Source reviewed; CI is first execution. No intentional rendering, scoring or data changes.
+
+### Shared chart presentation lifecycle — merged
+
+- #268 merged at `6ac0ecd` after all eight jobs passed in CI 48891532123, including chart lifecycle and runtime tests; all seven analytical fingerprints matched. Manual visual/accessibility confirmation remains open.
 
 - Extract the shared tooltip DOM, delegated interaction listeners, tooltip formatting, SVG markers and responsive chart/scroll-hint observers into chart-ui.js. Initialize once at the original point in app.js with explicit root; keep navigation and redraw timing unchanged. Encapsulate observer and tooltip state, replacing the three external touch-target resets with resetChartTooltip(). Include the new versioned asset in HTML, Pages triggers/packaging, syntax preflight and runtime resource evidence. Extend comparison regression to assert a single persistent tooltip node, fresh period-specific evidence and dismissal after redraw. Existing chart geometry tests and seven analytical fingerprints remain required. Source reviewed; CI is first execution. No new layout, scoring or workbook changes.
 
