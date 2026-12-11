@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #249, main `40d983a`; [CI 48861624265](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48861624265) passed all eight jobs. Structured accessibility evidence verified; manual review remains open. |
+| Latest merged refinement | #250, main `397a215`; [CI 48863800182](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48863800182) passed all eight jobs. Score-card contrast verified; manual review remains open. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Score-card text contrast — proposed
+### Shared contrast test foundation — proposed
+
+- Phase 3: extract six identical browser-side canvas RGBA and luminance implementations into `tests/contrast-tools.cjs`; install through the existing Playwright fixture, not production scripts. Preserve selectors, surface resolution, assertions, logs and numerical formulas. Full CI and color-pair parity required. Carry unresolved manual visual and accessibility work into ROADMAP backlog; no new accessibility claims or score changes. Source reviewed; browser execution pending.
+
+### Score-card text contrast — merged
+
+- #250 merged at `397a215` after all eight jobs passed in CI 48863800182. All five projects logged 22 pairs each (110 total), identical range 4.61–12.46:1; minimum exceeds 4.5:1.
 
 - A04: inspect actual desktop axe report archive 16564315063 (dark and light JSON) and target profile/comparison score denominators, series visibility labels, event subject labels, KPI labels, values and points differences. Check computed foreground/background at 4.5:1 in both themes and five browser projects; retain all axe checks. Decorative dividers and painted overlap remain separate. No production changes; validation pending.
 
