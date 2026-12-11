@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "test": "playwright test --grep-invert @performance",
-    "test:performance": "playwright test performance.spec.js --project=desktop --project=mobile --workers=1 --reporter=list --output=performance-test-results"
+    "test:performance": "playwright test performance.spec.js --project=desktop --project=mobile --workers=1 --reporter=list --output=performance-test-results",
+    "test:staged": "node tests/run-staged.cjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",
