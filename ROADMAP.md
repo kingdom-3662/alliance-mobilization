@@ -6,8 +6,8 @@ Approved direction: 11 December 2026. Baseline: main `ca0fc2e` (merged #233), fo
 
 | Phase | Status | Exit criteria |
 | --- | --- | --- |
-| 1. Visual quality assurance | In progress | Review canonical routes, populated comparisons, both themes, desktop/tablet/mobile and generated previews; log concrete issues with evidence; validate focused fixes. |
-| 2. Accessibility and interaction | Planned | Review incomplete axe findings; verify contrast, keyboard focus, zoom, touch and assistive technology; distinguish physical-device checks from emulation. |
+| 1. Visual quality assurance | Core review complete; detail follow-up retained | Review canonical routes, populated comparisons, both themes, desktop/tablet/mobile and generated previews; log concrete issues with evidence; validate focused fixes. |
+| 2. Accessibility and interaction | In progress | Review incomplete axe findings; verify contrast, keyboard focus, zoom, touch and assistive technology; distinguish physical-device checks from emulation. |
 | 3. Technical consolidation | Planned | Extract cohesive shared components and analytical functions incrementally; preserve calculation and rendering parity; reduce redundant CSS with evidence. |
 | 4. Performance optimization | Planned | Compare raw runtime artifacts against comparable baselines; measure production loading separately; optimize measured bottlenecks only. |
 | 5. Analytical comprehension | Planned | Evaluate representative governor and leadership tasks; improve terminology and explanations only where justified; no additional KPIs by default. |
@@ -26,16 +26,25 @@ Review matrix: Dashboard, Events, event detail, Players, player profile, Signals
 | V01 | Light desktop Chromium full-page overview montage | Coherent page hierarchy and reading surfaces across nine captured states at overview scale. | Positive baseline; detail review still required. |
 | V02 | Light three-player comparison crops: desktop Chromium, mobile Chromium and mobile WebKit | Stacked marker-coded values remain readable in the sampled high-score overlap case; no visible label collision with plot. | Verified sampled case; retain regression tests. |
 | V03 | Same three-player comparison crops | Plot occupies a relatively small fraction of the comparison card, with generous clearance and vertical whitespace. | #237 merged after CI 48828170772 passed on infrastructure retry. Desktop/mobile three-player dark and light overview captures reviewed; no visible collision at overview scale. |
-
 | V04 | Dark desktop/mobile overview montages, event comparison | Sticky navigation and skip link appear partway through full-page captures taken after interaction. | Closed for sampled states: #235 merged, all eight jobs passed in CI 48824621882; regenerated dark two-/three-event, expanded/collapsed captures reviewed at desktop, tablet and mobile overview scale. |
-
 | V05 | All eight generated social preview PNGs, CI 48824621882 | Comparison graphics retain obsolete mode title wording and event eyebrow; other preview compositions coherent. | #236 merged after CI 48827267239 passed all eight jobs. Revised comparison graphics reviewed from CI 48828170772; correct titles, eyebrow and unclipped subtitle. Actual Discord embedding remains outstanding. |
-
 | V06 | Screenshot archive inventory, CI 48828170772 | Light route scans capture three-subject comparisons only; two-subject and expanded event comparison evidence missing. | #238 merged at `88300e7` after all eight jobs passed in CI 48830704203. All four new captures verified in desktop/tablet/mobile archive inventories and overview montages; no gross layout anomalies observed at overview scale. Firefox/WebKit archive contents not manually inspected. |
+| V07 | Light overview montages from CI 48830704203, empty Compare on tablet/mobile | Visible H1 focus outline in neutral route evidence, unlike newly added comparison captures. | #239 merged at `ffaf29a`, all eight jobs passed in CI 48836111339. Sampled Firefox and WebKit light empty Compare overview no longer shows H1 focus outline. Not a production defect. |
 
-| V07 | Light overview montages from CI 48830704203, empty Compare on tablet/mobile | Visible H1 focus outline in neutral route evidence, unlike newly added comparison captures. | Use one neutral capture helper for original and added light states, verify focus cleared and scroll at top; keep interaction assertions. Not established as production defect. |
+Core visual overview review complete; all 13 light states reviewed at overview scale across Chromium desktop/tablet/mobile and Firefox/WebKit, using CI 48830704203 and 48836111339. Dark comparison states and sampled canonical overviews reviewed earlier; latest dark overview montages prepared but detailed inspection remains outstanding. Retain V01 component-level visual/interaction review as follow-up alongside Phase 2, rather than invent further design changes. Physical devices and real Discord preview verification remain separate manual tasks.
 
-Remaining: detailed review of other pages, dark appearance, tablet and Firefox, other comparison states, preview images and interaction states. Archive retrieval does not mean every screenshot was inspected. Physical devices and real Discord preview verification remain separate manual tasks.
+## Phase 2 — accessibility evidence
+
+Raw axe reports from [CI 48836111339](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48836111339) reviewed: 90 route/theme/project scans, zero confirmed violation rules; 62 scans contain an incomplete color-contrast rule, no other incomplete rule types. Across the reports there are 1,092 incomplete node observations (repetitions across routes/configurations, not unique defects). Reasons: image node 674, non-text characters 180, pseudo-element 122, partially obscured 62, overlapped 44, short text 10. Group follow-up by component rather than browser duplication.
+
+| ID | Component / issue | Planned verification |
+| --- | --- | --- |
+| A01 | Dashboard mini-chart percentage labels over reference/track pseudo-elements | Add computed foreground/background opacity and WCAG 4.5:1 text contrast check using actual rendered label styles in both themes and all five projects. Preserve axe findings; visual layering still requires inspection. |
+| A02 | SVG axes, radar labels and comparison distributions | Verify computed fill and actual chart surface, then inspect overlaps and marker-only content separately. |
+| A03 | Partially obscured section navigation and table headers | Test keyboard reveal, scroll containment and contrast in visible states. |
+| A04 | Remaining pseudo-element, short-text and non-text cases | Classify individually; verify actual surface and semantic purpose, not blanket exemptions. |
+| A05 | Physical iOS, real zoom, screen reader and task navigation | Manual verification remains outstanding; no WCAG conformance claim. |
+
 
 ## Working agreements
 
