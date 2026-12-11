@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #245, main `53fee15`; [CI 48853902026](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48853902026) passed all eight jobs. Improved sort indicator contrast verified; detailed rendered review remains open. |
+| Latest merged refinement | #246, main `f10899e`; [CI 48855506496](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48855506496) passed all eight jobs. Keyboard section-navigation reveal verified across five projects; detailed rendered review remains open. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Section navigation keyboard reveal — proposed
+### Sticky table focus visibility — proposed
+
+- A03: at 320 CSS px, switch profile event history to Full table and traverse sortable headings with Tab and Shift+Tab. Check focus outline and visible width outside the sticky identity column, allowing a maximum 2 CSS px deficit relative to the available non-sticky viewport. Preserve document reflow and restore Compact. Run all five compatibility projects. No production changes; CI pending. Actual painted overlap and physical-device verification remain separate.
+
+### Section navigation keyboard reveal — merged
+
+- #246 merged at `f10899e` after all eight jobs passed in CI 48855506496. Explicit horizontal focus reveal resolved clipping in all five browser projects without weakening the two-pixel tolerance.
 
 - CI 48854733288 failed in all five browser configurations: focused navigation labels remained horizontally clipped by 44.09–114.95 CSS px (allowed 2 px). The existing focus handler deliberately bypassed section-navigation controls and native reveal was insufficient in this layout. Add an explicit keyboard-focus reveal using the horizontal scroller's client bounds, shared with current-section reveal; preserve route, section activation and vertical page behavior. Keep the original geometry assertions and revalidate.
 
