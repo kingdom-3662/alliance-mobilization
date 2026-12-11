@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#220](https://github.com/kingdom-3662/alliance-mobilization/pull/220), main `c32dbc3`; [validation 48789765666](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48789765666) passed. Deployment and visual verification outstanding. |
+| Latest merged refinement | [#223](https://github.com/kingdom-3662/alliance-mobilization/pull/223), main `e801e67`; [validation 48798918578](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48798918578) passed. Deployment and visual verification outstanding. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed; [accessibility artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16520038777) available. Inconclusive findings require review; no conformance claim. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. [New baseline artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519144084) not yet evaluated. No field Core Web Vitals claim. |
@@ -35,13 +35,23 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Parallel validation pipeline — proposed
 
-- Baseline from successful PR #222 CI 48795788717: 63 preflight tests in 3.1 minutes, 50 remaining in 1.4 minutes, two serial performance tests in 14.6 seconds; 113 non-performance test/project identities, roughly 4m45s execution excluding setup and uploads. Move static/data verification and share generation to one build job; reuse its artifact in five browser jobs and an independent serial performance job. Verify matrix identity coverage and per-project staged partitions; preserve all accessibility rules, diagnostics, pinned versions, cancellation and aggregate `Website validation` required-check name. No production test skips. Compare actual wall time and runner minutes after CI; no speedup or audit rescore claimed yet.
+- Baseline from successful PR #222 CI 48795788717: 63 preflight tests in 3.1 minutes, 50 remaining in 1.4 minutes, two serial performance tests in 14.6 seconds; 113 non-performance test/project identities, roughly 4m45s execution excluding setup and uploads. Move static/data verification and share generation to one build job; reuse its artifact in five browser jobs and an independent serial performance job. Verify matrix identity coverage and per-project staged partitions; preserve all accessibility rules, diagnostics, pinned versions, cancellation and aggregate `Website validation` required-check name. No production test skips. Initial run 48800843615 passed all eight jobs before synchronization with #223; rerun required on the reconciled revision. Compare actual wall time and runner minutes after CI; no speedup or audit rescore claimed yet.
 
-### Keyboard and disclosure consistency — proposed
+### Narrow reflow and touch targets — merged
+
+- PR #223 merged at `e801e67` after CI 48798918578 passed.
+
+- Preserve header and sharing controls at 320 CSS px; allow action-label wrapping, maintain 44px targets, retain local table scrolling. Add route-level narrow viewport geometry checks. Actual browser zoom and physical touch verification remain outstanding; no rescore.
+
+### Keyboard and disclosure consistency — merged
+
+- PR #222 merged at `4667658` after CI 48795788717 passed.
 
 - Stack on corrected #221. Move the Name history chevron next to its label using the existing 12px spacing token; preserve full-width analytical disclosures, native summary behavior and touch height. Extend ordinary keyboard focus reveal to the bottom viewport edge. Add geometry regression checks; CI and visual review pending.
 
-### Visualization accessibility — proposed
+### Visualization accessibility — merged
+
+- PR #221 merged at `0f8a46b` after CI 48795651779 passed.
 
 - Validation investigation: Firefox light axe `target-size` finding on Copy comparison link reported a 194.1 × 13px exposed rectangle, not a missing minimum button dimension (artifact 16526849451). The focus probe left the document scrolled underneath sticky navigation. Restore entry viewport after interaction probes and before resting-state axe scans; keep all axe gates and independent focus assertions. Retain the minimum action dimensions. Fresh CI required; no claim that all scrolled states have been verified.
 
