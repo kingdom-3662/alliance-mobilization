@@ -39,7 +39,7 @@ async function checkDisclosureAlignment(page,route){
   await expect(compact).toHaveClass(/disclosure-compact/);
  }
  for(const summary of await page.locator('.card > .disclosure-row').all()){
-  const gap=await summary.evaluate(el=>{const icon=el.querySelector('.disclosure-chevron');const previous=icon.style.transform;icon.style.transform='none';const gap=el.getBoundingClientRect().right-icon.getBoundingClientRect().right;icon.style.transform=previous;return gap;});
+  const gap=await summary.evaluate(el=>{const icon=el.querySelector('.disclosure-chevron');const previous=icon.style.transform,transition=icon.style.transition;icon.style.transition='none';icon.style.transform='none';const gap=el.getBoundingClientRect().right-icon.getBoundingClientRect().right;icon.style.transform=previous;icon.getBoundingClientRect();icon.style.transition=transition;return gap;});
   expect(Math.round(Math.abs(gap)*100)/100).toBeLessThanOrEqual(3);
  }
 }
