@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -28,23 +30,44 @@ jobs:
         with:
           python-version: '3.x'
           cache: pip
-      - name: Validate source and regenerate data
+      - name: Static source preflight
         run: |
           node --check app.js
           node --check compare.js
           node --check dashboard.js
           node --check data.js
+          node --check playwright.config.js
+          for file in tests/*.js tests/*.cjs; do node --check "$file"; done
+          python -m py_compile build.py generate_share.py
+          python -m json.tool manifest.webmanifest > /dev/null
+          python -m json.tool package.json > /dev/null
+      - name: Regenerate and validate data and share previews
+        run: |
           python -m pip install -r requirements.txt
           python build.py
           node --check data.js
           node tests/validate-data.cjs
           python generate_share.py --version "$(git rev-parse HEAD)"
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json') }}
+      - name: Cache pinned Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json') }}
       - name: Install browser test dependencies
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium firefox webkit
-      - name: Run browser tests
-        run: npm test
+      - name: Run staged browser validation
+        run: |
+          if git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
+            export VALIDATION_CHANGED_FILES="$(git diff --name-only HEAD^1 HEAD)"
+          fi
+          npm run test:staged
       - name: Measure runtime performance (serial baseline)
         run: npm run test:performance
       - name: Upload performance baseline
@@ -89,5 +112,7 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            preflight-playwright-report/
+            preflight-test-results/
           if-no-files-found: warn
           retention-days: 7
