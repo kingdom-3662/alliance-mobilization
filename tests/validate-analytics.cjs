@@ -190,3 +190,62 @@ for(const {from,to,direction} of assessmentHelpers.transitions){
  const a=categoryRank[from],b=categoryRank[to];
  assert.equal(direction,a===undefined||b===undefined?'unavailable':b>a?'up':b<a?'down':'same');
 }
+
+// Native-unit event comparison: exercise production data preparation independently of rendering.
+const eventCompare=vm.runInContext(`(()=>{
+ const data=window.ALLIANCE_DATA,keys=['zero','below75','below100','below150','below200','atLeast200','unavailable'];
+ const units={requirementRate:'%',activeShare:'%',questCompletion:'%',averagePoints:'points',questEfficiency:'ppq',requirementAttainment:'%'};
+ const build=(events,measure)=>{
+  const sides=['a','b','c'].slice(0,events.length),model=buildEventComparison(events,measure,sides);
+  const metrics=events.map(eventAnalytics);
+  const ratio=(n,d)=>Number.isFinite(n)&&Number.isFinite(d)&&d>0?100*n/d:null;
+  const expected=events.map((event,i)=>{
+   const m=metrics[i];
+   return {points:Number.isFinite(m.reportedPoints)&&m.reportedPoints>=0?m.reportedPoints:null,
+    placement:Number.isInteger(m.placement)&&m.placement>0?m.placement:null,
+    concentration:[m.medianPoints,m.top20PercentShare,m.minimum>0?ratio(m.bands.below200.count+m.bands.atLeast200.count,m.validPointEntries):null],
+    distribution:keys.map(k=>measure==='points'?ratio(m.bands[k].points,m.recordedPoints):ratio(m.bands[k].count,m.recordedEntries)),
+    quality:[m.recordedEntries,m.validPointEntries,m.invalidPointEntries,m.invalidQuestRows,m.recordedPoints,m.pointsDiscrepancy],
+    metadata:[m.minimum,event.level??null,event.reward??null]};
+  });
+  const actual=sides.map((side,i)=>({points:model.p[i],placement:model.rank[i],concentration:model.concentration.map(r=>r[side]),distribution:model.bandRows.map(r=>r[side]),quality:model.quality.map(r=>r[side]),metadata:model.metaRows.map(r=>r[side])}));
+  const scales=Object.entries(units).map(([key,unit])=>({key,unit,values:model.m.map(m=>m[key]),max:eventComparisonMetricScale(key,model.m.map(m=>m[key]),unit)}));
+  return {ids:events.map(e=>e.id),measure,actual,expected,scales,thresholds:model.bandRows.map(r=>r.threshold),sideKeys:Object.keys(model.bandRows[0]).filter(k=>['a','b','c'].includes(k))};
+ };
+ const actual=[];
+ // Every distinct pair in both reference orders; recent triples with each reference.
+ for(let i=0;i<data.events.length;i++)for(let j=0;j<data.events.length;j++)if(i!==j)
+  for(const measure of ['entries','points'])actual.push(build([data.events[i],data.events[j]],measure));
+ const triple=data.events.slice(-3);
+ if(triple.length===3)for(let i=0;i<3;i++)for(const measure of ['entries','points'])
+  actual.push(build([...triple.slice(i),...triple.slice(0,i)],measure));
+ const fixture=[
+  {id:'zero',minimumPoints:100,alliancePoints:0,allianceRank:'1',level:'2/5',reward:'Example',rows:[{points:0,started:0,completed:0}]},
+  {id:'mixed',minimumPoints:100,alliancePoints:400,allianceRank:'2',rows:[{points:50},{points:150},{points:200},{points:null}]},
+  {id:'empty',minimumPoints:null,alliancePoints:null,allianceRank:'0',rows:[]}
+ ];
+ return {actual,fixture:['entries','points'].map(measure=>build(fixture,measure)),
+  scaleCases:[eventComparisonMetricScale('requirementAttainment',[null,151],'%'),eventComparisonMetricScale('requirementAttainment',[null,0],'%'),eventComparisonMetricScale('activeShare',[0,82],'%'),eventComparisonMetricScale('averagePoints',[0,null],'points'),eventComparisonMetricScale('averagePoints',[123,456],'points')]};
+})()`,context,{timeout:10000});
+for(const item of [...eventCompare.actual,...eventCompare.fixture]){
+ assert.equal(JSON.stringify(item.actual),JSON.stringify(item.expected),'Event comparison parity: '+item.ids.join(',')+' '+item.measure);
+ assert.equal(JSON.stringify(item.thresholds),JSON.stringify([false,false,false,true,false,false,false]));
+ assert.equal(JSON.stringify(item.sideKeys),JSON.stringify(['a','b','c'].slice(0,item.ids.length)));
+ for(const {key,unit,values,max} of item.scales){
+  assert.ok(Number.isFinite(max)&&max>0);
+  assert.ok(values.every(v=>v===null||max>=v),'Event metric scale: '+key);
+  if(unit==='%'&&key!=='requirementAttainment')assert.equal(max,100);
+  if(key==='requirementAttainment')assert.ok(max>=150&&max%50===0);
+ }
+}
+const [entryFixture,pointFixture]=eventCompare.fixture;
+assert.equal(JSON.stringify(entryFixture.actual[0].distribution),JSON.stringify([100,0,0,0,0,0,0]));
+assert.ok(pointFixture.actual[0].distribution.every(v=>v===null));
+assert.equal(JSON.stringify(entryFixture.actual[1].distribution),JSON.stringify([0,25,0,0,25,25,25]));
+assert.equal(JSON.stringify(pointFixture.actual[1].distribution),JSON.stringify([0,12.5,0,0,37.5,50,0]));
+assert.ok(entryFixture.actual[2].distribution.every(v=>v===null));
+assert.equal(entryFixture.actual[2].placement,null);
+assert.equal(entryFixture.actual[0].metadata[1],'2/5');
+assert.equal(entryFixture.actual[1].concentration[2],100*2/3);
+assert.equal(JSON.stringify(eventCompare.scaleCases),JSON.stringify([200,150,100,1,500]));
+console.log('ANALYTICAL_EVENT_COMPARE_DIGEST '+require('node:crypto').createHash('sha256').update(JSON.stringify(eventCompare.actual.map(({expected,...item})=>item))).digest('hex'));
