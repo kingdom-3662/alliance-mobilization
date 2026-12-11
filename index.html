@@ -26,17 +26,25 @@
       const key = 'am-appearance', media = matchMedia('(prefers-color-scheme: dark)');
       let choice = 'system';
       try { const saved = localStorage.getItem(key); if (['system','light','dark'].includes(saved)) choice = saved; } catch {}
+      const syncLogo = () => {
+        const logo = document.querySelector('.topbar img.brand-mark');
+        if (!logo) return;
+        const source = document.documentElement.dataset.theme === 'light' ? logo.dataset.lightSrc : logo.dataset.darkSrc;
+        if (logo.getAttribute('src') !== source) logo.setAttribute('src', source);
+      };
       const apply = () => {
         const theme = choice === 'system' ? (media.matches ? 'dark' : 'light') : choice;
         document.documentElement.dataset.theme = theme;
         document.documentElement.dataset.appearance = choice;
         document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#1d2026' : '#ffffff';
+        syncLogo();
       };
       apply();
       const change = () => { if (choice === 'system') apply(); };
       if (media.addEventListener) media.addEventListener('change', change);
       else if (media.addListener) media.addListener(change);
       document.addEventListener('DOMContentLoaded', () => {
+        syncLogo();
         const control = document.getElementById('appearanceControl');
         const radios = [...control.querySelectorAll('input[name="appearance"]')];
         const summary = control.querySelector('summary');
@@ -72,7 +80,7 @@
   <button type="button" class="skip-link" id="skipToContent">Skip to content</button>
   <header class="topbar">
     <a class="brand" href="#dashboard" aria-label="Last of 300 Spartan – Dashboard">
-      <img class="brand-mark" src="icons/logo.svg?v=__ASSET_VERSION__" width="38" height="38" alt="" aria-hidden="true">
+      <img class="brand-mark" src="icons/logo.svg?v=__ASSET_VERSION__" data-dark-src="icons/logo.svg?v=__ASSET_VERSION__" data-light-src="icons/logo-light.svg?v=__ASSET_VERSION__" width="38" height="38" alt="" aria-hidden="true">
       <div class="brand-name"><strong>Last of 300 Spartan</strong></div>
     </a>
     <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainNavigation"><span></span><span></span><span></span></button>
