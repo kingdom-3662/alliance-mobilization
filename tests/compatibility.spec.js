@@ -108,9 +108,9 @@ async function checkExpandedDistributionContrast(page){
 }
 // Exercise native keyboard scrolling in the explicit Full table view at a narrow viewport.
 async function checkKeyboardTableScroll(page){
- const region=page.locator('[data-mobile-listing="players"]');
+ const region=page.locator('[data-mobile-listing="directory"]');
  await expect(region).toBeVisible();
- const full=page.locator('[data-mobile-toggle="players"][data-listing-mode="full"]');
+ const full=page.locator('[data-mobile-toggle="directory"][data-listing-mode="full"]');
  await full.click();
  await expect(region).toHaveAttribute('data-mobile-mode','full');
  await expect(region).toHaveAttribute('tabindex','0');
@@ -129,7 +129,7 @@ async function checkKeyboardTableScroll(page){
  await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeLessThanOrEqual(1);
  await expect(region).toBeFocused();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
- await page.locator('[data-mobile-toggle="players"][data-listing-mode="compact"]').click();
+ await page.locator('[data-mobile-toggle="directory"][data-listing-mode="compact"]').click();
  await expect(region).toHaveAttribute('data-mobile-mode','compact');
 }
 async function fixtures(page){
