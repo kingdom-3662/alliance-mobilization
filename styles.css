@@ -2864,7 +2864,7 @@ html[data-theme="light"] .trend-metric-card .trend-bar-percent{background:var(--
 html[data-appearance="system"] .appearance-control>summary>.appearance-system,
 html[data-appearance="light"] .appearance-control>summary>.appearance-light,
 html[data-appearance="dark"] .appearance-control>summary>.appearance-dark{display:block}
-.appearance-menu{position:absolute;right:0;top:calc(100% + 8px);width:190px;background:var(--panel);border:1px solid var(--line);border-radius:var(--card-radius);padding:8px;box-shadow:var(--shadow);z-index:35;display:grid;gap:4px}
+.appearance-menu{position:absolute;right:0;top:calc(100% + 8px);width:224px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:var(--card-radius);padding:8px;box-shadow:var(--shadow);z-index:35;display:grid;gap:4px}
 .appearance-menu-heading{font-size:12px;color:var(--muted);padding:4px 8px}
 .appearance-option{position:relative;display:flex;align-items:center;gap:10px;padding:8px;min-height:44px;border-radius:6px;cursor:pointer;color:var(--text)}
 .appearance-option input{position:absolute;width:1px;height:1px;opacity:0}
@@ -2911,3 +2911,6 @@ html[data-theme="light"] :is(.global-search-popup,.compare-search-popup){box-sha
 html[data-theme="light"] .profile-dna-shape{fill-opacity:.07}
 html[data-theme="light"] .compare-radar-shape{fill-opacity:.045}
 html[data-theme="light"] .trend-gridline{stroke:var(--chart-guide-color)}
+
+.appearance-option-copy{display:grid;gap:2px;min-width:0;line-height:1.35}
+.appearance-option-copy small{color:var(--ui-secondary);font-size:11px}
