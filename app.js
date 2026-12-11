@@ -1810,7 +1810,7 @@ app.addEventListener('click',async e=>{
 function route(){
  hideChartTooltip();chartTouchTarget=null;closeGlobalSearch();
  const h=location.hash.replace(/^#/,'');
- if(h==='compare'||h.startsWith('compare?')){compareView();setPageTitle('Compare');}
+ if(h==='compare'||h.startsWith('compare?')){compareView();}
  else if(h.startsWith('player/')){
   const id=h.slice(7),player=playerById(id);
   if(player){playerView(id);setPageTitle('Player: '+player.currentName);}
