@@ -216,13 +216,13 @@ The player profile name history uses a native `details`/`summary` disclosure wit
 | Negative outcome | `--outcome-negative` | `#F4A6A6` | Soft red |
 | Stable outcome | `--outcome-stable` | `#A1A8B7` | Cool gray |
 | Unavailable | `--outcome-unavailable` | `#8993A2` | Muted gray |
-| Analytical reference / threshold | `--chart-reference` | `#B19CEC` (alias of subject B) | Violet |
+| Analytical reference / threshold | `--chart-reference` | `#A1A8B7` (alias of secondary text) | Cool gray |
 | Compare subject A | `--compare-subject-a` | `#F7F8FB` | Off-white |
 | Compare subject B | `--compare-subject-b` | `#B19CEC` | Violet |
 | Compare subject C | `--compare-subject-c` | `#53C8C5` | Turquoise |
 | Brand primary | `--brand-primary` | `#E8C66D` | Gold |
 
-Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Reference thresholds use `--chart-reference`, which aliases `--compare-subject-b` so all purple references share one color definition. Compare subject slots A/B/C retain semantic tokens. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
+Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Analytical thresholds use the neutral `--chart-reference`, aliased to `--ui-secondary`. Violet is reserved for Compare subject B; reference lines are dashed and include an explicit key. Compare subject slots A/B/C retain semantic tokens. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
 
 Navigation, sorting, pagination, links, focus and selection are neutral and never recolor analytical values. Ordinary ranks and records use labels and hierarchy rather than an achievement palette. Descriptive charts default to white; chart hover halos inherit series colors. Overall and reference tokens distinguish analytical series; Compare has separate subject A/B/C tokens. Green/red communicate outcomes only. Branding and Contribution share a HEX but have independent tokens. New components use semantic tokens and document any changes here. Check contrast, keyboard focus and desktop/mobile rendering before merging.
 
@@ -234,7 +234,8 @@ The graphite interface uses shared overview strips, consistent numeric hierarchy
 | `build.py` | Workbook parsing, validation, canonicalization and data generation |
 | `generate_share.py` | Static share pages and branded Open Graph preview PNGs |
 | `data.js` | Generated browser data |
-| `app.js` | Routing, rendering, scoring, classification, filtering, signals and event analytics |
+| `app.js` | Routing, shared rendering, scoring, classification, filtering, signals, event analytics and Compare event binding |
+| `compare.js` | Compare state, subject selection, native-unit event comparisons and player comparison rendering; loaded before app.js |
 | `METHODOLOGY.md` | Detailed formulas, worked examples, KPI glossary and event analytics definitions |
 | `DESIGN.md` | Visual system, layout and interaction standards |
 | `tests/website.spec.js`, `tests/validate-data.cjs` | Browser and generated-data regression checks |
@@ -283,7 +284,7 @@ The Players directory and Signals matrix use the shared governor search and pagi
 
 ### JavaScript validation
 
-Before merging application changes, validate the entire script with `node --check app.js` and smoke-test the affected routes and controls. A syntax error anywhere in the shared script prevents every route from initializing.
+Before merging application changes, validate both scripts with `node --check app.js` and `node --check compare.js` and smoke-test affected routes. Compare is a side-effect-free classic script at load time, with shared dependencies resolved when its functions are called; the application owns routing, delegated events and initialization. Both scripts are versioned and deployed together.
 
 
 ### Visual foundations and responsive layouts
@@ -302,6 +303,7 @@ To run locally with Node.js 22 and Python installed:
 python -m pip install -r requirements.txt
 python build.py
 node --check app.js
+node --check compare.js
 node --check data.js
 node tests/validate-data.cjs
 npm install
@@ -313,7 +315,7 @@ Playwright starts a temporary local HTTP server. The validation workflow uses No
 
 ### Analytical clarity and assessment coverage
 
-Requirement attainment is points relative to the minimum and can exceed 100%; Requirement met is the share meeting the minimum. The player attainment line includes a 100% reference and names the previous eligible recorded event for changes. The directory's Attainment (%) is the absolute mean, not the normalized Contribution metric. Dashboard, Players and Signals use a shared neutral assessment-coverage presentation: player rating coverage uses the selected directory population, while signal coverage uses baseline-qualified governors and requires all six comparable changes. Both denominators and unavailable counts are explicit. Events identifies selected KPI scope separately from all-event charts and qualifies quest completion where inconsistent records were excluded. Event-detail metrics disclose affected invalid point populations. No assessment formulas, eligibility or source values change.
+Requirement attainment is points relative to the minimum and can exceed 100%; Requirement met is the share meeting the minimum. The player attainment line includes a 100% reference and names the previous eligible recorded event for changes. The directory's Attainment (%) is the absolute mean, not the normalized Contribution metric. Dashboard, Players and Signals use a shared neutral 20-segment proportional coverage visualization (exact fractional fill, no rounded scrollbar-like thumb): player rating coverage uses the selected directory population, while signal coverage uses baseline-qualified governors and requires all six comparable changes. Both denominators and unavailable counts are explicit. Events identifies selected KPI scope separately from all-event charts and qualifies quest completion where inconsistent records were excluded. Event-detail metrics disclose affected invalid point populations. No assessment formulas, eligibility or source values change.
 
 ### Mobile-first listings
 
@@ -408,3 +410,5 @@ The focused compatibility suite runs on all five configured browser/viewport pro
 ### Runtime performance baseline
 
 Run `npm run test:performance` after installing Chromium and the Python requirements. A separate serial CI step measures Chromium Desktop (1440×900) and Mobile (390×844) with three fresh browser contexts per profile. Each sample records local cold navigation timing, first contentful paint, last observed LCP candidate and layout shift total within the initial observation window, resource transfer/encoded/decoded sizes, Chromium main-thread task and script duration, and in-app route transitions to populated event/player/Compare views using render-readiness plus two animation frames. Reports contain all samples, medians, browser and viewport metadata, raw/gzip/Brotli estimates of the principal source assets, and the original source revision when available. Timings are descriptive, not blocking budgets: validate the measurements and functional readiness, then establish budgets from repeated runs. Reports are uploaded as `performance-baseline`. The unthrottled local Python HTTP server does not represent GitHub Pages compression, network latency, field Core Web Vitals or real mobile hardware. LCP/CLS observations are limited to the defined lab window; no INP is inferred. No production runtime dependency is introduced.
+
+The first runtime baseline (PR #194, run 48733058111) measured 101/95.1 ms median local desktop/mobile load, 52/48 ms FCP, 0.08/0 observed CLS and 60.3–108.9/49.6–97.8 ms warm route readiness. Principal assets totaled 865,992 raw bytes (152,482 gzip / 116,190 Brotli estimates). The measurements favor gradual maintainability-oriented extraction over aggressive runtime optimization. The first extraction separates Compare functions into compare.js; no framework, bundler, changed formulas or deferred loading. The subsequent performance report includes the additional script. Compare rendering and route behavior remain subject to the full regression suite.
