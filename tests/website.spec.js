@@ -1737,8 +1737,25 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await expect(diagnostics).not.toBeVisible();
  await quality.locator('summary').click();
  await expect(diagnostics).toBeVisible();
- await expect(quality.locator('.compare-event-metadata tbody tr')).toHaveCount(3);
+ await expect(quality.getByRole('region',{name:'Recorded event metadata'}).locator('tbody tr')).toHaveCount(3);
  await expect(quality.getByRole('region',{name:'Contribution concentration comparison'}).locator('tbody tr')).toHaveCount(3);
+ await expect(quality.locator('.compare-evidence-section>h3')).toHaveText(['Contribution distribution','Contribution profile','Recorded results','Data quality']);
+ await expect(quality.locator('.compare-table-card')).toHaveCount(0);
+ await expect(quality.locator('.compare-evidence-table')).toHaveCount(3);
+ for(const table of await quality.locator('.compare-evidence-table').all()){
+  await expect(table.locator('thead th')).toHaveCount(3);
+  await expect(table.locator('thead th')).toHaveText(['Metric','Event A','Event B']);
+  await expect(table).toHaveCSS('table-layout','fixed');
+ }
+ const geometry=await quality.locator('.compare-evidence-scroll').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,width:r.width};}));
+ for(const box of geometry.slice(1)){expect(Math.abs(box.left-geometry[0].left)).toBeLessThanOrEqual(1);expect(Math.abs(box.width-geometry[0].width)).toBeLessThanOrEqual(1);}
+ await expect(page.locator('.compare-event-identity').first()).toHaveCSS('gap','8px');
+ await expect(page.locator('.compare-key-bar').first()).toHaveCSS('height','4px');
+ await expect(page.locator('.compare-event-metric-summary .compare-chart-header')).toHaveCSS('margin-bottom','16px');
+ const expandedOutput=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(expandedOutput,{recursive:true});
+ await page.screenshot({path:path.join(expandedOutput,'compare-events-expanded.png'),fullPage:true,animations:'disabled'});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  await quality.locator('summary').click();
  const output=path.join('screenshots',testInfo.project.name);
  await fs.mkdir(output,{recursive:true});
@@ -1913,6 +1930,15 @@ test('Optional third event: grouped distribution, native values, reference diffe
  await expect(distribution.locator('[data-compare-band-side="c"]').first()).toHaveAttribute('data-tip-value',share(c.metrics.bands.zero.count,c.metrics.recordedEntries));
  await page.locator('.compare-quality-details summary').click();
  await markerContract(distribution.locator('.compare-compact-legend'));
+ for(const table of await page.locator('.compare-evidence-table').all()){
+  await expect(table.locator('thead th')).toHaveText(['Metric','Event A','Event B','Event C']);
+  await expect(table.locator('thead th')).toHaveCount(4);
+ }
+ await expect(page.locator('.compare-evidence-table').first().locator('tbody tr').first().locator('td button').first()).toHaveAttribute('data-tip-detail',/Event B minus Event A/);
+ const expandedOutput=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(expandedOutput,{recursive:true});
+ await page.screenshot({path:path.join(expandedOutput,'compare-three-events-expanded.png'),fullPage:true,animations:'disabled'});
+
  await page.locator('[data-compare-key="measure"][data-compare-value="points"]').click();
  await expect(page.locator('.compare-quality-details')).toHaveAttribute('open','');
  await expect(distribution.locator('[data-compare-band-side="c"]').first()).toHaveAttribute('data-tip-value',share(c.metrics.bands.zero.points,c.metrics.recordedPoints));

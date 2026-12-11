@@ -257,3 +257,5 @@ For optional three-subject comparisons, use the same period and existing profile
 ## Maintenance
 
 Keep definitions, eligibility, denominators, missing-value rules and examples synchronized with the calculation functions. Update affected references in the same PR; distinguish illustrative examples from dated recorded data. Do not invent missing observations. Visual encoding belongs in [DESIGN](DESIGN.md), operating procedures in [README](README.md), and dated implementation decisions or measured validation in [AUDIT](AUDIT.md). Follow [documentation maintenance](README.md#documentation-maintenance).
+
+Expanded event evidence tables present the same native observations for either two or three events. Numeric subject B/C tooltip differences use subject minus Event A, in native units or percentage points for rates; no additional delta column or favorable direction for descriptive concentration, metadata or quality. No data definition, denominator or analytical score changes.
