@@ -2984,3 +2984,58 @@ html[data-theme="light"] .compare-event-subject.c .compare-summary-value{color:v
  .compare-event-point-delta{min-height:44px}
  .compare-key-metric-row{grid-template-columns:30px minmax(0,1fr) minmax(64px,auto)}
 }
+
+/* Event comparison: shared spacing rhythm and a single evidence surface. */
+.compact-event-comparison .compare-event-subject{gap:var(--space-md);padding-block:var(--space-sm) var(--space-lg)}
+.compare-event-identity{gap:var(--space-sm)}
+.compare-event-points,.compare-event-placement{gap:var(--space-sm)}
+.compare-event-placement{padding-top:var(--space-md)}
+.compare-event-points>.compare-reference-label{display:grid;place-items:center;min-height:24px}
+.compare-event-reference-note{padding-block:var(--space-md);margin:0}
+.compare-event-metric-summary{margin-top:0;padding-top:var(--space-lg)}
+.compare-event-metric-summary .compare-chart-header{margin-bottom:var(--space-lg);gap:var(--space-sm)}
+.compare-key-metrics{gap:var(--space-section)}
+.compare-metric-dimension{gap:var(--space-lg)}
+.compare-metric-dimension+.compare-metric-dimension{padding-left:var(--space-section)}
+.compare-key-metric{gap:var(--space-sm)}
+.compare-key-metric+.compare-key-metric{padding-top:var(--space-md)}
+.compare-key-metric-heading{margin-bottom:var(--space-xs)}
+.compare-key-metric-row{column-gap:var(--space-md);grid-template-columns:30px minmax(0,1fr) 84px}
+.compare-quality-content{display:grid;gap:var(--space-section);padding-top:var(--space-lg);min-width:0}
+.compare-evidence-section{display:grid;gap:var(--space-md);min-width:0}
+.compare-evidence-section+.compare-evidence-section{border-top:1px solid var(--line);padding-top:var(--space-section)}
+.compare-evidence-section>h3{margin:0;font-size:var(--type-card)}
+.compare-evidence-chart{display:grid;gap:var(--space-md);min-width:0}
+.compare-evidence-chart .compare-chart-header{align-items:center}
+.compare-evidence-chart .compare-chart-header>.muted{font-size:var(--type-support)}
+.compare-evidence-chart .compare-compact-legend{margin:0}
+.compare-evidence-chart .compare-grouped-distribution{margin:0 auto}
+.compare-evidence-chart>p,.compare-evidence-note{font-size:var(--type-support);line-height:1.5;margin:0}
+.compare-evidence-scroll{border:1px solid var(--line);border-radius:var(--card-radius)}
+.compare-evidence-table{table-layout:fixed;min-width:440px;margin:0}
+.compare-evidence-table[data-subject-count="3"]{min-width:560px}
+.compare-evidence-table .compare-evidence-label{width:40%}
+.compare-evidence-table .compare-evidence-value{width:30%}
+.compare-evidence-table[data-subject-count="3"] .compare-evidence-value{width:20%}
+.compare-evidence-table :is(th,td){padding:var(--space-md);text-align:right}
+.compare-evidence-table th:first-child{text-align:left}
+.compare-evidence-table thead th{background:var(--table-header-surface);font-size:var(--type-support)}
+.compare-evidence-table tbody th{font-weight:550}
+.compare-evidence-table tbody tr:last-child :is(th,td){border-bottom:0}
+.compare-evidence-table .num{white-space:normal;overflow-wrap:anywhere}
+.compare-evidence-column{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--space-sm)}
+.compare-evidence-table .compare-table-value{min-height:0;padding:0;max-width:100%;text-align:right}
+@media(max-width:900px){
+ .compare-metric-dimension+.compare-metric-dimension{padding-left:0;padding-top:var(--space-section)}
+}
+@media(max-width:680px){
+ .compact-event-comparison .compare-event-subject{padding-block:var(--space-md);gap:var(--space-md)}
+ .compact-event-comparison .compare-event-subject:first-child{padding-top:var(--space-xs)}
+ .compact-event-comparison .compare-event-subject:last-child{padding-bottom:var(--space-md)}
+ .compare-event-points>.compare-reference-label{min-height:44px}
+ .compare-event-placement{padding-top:0}
+ .compare-key-metric-row{grid-template-columns:30px minmax(0,1fr) 64px;column-gap:var(--space-sm)}
+ .compare-key-metric{gap:var(--space-xs)}
+ .compare-evidence-table :is(th,td){padding:var(--space-sm)}
+ .compare-evidence-table .compare-table-value{min-height:44px}
+}
