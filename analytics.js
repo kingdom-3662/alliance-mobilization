@@ -357,3 +357,30 @@ function buildPlayerComparison(players,profiles,sides){
  const scores=profiles.map(p=>p.dnaScore),spread=scores.every(Number.isFinite)?Math.max(...scores)-Math.min(...scores):null;
  return {raw,scores,spread};
 }
+
+// Dashboard leaderboard eligibility, ordering and top-ten selection.
+function buildDashboardPerformancePool(rows,period,report){
+ const signalEntries=new Map(report.entries.map(e=>[String(e.player.id),e]));
+ const meets=category=>['elite','strong','reliable'].includes(category);
+ return rows.flatMap(({p,historical,recent,transition})=>{
+  if(!recent||!meets(recent.category)||(period==='all'&&!meets(transition.from)))return [];
+  const profile=period==='recent'?{dnaScore:recent.dna,reliabilityScore:recent.reliabilityScore,contributionScore:recent.contributionScore}:historical;
+  if(![profile.dnaScore,profile.reliabilityScore,profile.contributionScore].every(Number.isFinite))return [];
+  const momentum=performanceMomentum(signalEntries.get(String(p.id)));
+  return [{p,profile,transition,momentum}];
+ }).sort((a,b)=>b.profile.dnaScore-a.profile.dnaScore||a.p.currentName.localeCompare(b.p.currentName)||String(a.p.id).localeCompare(String(b.p.id))).map((entry,i)=>({...entry,rank:i+1}));
+}
+function dashboardMetricLeader(pool,key){
+ const sorted=pool.slice().sort((a,b)=>b.profile[key]-a.profile[key]||b.profile.dnaScore-a.profile.dnaScore||a.p.currentName.localeCompare(b.p.currentName)||String(a.p.id).localeCompare(String(b.p.id)));
+ const first=sorted[0];
+ return first?{...first,ties:sorted.filter(e=>Math.abs(e.profile[key]-first.profile[key])<1e-9).length}:null;
+}
+function sortDashboardTopRows(pool,period,sort){
+ const rows=pool.slice(0,10);
+ const val=e=>[e.rank,e.p.currentName.toLocaleLowerCase(),e.profile.dnaScore,e.profile.reliabilityScore,e.profile.contributionScore,transitionRanks[period==='recent'?e.transition.to:e.transition.from]][sort.col];
+ return rows.sort((a,b)=>{
+  const x=val(a),y=val(b);
+  if(x==null||y==null)return x==null?(y==null?a.rank-b.rank:1):-1;
+  return (x<y?-1:x>y?1:0)*(sort.dir==='asc'?1:-1)||a.rank-b.rank;
+ });
+}
