@@ -1,8 +1,4 @@
-### Event comparison evidence layout and spacing — pending validation
-
-- Consolidate expanded evidence into four ordered sections with consistent headings and one shared native-unit table renderer. Remove the separate two-subject delta column; expose subject-minus-A numeric differences in tooltips. Preserve all existing observations and disclosure behavior. Align table columns and widths, remove nested cards, use contained scrolling and shared 8/12/16/24px spacing rhythm while retaining 4px analytical bars. Add regression assertions and expanded two-/three-event screenshots. Based on main after PR #210; PR #211 appearance branch remains independent. CI and fresh screenshot review pending.
-
-| Latest merged refinement | [#209](https://github.com/kingdom-3662/alliance-mobilization/pull/209), main `4c2537d`; [CI 48770608780](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48770608780) passed automated gates. |nement | [#207](https://github.com/kingdom-3662/alliance-mobilization/pull/207), main `b796207`; [CI 48767198507](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48767198507) passed all automated gates. |
+| Latest merged refinement | [#210](https://github.com/kingdom-3662/alliance-mobilization/pull/210), main `0efff52`; [CI 48772783408](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48772783408) passed automated gates. |
 
 Current evidence date: 11 December 2026. This is a living audit, not a release changelog or a standardized certification. Newest evidence and decisions come first. Historical scores describe the reviewed versions, not every later merge.
 
@@ -37,7 +33,43 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Event comparison dimensions and outcome alignment — pending validation
+### Event comparison evidence layout and spacing — pending validation
+
+- Consolidate expanded evidence into four ordered sections with consistent headings and one shared native-unit table renderer. Remove the separate two-subject delta column; expose subject-minus-A numeric differences in tooltips. Preserve all existing observations and disclosure behavior. Align table columns and widths, remove nested cards, use contained scrolling and shared 8/12/16/24px spacing rhythm while retaining 4px analytical bars. Add regression assertions and expanded two-/three-event screenshots. Based on main after PR #210; PR #211 appearance branch remains independent. Original CI 48774964032 passed; merged-base regression pending.
+
+| Latest merged refinement | [#209](https://github.com/kingdom-3662/alliance-mobilization/pull/209), main `4c2537d`; [CI 48770608780](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48770608780) passed automated gates. |nement | [#207](https://github.com/kingdom-3662/alliance-mobilization/pull/207), main `b796207`; [CI 48767198507](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48767198507) passed all automated gates. |
+
+Current evidence date: 11 December 2026. This is a living audit, not a release changelog or a standardized certification. Newest evidence and decisions come first. Historical scores describe the reviewed versions, not every later merge.
+
+**Documentation:** [README](README.md) · [Design system](DESIGN.md) · [Calculation methodology](METHODOLOGY.md) · [Audit and improvement record](AUDIT.md)
+
+## Contents
+
+- [Current status](#current-status)
+- [Outstanding verification and priorities](#outstanding-verification-and-priorities)
+- [Implementation log — newest first](#implementation-log--newest-first)
+- [Historical scored assessments — newest first](#historical-scored-assessments--newest-first)
+
+## Current status
+
+| Item | Latest verified evidence |
+| --- | --- |
+| Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
+| Latest merged refinement | [#205](https://github.com/kingdom-3662/alliance-mobilization/pull/205), main `a2d89a8`; [CI 48761032228](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48761032228) passed automated gates. |
+| Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
+| Accessibility | PR #194 and #195 reported zero confirmed axe violations in 45 scans; PR #197 passed the blocking gates. Inconclusive contrast findings still require manual review. |
+| Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. No field Core Web Vitals claim. |
+| Modularization | Compare and Dashboard scripts extracted; shared analytics and application lifecycle remain in app.js. |
+| Current follow-up | Softer light appearance refinement; CI and matched visual review pending. Manual contrast, keyboard, reflow and screen-reader testing remain outstanding. |
+
+
+### Neutral light surfaces, display hierarchy and unified brand tile — pending validation
+
+- Reviewed actual PR #209 desktop light Dashboard and Player profile screenshots from artifact 16515842489: warm cards and visually weak unframed glyph; several display metrics retained the text-role colors. Replace warm white with #FFFFFF and retain the neutral cool canvas. Use softer primary #5B6B7E and secondary #5C6B7B, separate large neutral display #6E8196, and brighter blue #628FBC, gold #AF8530, violet #9F7BC2, teal #439691, green #469B71 and red #CE697B. Lighten inactive graphic tracks to #F4F6F9. Keep ordinary-size semantic foregrounds and the dark analytical palette. Apply display roles to additional large values, retaining stronger colors at smaller sizes. Header now uses the fixed gold-field/slate-glyph brand tile in both appearances, with unchanged favicon and app assets. Update metadata, appearance and asset regression assertions. PR #211 merged at `083be5d` after CI 48774236502 passed; no rescore.
+
+### Event comparison dimensions and outcome alignment — merged
+
+- PR #210 merged at `0efff52` after [CI 48772783408](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48772783408) passed.
 
 - Harmonize comparison slot markers across Players and Events: globally filled circle A, outlined square B, outlined diamond C. Remove context-specific swatch overrides; use the corresponding graphical subject tokens. Add regression assertions for fill, border, rotation and semantic color in player summaries, event summaries, metric rows and distribution legend. Quantitative data bars remain filled. CI pending.
 

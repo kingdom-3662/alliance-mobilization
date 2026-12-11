@@ -1433,7 +1433,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   await page.goto('/#'+route);
   await expect(page.locator('#app h1')).toHaveCount(1);
   await expect(page.locator('.topbar .brand-mark')).toBeVisible();
-  expect(await page.locator('.topbar .brand-mark').evaluate(el=>getComputedStyle(el).maskImage.includes('/icons/logo.svg'))).toBe(true);
+  expect(await page.locator('.topbar .brand-mark').evaluate(el=>getComputedStyle(el,'::before').maskImage.includes('/icons/logo.svg'))).toBe(true);
   for(const [id,level,name] of headings){
    const heading=page.locator('#'+id);
    await expect(heading).toBeVisible();
@@ -1531,7 +1531,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   const manifest=await response.json();
   const svgUrl=document.querySelector('link[rel="icon"][type="image/svg+xml"]').href;
   const logoEl=document.querySelector('.topbar .brand-mark');
-  const logoUrl=getComputedStyle(logoEl).maskImage.match(/url\(["']?(.*?)["']?\)/)[1];
+  const logoUrl=getComputedStyle(logoEl,'::before').maskImage.match(/url\(["']?(.*?)["']?\)/)[1];
   const parse=async url=>new DOMParser().parseFromString(await (await fetch(url)).text(),'image/svg+xml');
   const [vector,logo,appIcon]=await Promise.all([parse(svgUrl),parse(logoUrl),parse(new URL('icons/app-icon.svg',manifestUrl).href)]);
   const geometry=svg=>[...svg.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('|');
