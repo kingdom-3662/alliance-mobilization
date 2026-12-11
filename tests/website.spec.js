@@ -1884,7 +1884,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await expect(toggle).toHaveAttribute('aria-pressed','false');
  await expect(card.locator('[data-compare-series="c"]')).toHaveCount(0);
  await expect(card.locator('[data-compare-value-side="c"]')).toHaveCount(0);
- await expect(card.locator('.compare-radar-values > text')).toHaveCount(12);
+ await expect(card.locator('.compare-radar-values > .compare-radar-value-row')).toHaveCount(12);
  await expect(toggle.locator('svg')).toBeVisible();
  await expect(toggle).toContainText('Hidden');
  expect(await card.locator('[data-compare-axis]').first().getAttribute('data-tip-value')).not.toContain(c.name+':');
@@ -1894,7 +1894,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  const toggleB=card.locator('[data-compare-series-toggle="b"]');
  await toggleB.click();
  await expect(card.locator('[data-compare-value-side="b"]')).toHaveCount(0);
- await expect(card.locator('.compare-radar-values > text')).toHaveCount(6);
+ await expect(card.locator('.compare-radar-values > .compare-radar-value-row')).toHaveCount(6);
  await card.locator('[data-compare-series-toggle="a"]').click();
  await expect(card.locator('[data-compare-series-toggle="a"]')).toHaveAttribute('aria-pressed','true');
  await toggleB.click();
@@ -1903,7 +1903,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  expect(await toggle.locator('svg').innerHTML()).not.toBe(hiddenIcon);
  await expect(card.locator('[data-compare-series="c"]').first()).toBeVisible();
  await expect(card.locator('[data-compare-value-side="c"]')).toHaveCount(6);
- await expect(card.locator('.compare-radar-values > text')).toHaveCount(18);
+ await expect(card.locator('.compare-radar-values > .compare-radar-value-row')).toHaveCount(18);
  await expect(card.locator('rect.compare-radar-dot.b').first()).toBeVisible();
  await page.locator('[data-compare-key="period"][data-compare-value="recent"]').click();
  await check([a,b,c],'recent');
