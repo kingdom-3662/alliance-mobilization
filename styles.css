@@ -405,8 +405,8 @@ th.sortable.num button{justify-content:flex-end;text-align:right}
 .trend-metric-caption{font-size:12px;color:var(--muted);margin:5px 0 8px}
 .trend-metric-foot{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}
 .trend-metric-badge{display:inline-flex;align-items:center;justify-content:center;white-space:normal;text-align:center;font-size:12px;line-height:1.4;font-weight:800;border-radius:var(--indicator-radius);padding:3px 9px;border:1px solid transparent;font-variant-numeric:tabular-nums}
-.trend-metric-badge.positive{color:var(--positive);background:rgba(var(--positive-rgb),.2);border-color:rgba(var(--positive-rgb),.18)}
-.trend-metric-badge.negative{color:var(--negative);background:rgba(var(--negative-rgb),.19);border-color:rgba(var(--negative-rgb),.17)}
+.trend-metric-badge.positive{color:var(--positive);background:var(--trend-positive-surface);border-color:rgba(var(--positive-rgb),.18)}
+.trend-metric-badge.negative{color:var(--negative);background:var(--trend-negative-surface);border-color:rgba(var(--negative-rgb),.17)}
 .trend-metric-badge.neutral{color:var(--neutral-change-text);background:rgba(125,135,150,.12);border-color:rgba(125,135,150,.12)}
 .trend-metric-prefix{font-weight:400;margin-right:4px}
 .trend-line-svg.tone-overall{--trend-chart-color:var(--performance-overall)}
@@ -2832,7 +2832,7 @@ button.trend-metric-badge{font-family:inherit}
 }
 
 /* Appearance foundation: shared semantic colors; layout and geometry are invariant. */
-:root{--surface-tint-rgb:241,244,247;--neutral-overlay-rgb:171,182,195;--surface-elevation:0 1px 3px rgba(0,0,0,.12);--control-elevation:0 1px 3px rgba(0,0,0,.18);--control-selected:var(--ui-selected);--analytical-reliability-mark:#8baed3;--analytical-contribution-mark:#e8c66d;--radar-fill-opacity:.09;--compare-fill-opacity:.07}
+:root{--trend-positive-surface:rgba(var(--positive-rgb),.2);--trend-negative-surface:rgba(var(--negative-rgb),.19);--surface-tint-rgb:241,244,247;--neutral-overlay-rgb:171,182,195;--surface-elevation:0 1px 3px rgba(0,0,0,.12);--control-elevation:0 1px 3px rgba(0,0,0,.18);--control-selected:var(--ui-selected);--analytical-reliability-mark:#8baed3;--analytical-contribution-mark:#e8c66d;--radar-fill-opacity:.09;--compare-fill-opacity:.07}
 html[data-theme="light"]{
  color-scheme:light;
  --bg:#eff1f4;--panel:#ffffff;--panel2:#eef1f5;--line:#d6dbe2;--surface-recessed:#f3f5f8;
@@ -2852,6 +2852,7 @@ html[data-theme="light"]{
  --control-elevation:0 1px 3px rgba(38,49,60,.10);
  --chart-guide-color:rgba(89,102,117,.22);
  --analytical-reliability-mark:#5082b4;--analytical-contribution-mark:#a27824;
+ --trend-positive-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-positive));--trend-negative-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-negative));
  --control-selected:var(--panel);--radar-fill-opacity:.07;--compare-fill-opacity:.045;
 }
 html[data-theme="light"] .trend-metric-card .trend-bar-percent{background:var(--panel)}
