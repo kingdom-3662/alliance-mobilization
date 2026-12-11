@@ -2319,8 +2319,8 @@ th.sortable .sort-icon{flex-shrink:0}
 :root{--section-topbar-height:64px;--section-nav-height:50px}
 body{overflow-x:clip}
 .topbar .brand-mark{display:block;flex:0 0 38px;object-fit:contain;background:none;border:0;border-radius:8px;box-shadow:none}
-#app>.in-page-navigation{position:sticky;top:var(--section-topbar-height);z-index:9;display:flex;align-items:center;flex-wrap:nowrap;gap:16px;padding:0 8px;margin-bottom:var(--space-section);background:var(--bg);border-bottom:0;min-height:var(--section-nav-height)}
-.in-page-nav-items{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;gap:18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior-inline:contain;scroll-padding-inline:6px;padding:0 4px}
+#app>.in-page-navigation{position:sticky;top:var(--section-topbar-height);z-index:9;display:flex;align-items:center;flex-wrap:nowrap;gap:0;padding:0;margin-bottom:var(--space-section);background:var(--bg);border-bottom:0;min-height:var(--section-nav-height)}
+.in-page-nav-items{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;gap:18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior-inline:contain;scroll-padding-inline:4px;padding:0}
 .in-page-nav-action{flex:0 0 auto;min-height:44px;white-space:nowrap;max-width:none;overflow-wrap:normal;padding:8px 0 6px;border-radius:0;border-bottom:2px solid transparent;color:var(--ui-secondary);font-size:13px;font-weight:550;line-height:1.35}
 .in-page-nav-action[aria-current="location"]{border-bottom-color:transparent;color:var(--ui-primary);font-weight:650;box-shadow:inset 0 -2px 0 var(--ui-interaction)}
 .in-page-nav-action:is(:hover,:focus-visible){color:var(--ui-primary);text-decoration:none}
@@ -2329,8 +2329,8 @@ html:has(#app>.in-page-navigation){scroll-padding-top:126px}
 #app:has(>.in-page-navigation) :where(a,button,input,select,summary,[tabindex]){scroll-margin-block:8px 14px}
 #app [data-section-focus]{scroll-margin-top:12px}
 @media(max-width:680px){
- #app>.in-page-navigation{gap:0;padding:0 2px;margin-bottom:var(--space-lg)}
- .in-page-nav-items{gap:16px;padding-inline:4px}
+ #app>.in-page-navigation{gap:0;padding:0;margin-bottom:var(--space-lg)}
+ .in-page-nav-items{gap:16px}
  .in-page-nav-action{font-size:12px}
 }
 /* Dashboard: latest event points are the visual anchor, followed by context and supporting metrics. */
@@ -2390,9 +2390,13 @@ figure.dashboard-recent-attainment{margin:0}
 .players-assessment-section{min-width:0}
 .disclosure-row>.disclosure-heading{display:flex;align-items:center;gap:12px;width:100%;margin:0;font:inherit;color:inherit;min-width:0}
 .disclosure-heading .disclosure-meta{font-weight:400}
-.in-page-nav-track{display:flex;align-items:center;min-width:0;flex:1 1 0}
+.in-page-nav-track{position:relative;display:flex;align-items:center;min-width:0;flex:1 1 0}
 .in-page-nav-track .in-page-nav-items{flex:1 1 0}
-.section-overflow-cue{width:13px;flex:0 0 13px;display:grid;place-items:center;align-self:stretch;color:var(--ui-secondary);font-size:20px;line-height:1;visibility:hidden;pointer-events:none;user-select:none}
+/* Overflow hints occupy the existing page gutters, not the content grid.
+   The scroll region has no reserved leading/trailing cue width. */
+.section-overflow-cue{position:absolute;inset-block:0;width:var(--space-md);display:grid;place-items:center;color:var(--ui-secondary);font-size:20px;line-height:1;visibility:hidden;pointer-events:none;user-select:none}
+.section-overflow-cue.start{inset-inline-end:100%}
+.section-overflow-cue.end{inset-inline-start:100%}
 .in-page-navigation[data-overflow-start] .section-overflow-cue.start,.in-page-navigation[data-overflow-end] .section-overflow-cue.end{visibility:visible}
 #app :is(h2,h3,[role="region"],section)[data-section-focus="programmatic"]:focus{outline:none}
 

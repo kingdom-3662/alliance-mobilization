@@ -1252,6 +1252,19 @@ test('shared in-page navigation focuses every section without changing route or 
    await expect(startCue).toHaveAttribute('aria-hidden','true');
    await expect(endCue).toHaveAttribute('aria-hidden','true');
    await items.evaluate(el=>el.scrollLeft=0);
+   const alignment=await nav.evaluate(el=>{
+    const scroller=el.querySelector('.in-page-nav-items'),first=scroller.querySelector('.in-page-nav-action');
+    const heading=document.querySelector('#app h1').getBoundingClientRect(),navBox=el.getBoundingClientRect(),itemsBox=scroller.getBoundingClientRect(),firstBox=first.getBoundingClientRect(),start=el.querySelector('.section-overflow-cue.start').getBoundingClientRect(),end=el.querySelector('.section-overflow-cue.end').getBoundingClientRect();
+    return {heading:heading.left,navLeft:navBox.left,itemsLeft:itemsBox.left,itemsRight:itemsBox.right,navRight:navBox.right,first:firstBox.left,startLeft:start.left,startRight:start.right,endLeft:end.left,endRight:end.right,viewport:innerWidth};
+   });
+   expect(Math.abs(alignment.first-alignment.navLeft)).toBeLessThanOrEqual(1);
+   expect(Math.abs(alignment.first-alignment.heading)).toBeLessThanOrEqual(1);
+   expect(Math.abs(alignment.itemsLeft-alignment.navLeft)).toBeLessThanOrEqual(1);
+   expect(Math.abs(alignment.itemsRight-alignment.navRight)).toBeLessThanOrEqual(1);
+   expect(alignment.startLeft).toBeGreaterThanOrEqual(0);
+   expect(alignment.endRight).toBeLessThanOrEqual(alignment.viewport+1);
+   expect(alignment.startRight).toBeLessThanOrEqual(alignment.itemsLeft+1);
+   expect(alignment.endLeft).toBeGreaterThanOrEqual(alignment.itemsRight-1);
    const max=await items.evaluate(el=>el.scrollWidth-el.clientWidth);
    if(max>1){
     await expect(endCue).toBeVisible();
