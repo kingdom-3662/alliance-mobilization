@@ -6,6 +6,8 @@ This document owns current visual, interaction, responsive and accessibility sta
 
 ## Appearance
 
+The website brand mark retains the gold perimeter in both appearances. Construct the perimeter as concentric rounded filled SVG shapes with transparent exterior corners; the SVG owns corner geometry without CSS clipping. Preserve the 3662 paths and dark inner field. Favicon and app icons remain borderless.
+
 Use one semantic token system for dark and light appearance. Dark preserves the established graphite palette; light uses a cool slate-tinted canvas, softly warm off-white surfaces, slate typography and contrast-oriented semantic gold, blue, violet, turquoise, green and red. Keep geometry, icons, typography, spacing and metric semantics identical. Shared tint and neutral-overlay RGB tokens adapt translucent component treatments. Native controls use the resolved color-scheme. Default to System; explicit Light or Dark persists locally. Apply before stylesheet loading and respond to system changes only in System mode. The header contains a compact 44px outline-icon disclosure with native labelled radio choices, monitor/sun/moon icons, selection checkmark, visible keyboard focus and Escape dismissal. Narrow layouts reserve space for search and the mobile menu. Verify both themes independently; no WCAG conformance claim from palette or automated scans alone.
 
 ## Contents
