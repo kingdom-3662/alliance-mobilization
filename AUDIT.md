@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#222](https://github.com/kingdom-3662/alliance-mobilization/pull/222), main `4667658`; [validation 48795788717](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48795788717) passed. Deployment and visual verification outstanding. |
+| Latest merged refinement | [#223](https://github.com/kingdom-3662/alliance-mobilization/pull/223), main `e801e67`; [validation 48798918578](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48798918578) passed. Deployment and visual verification outstanding. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed; [accessibility artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16520038777) available. Inconclusive findings require review; no conformance claim. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. [New baseline artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519144084) not yet evaluated. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Narrow reflow and touch targets — proposed
+### Parallel validation pipeline — proposed
+
+- Baseline from successful PR #222 CI 48795788717: 63 preflight tests in 3.1 minutes, 50 remaining in 1.4 minutes, two serial performance tests in 14.6 seconds; 113 non-performance test/project identities, roughly 4m45s execution excluding setup and uploads. Move static/data verification and share generation to one build job; reuse its artifact in five browser jobs and an independent serial performance job. Verify matrix identity coverage and per-project staged partitions; preserve all accessibility rules, diagnostics, pinned versions, cancellation and aggregate `Website validation` required-check name. No production test skips. Initial run 48800843615 passed all eight jobs before synchronization with #223; rerun required on the reconciled revision. Compare actual wall time and runner minutes after CI; no speedup or audit rescore claimed yet.
+
+### Narrow reflow and touch targets — merged
+
+- PR #223 merged at `e801e67` after CI 48798918578 passed.
 
 - Preserve header and sharing controls at 320 CSS px; allow action-label wrapping, maintain 44px targets, retain local table scrolling. Add route-level narrow viewport geometry checks. Actual browser zoom and physical touch verification remain outstanding; no rescore.
 

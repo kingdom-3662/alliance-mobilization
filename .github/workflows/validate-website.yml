@@ -13,11 +13,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  browser-validation:
-    name: Website validation
-    # Keep the OS compatible with the pinned Playwright release.
+  build:
+    name: Source and data preflight
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
@@ -53,24 +52,162 @@ jobs:
         with:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json') }}
-      - name: Cache pinned Playwright browsers
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify full matrix test partition
+        env:
+          VALIDATION_VERIFY_MATRIX: '1'
+        run: npm run test:staged
+      - name: Package verified build
+        uses: actions/upload-artifact@v6
+        with:
+          name: validation-build
+          path: |
+            data.js
+            share/
+          if-no-files-found: error
+          retention-days: 1
+      - name: Upload share-preview-cards
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: share-preview-cards
+          path: |
+            share/cards/
+          if-no-files-found: warn
+          retention-days: 7
+
+  browsers:
+    name: Browser validation (${{ matrix.project }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: desktop
+            browser: chromium
+          - project: tablet
+            browser: chromium
+          - project: mobile
+            browser: chromium
+          - project: firefox-desktop
+            browser: firefox
+          - project: webkit-mobile
+            browser: webkit
+    env:
+      VALIDATION_PREBUILT: '1'
+      VALIDATION_PROJECT: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+          cache: pip
+      - name: Download verified build
+        uses: actions/download-artifact@v5
+        with:
+          name: validation-build
+          path: .
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json') }}
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Cache pinned browser
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json') }}
-      - name: Install browser test dependencies
-        run: |
-          npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium firefox webkit
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ matrix.browser }}-${{ hashFiles('package.json') }}
+      - name: Install browser and OS dependencies
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Run staged browser validation
         run: |
           if git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
             export VALIDATION_CHANGED_FILES="$(git diff --name-only HEAD^1 HEAD)"
           fi
           npm run test:staged
+      - name: Upload accessibility-baseline-${{ matrix.project }}
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: accessibility-baseline-${{ matrix.project }}
+          path: |
+            accessibility-reports/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload website-screenshots-${{ matrix.project }}
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: website-screenshots-${{ matrix.project }}
+          path: |
+            screenshots/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload playwright-report-${{ matrix.project }}
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+            preflight-playwright-report/
+            preflight-test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  performance:
+    name: Serial runtime performance
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VALIDATION_PREBUILT: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+          cache: pip
+      - name: Download verified build
+        uses: actions/download-artifact@v5
+        with:
+          name: validation-build
+          path: .
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json') }}
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Cache pinned browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-chromium-${{ hashFiles('package.json') }}
+      - name: Install browser and OS dependencies
+        run: npx playwright install --with-deps chromium
       - name: Measure runtime performance (serial baseline)
         run: npm run test:performance
-      - name: Upload performance baseline
+      - name: Upload performance-baseline
         if: always()
         uses: actions/upload-artifact@v6
         with:
@@ -80,39 +217,22 @@ jobs:
             performance-test-results/
           if-no-files-found: warn
           retention-days: 7
-      - name: Upload social preview cards
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: share-preview-cards
-          path: share/cards/
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Upload accessibility baseline
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: accessibility-baseline
-          path: accessibility-reports/
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Upload screenshots
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: website-screenshots
-          path: screenshots/
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Upload test report and diagnostics
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: playwright-report
-          path: |
-            playwright-report/
-            test-results/
-            preflight-playwright-report/
-            preflight-test-results/
-          if-no-files-found: warn
-          retention-days: 7
+
+  browser-validation:
+    # Preserve the existing required-check name and fail closed on skipped/cancelled jobs.
+    name: Website validation
+    needs: [build, browsers, performance]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all validation jobs
+        env:
+          BUILD: ${{ needs.build.result }}
+          BROWSERS: ${{ needs.browsers.result }}
+          PERFORMANCE: ${{ needs.performance.result }}
+        run: |
+          echo "Build: $BUILD; browsers: $BROWSERS; performance: $PERFORMANCE"
+          test "$BUILD" = success
+          test "$BROWSERS" = success
+          test "$PERFORMANCE" = success

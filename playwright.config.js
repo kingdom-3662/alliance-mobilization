@@ -24,7 +24,7 @@ module.exports = defineConfig({
     { name: 'webkit-mobile', testMatch: '**/compatibility.spec.js', use: { browserName: 'webkit', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } },
   ],
   webServer: {
-    command: 'python generate_share.py && python -m http.server 8000 --bind 127.0.0.1',
+    command: process.env.VALIDATION_PREBUILT === '1' ? 'python -m http.server 8000 --bind 127.0.0.1' : 'python generate_share.py && python -m http.server 8000 --bind 127.0.0.1',
     url: 'http://127.0.0.1:8000',
     reuseExistingServer: !process.env.CI,
     timeout: 30000,
