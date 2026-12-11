@@ -33,7 +33,9 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Radar outline consistency and analytical summaries — proposed
+### Radar outline consistency, comparison color separation and analytical summaries — proposed
+
+- User-reported comparison C versus positive outcome ambiguity in light mode: replace teal with blue-leaning cyan across both themes. Light default #006E83 (minimum 4.88:1 on existing tested text surfaces), white-surface text #00788F (5.14:1 on white), graphical #008FA8 (minimum 3.53:1 on existing tested light mark surfaces); dark #64CCE3 (minimum 6.11:1 on existing tested dark text surfaces). Ratios calculated from hex values; rendered CI verification pending. Preserve green/red outcome tokens, Reliability, Contribution, A/B and shape encodings. Update exact palette assertions and design/README. Static comparison preview generator reads the same dark CSS token, so deployment will regenerate previews. No manual visual confirmation yet.
 
 - Equalize B square/C diamond resting outline at 2px and active-axis outline at 3px using shared non-scaling CSS. Preserve shapes, colors and A marker. Add computed-style assertions to existing comparison hierarchy checks. Move unchanged signalDistinctCount, aggregateSignalDirection, signalOverviewCounts and eventMetricMean into analytics.js. Compare analytical fingerprint against #253. CI pending.
 
