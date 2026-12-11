@@ -2318,7 +2318,7 @@ th.sortable .sort-icon{flex-shrink:0}
 /* Persistent analytical navigation — header remains the higher stacking layer. */
 :root{--section-topbar-height:64px;--section-nav-height:50px}
 body{overflow-x:clip}
-.topbar .brand-mark{display:block;flex:0 0 38px;object-fit:contain;background:none;border:0;border-radius:8px;box-shadow:none}
+.topbar .brand-mark{display:block;flex:0 0 38px;object-fit:contain;background:none;border:0;border-radius:0;box-shadow:none}
 #app>.in-page-navigation{position:sticky;top:var(--section-topbar-height);z-index:9;display:flex;align-items:center;flex-wrap:nowrap;gap:0;padding:0;margin-bottom:var(--space-section);background:var(--bg);border-bottom:0;min-height:var(--section-nav-height)}
 .in-page-nav-items{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;gap:18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior-inline:contain;scroll-padding-inline:4px;padding:0}
 .in-page-nav-action{flex:0 0 auto;min-height:44px;white-space:nowrap;max-width:none;overflow-wrap:normal;padding:8px 0 6px;border-radius:0;border-bottom:2px solid transparent;color:var(--ui-secondary);font-size:13px;font-weight:550;line-height:1.35}
