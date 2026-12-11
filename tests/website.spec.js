@@ -1547,7 +1547,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
    const n=canvas.width,mid=Math.floor(n/2),rgba=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data);
    const pixels=ctx.getImageData(0,0,n,n).data;let glyph=0;
    for(let y=Math.floor(n*.12);y<Math.ceil(n*.88);y++)for(let x=Math.floor(n*.12);x<Math.ceil(n*.88);x++){
-    const i=4*(y*n+x);if(pixels[i]<105&&pixels[i+1]<120&&pixels[i+2]<135&&pixels[i+3]===255)glyph++;
+    const i=4*(y*n+x);if(pixels[i+3]===255&&(kind==='logo'?(pixels[i]<105&&pixels[i+1]<120&&pixels[i+2]<135):(pixels[i]>210&&pixels[i+1]>210&&pixels[i+2]>210)))glyph++;
    }
    return {src,expected,kind,w:n,h:canvas.height,glyph,corners:[[0,0],[n-1,0],[0,n-1],[n-1,n-1]].map(([x,y])=>rgba(x,y)),sidePixels:[[mid,0],[mid,n-1],[0,mid],[n-1,mid]].map(([x,y])=>rgba(x,y))};
   }));
@@ -1556,13 +1556,13 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  expect(asset.ok).toBe(true);expect(asset.display).toBe('standalone');expect(asset.start).toBe('./#dashboard');expect(asset.scope).toBe('./');expect(asset.name).toBe('3662 AM');
  expect(asset.distinct).toBe(true);expect(asset.logoRectCount).toBe(0);
  expect(asset.frameFree).toBe(true);expect(asset.radius).toBe(20);expect(asset.appRadius).toBe(0);
- expect(asset.matchingGlyph).toBe(true);expect(asset.strokeWidths).toEqual(['6.8','6.8','6.8']);
- expect(asset.fields).toEqual(['#e8c66d','#e8c66d']);expect(asset.glyphColors).toEqual(['#34465b','#34465b']);
+ expect(asset.matchingGlyph).toBe(true);expect(asset.strokeWidths).toEqual(['6.8','8','6.8']);
+ expect(asset.fields).toEqual(['#34465b','#34465b']);expect(asset.glyphColors).toEqual(['#f1f4f7','#f1f4f7']);
  for(const item of asset.images){
   expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);
   expect(item.glyph,item.src+' retained readable monogram').toBeGreaterThan(item.w*item.h*.06);
-  for(const side of item.sidePixels)if(item.kind==='logo')expect(side[3]).toBe(0);else expect(side).toEqual([232,198,109,255]);
-  for(const corner of item.corners)if(item.kind==='app')expect(corner).toEqual([232,198,109,255]);else expect(corner[3]).toBe(0);
+  for(const side of item.sidePixels)if(item.kind==='logo')expect(side[3]).toBe(0);else expect(side).toEqual([52,70,91,255]);
+  for(const corner of item.corners)if(item.kind==='app')expect(corner).toEqual([52,70,91,255]);else expect(corner[3]).toBe(0);
   if(item.expected)expect(item.w).toBe(item.expected);
  }
 });
