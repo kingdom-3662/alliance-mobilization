@@ -33,6 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Appearance refinement and divider consistency — pending validation
+
+- PR #202 merged at `2ec681a` after [CI 48750211026](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48750211026) passed all automated gates. The downloaded screenshot archive contained dark captures only; light scans did not export screenshots. Add light captures for nine route states across five projects to make the new appearance reviewable.
+- Refine the light palette toward cool slate canvas, warm off-white cards, slate text and distinct semantic accents; move appearance from footer to icon-led header disclosure with native radio options and keyboard dismissal. Extend preference regression tests and retain both-theme axe gates.
+- Keep the established 8px inset and extend it to any remaining standalone overview grids. Existing geometry tests already verify the active analytical junctions. No change to 4px analytical bar height.
+- New rendered review, contrast verification and full validation pending; no new audit score or deployment claim.
+
 ### Appearance foundation — pending validation
 
 - PR #201 merged at `6de7e11` after [CI 48748435308](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48748435308) passed source/data, browser, accessibility and runtime gates. Deployment and fresh visual inspection remain unverified.
