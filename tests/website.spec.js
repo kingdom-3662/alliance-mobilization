@@ -1882,10 +1882,28 @@ test('Optional third event: grouped distribution, native values, reference diffe
   const metric=metrics.locator('[data-compare-key-metric="'+key+'"]');const scale=Number(await metric.getAttribute('data-scale-max'));expect(scale).toBeGreaterThan(0);
   for(const [side,event] of [['a',a],['b',b],['c',c]]){const value=event.metrics[key];if(Number.isFinite(value))expect(scale).toBeGreaterThanOrEqual(value);await expect(metric.locator('[data-compare-metric-side="'+side+'"] button')).toHaveText(!Number.isFinite(value)?'—':key==='averagePoints'?Math.round(value).toLocaleString('en-US'):value.toFixed(1)+(key==='questEfficiency'?'':'%'));}
  }
+ const markerContract=async(root)=>{
+  for(const side of ['a','b','c']){
+   const markers=root.locator('.compare-swatch.'+side);
+   expect(await markers.count()).toBeGreaterThan(0);
+   for(const marker of await markers.all()){
+    await expect(marker).toHaveCSS('border-radius',side==='a'?'50%':side==='b'?'1px':'0px');
+    if(side==='a')await expectSemanticColor(marker,'background-color','--compare-subject-a');
+    else{
+     await expect(marker).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+     await expect(marker).toHaveCSS('border-top-width','2px');
+     await expectSemanticColor(marker,'border-top-color',side==='b'?'--compare-b-mark':'--compare-c-mark');
+     if(side==='c')expect(await marker.evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
+    }
+   }
+  }
+ };
+ await markerContract(outcome);
  const eventSize=await outcome.locator('[data-compare-points="a"]').evaluate(el=>({font:getComputedStyle(el).fontSize,line:getComputedStyle(el).lineHeight,weight:getComputedStyle(el).fontWeight}));
  const playerIds=await page.evaluate(()=>D.players.filter(p=>Number.isFinite(profileSelectedPeriod(p,'all').dnaScore)).slice(0,3).map(p=>String(p.id)));
  await page.goto('/#compare?'+new URLSearchParams({mode:'players',a:playerIds[0],b:playerIds[1],c:playerIds[2]}));
  await expect(page.locator('[data-compare-score="a"]')).toBeVisible();
+ await markerContract(page.locator('.compare-player-summaries'));
  expect(await page.locator('[data-compare-score="a"]').evaluate(el=>({font:getComputedStyle(el).fontSize,line:getComputedStyle(el).lineHeight,weight:getComputedStyle(el).fontWeight}))).toEqual(eventSize);
  await page.goto('/#compare?'+new URLSearchParams({mode:'events',a:a.id,b:b.id,c:c.id}));
  await expect(metrics.locator('[data-compare-metric-side="c"] button').first()).toHaveAttribute('data-tip-detail',/Event C minus Event A/);
@@ -1894,6 +1912,7 @@ test('Optional third event: grouped distribution, native values, reference diffe
  const share=(numerator,denominator)=>denominator>0&&Number.isFinite(numerator)?(100*numerator/denominator).toFixed(1)+'%':'—';
  await expect(distribution.locator('[data-compare-band-side="c"]').first()).toHaveAttribute('data-tip-value',share(c.metrics.bands.zero.count,c.metrics.recordedEntries));
  await page.locator('.compare-quality-details summary').click();
+ await markerContract(distribution.locator('.compare-compact-legend'));
  await page.locator('[data-compare-key="measure"][data-compare-value="points"]').click();
  await expect(page.locator('.compare-quality-details')).toHaveAttribute('open','');
  await expect(distribution.locator('[data-compare-band-side="c"]').first()).toHaveAttribute('data-tip-value',share(c.metrics.bands.zero.points,c.metrics.recordedPoints));
