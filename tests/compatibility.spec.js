@@ -291,6 +291,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
   await test.step(name,async()=>{
    await ready(page,hash,heading);
    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+   if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
    const screenshots=path.join('screenshots',testInfo.project.name,'light');
    await fs.mkdir(screenshots,{recursive:true});
