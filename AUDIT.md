@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Event comparison dimensions and outcome alignment — pending validation
 
+- Harmonize comparison slot markers across Players and Events: globally filled circle A, outlined square B, outlined diamond C. Remove context-specific swatch overrides; use the corresponding graphical subject tokens. Add regression assertions for fill, border, rotation and semantic color in player summaries, event summaries, metric rows and distribution legend. Quantitative data bars remain filled. CI pending.
+
 - Reuse all six established native-unit event metrics grouped by Reliability/Contribution, with 4px bars, exact values and common per-metric scales. Replace separate A-minus-reference outcome table with B/C-minus-A differences immediately beneath each subject value; expose absolute point delta and formula context in tooltips. Keep A as explicit reference, handle zero and unavailable denominators, preserve player difference direction and all existing metric formulas. Align headline font size, weight and line-height across both comparison modes; center wide event columns, use right-aligned mobile event values. Remove duplicated detailed metric table and average-points concentration row; preserve distribution, metadata, diagnostics and disclosure state. Update functional, compatibility, geometry and runtime readiness assertions. Full staged CI and rendered review pending.
 
 ### Adaptive gold identity and brighter light appearance — merged
