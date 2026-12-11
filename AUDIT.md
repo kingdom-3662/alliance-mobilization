@@ -33,7 +33,17 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Light appearance — surface and visual hierarchy refinement (pending validation)
+### Light analytical color identity and contrast foundations — pending validation
+
+- [CI run 48759975816](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48759975816): 112 browser tests passed, one WebKit Mobile appearance test failed at the exact browser-reported intrinsic SVG width predicate. Commit `e7ef635` separates successful image loading and visibility from exact source SVG width/height checks; retains brand color assertions. The log does not establish the reported intrinsic size or whether loading failed. Both-theme route/accessibility tests passed; remaining preference assertions and runtime validation require revalidation.
+
+- Consolidate the brand family on invariant deep slate #26313C and gold #E8C66D. Replace appearance-dependent logo swapping with one shared SVG, update favicon and app SVGs, recolor all four indexed PNG palettes including antialias shades without changing image geometry or transparency, and use fixed brand tokens in generated social-preview monograms. Preserve dark interface surfaces, theme metadata and outlined versus borderless asset distinctions. Update browser asset checks for both appearances and raster colors. Full CI and rendered review pending.
+
+- PR #204 merged at `499e846` after [CI 48757497926](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48757497926) passed all automated gates. User feedback identifies remaining typography and analytical accent quality concerns.
+- Retain light canvas, card surfaces and geometry; harmonize typography, steel blue, antique gold, violet, teal and directional colors. Independently tune blue/gold leader progress marks. Preserve dark appearance and semantic assignments. Add representative palette-pair contrast assertions at 4.5:1 for text and 3:1 for leader marks, retaining all browser and axe gates. Token contrast is not a full rendered accessibility assessment.
+- Full CI and fresh screenshot review pending. No new audit score or conformance claim.
+
+### Light appearance — surface and visual hierarchy refinement (merged)
 
 - [CI run 48756695690](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48756695690): 108 browser tests passed; five failed at the same incorrectly scoped Playwright locator for Automatic appearance explanatory text. Commit `e47b622` corrects the relative locator and adds an accessible-name visibility assertion for the radio option. No production changes or relaxed assertions. The remaining preference-test assertions and runtime performance stage require revalidation; both-theme route/accessibility tests passed.
 

@@ -111,6 +111,18 @@ test('appearance: system default, live changes and persistent explicit preferenc
  const choose=async value=>{if(!await control.evaluate(el=>el.open))await summary.click();await control.locator('label').filter({has:page.locator('input[value="'+value+'"]')}).click();await expect(control.locator('input[value="'+value+'"]')).toBeChecked();};
  await expect(html).toHaveAttribute('data-theme','light');
  await expect(html).toHaveAttribute('data-appearance','system');
+ const logo=page.locator('.topbar img.brand-mark');
+ const checkLogo=async(theme)=>{
+  await expect(logo).toHaveAttribute('src',/icons\/logo\.svg/);
+  await expect.poll(()=>logo.evaluate(img=>img.complete&&img.naturalWidth>0&&img.naturalHeight>0)).toBe(true);
+  await expect(logo).toBeVisible();
+  const asset=await logo.evaluate(async img=>{const svg=new DOMParser().parseFromString(await (await fetch(img.src)).text(),'image/svg+xml');const [outer,inner]=svg.querySelectorAll('svg > rect');return {width:svg.documentElement.getAttribute('width'),height:svg.documentElement.getAttribute('height'),field:inner.getAttribute('fill'),gold:outer.getAttribute('fill'),glyph:svg.querySelector('g').getAttribute('stroke'),primary:getComputedStyle(document.documentElement).getPropertyValue('--ui-primary').trim()};});
+  expect(asset.width).toBe('100');expect(asset.height).toBe('100');
+  expect(asset.gold).toBe('#e8c66d');expect(asset.glyph).toBe(asset.gold);
+  expect(asset.field).toBe('#26313c');
+  if(theme==='light')expect(asset.field).toBe(asset.primary);
+ };
+ await checkLogo('light');
  await expect(summary).toHaveAccessibleName('Appearance settings: Automatic — follows device settings');
  await summary.click();
  await expect(control.locator('label').filter({has:page.locator('input[value="system"]')})).toContainText('Follows device settings');
@@ -119,25 +131,39 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await expect(html).toHaveCSS('background-color','rgb(239, 241, 244)');
  await expect(page.locator('.dashboard-latest-card')).toHaveCSS('background-color','rgb(255, 255, 255)');
  await expect(page.locator('.dashboard-latest-card')).not.toHaveCSS('box-shadow','none');
+ const lightColors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--ui-primary','--ui-secondary','--performance-reliability','--performance-contribution','--compare-subject-b','--compare-subject-c','--outcome-positive','--outcome-negative','--analytical-reliability-mark','--analytical-contribution-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
+ expect(lightColors).toEqual({'--ui-primary':'#26313c','--ui-secondary':'#52606e','--performance-reliability':'#365f89','--performance-contribution':'#805b16','--compare-subject-b':'#75509a','--compare-subject-c':'#216b6a','--outcome-positive':'#256a4c','--outcome-negative':'#a23c4b','--analytical-reliability-mark':'#527eaa','--analytical-contribution-mark':'#977026'});
+ const luminance=hex=>{const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
+ const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+ for(const [key,value] of Object.entries(lightColors)){
+  const mark=key.endsWith('-mark');
+  for(const background of mark?['#ffffff','#d9e3ed']:['#ffffff','#eff1f4','#e4eaf3'])expect(ratio(value,background),key+' on '+background).toBeGreaterThanOrEqual(mark?3:4.5);
+ }
  await expect(page.locator('.dashboard-assessment-scope .watchlist-filter[aria-pressed="true"]')).toHaveCSS('background-color','rgb(255, 255, 255)');
  await expect(summary).toBeVisible();
  await expect(control.locator('input[value="system"]')).toBeChecked();
  await page.emulateMedia({colorScheme:'dark'});
  await expect(html).toHaveAttribute('data-theme','dark');
+ await checkLogo('dark');
  await choose('light');
  await expect(html).toHaveAttribute('data-theme','light');
+ await checkLogo('light');
  await page.reload();
  await expect(control.locator('input[value="light"]')).toBeChecked();
  await expect(html).toHaveAttribute('data-theme','light');
+ await checkLogo('light');
  await page.emulateMedia({colorScheme:'light'});
  await choose('dark');
  await expect(html).toHaveAttribute('data-theme','dark');
+ await checkLogo('dark');
  await page.reload();
  await expect(control.locator('input[value="dark"]')).toBeChecked();
  await choose('system');
  await expect(html).toHaveAttribute('data-theme','light');
+ await checkLogo('light');
  await page.emulateMedia({colorScheme:'dark'});
  await expect(html).toHaveAttribute('data-theme','dark');
+ await checkLogo('dark');
  await summary.press('Escape');
  await expect(control).not.toHaveAttribute('open','');
  await expect(summary).toBeFocused();
