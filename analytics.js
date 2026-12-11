@@ -250,3 +250,19 @@ function performanceSignalRows(report,state){
   return count(b)-count(a)||a.player.currentName.localeCompare(b.player.currentName);
  });
 }
+
+// Group recent players by assessment and momentum; callers supply the ordered population.
+function buildAttentionAssessment(report,recentPlayers){
+ const entries=new Map(report.entries.map(e=>[String(e.player.id),e])),groups={priority:[],warning:[],recovering:[],positive:[]};
+ let stable=0,unavailable=0,active=0;
+ for(const recent of recentPlayers){
+  active++;const player=recent.player,momentum=performanceMomentum(entries.get(String(player.id)));
+  const below=['developing','underperformer'].includes(recent.category),meets=['elite','strong','reliable'].includes(recent.category);
+  if(!Number.isFinite(momentum?.value)||(!below&&!meets)){unavailable++;continue;}
+  const value=momentum.value;
+  if(value>-5&&value<5){stable++;continue;}
+  groups[value<=-5?(below?'priority':'warning'):(below?'recovering':'positive')].push({player,recent,momentum});
+ }
+ for(const key of Object.keys(groups))groups[key].sort((a,b)=>((key==='recovering'||key==='positive')?b.momentum.value-a.momentum.value:a.momentum.value-b.momentum.value)||a.player.currentName.localeCompare(b.player.currentName));
+ return {groups,stable,unavailable,active};
+}
