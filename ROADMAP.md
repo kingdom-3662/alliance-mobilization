@@ -25,11 +25,11 @@ Review matrix: Dashboard, Events, event detail, Players, player profile, Signals
 | --- | --- | --- | --- |
 | V01 | Light desktop Chromium full-page overview montage | Coherent page hierarchy and reading surfaces across nine captured states at overview scale. | Positive baseline; detail review still required. |
 | V02 | Light three-player comparison crops: desktop Chromium, mobile Chromium and mobile WebKit | Stacked marker-coded values remain readable in the sampled high-score overlap case; no visible label collision with plot. | Verified sampled case; retain regression tests. |
-| V03 | Same three-player comparison crops | Plot occupies a relatively small fraction of the comparison card, with generous clearance and vertical whitespace. | Low-priority refinement candidate; evaluate plot/label proportions before changing geometry. |
+| V03 | Same three-player comparison crops | Plot occupies a relatively small fraction of the comparison card, with generous clearance and vertical whitespace. | Increase plot radius conservatively from 94 to 100 SVG units (13.2% greater hexagon area), preserve label positions and viewport; validate existing clearance and review new captures. |
 
 | V04 | Dark desktop/mobile overview montages, event comparison | Sticky navigation and skip link appear partway through full-page captures taken after interaction. | Closed for sampled states: #235 merged, all eight jobs passed in CI 48824621882; regenerated dark two-/three-event, expanded/collapsed captures reviewed at desktop, tablet and mobile overview scale. |
 
-| V05 | All eight generated social preview PNGs, CI 48824621882 | Comparison graphics retain obsolete mode title wording and event eyebrow; other preview compositions coherent. | Synchronize graphic copy and OG title/alt with current Compare destinations; validate generated output and inspect revised previews. |
+| V05 | All eight generated social preview PNGs, CI 48824621882 | Comparison graphics retain obsolete mode title wording and event eyebrow; other preview compositions coherent. | #236 merged after CI 48827267239 passed all eight jobs. Graphics regenerated; revised graphic inspection and actual Discord rendering remain outstanding. |
 
 Remaining: detailed review of other pages, dark appearance, tablet and Firefox, other comparison states, preview images and interaction states. Archive retrieval does not mean every screenshot was inspected. Physical devices and real Discord preview verification remain separate manual tasks.
 

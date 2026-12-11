@@ -120,7 +120,7 @@ function compareTable(rows,label,subjects=[],mode='events'){
 // Distinct circle, square and diamond markers remain visible at coincident scores.
 function compareRadar(profiles,a,b,c,visibleSides=compareSides){
  const players=[a,b,...(c?[c]:[])],three=players.length===3,sides=compareSides.slice(0,players.length),visibleIndexes=sides.map((side,i)=>i).filter(i=>visibleSides.includes(sides[i]));
- const center=[210,250],radius=94;
+ const center=[210,250],radius=100;
  const point=(i,value)=>{const angle=i*Math.PI/3-Math.PI/2;return [center[0]+Math.cos(angle)*radius*value/100,center[1]+Math.sin(angle)*radius*value/100]};
  const polygon=values=>values.map((v,i)=>point(i,v).join(',')).join(' ');
  const grid=[25,50,75,100].map(v=>'<polygon class="profile-dna-grid'+(v===50?' profile-dna-mid':'')+'" points="'+polygon(Array(6).fill(v))+'"/>').join('');

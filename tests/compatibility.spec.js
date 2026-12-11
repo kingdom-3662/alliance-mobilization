@@ -67,6 +67,7 @@ async function checkVisualizationStates(page,route){
       const rows=[...el.querySelectorAll('.compare-radar-values > text')].map(e=>{const b=e.getBBox();return {x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height,text:e.querySelector('[data-compare-value-side]').textContent}});
       return {rows,plot:{x:plot.x,y:plot.y,right:plot.x+plot.width,bottom:plot.y+plot.height},width:view.width,height:view.height,labelBottom:label.y+label.height};
      });
+     expect(layout.plot.bottom-layout.plot.y).toBeCloseTo(200,1);
      expect(layout.rows.length).toBeGreaterThanOrEqual(2);
      expect(layout.rows.length).toBeLessThanOrEqual(3);
      for(const [i,row] of layout.rows.entries()){

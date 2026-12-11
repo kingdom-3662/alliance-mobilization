@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Comparison share preview terminology — proposed
+### Comparison radar proportion refinement — proposed
+
+- V03: increase comparison plot radius from 94 to 100 SVG units (13.2% increase in geometric plot area), leaving viewBox, label positions, typography, markers and calculations unchanged. Add explicit plot diameter regression assertion; retain existing cross-browser label clearance checks. Validate and visually inspect before accepting; no audit rescore.
+
+### Comparison share preview terminology — merged
+
+- #236 merged at `380dd5e` after all eight jobs passed in CI 48827267239. Revised graphics generated; visual inspection remains outstanding.
 
 - Inspect all eight generated social-preview graphics from CI 48824621882. Align comparison graphics, Open Graph title/alt and description wording with current Compare players / Compare events headings and shared Performance intelligence eyebrow. Preserve preview layout, subject marks, generated route paths and selection query parameters. Add exact metadata title/alt and description regression checks; validation and revised graphic inspection pending. No scoring changes.
 
