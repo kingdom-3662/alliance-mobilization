@@ -5,3 +5,7 @@ screenshots/
 __pycache__/
 share/
 site/
+
+accessibility-reports/
+performance-reports/
+performance-test-results/
