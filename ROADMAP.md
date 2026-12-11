@@ -6,9 +6,9 @@ Approved direction: 11 December 2026. Baseline: main `ca0fc2e` (merged #233), fo
 
 | Phase | Status | Exit criteria |
 | --- | --- | --- |
-| 1. Visual quality assurance | Core review complete; detail follow-up retained | Review canonical routes, populated comparisons, both themes, desktop/tablet/mobile and generated previews; log concrete issues with evidence; validate focused fixes. |
-| 2. Accessibility and interaction | In progress | Review incomplete axe findings; verify contrast, keyboard focus, zoom, touch and assistive technology; distinguish physical-device checks from emulation. |
-| 3. Technical consolidation | Planned | Extract cohesive shared components and analytical functions incrementally; preserve calculation and rendering parity; reduce redundant CSS with evidence. |
+| 1. Visual quality assurance | Automated coverage established; manual review open | Review canonical routes, populated comparisons, both themes, desktop/tablet/mobile and generated previews; log concrete issues with evidence; validate focused fixes. |
+| 2. Accessibility and interaction | Automated refinement consolidated; manual backlog open | Review incomplete axe findings; verify contrast, keyboard focus, zoom, touch and assistive technology; distinguish physical-device checks from emulation. |
+| 3. Technical consolidation | In progress | Extract cohesive shared components and analytical functions incrementally; preserve calculation and rendering parity; reduce redundant CSS with evidence. |
 | 4. Performance optimization | Planned | Compare raw runtime artifacts against comparable baselines; measure production loading separately; optimize measured bottlenecks only. |
 | 5. Analytical comprehension | Planned | Evaluate representative governor and leadership tasks; improve terminology and explanations only where justified; no additional KPIs by default. |
 | 6. Verification and fifth audit | Planned | Close or explicitly defer findings, validate changes, reassess the same eight criteria using documented evidence. |
@@ -35,14 +35,14 @@ Core automated overview capture coverage is established. Earlier manual screensh
 
 ## Phase 2 — accessibility evidence
 
-Previous CI established passing automated accessibility gates. Earlier detailed node counts and reason breakdowns are not independently verified here; regenerate them using structured CI evidence before deciding further A04 changes. Retain the raw artifacts for manual review.
+CI 48861624265 independently confirmed 90 scans, zero confirmed violations and 62 incomplete color-contrast scans (1,092 repeated node observations). Dedicated computed contrast checks provide complementary evidence, not a blanket resolution of all incomplete findings. Retain raw artifacts for manual review.
 
 | ID | Component / issue | Planned verification |
 | --- | --- | --- |
 | A01 | Dashboard mini-chart percentage labels over reference/track pseudo-elements | #240 merged at `270399e` after CI 48837830076 passed on infrastructure retry. All five projects measured identical ratios: light historical 6.46:1, latest 9.66:1; dark historical 6.69:1, latest 12.46:1. Computed color pairs verified; visual layering remains separate. |
 | A02 | SVG axes, radar labels and comparison distributions | #241 merged at `a6eba07` after all eight jobs passed in CI 48840497295; 150 route-level computed text color-pair measurements across five projects, range 5.51–12.46:1. #242 merged at `cad1894` after all eight jobs passed in CI 48842058593; 260 route-level graphical/text pair observations, minimum graphical 3.09:1 and distribution text 6.46:1. Internal overlap and rendered-pixel verification remain separate. |
 | A03 | Partially obscured section navigation and table headers | #243 merged at `d933041` after all eight jobs passed in CI 48844167262: named Full player directory region, native keyboard scrolling, visible focus, contained width and Compact restoration at 320 CSS px verified across five projects. #244 merged at `f879785` after all eight jobs passed in CI 48845798934; 344 route-level header/navigation text pairs, range 4.95–15.54:1. #245 merged at `53fee15` after all eight jobs passed in CI 48853902026; 116 sort indicator pairs, range 5.80–14.03:1, aria-sort preserved. #246 merged at `f10899e` after all eight jobs passed in CI 48855506496; explicit horizontal keyboard reveal fixed clipping across five browser projects at 320 CSS px. #247 merged at `31f4a46` after CI 48857652186 passed on infrastructure retry; sticky profile event-history focus verified. Other table variants and actual painted overlap remain separate. |
-| A04 | Remaining pseudo-element, short-text and non-text cases | #249 merged at `40d983a` after CI 48861624265 passed all eight jobs. 90 scans, zero confirmed violations, 62 incomplete color-contrast scans and 1,092 repeated node observations. Desktop report inspection confirms remaining score denominators, comparison visibility labels and event summary text among the unresolved elements. Next: verify these text roles against computed opaque surfaces at 4.5:1. Keep raw artifacts and no blanket exemptions. |
+| A04 | Remaining pseudo-element, short-text and non-text cases | #249 merged at `40d983a` after CI 48861624265 passed all eight jobs. 90 scans, zero confirmed violations, 62 incomplete color-contrast scans and 1,092 repeated node observations. Desktop report inspection confirms remaining score denominators, comparison visibility labels and event summary text among the unresolved elements. #250 merged at `397a215` after all eight jobs passed in CI 48863800182; 110 score-card text pairs across five projects, range 4.61–12.46:1. Keep raw artifacts and no blanket exemptions. |
 | A05 | Physical iOS, real zoom, screen reader and task navigation | Manual verification remains outstanding; no WCAG conformance claim. |
 
 
@@ -55,3 +55,17 @@ Small focused PRs; validate before merge; preserve both appearances, responsive 
 ### Early infrastructure resilience (Phase 3 dependency)
 
 Repeated optional Microsoft apt feed failures justify bringing browser installation resilience forward. Keep all existing required gates; isolate only dedicated Microsoft feed files on ephemeral runners, restore them on exit, retain signature verification, and bound retries. #248 merged at `c613109` after all eight jobs passed in CI 48860760796. Normal installation verified; actual outage recovery remains unproven. Resume A04.
+
+## Manual verification backlog (Phases 1–2)
+
+- [ ] Inspect rendered overview and detail screenshots in both appearances and all target widths; verify chart layering, adjacent graphical marks, focus outlines and remaining inconclusive axe nodes with actual visual evidence.
+- [ ] Verify keyboard traversal of remaining sticky table variants, pointer/touch interactions and real browser zoom to 400% where applicable.
+- [ ] Test physical iOS Safari and a representative Android browser; verify touch targets and scroll behavior.
+- [ ] Conduct screen-reader tasks with VoiceOver/Safari and NVDA/Firefox or Chromium, including navigation, search, charts, sorting and Compare.
+- [ ] Verify real Discord embeds for shared routes.
+
+These tasks remain open, not passed or exempted. Continue automated regression checks throughout Phase 3; revisit before the fifth audit. No WCAG conformance claim.
+
+## Phase 3 — technical consolidation
+
+Start with a low-risk test foundation: centralize the six identical canvas color parsing and WCAG luminance implementations in `tests/contrast-tools.cjs`. Install the helper only in Playwright documents via `addInitScript` in the shared fixture; keep selectors, surface resolution, thresholds, logs and assertions unchanged. Compare the next CI color-pair evidence with the prior baseline. Then map cohesive production responsibilities in app.js and styles.css before extracting them; prioritize measured duplication and preserve page/data parity.
