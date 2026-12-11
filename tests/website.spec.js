@@ -29,7 +29,7 @@ test('all current routes render without runtime errors', async ({ page }, testIn
     ['players', '#players', 'Players', '#playersTable'],
     ['player-profile', '#player/' + encodeURIComponent(data.playerId), data.playerName, '#playerEventsTable'],
     ['signals', '#signals', 'Signals', data.eventCount >= 4 ? '#signalTable' : null],
-    ['compare', '#compare', 'Compare', '#compareSelection'],
+    ['compare', '#compare', 'Compare players', '#compareSelection'],
   ];
   const output = path.join('screenshots', testInfo.project.name);
   await fs.mkdir(output, { recursive: true });
