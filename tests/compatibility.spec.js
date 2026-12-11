@@ -4,6 +4,18 @@ const axe = require('axe-core');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
+// Capture neutral overviews only after interaction assertions have completed.
+async function captureLightOverview(page,file){
+ await page.evaluate(async()=>{
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+  await document.fonts.ready;
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ });
+ expect(await page.evaluate(()=>window.scrollY)).toBeLessThanOrEqual(1);
+ expect(await page.evaluate(()=>document.activeElement===document.body||document.activeElement===document.documentElement)).toBe(true);
+ await page.screenshot({path:file,fullPage:true,animations:'disabled'});
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -507,10 +519,9 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
    // Resting-state accessibility evidence must start at the route entry, not an arbitrary
    // scroll position left by keyboard/hover probes underneath sticky navigation.
-   await page.evaluate(async()=>{window.scrollTo({top:0,left:0,behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
    const screenshots=path.join('screenshots',testInfo.project.name,'light');
    await fs.mkdir(screenshots,{recursive:true});
-   await page.screenshot({path:path.join(screenshots,name+'.png'),fullPage:true,animations:'disabled'});
+   await captureLightOverview(page,path.join(screenshots,name+'.png'));
    // Preserve the original three-subject route scan; collect additional neutral states below.
 
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),name+' reflow').toBeLessThanOrEqual(2);
@@ -530,10 +541,8 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
     await ready(page,comparison(mode,data[mode].slice(0,count)),mode==='players'?'Compare players':'Compare events');
     const screenshots=path.join('screenshots',testInfo.project.name,'light');
     const capture=async filename=>{
-     await page.evaluate(async()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:'instant'});await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
-     expect(await page.evaluate(()=>window.scrollY)).toBeLessThanOrEqual(1);
      expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
-     await page.screenshot({path:path.join(screenshots,filename+'.png'),fullPage:true,animations:'disabled'});
+     await captureLightOverview(page,path.join(screenshots,filename+'.png'));
     };
     await checkComparisonHierarchy(page,mode,count);
     await checkVisualizationStates(page,'compare-'+mode);
