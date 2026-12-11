@@ -298,6 +298,22 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
  await expect(matrix.locator('#signalCount')).toHaveText(original);
  await expect(matrix.locator('#signalListingReset')).toBeDisabled();
  if(testInfo.project.name!=='desktop'&&await signalRows.count()){await enableFullMobileTable(page,'signals');await checkListingSticky(matrix.locator('.signal-listing-scroll'),'.signal-group-head th:first-child','tbody tr.signal-row td:first-child');}
+ if(testInfo.project.name==='desktop'){
+  const originalViewport=page.viewportSize();
+  for(const width of [1280,1440,1920]){
+   await page.setViewportSize({width,height:originalViewport.height});
+   const scroll=matrix.locator('.signal-listing-scroll');
+   await expect.poll(()=>scroll.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+   const layout=await matrix.locator('#signalTable').evaluate(table=>{
+    const words=[...table.querySelectorAll('.signal-metric-name>span')];
+    const fits=words.every(word=>{const range=document.createRange();range.selectNodeContents(word);const r=range.getBoundingClientRect(),cell=word.closest('th').getBoundingClientRect();return r.left>=cell.left-.5&&r.right<=cell.right+.5&&range.getClientRects().length===1;});
+    const rows=[...table.querySelectorAll('tbody tr.signal-row')];
+    return {fits,columns:rows.every(row=>row.cells.length===9&&[...row.cells].every(cell=>cell.getBoundingClientRect().width>0)),overflow:document.documentElement.scrollWidth-innerWidth};
+   });
+   expect(layout.fits).toBe(true);expect(layout.columns).toBe(true);expect(layout.overflow).toBeLessThanOrEqual(2);
+  }
+  await page.setViewportSize(originalViewport);
+ }
 });
 
 async function enableFullMobileTable(page,key){

@@ -146,7 +146,7 @@ async function checkSharedHierarchy(page,route){
     await expectSemanticColor(heading.locator('.signal-metric-icon'),'color',token);
     const geometry=await heading.evaluate(el=>{
      const icon=el.querySelector('svg').getBoundingClientRect(),lines=[...el.querySelectorAll('.signal-metric-name>span')].map(n=>n.getBoundingClientRect()),cell=el.closest('th').getBoundingClientRect();
-     return {visible:cell.width>0,stack:icon.bottom<=lines[0].top+.5&&lines[0].bottom<=lines[1].top+.5,fit:lines.every(r=>r.left>=cell.left-.5&&r.right<=cell.right+.5),center:Math.max(...lines.map(r=>Math.abs((r.left+r.right-icon.left-icon.right)/2)))};
+     return {visible:cell.width>0,stack:icon.bottom<=lines[0].top+.5&&lines[0].bottom<=lines[1].top+.5,fit:[...el.querySelectorAll('.signal-metric-name>span')].every(word=>{const range=document.createRange();range.selectNodeContents(word);const r=range.getBoundingClientRect();return r.left>=cell.left-.5&&r.right<=cell.right+.5&&range.getClientRects().length===1;}),center:Math.max(...lines.map(r=>Math.abs((r.left+r.right-icon.left-icon.right)/2)))};
     });
     if(geometry.visible){expect(geometry.stack).toBe(true);expect(geometry.fit).toBe(true);expect(geometry.center).toBeLessThanOrEqual(1);}
    }
