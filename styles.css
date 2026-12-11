@@ -2980,20 +2980,11 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
  .compare-key-metric-row{grid-template-columns:30px minmax(0,1fr) minmax(64px,auto)}
 }
 
-/* Light display hierarchy: larger values use brighter role-specific colors. Small values retain text-role contrast. */
+/* Remaining shared-module display overrides pending Signals review. */
 @media(min-width:1000px){
- html[data-theme="light"] .profile-score-strip .performance-score-card.reliability .performance-score-value,
- html[data-theme="light"] .event-metric-reliability .event-profile-metrics strong,
- html[data-theme="light"] .profile-signal-dimension.reliability strong{color:var(--analytical-reliability-mark)}
- html[data-theme="light"] .profile-score-strip .performance-score-card.contribution .performance-score-value,
- html[data-theme="light"] .event-metric-contribution .event-profile-metrics strong,
- html[data-theme="light"] .profile-signal-dimension.contribution strong{color:var(--analytical-contribution-mark)}
- html[data-theme="light"] .profile-score-strip .performance-score-card.dna .performance-score-value,
  html[data-theme="light"] .dashboard-overview-value:not(.positive):not(.negative){color:var(--display-neutral)}
- html[data-theme="light"] .performance-summary-strip .dashboard-overview-value.positive,
- html[data-theme="light"] .profile-development-signal.positive>.performance-score-value{color:var(--positive-mark)}
- html[data-theme="light"] .performance-summary-strip .dashboard-overview-value.negative,
- html[data-theme="light"] .profile-development-signal.negative>.performance-score-value{color:var(--negative-mark)}
+ html[data-theme="light"] .performance-summary-strip .dashboard-overview-value.positive{color:var(--positive-mark)}
+ html[data-theme="light"] .performance-summary-strip .dashboard-overview-value.negative{color:var(--negative-mark)}
 }
 
 /* Event comparison: shared spacing rhythm and a single evidence surface. */
@@ -3060,3 +3051,10 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
 html[data-theme] .dashboard-section .dashboard-overview-value:not(.positive):not(.negative){color:var(--ui-primary)}
 html[data-theme] .dashboard-pulse-strip .dashboard-overview-value.positive{color:var(--outcome-positive)}
 html[data-theme] .dashboard-pulse-strip .dashboard-overview-value.negative{color:var(--outcome-negative)}
+
+/* Profile KPI hierarchy: text foregrounds stay distinct from graphical marks. */
+html[data-theme] .profile-recorded-strip .dashboard-overview-value{color:var(--ui-primary)}
+.profile-score-strip .performance-score-card.dna .performance-score-label{color:var(--ui-primary)}
+.profile-score-strip .performance-score-card.unavailable .performance-score-value{color:var(--ui-secondary)}
+.profile-development-signal.stable>.performance-score-value{color:var(--ui-primary)}
+.profile-development-signal.unavailable>.performance-score-value{color:var(--ui-secondary)}
