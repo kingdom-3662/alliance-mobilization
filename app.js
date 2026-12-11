@@ -687,7 +687,7 @@ function dashboardRecentPoints(records){
  const compact=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
  const labels=recent.map((r,i)=>r.event.name+': '+(values[i]===null?'Unavailable':fmt(values[i])+' points'));
  return '<figure class="dashboard-recent-points"><figcaption class="dashboard-recent-heading"><span>Recent alliance points</span><span class="muted">Last '+recent.length+' recorded events</span></figcaption><div class="dashboard-mini-series" role="img" aria-label="'+esc(labels.join('; ')+'; latest event highlighted; zero baseline')+'">'+recent.map((r,i)=>{
-  const v=values[i],latest=i===recent.length-1,short=r.event.name.replace(/^([A-Za-z]{3})[A-Za-z]+ (?=\d{4})/,'$1 ');
+  const v=values[i],latest=i===recent.length-1,short=r.event.name.replace(/^([A-Za-z]{3})[A-Za-z]*\s+\d{2}(\d{2})$/,'$1 ’$2');
   return '<div class="dashboard-mini-observation'+(latest?' latest':'')+(v===null?' unavailable':'')+'" aria-hidden="true" title="'+esc(labels[i])+'"><span class="dashboard-mini-track" style="--mini-height:'+(v===null?0:100*v/max)+'%"><span class="dashboard-mini-value">'+(v===null?'—':compact.format(v))+'</span><span class="dashboard-mini-stem"></span></span><span class="dashboard-mini-label">'+esc(short)+'</span></div>';
  }).join('')+'</div></figure>';
 }
@@ -1925,9 +1925,6 @@ function compareTable(rows,label,subjects=[],mode='events'){
  };
  return '<div class="card compare-table-card"><div class="compare-table-scroll" role="region" aria-label="'+esc(label)+'" tabindex="0"><table class="compare-table'+(three?' compare-table-three':'')+'"><thead><tr><th scope="col">Metric</th>'+sides.map((_,i)=>column(i)).join('')+(three?'':'<th scope="col" class="num">A − B</th>')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th>'+sides.map((side,i)=>cell(r,side,i)).join('')+(three?'':'<td class="num">'+compareDelta(r.a,r.b,r.unit,r.kind)+'</td>')+'</tr>').join('')+'</tbody></table></div></div>';
 }
-function compareDistributionBars(rows,unit='%',neutral=true){
- return '<div class="compare-metric-rows">'+rows.map(r=>'<div class="compare-metric-row'+(r.threshold?' compare-band-threshold':'')+'"><div class="compare-metric-label"><strong>'+esc(r.label)+'</strong>'+compareDelta(r.a,r.b,unit,neutral?'neutral':'higher')+'</div>'+['a','b'].map(side=>'<div class="compare-bar-row"><span class="compare-side-label">'+side.toUpperCase()+'</span><div class="compare-bar-track" aria-hidden="true">'+(Number.isFinite(r[side])?'<span class="compare-fill '+side+'" style="width:'+Math.max(0,Math.min(100,r[side]))+'%"></span>':'')+'</div><strong class="'+(side==='b'?'compare-reference':'')+'">'+compareFormat(r[side],unit)+'</strong></div>').join('')+'</div>').join('')+'</div>';
-}
 // Same six axes, full names, icons and direct metric values as the player profile.
 // Distinct circle, square and diamond markers remain visible at coincident scores.
 function compareRadar(profiles,a,b,c,visibleSides=compareSides){
@@ -1987,12 +1984,15 @@ function comparePlayerContent(a,b,s,c){
 }
 function compareEventContent(a,b,s,c){
  const events=[a,b,...(c?[c]:[])],three=events.length===3,m=events.map(eventAnalytics),p=m.map(x=>allianceDevelopmentValue({metrics:x},'points')),rank=m.map(x=>allianceDevelopmentValue({metrics:x},'placement'));
- const cards=events.map((e,i)=>'<article class="card compare-score-card '+compareSides[i]+'"><span class="compare-subject-label">'+compareSlotLabel('events',compareSides[i])+'</span><h3><a href="#event/'+encodeURIComponent(e.id)+'">'+esc(e.name)+'</a></h3><span class="muted">'+esc(formatEventDateRange(e.start,e.end))+'</span><div class="compare-overall"><span class="kpi-label">Alliance points · Reported</span><strong data-compare-points="'+compareSides[i]+'">'+compareFormat(p[i],'count')+'</strong></div><div class="compare-dimensions"><div><span class="kpi-label">Alliance placement</span><strong>'+compareFormat(rank[i],'count')+'</strong></div><div><span class="kpi-label">Minimum requirement</span><strong>'+compareFormat(m[i].minimum,'count')+'</strong></div></div><p class="muted">Levels completed: '+esc(e.level??'—')+' · Reward: '+esc(e.reward??'—')+'</p></article>').join('');
+ const subjects=events.map((e,i)=>{
+  const side=compareSides[i];
+  return '<article class="compare-event-subject '+side+'"><div class="compare-event-identity"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('events',side)+'</span><h3><a href="#event/'+encodeURIComponent(e.id)+'">'+esc(e.name)+'</a></h3><span class="muted">'+esc(formatEventDateRange(e.start,e.end))+'</span></div><div class="compare-event-points"><span class="kpi-label">Reported points</span><strong data-compare-points="'+side+'">'+compareFormat(p[i],'count')+'</strong></div><dl class="compare-event-facts"><div><dt>Placement</dt><dd>'+compareFormat(rank[i],'count')+'</dd></div><div><dt>Minimum</dt><dd>'+compareFormat(m[i].minimum,'count')+'</dd></div><div><dt>Levels</dt><dd>'+esc(e.level??'—')+'</dd></div><div><dt>Reward</dt><dd>'+esc(e.reward??'—')+'</dd></div></dl></article>';
+ }).join('');
  const outcomeDiff=i=>{
-  const relative=Number.isFinite(p[0])&&Number.isFinite(p[i])&&p[i]>0?100*(p[0]-p[i])/p[i]:null;
-  return '<div class="compare-event-difference-group">'+'<h3 class="compare-column-'+compareSides[i]+'">'+esc(events[0].name)+' vs. '+esc(events[i].name)+'</h3>'+'<div><span class="kpi-label">Points change</span><strong>'+compareDelta(p[0],p[i],'count')+'</strong><span class="muted">'+(relative===null?'Relative change unavailable':(relative>0?'+':'')+relative.toFixed(1)+'% vs. '+esc(events[i].name))+'</span></div><div><span class="kpi-label">Placement change</span><strong>'+compareDelta(rank[0],rank[i],'count','rank')+'</strong></div></div>';
+  const relative=Number.isFinite(p[0])&&Number.isFinite(p[i])&&p[i]>0?100*(p[0]-p[i])/p[i]:null,side=compareSides[i];
+  return '<div class="compare-event-difference-group"><span class="compare-column-'+side+'">A − '+side.toUpperCase()+'</span><div><strong>'+compareDelta(p[0],p[i],'count')+'</strong><span class="muted"> points · '+(relative===null?'Relative change unavailable':(relative>0?'+':'')+relative.toFixed(1)+'%')+'</span></div><div>'+compareDelta(rank[0],rank[i],'count','rank')+'</div></div>';
  };
- const diff='<div class="card compare-difference'+(three?' compare-three-differences':'')+'">'+events.slice(1).map((_,i)=>outcomeDiff(i+1)).join('')+'</div>';
+ const diff='<div class="compare-outcome-differences"><div class="compare-outcome-difference-heading"><span>Event A vs. reference</span><span>Points change</span><span>Placement change</span></div>'+events.slice(1).map((_,i)=>outcomeDiff(i+1)).join('')+'</div>';
  const row=(key,label,unit,kind)=>({label,unit,kind,...Object.fromEntries(m.map((x,i)=>[compareSides[i],x[key]]))});
  const metrics=eventProfileGroups.map(([group,label,keys])=>'<div class="compare-event-group"><h3 class="semantic-heading '+group+'">'+signalMetricIcon(group==='reliability'?'target':'bars')+label+'</h3>'+compareTable(keys.map(k=>row(k,eventProfileMetrics[k][0],eventProfileMetrics[k][1]==='%'?'%':eventProfileMetrics[k][1]==='ppq'?'decimal':'count')),label+' metric comparison',events)+'</div>').join('');
  const concentration=[row('medianPoints','Median points','count','neutral'),row('averagePoints','Average points','count','neutral'),row('top20PercentShare','Top 20% share','%','neutral')];
@@ -2000,23 +2000,23 @@ function compareEventContent(a,b,s,c){
  const bands=[['zero','Zero points'],['below75','Below 75%'],['below100','75–<100%'],['below150','100–<150%'],['below200','150–<200%'],['atLeast200','200% or more'],['unavailable','Unavailable']];
  const bandRows=bands.map(([key,label])=>({label,threshold:key==='below150',...Object.fromEntries(m.map((x,i)=>[compareSides[i],signalRatio(x.bands[key][s.measure==='points'?'points':'count'],s.measure==='points'?x.recordedPoints:x.recordedEntries,100)]))}));
  const quality=[row('recordedEntries','Recorded account entries','count','neutral'),row('validPointEntries','Valid point entries','count','neutral'),row('invalidPointEntries','Invalid point entries','count','neutral'),row('invalidQuestRows','Invalid quest rows','count','neutral'),row('recordedPoints','Reconstructed points','count','neutral'),row('pointsDiscrepancy','Reported minus reconstructed','count','neutral')];
- return compareSection('compareOutcome','Alliance outcome','results','<div class="compare-pair'+(three?' compare-three':'')+'">'+cards+'</div>'+diff)+
- compareSection('compareMetrics','Performance comparison','gauge',compareLegend(a,b,'events',c)+'<div class="compare-event-metrics">'+metrics+'</div><p class="muted">Descriptive event metrics, not normalized player scores. Percentage differences are percentage points. No composite event score.</p>')+
- compareSection('compareDistribution','Contribution distribution','distribution','<h3 class="semantic-heading compare-subheading">Contribution profile</h3>'+compareTable(concentration,'Contribution concentration comparison',events)+'<div class="card compare-chart-card"><div class="compare-chart-header"><h3 class="semantic-heading">Requirement attainment distribution</h3>'+compareSegment('measure',[['entries','Entries'],['points','Points']],s.measure,'Distribution measure')+'</div>'+compareLegend(a,b,'events',c)+'<p class="muted">'+(s.measure==='points'?'Share of reconstructed valid points':'Share of all recorded account entries')+' · 100% attainment threshold</p>'+(three?compareGroupedDistribution(bandRows,events,s.measure):compareDistributionBars(bandRows,'%',true))+'</div>')+
- compareSection('compareQuality','Data quality','database',compareTable(quality,'Event data quality',events)+'<p class="muted">Account entries are not historical membership rosters. Missing or invalid observations are excluded only from the affected metric. Reported totals and reconstructed totals are not interchangeable.</p>');
+ return compareSection('compareOutcome','Alliance outcome','results','<div class="card compare-event-outcome"><div class="compare-event-subjects'+(three?' compare-three':'')+'">'+subjects+'</div>'+diff+'</div>')+
+ compareSection('compareMetrics','Performance comparison','gauge','<div class="compare-event-metrics">'+metrics+'</div><p class="muted">Descriptive event metrics, not normalized player scores. Percentage differences are percentage points. No composite event score.</p>')+
+ compareSection('compareDistribution','Contribution distribution','distribution','<h3 class="semantic-heading compare-subheading">Contribution profile</h3>'+compareTable(concentration,'Contribution concentration comparison',events)+'<div class="card compare-chart-card"><div class="compare-chart-header"><h3 class="semantic-heading">Requirement attainment distribution</h3>'+compareSegment('measure',[['entries','Entries'],['points','Points']],s.measure,'Distribution measure')+'</div>'+compareLegend(a,b,'events',c)+'<p class="muted">'+(s.measure==='points'?'Share of reconstructed valid points':'Share of all recorded account entries')+' · 100% attainment threshold</p>'+compareGroupedDistribution(bandRows,events,s.measure)+'</div>')+
+ compareSection('compareQuality','Data quality','database','<details class="card compare-quality-details"><summary class="disclosure-row">'+signalMetricIcon('database','disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">Inspect data quality</span><span class="disclosure-meta">Recorded totals, coverage and invalid rows</span></span><svg class="disclosure-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="compare-quality-content">'+compareTable(quality,'Event data quality',events)+'<p class="muted">Account entries are not historical membership rosters. Missing or invalid observations are excluded only from the affected metric. Reported totals and reconstructed totals are not interchangeable.</p></div></details>');
 }
 
 // Grouped columns compare the same seven bands, including unavailable.
 // Missing observations have an explicit dash instead of a zero-height bar.
 function compareGroupedDistribution(rows,events,measure){
- const vals=rows.flatMap(r=>compareSides.map(side=>r[side])).filter(Number.isFinite);
+ const sides=compareSides.slice(0,events.length),vals=rows.flatMap(r=>sides.map(side=>r[side])).filter(Number.isFinite);
  const step=Math.max(10,Math.ceil(Math.max(0,...vals)/40)*10),max=step*4;
  const base=180,scale=140/max,x=i=>48+i*76;
  const grid=Array.from({length:5},(_,i)=>'<line x1="38" x2="578" y1="'+(base-i*step*scale)+'" y2="'+(base-i*step*scale)+'" class="compare-distribution-grid"/><text x="32" y="'+(base-i*step*scale+4)+'" text-anchor="end">'+i*step+'%</text>').join('');
  const labels=['Zero','<75%','75–<100%','100–<150%','150–<200%','≥200%','Unavailable'];
  const groups=rows.map((r,i)=>{
-  const bars=compareSides.map((side,j)=>{
-   const v=r[side],px=x(i)+j*16,h=Number.isFinite(v)?v*scale:null;
+  const bars=sides.map((side,j)=>{
+   const v=r[side],px=x(i)+(3-sides.length)*8+j*16,h=Number.isFinite(v)?v*scale:null;
    const tip=chartTooltipAttributes(events[j].name+' · '+r.label,compareFormat(v,'%'),'Share of '+(measure==='points'?'reconstructed valid points':'all recorded account entries'));
    return '<g tabindex="0" role="img" class="chart-tooltip-target compare-distribution-target" '+tip+' data-compare-band-side="'+side+'">'+(h===null?'<text x="'+(px+6)+'" y="'+(base-4)+'" text-anchor="middle">—</text>':h===0?'<line x1="'+px+'" x2="'+(px+12)+'" y1="'+(base-1)+'" y2="'+(base-1)+'" class="compare-distribution-zero '+side+'"/>':'<rect class="compare-distribution-bar '+side+'" x="'+px+'" y="'+(base-h)+'" width="12" height="'+h+'" rx="2"/>')+'</g>';
   }).join('');
