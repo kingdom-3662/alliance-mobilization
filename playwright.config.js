@@ -13,6 +13,7 @@ module.exports = defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     reducedMotion: 'reduce',
+    colorScheme: 'dark',
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
