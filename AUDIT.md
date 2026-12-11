@@ -38,6 +38,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 - PR #201 merged at `6de7e11` after [CI 48748435308](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48748435308) passed source/data, browser, accessibility and runtime gates. Deployment and fresh visual inspection remain unverified.
 - Introduce system-first appearance resolution, persisted overrides, live media changes and a preliminary light semantic palette. Keep dark geometry and semantic assignments; use a native footer selector initially.
 - Add preference tests and 45 additional light route/axe scans across five projects. Full light interaction-state coverage, contrast review and visual inspection remain pending. No new audit score.
+- [PR #202 initial CI run 48749470116](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48749470116): 108 passed, five failed. All five light accessibility scans flagged the same player-profile `.trend-metric-prefix` color-contrast violation. Commit `618d681` removes the inherited 88% opacity from the prefix without changing the badge colors or weakening the tests. Revalidation pending; runtime step was not reached in the failed run.
 
 ### 11 December 2026 — compact event comparison (proposed PR)
 
