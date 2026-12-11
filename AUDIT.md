@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #248, main `c613109`; [CI 48860760796](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48860760796) passed all eight jobs. Shared browser installer validated; outage recovery and manual visual review remain open. |
+| Latest merged refinement | #249, main `40d983a`; [CI 48861624265](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48861624265) passed all eight jobs. Structured accessibility evidence verified; manual review remains open. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Consolidated accessibility evidence — proposed
+### Score-card text contrast — proposed
+
+- A04: inspect actual desktop axe report archive 16564315063 (dark and light JSON) and target profile/comparison score denominators, series visibility labels, event subject labels, KPI labels, values and points differences. Check computed foreground/background at 4.5:1 in both themes and five browser projects; retain all axe checks. Decorative dividers and painted overlap remain separate. No production changes; validation pending.
+
+### Consolidated accessibility evidence — merged
+
+- #249 merged at `40d983a` after all eight jobs passed in CI 48861624265. Structured logs confirm 90 scans, zero confirmed violations, 62 incomplete color-contrast scans, 1,092 repeated node observations (imgNode 674, nonBmp 180, pseudoContent 122, elmPartiallyObscured 62, bgOverlap 44, shortTextContent 10). These are not unique defects.
 
 - A04: emit structured AXE_EVIDENCE records from the existing both-theme scans, including project, route, theme, pass/violation counts, incomplete rule node counts and unresolved check reason keys. Preserve raw reports and all existing gates. Reason counts may overlap; do not infer unique defects or compliance from incomplete findings. Correct unsupported earlier manual review and raw report count claims; obtain reproducible evidence before further changes. No production change or rescore. CI pending.
 
