@@ -153,18 +153,22 @@ function listingPageInfo(page,size,total){
 }
 // Compact and full views share the same actual table, sorting and pagination.
 const mobileListingModes=new Map();
+function mobileListingScope(key){
+ return key.startsWith('compare-')?'#compare|'+key:(location.hash||'#dashboard')+'|'+key;
+}
+function mobileListingDescription(key,mode){return mode==='full'?'All columns shown.':key.startsWith('compare-')?'All subjects shown in a stacked layout.':'Essential columns only.';}
 function mobileListingStart(key,classes,label){
- const mode=mobileListingModes.get((location.hash||'#dashboard')+'|'+key)||(matchMedia('(max-width:680px)').matches?'compact':'full');
- return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><div class="mobile-listing-choice"><span class="muted mobile-listing-caption" id="listingModeLabel-'+key+'">Table view</span><div class="watchlist-filters mobile-listing-options" role="group" aria-labelledby="listingModeLabel-'+key+'">'+[['compact','Compact'],['full','Full table']].map(([value,name])=>'<button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" data-listing-mode="'+value+'" aria-controls="mobileListing-'+key+'" aria-pressed="'+(mode===value)+'" onclick="setMobileListing(\''+key+'\',\''+value+'\')">'+name+'</button>').join('')+'</div></div><p class="muted mobile-listing-description" aria-live="polite">'+(mode==='full'?'All columns shown.':'Essential columns only.')+'</p></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(label)+'">';
+ const mode=mobileListingModes.get(mobileListingScope(key))||(matchMedia('(max-width:680px)').matches?'compact':'full');
+ return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><div class="mobile-listing-choice"><span class="muted mobile-listing-caption" id="listingModeLabel-'+key+'">Table view</span><div class="watchlist-filters mobile-listing-options" role="group" aria-labelledby="listingModeLabel-'+key+'">'+[['compact','Compact'],['full','Full table']].map(([value,name])=>'<button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" data-listing-mode="'+value+'" aria-controls="mobileListing-'+key+'" aria-pressed="'+(mode===value)+'" onclick="setMobileListing(\''+key+'\',\''+value+'\')">'+name+'</button>').join('')+'</div></div><p class="muted mobile-listing-description" aria-live="polite">'+(mobileListingDescription(key,mode))+'</p></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(label)+'">';
 }
 function setMobileListing(key,mode){
  const scroll=document.getElementById('mobileListing-'+key),toolbar=document.querySelector('[data-mobile-toolbar="'+key+'"]');
  if(!scroll||!toolbar||!['compact','full'].includes(mode)||scroll.dataset.mobileMode===mode)return;
  scroll.dataset.mobileMode=mode;
- mobileListingModes.set((location.hash||'#dashboard')+'|'+key,mode);
+ mobileListingModes.set(mobileListingScope(key),mode);
  scroll.scrollLeft=0;
  toolbar.querySelectorAll('[data-listing-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.listingMode===mode)));
- toolbar.querySelector('.mobile-listing-description').textContent=mode==='full'?'All columns shown.':'Essential columns only.';
+ toolbar.querySelector('.mobile-listing-description').textContent=mobileListingDescription(key,mode);
  syncReviewScrollHint(scroll);
 }
 // Sticky, scroll-aware section navigation: independent of SPA routing and filter state.

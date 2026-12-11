@@ -33,6 +33,10 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Shared table system and comparison views — proposed
+
+- Stack on #225 to consolidate the proposed #226/#227 scopes in one PR. Share header, divider, numeric typography, focus and responsive view controls with existing listings; comparison compact rows retain all subjects, exact values and two-player differences, full mode retains sticky metric column and contained scrolling. Remove nested evidence borders; maintain fixed evidence order and existing tooltips. Add two/three-event view-state and content-parity tests. Also carry #225 corrective test updates: derive radar bounds from the approved 420×380 SVG viewBox, and round disclosure gap to hundredths of a CSS pixel before applying the existing 3px tolerance (observed 3.003815px). Fresh CI and rendered review pending; no rescore.
+
 ### Final visual consistency and adaptive accessibility — proposed
 
 - Implement approved monochrome identity in header, SVG and four raster icon assets, and generated preview cards. Keep original path geometry and independent analytical palette. Use shared centered radar label stacks in profile and Compare, keeping all exact values and semantic meanings. Add forced-color focus, selection and radar treatments. Measure disclosure alignment without rotation to address intermittent WebKit geometry assertion without increasing tolerance. CI, rendered review and real-device high-contrast testing pending; no rescore.

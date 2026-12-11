@@ -700,8 +700,9 @@ test('final review: readable radar, accessible sort state and compact table cont
   })).toBeGreaterThanOrEqual(10.5);
   const label=await radar.getAttribute('aria-label');
   for(const a of data.axes)expect(label).toContain(a.label+' '+a.value);
-  const boxes=await radar.evaluate(svg=>Array.from(svg.querySelectorAll('.profile-dna-label')).map(e=>{const b=e.getBBox();return {x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height}}));
-  for(const b of boxes){expect(b.x).toBeGreaterThanOrEqual(-1);expect(b.right).toBeLessThanOrEqual(421);expect(b.y).toBeGreaterThanOrEqual(-1);expect(b.bottom).toBeLessThanOrEqual(321)}
+  const bounds=await radar.evaluate(svg=>{const v=svg.viewBox.baseVal;return {width:v.width,height:v.height,boxes:Array.from(svg.querySelectorAll('.profile-dna-label')).map(e=>{const b=e.getBBox();return {x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height}})}});
+  expect(bounds.width).toBe(420);expect(bounds.height).toBe(380);
+  for(const b of bounds.boxes){expect(b.x).toBeGreaterThanOrEqual(-1);expect(b.right).toBeLessThanOrEqual(bounds.width+1);expect(b.y).toBeGreaterThanOrEqual(-1);expect(b.bottom).toBeLessThanOrEqual(bounds.height+1)}
   const history=page.locator('#playerEventsTable');
   await expect(history.locator('th[data-col="0"]')).toHaveAttribute('aria-sort','descending');
   await history.locator('th[data-col="2"] button').click();
@@ -1569,6 +1570,33 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
 
 
 
+
+async function checkComparisonTableViews(page,scope){
+ const regions=scope.locator('[data-mobile-listing^="compare-"]');
+ const count=await regions.count();expect(count).toBeGreaterThan(0);
+ for(const region of await regions.all()){
+  const key=await region.getAttribute('data-mobile-listing'),toolbar=scope.locator('[data-mobile-toolbar="'+key+'"]');
+  const table=region.locator('table'),before=await table.locator('tbody').textContent();
+  await expect(region).toHaveAttribute('role','region');
+  if(page.viewportSize().width<=900){
+   await toolbar.getByRole('button',{name:'Compact',exact:true}).click();
+   await expect(region).toHaveAttribute('data-mobile-mode','compact');
+   await expect(toolbar.locator('.mobile-listing-description')).toHaveText('All subjects shown in a stacked layout.');
+   for(const row of await table.locator('tbody tr').all()){
+    const cells=await row.locator('td').all();for(const cell of cells){await expect(cell).toBeVisible();await expect(cell.locator('.compare-compact-cell-label')).toBeVisible();}
+   }
+   expect(await region.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+   await toolbar.getByRole('button',{name:'Full table',exact:true}).click();
+   await expect(region).toHaveAttribute('data-mobile-mode','full');
+   await expect(toolbar.locator('.mobile-listing-description')).toHaveText('All columns shown.');
+   await expect(table.locator('thead')).toBeVisible();
+   for(const label of await table.locator('.compare-compact-cell-label').all())await expect(label).toBeHidden();
+   // Both views retain the same cells and values; no selection or data changes.
+   expect(await table.locator('tbody').textContent()).toBe(before);
+  }
+ }
+}
+
 async function chooseCompareSubject(page,side,subject,method='click'){
  const field=page.getByRole('combobox',{name:new RegExp('^(Player|Event) '+side.toUpperCase()+'$')});
  await field.fill(subject.name);
@@ -1742,6 +1770,7 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await expect(quality.locator('.compare-evidence-section>h3')).toHaveText(['Contribution distribution','Contribution profile','Recorded results','Data quality']);
  await expect(quality.locator('.compare-table-card')).toHaveCount(0);
  await expect(quality.locator('.compare-evidence-table')).toHaveCount(3);
+ await checkComparisonTableViews(page,quality);
  for(const table of await quality.locator('.compare-evidence-table').all()){
   await expect(table.locator('thead th')).toHaveCount(3);
   await expect(table.locator('thead th')).toHaveText(['Metric','Event A','Event B']);
@@ -1930,6 +1959,7 @@ test('Optional third event: grouped distribution, native values, reference diffe
  await expect(distribution.locator('[data-compare-band-side="c"]').first()).toHaveAttribute('data-tip-value',share(c.metrics.bands.zero.count,c.metrics.recordedEntries));
  await page.locator('.compare-quality-details summary').click();
  await markerContract(distribution.locator('.compare-compact-legend'));
+ await checkComparisonTableViews(page,page.locator('.compare-quality-details'));
  for(const table of await page.locator('.compare-evidence-table').all()){
   await expect(table.locator('thead th')).toHaveText(['Metric','Event A','Event B','Event C']);
   await expect(table.locator('thead th')).toHaveCount(4);

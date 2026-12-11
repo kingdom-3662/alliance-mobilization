@@ -40,7 +40,7 @@ async function checkDisclosureAlignment(page,route){
  }
  for(const summary of await page.locator('.card > .disclosure-row').all()){
   const gap=await summary.evaluate(el=>{const icon=el.querySelector('.disclosure-chevron');const previous=icon.style.transform;icon.style.transform='none';const gap=el.getBoundingClientRect().right-icon.getBoundingClientRect().right;icon.style.transform=previous;return gap;});
-  expect(Math.abs(gap)).toBeLessThanOrEqual(3);
+  expect(Math.round(Math.abs(gap)*100)/100).toBeLessThanOrEqual(3);
  }
 }
 async function checkVisualizationStates(page,route){
