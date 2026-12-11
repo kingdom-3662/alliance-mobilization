@@ -31,6 +31,7 @@ jobs:
       - name: Validate source and regenerate data
         run: |
           node --check app.js
+          node --check compare.js
           node --check data.js
           python -m pip install -r requirements.txt
           python build.py
