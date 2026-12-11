@@ -34,6 +34,38 @@ async function checkDashboardMiniContrast(page){
  }
  console.log('Dashboard mini-chart computed contrast: '+JSON.stringify(evidence));
 }
+// SVG text is often inconclusive in axe. Check the actual computed fill
+// against the nearest opaque ancestor surface; retain axe's independent findings.
+async function checkSvgTextContrast(page,route){
+ const selector='svg :is(.unified-chart-x,.unified-chart-y,.metric-axis-tick,.metric-axis-event,.profile-dna-label,.profile-dna-value,.compare-radar-value)';
+ const evidence=await page.locator(selector).evaluateAll(nodes=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+  const ctx=canvas.getContext('2d');
+  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
+  const luminance=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  return nodes.filter(el=>el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility==='visible'&&el.textContent.trim()).map(el=>{
+   const style=getComputedStyle(el),fg=rgba(style.fill);
+   let surface=el.closest('svg'),background=null,reason=null;
+   for(let p=surface;p;p=p.parentElement){
+    const s=getComputedStyle(p),bg=rgba(s.backgroundColor);
+    if(s.backgroundImage!=='none'||Number(s.opacity)!==1){reason='complex surface';break;}
+    if(bg[3]===255){background=s.backgroundColor;break;}
+    if(bg[3]!==0){reason='translucent surface';break;}
+   }
+   const opaque=fg[3]===255&&Number(style.fillOpacity)===1&&Number(style.opacity)===1;
+   const a=luminance(fg),b=background?luminance(rgba(background)):null;
+   return {text:el.textContent.trim(),role:el.getAttribute('class'),fill:style.fill,background,opaque,reason,ratio:b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+  });
+ });
+ if(['events','player-profile','compare-players'].includes(route))expect(evidence.length,route+' visible SVG text coverage').toBeGreaterThan(0);
+ for(const entry of evidence){
+  expect(entry.background,route+' '+entry.role+' opaque surface: '+entry.reason).not.toBeNull();
+  expect(entry.opaque,route+' '+entry.role+' opaque fill').toBe(true);
+  expect(entry.ratio,route+' '+entry.text+' SVG text contrast').toBeGreaterThanOrEqual(4.5);
+ }
+ const pairs=[...new Map(evidence.map(e=>[e.role+'|'+e.fill+'|'+e.background,e])).values()].map(({text,...e})=>e);
+ console.log('SVG text computed contrast '+route+': '+JSON.stringify(pairs));
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -410,6 +442,7 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
   await test.step(name,async()=>{
    await ready(page,hash,heading);
    if(name==='dashboard')await checkDashboardMiniContrast(page);
+   await checkSvgTextContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,description:rule.description,help:rule.help,helpUrl:rule.helpUrl,nodes:rule.nodes.map(n=>({target:n.target,impact:n.impact,html:n.html,failureSummary:n.failureSummary}))}));
@@ -545,6 +578,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
 
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),name+' reflow').toBeLessThanOrEqual(2);
    if(name==='dashboard')await checkDashboardMiniContrast(page);
+   await checkSvgTextContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    const summarize=rules=>rules.map(rule=>({id:rule.id,impact:rule.impact,nodes:rule.nodes.map(n=>({target:n.target,html:n.html,failureSummary:n.failureSummary}))}));
