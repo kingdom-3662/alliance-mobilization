@@ -1575,7 +1575,6 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-profile-promo{margin-bottom:16px}
 @media(max-width:980px){.event-profile-groups{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){
- .event-profile-metric-group{padding:12px}
  .event-profile-metrics{gap:9px}
  .event-profile-metrics .kpi-label,.event-profile-metrics .kpi-note{font-size:11px}
  .event-profile-metrics strong{font-size:20px}
@@ -2777,7 +2776,6 @@ button.trend-metric-badge{font-family:inherit}
 .alliance-development-summary{align-items:stretch}
 @media(max-width:680px){
  .dashboard-player-section>.dashboard-period-heading{gap:var(--space-sm)}
- .compact-event-comparison .compare-event-subject:last-child{padding-bottom:var(--space-md)}
  .compare-three .compare-player-summary:last-child{padding-bottom:18px}
 }
 

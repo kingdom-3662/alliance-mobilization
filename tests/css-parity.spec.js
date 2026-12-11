@@ -5,27 +5,62 @@ const {execFileSync}=require('node:child_process');
 const fs=require('node:fs');
 const baseSha=process.env.CSS_PARITY_BASE_SHA;
 if(baseSha){
- test('CSS parity: only redundant root rules removed; computed styles unchanged',async({page},testInfo)=>{
+ test('CSS parity: only redundant rules in identical media contexts removed; computed styles unchanged',async({page},testInfo)=>{
   test.setTimeout(240000);
   expect(baseSha).toMatch(/^[a-f0-9]{40}$/i);
   const baseline=execFileSync('git',['show',baseSha+':styles.css'],{encoding:'utf8',maxBuffer:4*1024*1024});
   const candidate=fs.readFileSync('styles.css','utf8');
   await page.goto('/');
   const proof=await page.evaluate(({baseline,candidate})=>{
-   const parse=source=>{const style=new CSSStyleSheet();style.replaceSync(source);return [...style.cssRules].map(r=>({type:r.type,text:r.cssText}));};
-   const before=parse(baseline),after=parse(candidate),later=new Set(),removed=[];
-   let j=after.length-1;
-   for(let i=before.length-1;i>=0;i--){
-    const r=before[i],next=after[j];
-    if(next&&r.type===next.type&&r.text===next.text){
-     if(r.type===1)later.add(r.text);
-     j--;continue;
+   // Preserve the ordered media-group boundaries; other at-rules remain opaque.
+   // Duplicate style rules may be removed only if a later identical style rule
+   // remains in the exact same chain of CSSOM-normalized media conditions.
+   const parse=source=>{
+    const style=new CSSStyleSheet();style.replaceSync(source);
+    const flatten=(rules,context=[])=>Array.from(rules).flatMap(r=>{
+     if(r.type===CSSRule.MEDIA_RULE){
+      const condition=r.conditionText,next=[...context,condition];
+      return [{kind:'media-start',context:next},...flatten(r.cssRules,next),{kind:'media-end',context:next}];
+     }
+     return [{kind:r.type===CSSRule.STYLE_RULE?'style':'opaque',context,text:r.cssText}];
+    });
+    return flatten(style.cssRules);
+   };
+   const verify=(original,proposed)=>{
+    const before=parse(original),after=parse(proposed),later=new Set(),removed=[];
+    const key=r=>JSON.stringify(r);
+    let j=after.length-1;
+    for(let i=before.length-1;i>=0;i--){
+     const r=before[i],next=after[j],id=key(r);
+     if(next&&id===key(next)){
+      if(r.kind==='style')later.add(id);
+      j--;continue;
+     }
+     if(r.kind!=='style'||!later.has(id))throw new Error('Nonredundant rule or media boundary changed or removed: '+id.slice(0,250));
+     removed.push({context:r.context,text:r.text});
     }
-    if(r.type!==1||!later.has(r.text))throw new Error('Nonredundant rule changed or removed: '+r.text.slice(0,250));
-    removed.push(r.text);
+    if(j!==-1)throw new Error('Candidate contains additional or reordered rules');
+    return {before:before.length,after:after.length,removed};
+   };
+   // Exercise the structural proof, including rejection of superficially similar
+   // rules across different media contexts and changes to grouping/order.
+   const base='@media(max-width:680px){.a{color:red}.b{color:blue}}@media(max-width:680px){.a{color:red}.c{color:green}}';
+   const valid='@media(max-width:680px){.b{color:blue}}@media(max-width:680px){.a{color:red}.c{color:green}}';
+   if(verify(base,valid).removed.length!==1)throw new Error('Same-media proof self-test failed');
+   const rejects=[
+    [base,valid.replace('680px','900px')],
+    [base,base.replace('.b{color:blue}','')],
+    [base,base.replace('.a{color:red}.c{color:green}','.c{color:green}.a{color:red}')],
+    ['.a{color:red}@media(max-width:680px){.a{color:red}}','@media(max-width:680px){.a{color:red}}'],
+    ['@media(max-width:680px){.a{color:red}.b{color:blue}}@media(max-width:900px){.a{color:red}}','@media(max-width:680px){.b{color:blue}}@media(max-width:900px){.a{color:red}}'],
+    ['@supports(display:grid){.a{color:red}.b{color:blue}.a{color:red}}','@supports(display:grid){.b{color:blue}.a{color:red}}'],
+    ['@media(max-width:680px){.a{color:red}}@media(max-width:680px){.a{color:red}}','@media(max-width:680px){.a{color:red}}']
+   ];
+   for(const [a,b] of rejects){
+    let rejected=false;try{verify(a,b);}catch{rejected=true;}
+    if(!rejected)throw new Error('Unsafe structural change accepted: '+b);
    }
-   if(j!==-1)throw new Error('Candidate contains additional or reordered rules');
-   return {before:before.length,after:after.length,removed};
+   return verify(baseline,candidate);
   },{baseline,candidate});
   expect(proof.removed.length).toBeGreaterThan(0);
   expect(proof.before-proof.after).toBe(proof.removed.length);
