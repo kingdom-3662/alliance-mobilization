@@ -26,9 +26,9 @@ function routes(data){
   ['players','#players','Players'],
   ['player-profile','#player/'+encodeURIComponent(p.id),p.name],
   ['signals','#signals','Signals'],
-  ['compare','#compare','Compare'],
-  ['compare-events',comparison('events',data.events),'Compare'],
-  ['compare-players',comparison('players',data.players),'Compare']
+  ['compare','#compare','Compare players'],
+  ['compare-events',comparison('events',data.events),'Compare events'],
+  ['compare-players',comparison('players',data.players),'Compare players']
  ];
 }
 async function checkDisclosureAlignment(page,route){
