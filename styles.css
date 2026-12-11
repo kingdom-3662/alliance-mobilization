@@ -2835,23 +2835,47 @@ button.trend-metric-badge{font-family:inherit}
 :root{--surface-tint-rgb:255,255,255;--neutral-overlay-rgb:177,188,205}
 html[data-theme="light"]{
  color-scheme:light;
- --bg:#f2f3f5;--panel:#ffffff;--panel2:#e9edf2;--line:#cbd1d9;--surface-recessed:#f5f7fa;
- --ui-primary:#20242b;--ui-secondary:#505a68;--ui-selected:#e0e6ed;--ui-interaction:#405772;--ui-interaction-rgb:64,87,114;
- --performance-overall:#20242b;--performance-reliability:#3c638d;--performance-contribution:#805d19;
- --compare-subject-a:#20242b;--compare-subject-b:#6746a8;--compare-subject-c:#146e6d;
- --brand-primary:#805d19;--brand-primary-rgb:128,93,25;
- --outcome-positive:#21653f;--outcome-negative:#a02f38;--outcome-stable:#505a68;--outcome-unavailable:#596573;
- --positive-rgb:33,101,63;--negative-rgb:160,47,56;--neutral-rgb:80,90,104;
- --control-surface-initial:#f5f7fa;--search-focus-border:#405772;--table-control-surface-initial:#f5f7fa;--progress-track:#e0e5eb;
- --hover-border:#768394;--table-header-surface:#eef1f5;--table-divider:#cbd1d9;--nav-label:#505a68;--search-surface:#f5f7fa;--search-border:#8794a3;
- --neutral-detail-text:#374151;--tooltip-border:#768394;--mobile-menu-control-surface:#eef1f5;--mobile-menu-surface:#ffffff;
- --neutral-change-text:#505a68;--chart-label-shadow:#ffffff;--metric-axis-label:#505a68;--metric-label-outline:#ffffff;--chart-axis-label:#505a68;--detail-control-surface:#f5f7fa;
- --neutral-chart:#54667b;--neutral-fill:#dbe1e9;--surface-tint-rgb:32,36,43;--neutral-overlay-rgb:80,90,104;
- --shadow:0 12px 30px rgba(32,36,43,.08);
+ --bg:#e9edf1;--panel:#fcfbf8;--panel2:#e5eaf0;--line:#c3cad3;--surface-recessed:#eff2f5;
+ --ui-primary:#29394a;--ui-secondary:#495c70;--ui-selected:#dce5ee;--ui-interaction:#355c80;--ui-interaction-rgb:53,92,128;
+ --performance-overall:#29394a;--performance-reliability:#315e8b;--performance-contribution:#805817;
+ --compare-subject-a:#29394a;--compare-subject-b:#6944a0;--compare-subject-c:#126e70;
+ --brand-primary:#805817;--brand-primary-rgb:128,88,23;
+ --outcome-positive:#20613e;--outcome-negative:#a32e40;--outcome-stable:#495c70;--outcome-unavailable:#536578;
+ --positive-rgb:32,97,62;--negative-rgb:163,46,64;--neutral-rgb:73,92,112;
+ --control-surface-initial:#eff2f5;--search-focus-border:#355c80;--table-control-surface-initial:#eff2f5;--progress-track:#e0e5eb;
+ --hover-border:#768394;--table-header-surface:#e8edf2;--table-divider:#c3cad3;--nav-label:#495c70;--search-surface:#eff2f5;--search-border:#8794a3;
+ --neutral-detail-text:#364a5c;--tooltip-border:#768394;--mobile-menu-control-surface:#e8edf2;--mobile-menu-surface:#fcfbf8;
+ --neutral-change-text:#495c70;--chart-label-shadow:#fcfbf8;--metric-axis-label:#495c70;--metric-label-outline:#fcfbf8;--chart-axis-label:#495c70;--detail-control-surface:#eff2f5;
+ --neutral-chart:#496b88;--neutral-fill:#d4dfe8;--surface-tint-rgb:41,57,74;--neutral-overlay-rgb:73,92,112;
+ --shadow:0 12px 30px rgba(41,57,74,.08);
 }
-.appearance-preference{display:flex;align-items:center;gap:8px;color:var(--ui-secondary);font-size:12px}
-.appearance-preference select{color:var(--text);background:var(--panel);border:1px solid var(--search-border);border-radius:6px;padding:8px;min-height:44px;font:inherit}
-.appearance-preference select:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
-footer .appearance-preference{margin-inline-start:auto}
-@media(max-width:680px){footer .appearance-preference{margin-inline-start:0}}
 html[data-theme="light"] .trend-metric-card .trend-bar-percent{background:var(--panel)}
+
+/* Icon-led appearance disclosure, with native radio semantics. */
+.appearance-control{position:relative;flex:0 0 44px;min-width:0;margin:0}
+.appearance-control>summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:9px;color:var(--ui-interaction);cursor:pointer}
+.appearance-control>summary::-webkit-details-marker{display:none}
+.appearance-control>summary:hover,.appearance-control[open]>summary{background:var(--ui-selected)}
+.appearance-icon,.appearance-check{width:19px;height:19px;flex:none}
+.appearance-control>summary>.appearance-icon{display:none}
+html[data-appearance="system"] .appearance-control>summary>.appearance-system,
+html[data-appearance="light"] .appearance-control>summary>.appearance-light,
+html[data-appearance="dark"] .appearance-control>summary>.appearance-dark{display:block}
+.appearance-menu{position:absolute;right:0;top:calc(100% + 8px);width:190px;background:var(--panel);border:1px solid var(--line);border-radius:var(--card-radius);padding:8px;box-shadow:var(--shadow);z-index:35;display:grid;gap:4px}
+.appearance-menu-heading{font-size:12px;color:var(--muted);padding:4px 8px}
+.appearance-option{position:relative;display:flex;align-items:center;gap:10px;padding:8px;min-height:44px;border-radius:6px;cursor:pointer;color:var(--text)}
+.appearance-option input{position:absolute;width:1px;height:1px;opacity:0}
+.appearance-option:has(input:checked),.appearance-option:hover{background:var(--ui-selected)}
+.appearance-option:has(input:focus-visible),.appearance-control>summary:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.appearance-check{margin-left:auto;visibility:hidden;color:var(--ui-interaction)}
+.appearance-option:has(input:checked) .appearance-check{visibility:visible}
+@media(max-width:900px){.topbar .appearance-control{order:3}.topbar .mobile-menu-button{order:4}}
+@media(min-width:681px) and (max-width:900px){.topbar .search-wrap{min-width:0;flex:1 1 180px}}
+@media(min-width:1181px) and (max-width:1350px){.topbar .brand-name{display:none}.topbar{gap:14px}}
+/* Keep the same 8px inset on any remaining standalone overview grid. */
+.dashboard-overview-strip:not(.dashboard-latest-strip):not(.performance-summary-strip):not(.profile-recorded-strip)>.dashboard-overview-item+.dashboard-overview-item{position:relative;border-left-color:transparent}
+.dashboard-overview-strip:not(.dashboard-latest-strip):not(.performance-summary-strip):not(.profile-recorded-strip)>.dashboard-overview-item+.dashboard-overview-item::before{content:"";position:absolute;inset-block:var(--analytical-divider-inset);left:-1px;width:1px;background:var(--line);pointer-events:none}
+@media(max-width:680px){.dashboard-overview-strip:not(.dashboard-latest-strip):not(.performance-summary-strip):not(.profile-recorded-strip)>.dashboard-overview-item:nth-child(odd)::before{content:none}}
+/* Light uses a cool canvas, gently warm surfaces and slate typography. */
+html[data-theme="light"] .topbar{background:var(--panel)}
+html[data-theme="light"] .topbar #mainNavigation .nav-btn.active{color:var(--ui-interaction)}
