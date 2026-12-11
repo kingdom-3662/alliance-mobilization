@@ -159,7 +159,7 @@ Audit refinement: at widths up to 370px, the three Dashboard supporting KPI labe
 
 ## Data and workbook maintenance
 
-The source of truth is `alliance-mobilization.xlsx`. The Python builder converts its event sheets, metadata, aliases and optional scoring exceptions into `data.js`. Performance assessments and signals are calculated in the browser by `app.js`.
+The source of truth is `alliance-mobilization.xlsx`. The Python builder converts its event sheets, metadata, aliases and optional scoring exceptions into `data.js`. Performance assessments and signals are calculated in the browser using `analytics.js`; app.js owns application state and rendering.
 
 ### Name matching
 
@@ -203,7 +203,8 @@ Open [http://localhost:8000](http://localhost:8000). Update the workbook and rer
 | `generate_share.py` | Static share pages and branded Open Graph preview PNGs |
 | `data.js` | Generated browser data |
 | `shared-ui.js` | Shared number/date formatting, escaping, sort normalization and outline icon vocabulary; loaded before page scripts |
-| `app.js` | Routing, shared rendering, scoring, classification, filtering, signals, event analytics and Compare event binding |
+| `analytics.js` | Shared event analytics, historical profile metrics, classification, scores and performance signals; independent of the DOM |
+| `app.js` | Routing, shared rendering, analytical caches, filtering, page state and Compare event binding |
 | `compare.js` | Compare state, subject selection, native-unit event comparisons and player comparison rendering; loaded before app.js |
 | `dashboard.js` | Dashboard rendering, recent attainment, ranking and independent assessment period state; loaded before app.js |
 | `AUDIT.md` | Historical assessments, implementation log and verification evidence |
@@ -215,7 +216,7 @@ Open [http://localhost:8000](http://localhost:8000). Update the workbook and rer
 | `requirements.txt` | Python dependency specification |
 | `.github/workflows/update-data.yml` | Automated data generation and Pages deployment |
 
-Shared UI helpers load first after data.js, followed by Compare and Dashboard before app.js. Shared data and helper functions resolve at call time; app.js owns initialization, routing and delegated interactions. All scripts are versioned and deployed together.
+Shared UI helpers and analytics load after data.js, followed by Compare and Dashboard before app.js. Shared data and helper functions resolve at call time; app.js owns initialization, routing and delegated interactions. All scripts are versioned and deployed together.
 
 ### GitHub Pages deployment
 
@@ -241,11 +242,13 @@ To run locally with Node.js 22 and Python installed:
 python -m pip install -r requirements.txt
 python build.py
 node --check shared-ui.js
+node --check analytics.js
 node --check app.js
 node --check compare.js
 node --check dashboard.js
 node --check data.js
 node tests/validate-data.cjs
+node tests/validate-analytics.cjs
 npm install
 npx playwright install chromium firefox webkit
 npm test

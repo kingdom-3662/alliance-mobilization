@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #251, main `630d271`; [CI 48864919379](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48864919379) passed all eight jobs; 470 contrast records exactly matched baseline. |
+| Latest merged refinement | #252, main `ad8931c`; [CI 48867317687](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48867317687) passed all eight jobs. Shared UI foundation integrated. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Shared presentation helpers — proposed
+### Shared analytical core — proposed
+
+- Phase 3: extract 15,156 source characters of unchanged analytical functions and constants into analytics.js. No DOM dependencies or application state; caches stay in app.js. Include versioned loading, deployment triggers and copy list, syntax preflight, runtime resource checks, and independent Node VM analytical validation against regenerated data. Log deterministic digest for future parity checks; no historical digest baseline yet. No methodology changes. CI pending.
+
+### Shared presentation helpers — merged
+
+- #252 merged at `ad8931c` after all eight jobs passed in CI 48867317687. Corrected WebKit native scroll test passed; Pages deployment 48868708196 started, final deployment verification pending at time of writing.
 
 - CI 48866654163 passed source/data preflight, serial runtime and four browser configurations. WebKit failed the pre-existing directory keyboard-scroll test: 11 px remaining after ArrowRight/ArrowLeft (1 px allowed). The test reversed direction before waiting for native scroll settling and assumed symmetric key increments. Wait for stable positions, assert native movement in both directions, allow bounded additional native left presses to return to the start, and retain the original 1 px final tolerance. No production changes for this repair. Timing explanation is a hypothesis; fresh CI required.
 
