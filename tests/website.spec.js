@@ -2051,3 +2051,74 @@ test('Comparison share links: mode-specific metadata, Unicode selections, period
  expect(value.searchParams.get('measure')).toBe('points');
  expect(value.hash).toBe('');
 });
+
+test('Dashboard section navigation and connected analytical divider geometry',async({page},testInfo)=>{
+ await page.goto('/');
+ const data=await page.evaluate(()=>({events:D.events.slice(-2).map(e=>String(e.id)),players:D.players.filter(p=>p.events?.length>=3).slice(0,2).map(p=>String(p.id)),hasSignals:D.events.length>=4}));
+ const sections=page.locator('.dashboard-section>.section-heading>a.section-action');
+ await expect(sections).toHaveText(['Explore events →','Explore signals →','Explore players →']);
+ expect(await sections.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')))).toEqual(['#events','#signals','#players']);
+ await expect(page.locator('.dashboard-top-footer a[href="#players"]')).toHaveCount(0);
+ await sections.last().click();
+ await expect(page.locator('#app h1')).toHaveText('Players');
+ const close=(a,b,label)=>expect(Math.abs(a-b),label).toBeLessThanOrEqual(1);
+ const geometry=async(parent,children,after=null)=>page.locator(parent).evaluate((el,{children,after})=>{
+  const box=node=>{const r=node.getBoundingClientRect(),s=getComputedStyle(node);return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,bt:parseFloat(s.borderTopWidth),bb:parseFloat(s.borderBottomWidth),bl:parseFloat(s.borderLeftWidth)}};
+  return {parent:box(el),cells:[...el.querySelectorAll(children)].map(box),after:after?box(el.parentElement.querySelector(after)):null};
+ },{children,after});
+ const mobile=page.viewportSize().width<=680;
+ const checkRowJunction=async(parent)=>{
+  const g=await geometry(parent,':scope>.dashboard-overview-item');
+  expect(g.cells).toHaveLength(4);
+  expect(g.cells[1].bl).toBe(1);
+  if(mobile){
+   expect(g.cells[2].bt).toBe(1);
+   expect(g.cells[3].bl).toBe(1);
+   close(g.cells[1].bottom,g.cells[3].top,parent+' vertical/horizontal crossing');
+   close(g.cells[2].right,g.cells[3].left,parent+' horizontal continuity');
+   close(g.cells[1].left,g.cells[3].left,parent+' aligned vertical boundaries');
+  }
+ };
+ if(data.hasSignals){
+  for(const hash of ['#dashboard','#signals']){
+   await page.goto('/'+hash);
+   const p='.performance-summary-strip';
+   await checkRowJunction(p);
+   const g=await geometry(p,':scope>.dashboard-overview-item','.assessment-coverage');
+   expect(g.after.bt).toBe(1);
+   close(g.cells.at(-1).bottom,g.after.top,hash+' coverage junction');
+  }
+ }
+ await page.goto('/#events');
+ const development=await geometry('.alliance-development-summary',':scope>div');
+ if(mobile){
+  expect(development.cells[0].bb).toBe(1);
+  expect(development.cells[2].bl).toBe(1);
+  close(development.cells[0].bottom,development.cells[2].top,'Alliance development junction');
+ }
+ await page.goto('/#event/'+encodeURIComponent(data.events[1]));
+ await checkRowJunction('.profile-recorded-strip');
+ await page.goto('/#player/'+encodeURIComponent(data.players[0]));
+ await checkRowJunction('.profile-recorded-strip');
+ const score=await geometry('.profile-score-strip',':scope>.performance-score-card');
+ expect(score.parent.bt).toBe(1);expect(score.parent.bb).toBe(1);
+ expect(score.cells[1].bl).toBe(1);
+ close(score.cells[1].top,score.parent.top+score.parent.bt,'Performance score upper junction');
+ close(score.cells[1].bottom,score.parent.bottom-score.parent.bb,'Performance score lower junction');
+ const signal=await geometry('.profile-signal-dimensions',':scope>.profile-signal-dimension');
+ expect(signal.parent.bt).toBe(1);expect(signal.cells[1].bl).toBe(1);
+ close(signal.cells[1].top,signal.parent.top+signal.parent.bt,'Player signal upper junction');
+ const route=(mode,ids)=>'/#compare?'+new URLSearchParams({mode,a:ids[0],b:ids[1]});
+ await page.goto(route('players',data.players));
+ const playerCompare=await geometry('.compare-player-summaries',':scope>.compare-player-summary','.compare-inline-difference');
+ expect(playerCompare.cells[1].bl).toBe(1);expect(playerCompare.after.bt).toBe(1);
+ close(playerCompare.cells[1].bottom,playerCompare.after.top,'Player comparison lower junction');
+ await page.goto(route('events',data.events));
+ const eventCompare=await geometry('.compare-event-subjects',':scope>.compare-event-subject','.compare-outcome-differences');
+ expect(eventCompare.after.bt).toBe(1);
+ if(!mobile)expect(eventCompare.cells[1].bl).toBe(1);
+ close(eventCompare.cells.at(-1).bottom,eventCompare.after.top,'Event comparison lower junction');
+ const output=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(output,{recursive:true});
+ await page.locator('.compact-event-comparison').screenshot({path:path.join(output,'connected-comparison-dividers.png'),animations:'disabled'});
+});
