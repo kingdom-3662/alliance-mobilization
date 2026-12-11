@@ -33,6 +33,12 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Validation infrastructure and semantic regression testing — pending validation
+
+- Branch based on the corrected PR #207 head `cbf4c89` to avoid conflicting test edits; merge #207 first. Introduce independent explicit surface palette assertions and semantic component color helpers. Convert 20 component/interaction color assertions including shadow color; preserve fixed geometry, palette and behavior checks.
+- Static source preflight covers production/test syntax and JSON manifests before data regeneration. Change-aware browser preflight stops on the first failure; remaining browser suite runs only after preflight passes. Playwright enumeration verifies a disjoint, complete partition of all non-performance test/project identities. Preserve existing browser projects, axe rules, separate serial runtime gate, concurrency cancellation and artifact paths; add preflight diagnostics and npm/browser download caches.
+- Add CONTRIBUTING.md and record stage durations. Baseline observed in PR #207 initial failed browser run: 107 passed, six stale color assertions failed in 3.1 minutes. No faster-runtime or first-pass-success claim until measured. Dependency lockfile, browser job sharding and worker tuning remain follow-up evaluations. CI and merge pending.
+
 ### Softer light appearance and blue-slate dark surfaces — pending validation
 
 - [CI run 48766280975](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48766280975): 107 browser tests passed, six failed across Chromium desktop/tablet/mobile due to outdated recessed-surface RGB expectations for selected event metrics and attention groups. Commit `1bd17c1` updates all three matching assertions, including the later event metric selection assertion, from #171D25 to #1A2533. Both-theme accessibility tests passed. No production changes or weakened assertions; full revalidation and runtime stage pending.
