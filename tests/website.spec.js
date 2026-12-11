@@ -1404,6 +1404,18 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  await expect(page.locator('.dashboard-mini-label').first()).toHaveCSS('white-space','nowrap');
  const chartBaseline=await page.locator('.dashboard-mini-series').evaluate(el=>getComputedStyle(el,':before').borderTopWidth);
  expect(chartBaseline).toBe('1px');
+ const latestLayout=await page.locator('.dashboard-latest-strip').evaluate(el=>{
+  const kpi=el.querySelector('.dashboard-overview-item:first-child').getBoundingClientRect();
+  const chart=el.querySelector('.dashboard-recent-points').getBoundingClientRect();
+  return {width:innerWidth,kpiWidth:kpi.width,chartWidth:chart.width,kpiLeft:kpi.left,chartLeft:chart.left,kpiRight:kpi.right,chartTop:chart.top,kpiBottom:kpi.bottom};
+ });
+ if(latestLayout.width>680){
+  expect(Math.abs(latestLayout.chartWidth-2*latestLayout.kpiWidth)).toBeLessThanOrEqual(2);
+  expect(Math.abs(latestLayout.chartLeft-latestLayout.kpiRight)).toBeLessThanOrEqual(1);
+ }else{
+  expect(Math.abs(latestLayout.chartWidth-latestLayout.kpiWidth)).toBeLessThanOrEqual(1);
+  expect(latestLayout.chartTop).toBeGreaterThanOrEqual(latestLayout.kpiBottom-1);
+ }
  const viewport=page.viewportSize();
  await page.setViewportSize({width:320,height:844});
  const labels=await page.locator('.dashboard-latest-strip>.dashboard-overview-item:nth-child(n+3)>.kpi-label').evaluateAll(nodes=>nodes.map(el=>({width:el.clientWidth,scroll:el.scrollWidth})));
