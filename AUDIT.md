@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Appearance refinement and divider consistency — pending validation
 
+- Simplify Dashboard Player performance: move the single Explore players action from the section heading to the Top 10 listing footer, keeping period/count controls immediately below the heading. This supersedes the placement decision in PR #196 because navigation and assessment controls competed visually. Update navigation regression coverage and current documentation; rendered review pending.
+
 - [CI run 48752329878](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48752329878): 110 browser tests passed, three failed on the legacy stroke-based logo frame assertion. Commit `607d957` updates the assertion for concentric filled rectangles, verifies uniform inset and matching corner radii, and checks transparent rasterized logo corners while retaining perimeter coverage, glyph and borderless icon checks. No accessibility or appearance-control failures reported. Runtime validation was not reached; full revalidation pending.
 
 - Correct the website logo perimeter with concentric rounded SVG fills and remove external CSS clipping. Preserve lettering, gold/dark brand colors and borderless favicon/app icons. Rendered edge quality still requires visual review in both appearances.
