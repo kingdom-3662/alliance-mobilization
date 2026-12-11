@@ -203,7 +203,7 @@ Open [http://localhost:8000](http://localhost:8000). Update the workbook and rer
 | `generate_share.py` | Static share pages and branded Open Graph preview PNGs |
 | `data.js` | Generated browser data |
 | `shared-ui.js` | Shared number/date formatting, escaping, sort normalization and outline icon vocabulary; loaded before page scripts |
-| `analytics.js` | Shared event analytics, historical and recent profile metrics, classification, scores, performance signals, signal filtering/sorting, attention-centre grouping and player-directory ranking/filtering/sorting; independent of the DOM |
+| `analytics.js` | Shared event analytics, historical and recent profile metrics, classification, scores, performance signals, signal filtering/sorting, attention-centre grouping, player assessment summaries and period-row preparation, and player-directory ranking/filtering/sorting; independent of the DOM |
 | `app.js` | Routing, shared rendering, analytical caches, filtering, page state and Compare event binding |
 | `compare.js` | Compare state, subject selection, native-unit event comparisons and player comparison rendering; loaded before app.js |
 | `dashboard.js` | Dashboard rendering, recent attainment, ranking and independent assessment period state; loaded before app.js |
