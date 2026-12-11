@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Accessibility evidence first pass — proposed
+### SVG chart text contrast — proposed
+
+- A02: independently verify visible line/lollipop axis text and profile/comparison radar metric labels and values against the nearest opaque ancestor surface using computed SVG fill. Require opaque fill and 4.5:1 text contrast; report distinct measured pairs. Fail on unresolved complex surfaces rather than assume a background. Run in both theme route scans across all five projects. Preserve axe findings; internal SVG layering, distribution labels and marker contrast remain separate follow-up. No production changes; validation pending.
+
+### Accessibility evidence first pass — merged
+
+- #240 merged at `270399e` after all eight jobs passed in CI 48837830076. Firefox dependency installation initially failed on Microsoft Ubuntu repository HTTP 403; retry succeeded without code or threshold changes. All five browser projects measured light historical/latest mini-chart labels at 6.46/9.66:1 and dark at 6.69/12.46:1, exceeding 4.5:1. Computed color pairs verified, not a rendered-pixel compliance claim.
 
 - Begin Phase 2 while retaining detailed visual follow-up. Read all ten raw axe JSON reports from CI 48836111339 (90 scans, zero confirmed violations; 62 scans with incomplete color-contrast rules only, 1,092 repeated node observations). Categorize unresolved cases by component. Add actual computed opaque foreground/background and 4.5:1 contrast assertions for Dashboard mini-chart values in both themes across five projects, with measured ratios logged. Keep axe gates and incomplete findings intact. This is a targeted style-level verification, not a rendered-pixel or full accessibility claim. Validation pending.
 
