@@ -43,6 +43,18 @@ jobs:
           npx playwright install --with-deps chromium firefox webkit
       - name: Run browser tests
         run: npm test
+      - name: Measure runtime performance (serial baseline)
+        run: npm run test:performance
+      - name: Upload performance baseline
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: performance-baseline
+          path: |
+            performance-reports/
+            performance-test-results/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload social preview cards
         if: always()
         uses: actions/upload-artifact@v6
