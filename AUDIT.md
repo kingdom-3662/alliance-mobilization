@@ -35,7 +35,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Shared comparison swatch optical size — proposed
 
-- Remove the 8px C-only swatch dimensions so all comparison subjects share the 10px box and flex basis. Keep rotation, colors and outlined B/C treatment; radar SVG geometry is untouched. Extend browser contracts to dimensions and recorded-result markers. Rendered review and CI pending.
+- Remove the 8px C-only swatch dimensions so all comparison subjects share the 10px box and flex basis. Keep rotation, colors and outlined B/C treatment; radar SVG geometry is untouched. Extend browser contracts to dimensions and recorded-result markers. Initial CI 48875759382 passed source, runtime, mobile, Firefox and WebKit jobs but failed desktop/tablet because the new test inspected hidden compact labels whose transform resolves to none. Restrict computed geometry checks to visible swatches, exercise compact/full recorded-result modes explicitly and assert the 45° rotation matrix. No production CSS change in the follow-up. Fresh CI and rendered review pending.
 
 ### Recent assessment and signal query core — merged
 
