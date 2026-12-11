@@ -1964,7 +1964,8 @@ test('Optional third event: grouped distribution, native values, reference diffe
  }
  const markerContract=async(root)=>{
   for(const side of ['a','b','c']){
-   const markers=root.locator('.compare-swatch.'+side);
+   // Inactive compact/full table labels have no rendered transform in Chromium.
+   const markers=root.locator('.compare-swatch.'+side+':visible');
    expect(await markers.count()).toBeGreaterThan(0);
    for(const marker of await markers.all()){
     await expect(marker).toHaveCSS('width','10px');
@@ -1976,7 +1977,11 @@ test('Optional third event: grouped distribution, native values, reference diffe
      await expect(marker).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
      await expect(marker).toHaveCSS('border-top-width','2px');
      await expectSemanticColor(marker,'border-top-color',side==='b'?'--compare-b-mark':'--compare-c-mark');
-     if(side==='c')expect(await marker.evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
+     if(side==='c'){
+      const matrix=await marker.evaluate(el=>{const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);return [m.a,m.b,m.c,m.d];});
+      const unit=Math.SQRT1_2;
+      [unit,unit,-unit,unit].forEach((value,i)=>expect(matrix[i]).toBeCloseTo(value,4));
+     }
     }
    }
   }
@@ -1987,7 +1992,19 @@ test('Optional third event: grouped distribution, native values, reference diffe
  await page.goto('/#compare?'+new URLSearchParams({mode:'players',a:playerIds[0],b:playerIds[1],c:playerIds[2]}));
  await expect(page.locator('[data-compare-score="a"]')).toBeVisible();
  await markerContract(page.locator('.compare-player-summaries'));
- await markerContract(page.locator('section[aria-labelledby="compareRecorded"]'));
+ const recorded=page.locator('section[aria-labelledby="compareRecorded"]');
+ await markerContract(recorded);
+ const recordedRegion=recorded.locator('[data-mobile-listing^="compare-"]');
+ if(page.viewportSize().width<=900){
+  const key=await recordedRegion.getAttribute('data-mobile-listing');
+  const toolbar=recorded.locator('[data-mobile-toolbar="'+key+'"]');
+  await toolbar.getByRole('button',{name:'Compact',exact:true}).click();
+  await expect(recordedRegion).toHaveAttribute('data-mobile-mode','compact');
+  await markerContract(recordedRegion);
+  await toolbar.getByRole('button',{name:'Full table',exact:true}).click();
+  await expect(recordedRegion).toHaveAttribute('data-mobile-mode','full');
+ }
+ await markerContract(recordedRegion);
  expect(await page.locator('[data-compare-score="a"]').evaluate(el=>({font:getComputedStyle(el).fontSize,line:getComputedStyle(el).lineHeight,weight:getComputedStyle(el).fontWeight}))).toEqual(eventSize);
  await page.goto('/#compare?'+new URLSearchParams({mode:'events',a:a.id,b:b.id,c:c.id}));
  await expect(metrics.locator('[data-compare-metric-side="c"] button').first()).toHaveAttribute('data-tip-detail',/Event C minus Event A/);
