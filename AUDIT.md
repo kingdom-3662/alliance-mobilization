@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Light appearance — surface and visual hierarchy refinement (pending validation)
 
+- Replace the ambiguous monitor icon with a combined sun-and-moon outline in the header and menu; label the device-following choice Automatic with the visible explanation Follows device settings. Keep the existing persisted `system` value and behavior for compatibility; accessible header label and title reflect the chosen preference. Regression coverage verifies the new wording.
+
 - PR #203 merged at `57e933b` after [CI 48754533429](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48754533429) passed source/data, browser and runtime checks and uploaded screenshot/accessibility evidence. The 45 light route screenshots are present in artifact 16505406629. Reviewed desktop Dashboard, player profile and comparison captures alongside dark counterparts (comparison selection differs across captures; visual, not data-equivalence comparison). Light remained flat, with similar-toned surfaces, weaker accent presence and visually blended segmented controls.
 - Refine the independent light palette, white reading surfaces, restrained elevation, recessed controls with raised white selection, lighter popup shadows and lower overlapping radar fill opacity. Preserve dark tokens, geometry, metric meaning and calculations. Add computed-style assertions for canvas, card surface/elevation and selected control surface while retaining both-theme axe and route tests.
 - Fresh rendered review and full validation pending; no new score or WCAG conformance claim.
