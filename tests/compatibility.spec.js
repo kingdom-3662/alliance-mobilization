@@ -64,7 +64,7 @@ async function checkVisualizationStates(page,route){
       const label=el.querySelector('.profile-dna-label').getBBox();
       const grid=svg.querySelector('.profile-dna-grid:last-of-type')||[...svg.querySelectorAll('.profile-dna-grid')].at(-1);
       const plot=grid.getBBox();
-      const rows=[...el.querySelectorAll('.compare-radar-values > tspan')].map(e=>{const b=e.getBBox();return {x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height,text:e.querySelector('[data-compare-value-side]').textContent}});
+      const rows=[...el.querySelectorAll('.compare-radar-values > text')].map(e=>{const b=e.getBBox();return {x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height,text:e.querySelector('[data-compare-value-side]').textContent}});
       return {rows,plot:{x:plot.x,y:plot.y,right:plot.x+plot.width,bottom:plot.y+plot.height},width:view.width,height:view.height,labelBottom:label.y+label.height};
      });
      expect(layout.rows.length).toBeGreaterThanOrEqual(2);
