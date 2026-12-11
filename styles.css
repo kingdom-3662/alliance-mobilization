@@ -2879,3 +2879,7 @@ html[data-appearance="dark"] .appearance-control>summary>.appearance-dark{displa
 /* Light uses a cool canvas, gently warm surfaces and slate typography. */
 html[data-theme="light"] .topbar{background:var(--panel)}
 html[data-theme="light"] .topbar #mainNavigation .nav-btn.active{color:var(--ui-interaction)}
+
+/* Player performance has its own scope controls; keep the directory action at the listing end. */
+.dashboard-top-footer>.section-action{margin-inline-start:auto;min-height:44px;white-space:nowrap}
+@media(max-width:680px){.dashboard-top-footer{align-items:flex-start;gap:var(--space-xs)}.dashboard-top-footer>.section-action{margin-inline-start:0}}
