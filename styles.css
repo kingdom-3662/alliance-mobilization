@@ -76,7 +76,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover{background:rgba(var(--ui-interact
  font-variant-numeric:tabular-nums;
  transition:background .15s,border-color .15s,color .15s
 }
-.pagination button:not(.active):hover{
+.pagination button:not(.active):not(:disabled):hover{
  background:rgba(var(--surface-tint-rgb),.055);border-color:var(--hover-border);color:var(--text)
 }
 .pagination button.active,.pagination button.active:hover{
@@ -3073,3 +3073,26 @@ html[data-theme="light"] .compare-radar-shape.b{fill:var(--compare-b-mark)}
 html[data-theme="light"] .compare-radar-shape.c{fill:var(--compare-c-mark)}
 html[data-theme="light"] .compare-fill.b{background:var(--compare-b-mark)}
 html[data-theme="light"] .compare-fill.c{background:var(--compare-c-mark)}
+
+/* Shared interaction states: selection is structural, not a semantic recolor.
+   Segmented controls retain their raised selected surface; navigation retains its underline. */
+:root{--control-hover-surface:var(--panel2);--control-pressed-surface:var(--surface-recessed);--control-state-border:var(--ui-interaction)}
+html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed-surface:var(--surface-recessed)}
+:is(.interactive-distribution .classification-filter-row,.attention-group,.event-integrated-metric)[aria-pressed="false"]:hover{
+ background:var(--control-hover-surface);border-color:var(--hover-border);
+}
+:is(.interactive-distribution .classification-filter-row,.attention-group,.event-integrated-metric)[aria-pressed="true"],
+:is(.interactive-distribution .classification-filter-row,.attention-group,.event-integrated-metric)[aria-pressed="true"]:hover{
+ background:var(--control-pressed-surface);border-color:var(--control-state-border);
+}
+:is(.interactive-distribution .classification-filter-row,.attention-group,.event-integrated-metric):focus-visible{
+ outline:2px solid var(--ui-focus);outline-offset:2px;
+}
+.watchlist-filters>.watchlist-filter[aria-pressed="false"]:not(:disabled):hover{background:var(--control-hover-surface);border-color:var(--line);color:var(--ui-primary)}
+.watchlist-filters>.watchlist-filter[aria-pressed="true"]:not(:disabled):hover{background:var(--control-selected);border-color:var(--line);color:var(--ui-primary)}
+/* Disabled controls remain legible and visually quiet, never imitate enabled hover. */
+:is(.watchlist-filter,.listing-reset,.distribution-footer button,.listing-footer .pagination button):disabled,
+:is(.watchlist-filter,.listing-reset,.distribution-footer button,.listing-footer .pagination button):disabled:hover{
+ opacity:1;color:var(--ui-secondary);background:var(--surface-recessed);border-color:var(--line);box-shadow:none;cursor:default;
+}
+@media(prefers-reduced-motion:reduce){:is(.classification-filter-row,.attention-group,.event-integrated-metric,.watchlist-filter,.pagination button){transition:none}}
