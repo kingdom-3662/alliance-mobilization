@@ -292,9 +292,9 @@ The shared page canvas is solid graphite, with an explicit dark root background 
 
 ## Automated website validation
 
-The **Validate website** workflow runs on pull requests targeting main and can be launched manually in Actions once it is on the default branch. It checks JavaScript syntax, rebuilds the workbook data without committing it, validates basic event/governor identity integrity, and runs Chromium smoke tests with Playwright at desktop (1440×900), tablet (768×1024) and mobile (390×844) sizes.
+The **Validate website** workflow runs on pull requests targeting main and can be launched manually in Actions once it is on the default branch. It checks JavaScript syntax, rebuilds the workbook data without committing it, validates basic event/governor identity integrity, and runs the full Chromium regression suite at desktop (1440×900), tablet (768×1024) and mobile (390×844) sizes, plus focused Firefox desktop and WebKit mobile-emulation compatibility and accessibility checks.
 
-The 90 browser tests (30 per viewport) cover all seven canonical page types, including event and player details, plus legacy event redirects, check page headings, key content, browser errors and horizontal document overflow, and exercise navigation, independent event distribution controls and the requirement filter. Additional responsive assertions verify the dark canvas, hamburger behavior and search width, equal-width leader cards on desktop/tablet, stacked mobile leaders and event metrics, and metric chart selection with visible notes. Full-page screenshot appearance still requires visual inspection. Representative event and governor IDs are selected from the current dataset rather than hardcoded. Full-page and targeted interaction screenshots are written to screenshots/<viewport>/, and HTML reports and failure traces are uploaded as Actions artifacts for seven days, including on failed runs where available. These are review screenshots, not pixel-comparison baselines.
+The original 90 Chromium regression combinations (30 per viewport) cover all seven canonical page types, including event and player details, plus legacy event redirects, check page headings, key content, browser errors and horizontal document overflow, and exercise navigation, independent event distribution controls and the requirement filter. Additional responsive assertions verify the dark canvas, hamburger behavior and search width, equal-width leader cards on desktop/tablet, stacked mobile leaders and event metrics, and metric chart selection with visible notes. Full-page screenshot appearance still requires visual inspection. Representative event and governor IDs are selected from the current dataset rather than hardcoded. Full-page and targeted interaction screenshots are written to screenshots/<viewport>/, and HTML reports and failure traces are uploaded as Actions artifacts for seven days, including on failed runs where available. These are review screenshots, not pixel-comparison baselines.
 
 To run locally with Node.js 22 and Python installed:
 
@@ -305,7 +305,7 @@ node --check app.js
 node --check data.js
 node tests/validate-data.cjs
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm test
 ```
 
@@ -400,3 +400,7 @@ The shared design tokens govern the page and section heading scale, analytical c
 ### Compact event comparison and Signals follow-up
 
 Event comparison prioritizes one combined outcome/performance card (linked event identity, reported points, placement, compact A-minus-reference differences and all six descriptive metrics in a single native-unit table). Reference values show their A-minus-reference delta directly; percentages use pp. The same grouped distribution is the second primary module. Recorded minimum, levels, reward, contribution concentration and all data-quality diagnostics are available together in Additional event analysis, closed by default. There is no normalized composite event score. Compare selection, slots, URL, swap behavior and underlying values are unchanged. Signals retains a directly accessible matrix and distinguishes the attention centre's recent population from the aggregate signal baseline-qualified population; assessment eligibility and thresholds are unchanged.
+
+### Cross-browser and automated accessibility baseline
+
+The focused compatibility suite runs on all five configured browser/viewport projects; Firefox and WebKit run only this suite, not the complete Chromium interaction regression. It checks canonical routes, populated comparison states, keyboard navigation, native disclosures and document reflow. Axe-core 4.10.3 scans WCAG 2.0/2.1/2.2 A/AA tagged rules on the seven canonical routes and populated comparison states. Reports record the actual violations, affected nodes, impacts and incomplete checks by route and project; results are attached and uploaded as the `accessibility-baseline` artifact. Initially violations are reported without failing CI to establish a transparent baseline; scan errors and failed compatibility assertions fail CI. Review and resolve baseline findings before making individual axe rules blocking. To run only this suite: `npx playwright test compatibility.spec.js`. WebKit mobile emulation on Linux is not physical iOS Safari. Real-device, screen-reader, manual keyboard/zoom testing and complete WCAG compliance remain outstanding. No runtime performance benchmark is claimed.
