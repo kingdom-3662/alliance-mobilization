@@ -2941,9 +2941,9 @@ html[data-theme="light"] .compare-player-summary.b .compare-player-overall{color
 html[data-theme="light"] .compare-player-summary.c .compare-player-overall{color:var(--compare-c-mark)}
 
 /* Adaptive brand shares the Contribution graphic token, not small-text gold. */
-:root{--brand-mark-color:var(--brand-gold)}
-.topbar .brand-mark{background:var(--brand-mark-color);border-radius:8px;position:relative}
-.topbar .brand-mark::before{content:"";position:absolute;inset:0;background:var(--brand-foundation);mask:url("icons/logo.svg") center/contain no-repeat}
+:root,html[data-theme="light"]{--brand-mark-color:var(--analytical-contribution-mark)}
+.topbar .brand-mark{background:none;border-radius:8px;position:relative}
+.topbar .brand-mark::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--brand-mark-color);mask:linear-gradient(#fff 0 0),url("icons/logo.svg") center/contain no-repeat;mask-composite:exclude}
 html[data-theme="light"] .signal-matrix .signal-marker.signal-up{color:var(--positive-mark)}
 html[data-theme="light"] .signal-matrix .signal-marker.signal-down{color:var(--negative-mark)}
 html[data-theme="light"] .signal-matrix .signal-alert-badge.positive svg{color:var(--positive-mark)}

@@ -33,7 +33,11 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Audit record structural repair — proposed
+### PR #214 — adaptive cut-out brand — automated validation passed
+
+- Retain the original numeral paths and fixed icon assets; subtract the glyph mask from the adaptive gold header tile. [CI 48780651423](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48780651423) passed before documentation reconciliation; fresh CI and visual review pending.
+
+### PR #213 — audit record structural repair — merged
 
 - Restore one document title, one contents list and one current status table after malformed duplicated merge fragments. Preserve the historical implementation log and scored assessments; distinguish verified workflow success from outstanding manual review.
 
