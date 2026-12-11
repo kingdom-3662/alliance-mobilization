@@ -1967,6 +1967,9 @@ test('Optional third event: grouped distribution, native values, reference diffe
    const markers=root.locator('.compare-swatch.'+side);
    expect(await markers.count()).toBeGreaterThan(0);
    for(const marker of await markers.all()){
+    await expect(marker).toHaveCSS('width','10px');
+    await expect(marker).toHaveCSS('height','10px');
+    await expect(marker).toHaveCSS('flex-basis','10px');
     await expect(marker).toHaveCSS('border-radius',side==='a'?'50%':side==='b'?'1px':'0px');
     if(side==='a')await expectSemanticColor(marker,'background-color','--compare-subject-a');
     else{
@@ -1984,6 +1987,7 @@ test('Optional third event: grouped distribution, native values, reference diffe
  await page.goto('/#compare?'+new URLSearchParams({mode:'players',a:playerIds[0],b:playerIds[1],c:playerIds[2]}));
  await expect(page.locator('[data-compare-score="a"]')).toBeVisible();
  await markerContract(page.locator('.compare-player-summaries'));
+ await markerContract(page.locator('section[aria-labelledby="compareRecorded"]'));
  expect(await page.locator('[data-compare-score="a"]').evaluate(el=>({font:getComputedStyle(el).fontSize,line:getComputedStyle(el).lineHeight,weight:getComputedStyle(el).fontWeight}))).toEqual(eventSize);
  await page.goto('/#compare?'+new URLSearchParams({mode:'events',a:a.id,b:b.id,c:c.id}));
  await expect(metrics.locator('[data-compare-metric-side="c"] button').first()).toHaveAttribute('data-tip-detail',/Event C minus Event A/);
