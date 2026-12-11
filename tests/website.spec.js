@@ -725,6 +725,8 @@ test('analytical clarity: scope, attainment reference and coverage match existin
  if(data.latest){
   await expect(history).toContainText(data.attainment);
   await expect(history.locator('.attainment-reference-line')).toHaveAttribute('data-reference-value','100');
+  await expect(history.locator('.attainment-reference-line')).toHaveCSS('stroke','rgb(161, 168, 183)');
+  await expect(history.locator('.attainment-reference-key')).toHaveCSS('border-top-color','rgb(161, 168, 183)');
   await expect(history.locator('.chart-metric-foot')).toContainText('100% = minimum requirement');
  }
  if(data.previous){
@@ -1074,6 +1076,13 @@ test('shared performance summary has identical metrics and one coverage boundary
  const dashboardMetrics=await metricSnapshot(card);
  expect(dashboardMetrics).toHaveLength(4);
  const dashboardCoverage=await card.locator('.assessment-coverage-heading strong').textContent();
+ const coverageTrack=card.locator('.assessment-coverage-track');
+ await expect(coverageTrack).toHaveCSS('height','10px');
+ await expect(coverageTrack).toHaveCSS('display','grid');
+ await expect(coverageTrack.locator('.assessment-coverage-segment')).toHaveCount(20);
+ const drawnShare=await coverageTrack.locator('.assessment-coverage-segment').evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+parseFloat(node.style.getPropertyValue('--coverage-fill')),0)/nodes.length);
+ if(dashboardCoverage.includes('%'))expect(Math.abs(drawnShare-parseFloat(dashboardCoverage))).toBeLessThanOrEqual(.051);
+ else expect(drawnShare).toBe(0);
  const dashboardCount=await card.locator('.assessment-coverage-note').first().textContent();
  await page.goto('/#signals');
  const summary=page.locator('.signal-summary-card');
@@ -1082,6 +1091,7 @@ test('shared performance summary has identical metrics and one coverage boundary
  expect(await metricSnapshot(summary)).toEqual(dashboardMetrics);
  await expect(summary.locator('.assessment-coverage')).toHaveCount(1);
  await expect(summary.locator('.assessment-coverage-heading strong')).toHaveText(dashboardCoverage);
+ await expect(summary.locator('.assessment-coverage-segment')).toHaveCount(20);
  await expect(summary.locator('.assessment-coverage-note').first()).toHaveText(dashboardCount);
  await expect(summary.locator('.assessment-coverage')).toContainText('three eligible baseline results');
  await expect(summary.locator('.performance-summary-strip')).toHaveCSS('border-bottom-width','0px');
@@ -1169,7 +1179,7 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
  // Check the principal text palette on its intended opaque surfaces;
  // not a substitute for complete rendered WCAG contrast testing.
  const palette=await page.evaluate(()=>{const style=getComputedStyle(document.documentElement);return Object.fromEntries(['--chart-reference','--compare-subject-a','--compare-subject-b','--compare-subject-c','--performance-reliability'].map(token=>[token,style.getPropertyValue(token).trim().toLowerCase()]));});
- expect(palette).toEqual({'--chart-reference':'#b19cec','--compare-subject-a':'#f7f8fb','--compare-subject-b':'#b19cec','--compare-subject-c':'#53c8c5','--performance-reliability':'#7299d0'});
+ expect(palette).toEqual({'--chart-reference':'#a1a8b7','--compare-subject-a':'#f7f8fb','--compare-subject-b':'#b19cec','--compare-subject-c':'#53c8c5','--performance-reliability':'#7299d0'});
  const ratios=await page.evaluate(()=>{
   const style=getComputedStyle(document.documentElement);
   const channel=s=>{const v=parseInt(s,16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
