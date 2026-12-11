@@ -259,7 +259,7 @@ async function checkStickyTableFocus(page){
    const stickyRight=getComputedStyle(sticky).position==='sticky'&&cell!==sticky?sticky.getBoundingClientRect().right:left;
    const availableLeft=Math.max(left,stickyRight);
    return Math.max(0,Math.min(r.width,right-availableLeft)-Math.max(0,Math.min(r.right,right)-Math.max(r.left,availableLeft)));
-  }), 'Focused heading is revealed outside the sticky identity column').toBeLessThanOrEqual(2);
+  }), 'Focused heading '+i+' is revealed outside the sticky identity column').toBeLessThanOrEqual(2);
  };
  for(let i=0;i<count;i++){if(i)await page.keyboard.press('Tab');await check(i);}
  for(let i=count-2;i>=0;i--){await page.keyboard.press('Shift+Tab');await check(i);}
