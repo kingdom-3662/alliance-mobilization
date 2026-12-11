@@ -174,3 +174,29 @@ function performanceMomentum(entry){
  const contribution=signalMean([volume,d.efficiency]);
  return {value:signalMean([reliability,contribution]),reliability,contribution};
 }
+
+function signalDistinctCount(entry,direction){
+ const flags=new Set();
+ for(const [key,m] of Object.entries(entry.metrics)){
+  if((m.direction==='up'||m.direction==='down')&&(!direction||m.direction===direction))flags.add((key==='points'||key==='attainment'?'volume':key)+':'+m.direction);
+ }
+ return flags.size;
+}
+function aggregateSignalDirection(entry){
+ const value=performanceMomentum(entry)?.value;
+ return !Number.isFinite(value)?'unavailable':value>=5?'up':value<=-5?'down':'stable';
+}
+function signalOverviewCounts(report){
+ const counts={assessed:0,up:0,stable:0,down:0,unavailable:0};
+ for(const entry of report.entries){
+  const dir=aggregateSignalDirection(entry);counts[dir]++;
+  if(dir!=='unavailable')counts.assessed++;
+ }
+ return counts;
+}
+
+// Equal-weighted average of the displayed event-level metrics; missing values are excluded.
+function eventMetricMean(values){
+ const valid=values.filter(value=>Number.isFinite(value));
+ return valid.length?valid.reduce((sum,value)=>sum+value,0)/valid.length:null;
+}

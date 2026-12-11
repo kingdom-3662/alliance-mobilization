@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #252, main `ad8931c`; [CI 48867317687](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48867317687) passed all eight jobs. Shared UI foundation integrated. |
+| Latest merged refinement | #253, main `ec2c4ba`; [CI 48868990184](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48868990184) passed all eight jobs. Independent analytical baseline established. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,19 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Shared analytical core — proposed
+### Radar outline consistency, comparison color separation and analytical summaries — proposed
+
+- CI 48870705533 exposed an overlooked legacy website.spec.js palette assertion expecting the former dark C color; update it to #64CCE3. CI 48871781295: all five browser projects measured 2.997843646:1 on the recessed Events chart surface (#F3F5F8), below 3:1. Source/data and runtime passed. Adjust graphical gold to #B18410, calculated 3.113:1 on recessed and 3.022:1 on panel2 (#EEF2F6). Keep white/default text gold unchanged; add explicit graphical-gold preflight checks on both actual surfaces. Preserve all thresholds. Fresh CI required; no claim of rendered verification yet.
+
+- User-requested light-mode gold refinement: replace default Contribution and adaptive brand primary #836424 with #876318 (RGB 135,99,24), white reading-surface gold #926F28 with #966E10, and graphical gold #AF8530 with #B48710. Apply white-surface Contribution token to profile and comparison radar labels, leaving tinted controls and table text on the darker default. Calculated minimum contrast 4.535:1 for default text, 4.631:1 on white for soft text, and 3.024:1 for graphical marks on the existing test surfaces. All original thresholds retained. Fixed brand gold #E8C66D and dark theme unchanged. Source-level color calculations verified; rendered/browser validation pending.
+
+- User-reported comparison C versus positive outcome ambiguity in light mode: replace teal with blue-leaning cyan across both themes. Light default #006E83 (minimum 4.88:1 on existing tested text surfaces), white-surface text #00788F (5.14:1 on white), graphical #008FA8 (minimum 3.53:1 on existing tested light mark surfaces); dark #64CCE3 (minimum 6.11:1 on existing tested dark text surfaces). Ratios calculated from hex values; rendered CI verification pending. Preserve green/red outcome tokens, Reliability, Contribution, A/B and shape encodings. Update exact palette assertions and design/README. Static comparison preview generator reads the same dark CSS token, so deployment will regenerate previews. No manual visual confirmation yet.
+
+- Equalize B square/C diamond resting outline at 2px and active-axis outline at 3px using shared non-scaling CSS. Preserve shapes, colors and A marker. Add computed-style assertions to existing comparison hierarchy checks. Move unchanged signalDistinctCount, aggregateSignalDirection, signalOverviewCounts and eventMetricMean into analytics.js. Compare analytical fingerprint against #253. CI pending.
+
+### Shared analytical core — merged
+
+- #253 merged at `ec2c4ba` after all eight jobs passed in CI 48868990184. Analytical digest baseline: `f0b379b5f6c0abfbabf6338adc38ce3607063b3600689f4848082876f3bfb2c9`. #252 Pages deployment 48868708196 succeeded.
 
 - Phase 3: extract 15,156 source characters of unchanged analytical functions and constants into analytics.js. No DOM dependencies or application state; caches stay in app.js. Include versioned loading, deployment triggers and copy list, syntax preflight, runtime resource checks, and independent Node VM analytical validation against regenerated data. Log deterministic digest for future parity checks; no historical digest baseline yet. No methodology changes. CI pending.
 

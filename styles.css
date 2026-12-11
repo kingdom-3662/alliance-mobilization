@@ -7,7 +7,7 @@
  --ui-primary:#f1f4f7;--ui-secondary:#abb6c3;--ui-selected:#2e3b4d;--ui-interaction:#b9c9dc;--ui-interaction-rgb:185,201,220;--ui-hover:var(--ui-interaction);--ui-focus:var(--ui-interaction);
  --text:var(--ui-primary);--muted:var(--ui-secondary);
  --performance-overall:#f1f4f7;--performance-overall-mark:#f1f4f7;--performance-reliability:#8baed3;--performance-contribution:#e8c66d;
- --chart-reference:var(--ui-secondary);--compare-subject-a:#f1f4f7;--compare-a-mark:#f1f4f7;--compare-subject-b:#b79ad8;--compare-subject-c:#70c4bf;--brand-foundation:#34465b;--brand-gold:#e8c66d;--brand-primary:#e8c66d;--brand-primary-rgb:232,198,109;
+ --chart-reference:var(--ui-secondary);--compare-subject-a:#f1f4f7;--compare-a-mark:#f1f4f7;--compare-subject-b:#b79ad8;--compare-subject-c:#64cce3;--brand-foundation:#34465b;--brand-gold:#e8c66d;--brand-primary:#e8c66d;--brand-primary-rgb:232,198,109;
  --outcome-positive:#8ad8af;--outcome-negative:#f0a0aa;--outcome-stable:#abb6c3;--outcome-unavailable:#95a2b1;
  --positive:var(--outcome-positive);--negative:var(--outcome-negative);--danger:var(--negative);
  --positive-rgb:138,216,175;--negative-rgb:240,160,170;--neutral-rgb:171,182,195;
@@ -2476,7 +2476,8 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-radar-shape.b,.compare-radar-line.b{stroke:var(--compare-subject-b);fill:var(--compare-subject-b);stroke-dasharray:5 3}
 .compare-radar-line{fill:none}
 .compare-radar-dot.a{fill:var(--compare-a-mark)}
-.compare-radar-dot.b{fill:none;stroke:var(--compare-subject-b);stroke-width:1.9;vector-effect:non-scaling-stroke}
+.compare-radar-dot:is(.b,.c){fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.compare-radar-dot.b{stroke:var(--compare-subject-b)}
 .compare-table-card{padding:0;overflow:hidden;margin:0 0 12px;min-width:0}
 .compare-table-scroll{overflow-x:auto;max-width:100%;scrollbar-width:thin}
 .compare-table-scroll:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
@@ -2518,7 +2519,7 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-radar-separator{fill:var(--ui-secondary);font-weight:400}
 .compare-radar-target{cursor:help;outline:none}
 .compare-radar-target:is(:hover,:focus-visible,.is-chart-hovered) .compare-radar-dot.a{stroke:var(--compare-a-mark);stroke-width:1.5}
-.compare-radar-target:is(:hover,:focus-visible,.is-chart-hovered) .compare-radar-dot.b{stroke-width:3}
+.compare-radar-target:is(:hover,:focus-visible,.is-chart-hovered) .compare-radar-dot:is(.b,.c){stroke-width:3}
 .compare-radar-target:focus-visible .profile-dna-label{text-decoration:underline}
 .compare-player-radar-card .profile-dna-caption{text-align:center}
 @media(max-width:680px){
@@ -2577,7 +2578,7 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-three .compare-player-summaries,.compare-pair.compare-three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .compare-radar-shape.c,.compare-radar-line.c{stroke:var(--compare-subject-c);fill:var(--compare-subject-c);stroke-dasharray:2 4}
 .compare-radar-line.c{fill:none}
-.compare-radar-dot.c{fill:none;stroke:var(--compare-subject-c);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.compare-radar-dot.c{stroke:var(--compare-subject-c)}
 .compare-radar-value.c{fill:var(--compare-subject-c)}
 .compare-radar-three .compare-radar-values{font-size:11px}
 .compare-series-toggle{min-height:44px;display:inline-flex;align-items:center;gap:5px;font-size:12px}
@@ -2839,9 +2840,9 @@ html[data-theme="light"]{
  color-scheme:light;
  --bg:#f1f3f6;--panel:#ffffff;--panel2:#eef2f6;--line:#dce0e5;--surface-recessed:#f3f5f8;
  --ui-primary:#34465b;--ui-secondary:#4f6073;--ui-selected:#e4eaf3;--ui-interaction:#31577e;--ui-interaction-rgb:49,87,126;
- --performance-overall:#34465b;--performance-overall-mark:#5b6b7e;--performance-reliability:#486b8e;--performance-reliability-white:#5178a0;--performance-contribution:#836424;--performance-contribution-white:#926f28;
- --compare-subject-a:#34465b;--compare-a-mark:#5b6b7e;--compare-subject-b:#785d96;--compare-subject-b-white:#8668a7;--compare-subject-c:#33726f;--compare-subject-c-white:#39807d;
- --brand-primary:#836424;--brand-primary-rgb:131,100,36;
+ --performance-overall:#34465b;--performance-overall-mark:#5b6b7e;--performance-reliability:#486b8e;--performance-reliability-white:#5178a0;--performance-contribution:#876318;--performance-contribution-white:#966e10;
+ --compare-subject-a:#34465b;--compare-a-mark:#5b6b7e;--compare-subject-b:#785d96;--compare-subject-b-white:#8668a7;--compare-subject-c:#006e83;--compare-subject-c-white:#00788f;
+ --brand-primary:#876318;--brand-primary-rgb:135,99,24;
  --outcome-positive:#347553;--outcome-positive-white:#39825c;--outcome-negative:#9e515f;--outcome-negative-white:#b15a6a;--outcome-stable:#4f6073;--outcome-unavailable:#566575;
  --positive-rgb:52,117,83;--negative-rgb:158,81,95;--neutral-rgb:92,107,123;
  --control-surface-initial:#f3f5f8;--search-focus-border:#31577e;--table-control-surface-initial:#f3f5f8;--progress-track:#e1e6ed;
@@ -2853,7 +2854,7 @@ html[data-theme="light"]{
  --surface-elevation:0 1px 2px rgba(91,107,126,.045),0 4px 12px rgba(91,107,126,.035);
  --control-elevation:0 1px 3px rgba(91,107,126,.10);
  --chart-guide-color:rgba(92,107,123,.22);
- --analytical-reliability-mark:#628fbc;--analytical-contribution-mark:#af8530;--positive-mark:#469b71;--negative-mark:#ce697b;
+ --analytical-reliability-mark:#628fbc;--analytical-contribution-mark:#b18410;--positive-mark:#469b71;--negative-mark:#ce697b;
  --trend-positive-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-positive));--trend-negative-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-negative));
  --control-selected:var(--panel);--radar-fill-opacity:.07;--compare-fill-opacity:.045;
 }
@@ -2926,7 +2927,7 @@ html[data-theme="light"] .topbar{box-shadow:0 1px 4px rgba(32,43,57,.045)}
 
 /* Brighter graphical marks are distinct from contrast-safe text in both themes. */
 :root{--compare-b-mark:var(--compare-subject-b);--compare-c-mark:var(--compare-subject-c)}
-html[data-theme="light"]{--compare-b-mark:#9f7bc2;--compare-c-mark:#439691}
+html[data-theme="light"]{--compare-b-mark:#9f7bc2;--compare-c-mark:#008fa8}
 .unified-line-chart.tone-reliability,.trend-line-svg.tone-reliability,.event-trend-svg.tone-reliability{--chart-line-color:var(--analytical-reliability-mark);--trend-chart-color:var(--analytical-reliability-mark)}
 .event-trend-svg.tone-contribution{--chart-line-color:var(--analytical-contribution-mark)}
 .compare-key-metric-row.b .analytical-bar-segment{--bar-color:var(--compare-b-mark)}
@@ -3060,6 +3061,10 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
    Scope softer foregrounds only to stable white reading surfaces. */
 html[data-theme="light"] :is(.dashboard-metric-leader,.profile-score-strip,.profile-development-signal){
  --performance-reliability:var(--performance-reliability-white);
+ --performance-contribution:var(--performance-contribution-white);
+}
+/* Radar metric labels sit on stable white card surfaces. */
+html[data-theme="light"] :is(.player-performance-profile,.compare-player-radar-card) .profile-dna-chart{
  --performance-contribution:var(--performance-contribution-white);
 }
 html[data-theme="light"] :is(.compare-player-summaries,.compare-event-subjects){
