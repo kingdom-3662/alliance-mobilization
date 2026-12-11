@@ -282,6 +282,35 @@ function logAxeEvidence(result,project,theme,route){
  }));
  console.log('AXE_EVIDENCE '+JSON.stringify({project,theme,route,passes:result.passes.length,violations:result.violations.length,incomplete}));
 }
+// Score-card text can be inconclusive in axe because of decorative dividers.
+async function checkScoreCardContrast(page,route){
+ const selector='.profile-score-strip .performance-score-value small,.compare-player-summary .compare-player-overall small,.compare-series-toggle span:not([aria-hidden]),.compare-event-subject .compare-subject-label,.compare-event-subject .kpi-label,.compare-event-subject .compare-summary-value,.compare-event-point-delta';
+ const evidence=await page.locator(selector).evaluateAll(nodes=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+  const ctx=canvas.getContext('2d');
+  const rgba=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);};
+  const lum=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  return nodes.filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility==='visible'&&el.textContent.trim()).map(el=>{
+   const style=getComputedStyle(el),fg=rgba(style.color);
+   let background=null;
+   for(let p=el;p;p=p.parentElement){
+    const s=getComputedStyle(p),bg=rgba(s.backgroundColor);
+    if(s.backgroundImage!=='none'||Number(s.opacity)!==1)break;
+    if(bg[3]===255){background=s.backgroundColor;break;}
+    if(bg[3]!==0)break;
+   }
+   const a=lum(fg),b=background?lum(rgba(background)):null;
+   return {role:el.className||el.tagName.toLowerCase(),text:el.textContent.trim(),foreground:style.color,background,opaque:fg[3]===255&&Number(style.opacity)===1,ratio:b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+  });
+ });
+ if(['player-profile','compare-events','compare-players'].includes(route))expect(evidence.length,route+' score-card coverage').toBeGreaterThan(0);
+ for(const entry of evidence){
+  expect(entry.background,route+' '+entry.role+' '+entry.text+' surface').not.toBeNull();
+  expect(entry.opaque,route+' '+entry.role+' opaque foreground').toBe(true);
+  expect(entry.ratio,route+' '+entry.role+' '+entry.text+' text contrast').toBeGreaterThanOrEqual(4.5);
+ }
+ console.log('Score card computed contrast '+route+': '+JSON.stringify([...new Map(evidence.map(({text,...e})=>[JSON.stringify(e),e])).values()]));
+}
 async function fixtures(page){
  await page.goto('/');
  return page.evaluate(()=>{
@@ -668,6 +697,7 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
    await checkSvgMarkContrast(page,name);
    await checkHeaderNavigationContrast(page,name);
    await checkSortIndicatorContrast(page,name);
+   await checkScoreCardContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    logAxeEvidence(result,testInfo.project.name,'dark',name);
@@ -809,6 +839,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    await checkSvgMarkContrast(page,name);
    await checkHeaderNavigationContrast(page,name);
    await checkSortIndicatorContrast(page,name);
+   await checkScoreCardContrast(page,name);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    logAxeEvidence(result,testInfo.project.name,'light',name);
