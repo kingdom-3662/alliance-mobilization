@@ -183,6 +183,16 @@ function sectionNavOffset(nav){
  const header=document.querySelector('.topbar');
  return Math.ceil((header?.getBoundingClientRect().height||0)+(nav?.getBoundingClientRect().height||0)+12);
 }
+// Reveal a section control within its horizontal viewport without moving the page.
+function revealSectionButton(button){
+ const items=button.closest('.in-page-nav-items');
+ if(!items)return;
+ const a=items.getBoundingClientRect(),b=button.getBoundingClientRect();
+ const left=a.left+items.clientLeft,right=left+items.clientWidth;
+ if(b.left<left)items.scrollLeft+=b.left-left;
+ else if(b.right>right)items.scrollLeft+=b.right-right;
+ syncSectionOverflow(items.closest('.in-page-navigation'));
+}
 function setCurrentSection(nav,id,reveal=true){
  const items=nav.querySelector('.in-page-nav-items');
  const previous=nav.querySelector('[aria-current="location"]');
@@ -192,9 +202,7 @@ function setCurrentSection(nav,id,reveal=true){
  current.setAttribute('aria-current','location');
  // Reveal the active button horizontally only. Never scroll the document or steal focus.
  if(reveal&&items&&!items.contains(document.activeElement)){
-  const a=items.getBoundingClientRect(),b=current.getBoundingClientRect();
-  if(b.left<a.left)items.scrollLeft+=b.left-a.left-4;
-  else if(b.right>a.right)items.scrollLeft+=b.right-a.right+4;
+  revealSectionButton(current);
  }
  syncSectionOverflow(nav);
 }
@@ -240,6 +248,11 @@ app.addEventListener('scroll',e=>{
 // Ensure ordinary keyboard traversal does not leave a focused control behind either sticky bar.
 app.addEventListener('focusin',e=>{
  const target=e.target;
+ if(target.matches?.('.in-page-nav-action')&&target.matches(':focus-visible')){
+  // Native focus scrolling does not consistently reveal controls inside sticky horizontal navigation.
+  requestAnimationFrame(()=>{if(document.activeElement===target&&target.isConnected)revealSectionButton(target);});
+  return;
+ }
  if(!target.matches?.('a[href],button,input,select,textarea,summary,[tabindex="0"]')||target.closest('.in-page-navigation')||target.dataset.sectionFocus||!target.matches(':focus-visible'))return;
  requestAnimationFrame(()=>{
   if(document.activeElement!==target||!target.isConnected)return;
