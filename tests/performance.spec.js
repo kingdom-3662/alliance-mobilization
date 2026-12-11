@@ -19,7 +19,7 @@ function deltaMs(before,after,key){
  return Number.isFinite(before[key])&&Number.isFinite(after[key])?round((after[key]-before[key])*1000):null;
 }
 async function sourceSizes(){
- const entries=await Promise.all(['index.html','styles.css','data.js','compare.js','app.js'].map(async file=>{
+ const entries=await Promise.all(['index.html','styles.css','data.js','compare.js','dashboard.js','app.js'].map(async file=>{
   const data=await fs.readFile(file);
   return {file,rawBytes:data.length,gzipBytes:zlib.gzipSync(data).length,brotliBytes:zlib.brotliCompressSync(data).length};
  }));
@@ -73,6 +73,7 @@ test('runtime performance baseline @performance',async({browser,browserName},tes
    expect(cold.decodedBytes).toBeGreaterThan(0);
    expect(cold.resources.some(r=>r.path.endsWith('/app.js'))).toBeTruthy();
    expect(cold.resources.some(r=>r.path.endsWith('/compare.js'))).toBeTruthy();
+   expect(cold.resources.some(r=>r.path.endsWith('/dashboard.js'))).toBeTruthy();
    const data=await page.evaluate(()=>{
     const d=window.ALLIANCE_DATA;
     return {events:d.events.slice(-3).reverse().map(e=>({id:String(e.id),name:e.name})),players:d.players.filter(p=>p.events?.length>=3).slice(0,3).map(p=>({id:String(p.id),name:p.currentName}))};
