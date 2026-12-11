@@ -102,3 +102,5 @@ Priority 1: simplify event comparison outcome, differences and distribution; col
 ### Implementation follow-up — spacing and typography
 
 Phase 1 merged as db7df85 after successful validation run 48728341811 (source/data and browser steps passed). Fresh visual review and production deployment verification remain outstanding. Phase 2 consolidates shared type sizes, section heading clearance, major section spacing and standard card/table header gutters, while preserving intentional compact and featured treatments. Extended reflow assertions check computed styles across primary and detail routes. Phase 2 validation and visual review pending; Signals hierarchy, cross-browser/accessibility/performance checks and modularization remain subsequent work. No new audit score is claimed.
+
+Dashboard follow-up in phase 2: replace the previous 40:60 split with a one-third / two-thirds desktop KPI/chart split at the user's request. The chart divider aligns with the first supporting KPI column boundary; mobile stacking remains unchanged. Add computed geometry assertions; validation pending.
