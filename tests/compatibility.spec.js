@@ -511,6 +511,8 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    const screenshots=path.join('screenshots',testInfo.project.name,'light');
    await fs.mkdir(screenshots,{recursive:true});
    await page.screenshot({path:path.join(screenshots,name+'.png'),fullPage:true,animations:'disabled'});
+   // Preserve the original three-subject route scan; collect additional neutral states below.
+
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),name+' reflow').toBeLessThanOrEqual(2);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
@@ -520,5 +522,29 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    expect.soft(result.violations.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)})),name+' light confirmed violations').toEqual([]);
    expect.soft(result.incomplete.filter(r=>r.id==='aria-prohibited-attr').map(r=>r.nodes.map(n=>n.target)),name+' light prohibited ARIA').toEqual([]);
   });
+ }
+ for(const mode of ['players','events']){
+  for(const count of [2,3]){
+   if(data[mode].length<count)continue;
+   await test.step('light comparison evidence '+mode+' '+count,async()=>{
+    await ready(page,comparison(mode,data[mode].slice(0,count)),mode==='players'?'Compare players':'Compare events');
+    const screenshots=path.join('screenshots',testInfo.project.name,'light');
+    const capture=async filename=>{
+     await page.evaluate(async()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:'instant'});await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+     expect(await page.evaluate(()=>window.scrollY)).toBeLessThanOrEqual(1);
+     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+     await page.screenshot({path:path.join(screenshots,filename+'.png'),fullPage:true,animations:'disabled'});
+    };
+    await checkComparisonHierarchy(page,mode,count);
+    await checkVisualizationStates(page,'compare-'+mode);
+    if(count===2)await capture('compare-two-'+mode);
+    if(mode==='events'){
+     const details=page.locator('.compare-quality-details');
+     await details.locator('summary').click();
+     await expect(details).toHaveAttribute('open','');
+     await capture('compare-'+(count===2?'two':'three')+'-events-expanded');
+    }
+   });
+  }
  }
 });
