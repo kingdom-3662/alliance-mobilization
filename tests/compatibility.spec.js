@@ -137,6 +137,16 @@ async function checkSharedHierarchy(page,route){
   const headers=page.locator('#signalTable .signal-metric-heading');
   if(await headers.count()){
    await expect(headers).toHaveCount(6);
+   const matrix=page.locator('[data-mobile-listing="signals"]');
+   const sizing=await matrix.evaluate(el=>{
+    const table=el.querySelector('table');
+    return {available:el.clientWidth,overflow:el.scrollWidth-el.clientWidth,mode:el.dataset.mobileMode,table:table.getBoundingClientRect().width,columns:[...table.querySelectorAll('thead tr:nth-child(2) th')].map(n=>n.getBoundingClientRect().width)};
+   });
+   if(page.viewportSize().width>900&&sizing.available>=1121){
+    expect(sizing.overflow,'full Signals matrix should fit when sufficient content width exists').toBeLessThanOrEqual(2);
+    expect(Math.abs(sizing.table-sizing.available)).toBeLessThanOrEqual(2);
+    for(const width of sizing.columns)expect(Math.abs(width-sizing.columns[0])).toBeLessThanOrEqual(1);
+   }
    const names=['Requirement met','Event participation','Quest completion','Points contribution','Quest efficiency','Requirement attainment'];
    for(const [i,heading] of (await headers.all()).entries()){
     const token=i<3?'--performance-reliability':'--performance-contribution';

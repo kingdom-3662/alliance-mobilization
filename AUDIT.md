@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.4/10**, 11 December 2026, main `04ef78f` (see historical assessment below). |
-| Latest merged refinement | [#227](https://github.com/kingdom-3662/alliance-mobilization/pull/227), main `2d5bcf5`; [validation 48809837755](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48809837755) passed all eight jobs. Deployment and visual verification outstanding. |
+| Latest merged refinement | [#228](https://github.com/kingdom-3662/alliance-mobilization/pull/228), main `c6d095b`; primary-only CI passed; expanded revision [48811288052](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48811288052) was running when merged by user authorization. Final result and deployment not yet verified. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed; [accessibility artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16520038777) available. Inconclusive findings require review; no conformance claim. |
 | Runtime | Latest explicitly recorded comparable baseline: PR #195, median local load 90/90.2 ms desktop/mobile; script 33.04/30.45 ms. [New baseline artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48778258326/artifacts/16519144084) not yet evaluated. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Light primary and secondary foreground separation — proposed
+### Signals full matrix desktop fit — proposed
+
+- Reduce full matrix minimum width from 1320px to 1120px. Use explicit fixed colgroup proportions and neutralize conflicting row-header width rules, keep full 12px labels and semantic colors, wrap aggregate/exception descriptions and narrow metric-cell padding. Compact mode disables the colgroup. Both-theme desktop fit and equal metric-column checks added; CI and visual review pending.
+
+### Light primary and secondary foreground separation — merged
+
+- #228 merged at `c6d095b` with user authorization while expanded revision CI was still running; primary-only CI passed. Final expanded CI and rendered review not yet verified.
 
 - User requested darker light-mode primary text to distinguish it from Reliability. Adopt the approved monochrome logo slate #34465B as the neutral primary, Overall and comparison A foreground; Use coordinated #4F6073 for secondary text, stable outcome, navigation, neutral change and axis labels; preserve unavailable-state text, chromatic semantic text, dark appearance, surfaces and shadows. Separate established Overall and A chart marks into dedicated tokens retaining #5B6B7E in light and #F1F4F7 in dark. Verify actual Dashboard H1 color, neutral tokens and existing contrast and semantic palette gates. Stacked on #227; CI and visual review pending. No analytical changes.
 

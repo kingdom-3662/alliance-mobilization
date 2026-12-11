@@ -3198,7 +3198,7 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
  [data-mobile-listing^="compare-"][data-mobile-mode="compact"] .compare-table .compare-cell-value{justify-content:flex-start}
 }
 /* Full metric names: shared icon / word / word stack, without abbreviations. */
-.signal-matrix #signalTable{min-width:1320px}
+.signal-matrix #signalTable{min-width:1120px}
 .signal-matrix #signalTable thead tr:nth-child(2) th{width:9%;padding:var(--space-md) var(--space-xs);vertical-align:middle}
 .signal-matrix #signalTable .signal-group-head th:first-child{width:15%}
 .signal-matrix #signalTable .aggregate-signal-heading{width:14%}
@@ -3206,3 +3206,18 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 .signal-matrix .signal-metric-heading{width:100%;min-height:44px;gap:var(--space-xs);font-size:var(--type-support);text-transform:none;letter-spacing:normal;line-height:1.35;white-space:normal;text-align:center}
 .signal-metric-name{display:flex;flex-direction:column;align-items:center;gap:0;max-width:100%}
 .signal-metric-name>span{display:block;max-width:100%;overflow-wrap:normal}
+
+/* Fixed grid uses explicit columns rather than conflicting rowspan/colspan widths. */
+.signal-matrix #signalTable .signal-player-col{width:15%}
+.signal-matrix #signalTable .signal-dimension-col{width:9%}
+.signal-matrix #signalTable .signal-aggregate-col{width:14%}
+.signal-matrix #signalTable .signal-exception-col{width:17%}
+.signal-matrix #signalTable thead th{width:auto}
+.signal-matrix #signalTable thead tr.signal-group-head th:first-child,.signal-matrix #signalTable thead tr.signal-group-head th:last-child,.signal-matrix #signalTable thead .aggregate-signal-heading,.signal-matrix #signalTable thead tr:nth-child(2) th{width:auto}
+.signal-matrix #signalTable tbody td.signal-cell{padding-inline:var(--space-xs)}
+.signal-matrix #signalTable .aggregate-signal-cell,.signal-matrix #signalTable .aggregate-signal-heading{white-space:normal;overflow-wrap:anywhere}
+.signal-matrix #signalTable .signal-alerts .signal-alert-badge{max-width:100%;overflow-wrap:anywhere}
+.signal-matrix #signalTable .signal-alerts .signal-alert-badge>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){
+ [data-mobile-listing="signals"][data-mobile-mode="compact"] #signalTable colgroup{display:none}
+}
