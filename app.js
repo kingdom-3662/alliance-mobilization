@@ -60,9 +60,8 @@ const requirementScoreMinEvents=3;
 const requirementMinimumById=new Map(D.events.map(e=>[String(e.id),Number(e.minimumPoints)]));
 const requirementMinimumByName=new Map(D.events.map(e=>[String(e.name),Number(e.minimumPoints)]));
 function playerRequirementScore(p){
- const profile=historicalProfileFor(p);
- const category=classifyPerformance(profile,profile.count>=profileMinimumEvents);
- return {percent:profile.count>=profileMinimumEvents?profile.attainment:null,count:profile.count,category,label:performanceLabels[category],dna:profile.dnaScore};
+ const {percent,count,category,dna}=buildPlayerRequirementScore(historicalProfileFor(p));
+ return {percent,count,category,label:performanceLabels[category],dna};
 }
 const requirementPercentLabel=score=>score.percent===null?'Not rated':score.percent.toLocaleString('en-US',{maximumFractionDigits:1})+'%';
 let playerSort={col:2,dir:'desc'};
@@ -73,11 +72,9 @@ const currentPlayersSort=()=>playersPeriod==='recent'?playerRecentSort:playerSor
 function playerPeriodStats(player,period){
  const recent=period==='recent'?recentPlayerPerformance(player):null;
  if(period==='recent'&&!recent)return null;
- const profile=recent?recent.profile:historicalProfileFor(player);
- const requirementScore=recent?{percent:recent.percent,category:recent.category,label:performanceLabels[recent.category]}:playerRequirementScore(player);
- const rows=recent?(player.events||[]).filter(r=>recentPerformanceEventWindow.some(e=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name)))):(player.events||[]);
- const value=v=>Number.isFinite(v)?v:null;
- return {...player,eventsParticipated:rows.length,requirementScore,overall:value(profile?.dnaScore),reliability:value(profile?.reliabilityScore),contribution:value(profile?.contributionScore)};
+ const row=buildPlayerPeriodStats(player,period,recent?null:historicalProfileFor(player),recent,recentPerformanceEventWindow);
+ row.requirementScore.label=performanceLabels[row.requirementScore.category];
+ return row;
 }
 function sortedPlayers(query=''){
  return rankPlayerDirectory(D.players.map(p=>playerPeriodStats(p,playersPeriod)),query,playersCategoryFilter,currentPlayersSort());
@@ -525,19 +522,11 @@ function recentPlayerPerformance(player){
  return recentClassificationCache.get(String(player.id))||null;
 }
 function recentPerformancePlayers(){
- const group=Object.fromEntries(performanceCategories.map((k,i)=>[k,i]));
- return D.players.map(recentPlayerPerformance).filter(Boolean).sort((a,b)=>
-  group[a.category]-group[b.category]
-  ||(a.percent===null?b.count-a.count:b.percent-a.percent)
-  ||a.player.currentName.localeCompare(b.player.currentName)
- );
+ return orderRecentPerformancePlayers(D.players.map(recentPlayerPerformance),performanceCategories);
 }
 
 function classificationTransition(player){
- const historical=playerRequirementScore(player),recent=recentPlayerPerformance(player);
- const from=historical.category,to=recent?.category||'unavailable';
- const delta=Number.isFinite(transitionRanks[from])&&Number.isFinite(transitionRanks[to])?transitionRanks[to]-transitionRanks[from]:null;
- return {player,historical,recent,from,to,direction:delta===null?'unavailable':delta>0?'up':delta<0?'down':'same'};
+ return buildClassificationTransition(player,playerRequirementScore(player),recentPlayerPerformance(player));
 }
 function transitionBadge(category,short=false){
  return '<span class="watchlist-status '+category+'">'+classificationLabel(category,short)+'</span>';
