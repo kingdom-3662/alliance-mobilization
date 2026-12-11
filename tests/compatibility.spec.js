@@ -92,9 +92,11 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
    await persist();
    console.log(testInfo.project.name+' / '+name+': '+result.violations.length+' violation rules; '+result.incomplete.length+' incomplete rules');
    expect(result.passes.length,'axe ran applicable checks').toBeGreaterThan(0);
+   expect.soft(result.violations.map(rule=>({id:rule.id,impact:rule.impact,nodes:rule.nodes.map(n=>n.target)})),name+' confirmed axe violations').toEqual([]);
+   expect.soft(result.incomplete.filter(rule=>rule.id==='aria-prohibited-attr').map(rule=>rule.nodes.map(n=>n.target)),name+' unresolved prohibited ARIA attribute checks').toEqual([]);
   });
  }
  await testInfo.attach('axe-baseline',{path:file,contentType:'application/json'});
- // Findings are intentionally reported, not suppressed or treated as compliance.
- // Remediate the measured baseline and then introduce rule-level regression gates.
+ // Confirmed violations and the remediated ARIA pattern are regression gates.
+ // Other incomplete checks remain visible for manual review; this is not a compliance claim.
 });
