@@ -858,7 +858,7 @@ function signalControls(){
 function signalReviewScope(report){
  if(report.events.length<4)return '';
  const latest=report.events[3].name,baseline=report.events.slice(0,3).map(e=>e.name).join(' · ');
- return '<section class="card signal-review-scope" aria-label="Signal comparison period"><div><strong>Latest event: '+esc(latest)+'</strong><span class="muted">Baseline: '+esc(baseline)+'</span></div></section>';
+ return '<div class="signal-review-scope" role="group" aria-label="Signal comparison period"><span class="signal-period-item"><span class="muted">Latest event:</span> <strong>'+esc(latest)+'</strong></span><span class="signal-period-item"><span class="muted">Baseline:</span> <span>'+esc(baseline)+'</span></span></div>';
 }
 function performanceSignalsSection(report){
  if(report.events.length<4)return '';
