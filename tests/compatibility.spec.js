@@ -578,7 +578,33 @@ async function checkDashboardHierarchy(page){
   expect(actual.value).toBe(actual.label);expect(actual.valueSize).toBeGreaterThan(actual.labelSize);
  }
 }
+// B and C use the same physical outline width regardless of viewport or theme.
+async function checkRadarOutlineParity(page,count){
+ await page.mouse.move(0,0);
+ await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement||document.activeElement instanceof SVGElement)document.activeElement.blur?.();document.querySelectorAll('.compare-radar-target.is-chart-hovered').forEach(el=>el.classList.remove('is-chart-hovered'));});
+ const b=page.locator('.compare-radar-dot.b'),c=page.locator('.compare-radar-dot.c');
+ await expect(b.first()).toBeVisible();
+ for(const marker of await b.all()){
+  await expect(marker).toHaveCSS('stroke-width','2px');
+  await expect(marker).toHaveCSS('vector-effect','non-scaling-stroke');
+ }
+ if(count!==3)return;
+ await expect(c.first()).toBeVisible();
+ for(const marker of await c.all()){
+  await expect(marker).toHaveCSS('stroke-width','2px');
+  await expect(marker).toHaveCSS('vector-effect','non-scaling-stroke');
+ }
+ // Apply the application's existing active-axis class to a group containing both markers.
+ const axis=page.locator('.compare-radar-target').filter({has:page.locator('.compare-radar-dot.b')}).filter({has:page.locator('.compare-radar-dot.c')}).first();
+ await expect(axis).toBeVisible();
+ await axis.evaluate(el=>el.classList.add('is-chart-hovered'));
+ try{
+  await expect(axis.locator('.compare-radar-dot.b')).toHaveCSS('stroke-width','3px');
+  await expect(axis.locator('.compare-radar-dot.c')).toHaveCSS('stroke-width','3px');
+ }finally{await axis.evaluate(el=>el.classList.remove('is-chart-hovered'));}
+}
 async function checkComparisonHierarchy(page,mode,count){
+ if(mode==='players')await checkRadarOutlineParity(page,count);
  const rows=page.locator(mode==='players'?'.compare-player-summary':'.compare-event-subject');
  await expect(rows).toHaveCount(count);
  for(const row of await rows.all()){
