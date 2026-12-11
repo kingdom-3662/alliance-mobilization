@@ -440,7 +440,15 @@ function normalizeSvgChartMarkers(svg){
    });
    icon.setAttribute('transform','translate('+(x-iconSize/2)+' '+(y-font-gap-iconSize)+') scale('+(iconSize/24)+')');
    const values=group.querySelector('.compare-radar-values');
-   if(values)values.setAttribute('y',String(y+lineHeight+17));
+   if(values){
+    const valueFont=Math.max(12,Math.min(20,11/scale));
+    values.style.fontSize=valueFont+'px';
+    const firstBaseline=y+lineHeight+Math.max(17,valueFont*1.35),rowStep=Math.max(16,valueFont*1.3);
+    Array.from(values.children).forEach((row,j)=>{
+     row.setAttribute('x',String(x));
+     row.setAttribute('y',String(firstBaseline+j*rowStep));
+    });
+   }
   });
  }
  // The player lollipop chart has more event labels: retain first/middle/last on narrow charts.
@@ -1802,7 +1810,7 @@ app.addEventListener('click',async e=>{
 function route(){
  hideChartTooltip();chartTouchTarget=null;closeGlobalSearch();
  const h=location.hash.replace(/^#/,'');
- if(h==='compare'||h.startsWith('compare?')){compareView();setPageTitle('Compare');}
+ if(h==='compare'||h.startsWith('compare?')){compareView();}
  else if(h.startsWith('player/')){
   const id=h.slice(7),player=playerById(id);
   if(player){playerView(id);setPageTitle('Player: '+player.currentName);}

@@ -2390,7 +2390,8 @@ html:has(#app>.in-page-navigation){scroll-padding-top:126px}
 .dashboard-latest-context h3{margin:0;line-height:1.25;font-size:inherit;font-weight:inherit}
 figure.dashboard-recent-attainment{margin:0}
 .players-assessment-section{min-width:0}
-.disclosure-row>.disclosure-heading{display:flex;align-items:center;gap:12px;width:100%;margin:0;font:inherit;color:inherit;min-width:0}
+.disclosure-row:has(>.disclosure-heading){display:block}
+.disclosure-row>.disclosure-heading{display:grid;grid-template-columns:20px minmax(0,1fr) 20px;align-items:center;gap:12px;width:100%;margin:0;font:inherit;color:inherit;min-width:0}
 .disclosure-heading .disclosure-meta{font-weight:400}
 .in-page-nav-track{position:relative;display:flex;align-items:center;min-width:0;flex:1 1 0}
 .in-page-nav-track .in-page-nav-items{flex:1 1 0}

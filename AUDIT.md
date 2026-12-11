@@ -33,6 +33,11 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Comparison radar value stacks — proposed
+
+- Stack exact percentages with circle, square and diamond identifiers for both comparison counts. Reserve label clearance in the SVG and compensate row spacing at narrow widths. Preserve subject tokens, visibility, tooltips, single-player profiles and analytical calculations. Update geometry and visibility regression checks. Initial CI 48814326449 passed source, runtime, Chromium and Firefox but failed mobile WebKit light-mode row geometry; use independent SVG text rows with absolute baselines rather than nested relative-position spans. Revalidation and manual review pending. Also synchronize the Compare page heading, subtitle and browser title with the selected mode; preserve the primary navigation label and test mode switching and reload. CI 48815617541 failed because canonical route and runtime fixtures still expected the old generic Compare heading; synchronize all three test suites with the exact mode-specific headings. CI 48816638301 then passed source, runtime, Chromium and Firefox; mobile WebKit failed the separate event disclosure alignment check (3.95px versus 3px). Use explicit three-column disclosure heading geometry and disable the chevron transition during unrotated measurement, retaining the 3px tolerance. Full revalidation pending.
+
+
 ### Signals matrix desktop fit — proposed
 
 - Reduce full matrix minimum width from 1320px to 1080px using explicit nine-column allocation (15/6×9/13/18%), compact inline gutters and wrapping aggregate/exception descriptions. Preserve canonical names, typography, colors, data and compact behavior. Add desktop 1280/1440/1920px no-scroll regression and actual rendered text-range geometry checks in both appearances. CI and manual review pending.

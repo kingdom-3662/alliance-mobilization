@@ -26,9 +26,9 @@ function routes(data){
   ['players','#players','Players'],
   ['player-profile','#player/'+encodeURIComponent(p.id),p.name],
   ['signals','#signals','Signals'],
-  ['compare','#compare','Compare'],
-  ['compare-events',comparison('events',data.events),'Compare'],
-  ['compare-players',comparison('players',data.players),'Compare']
+  ['compare','#compare','Compare players'],
+  ['compare-events',comparison('events',data.events),'Compare events'],
+  ['compare-players',comparison('players',data.players),'Compare players']
  ];
 }
 async function checkDisclosureAlignment(page,route){
@@ -39,7 +39,7 @@ async function checkDisclosureAlignment(page,route){
   await expect(compact).toHaveClass(/disclosure-compact/);
  }
  for(const summary of await page.locator('.card > .disclosure-row').all()){
-  const gap=await summary.evaluate(el=>{const icon=el.querySelector('.disclosure-chevron');const previous=icon.style.transform;icon.style.transform='none';const gap=el.getBoundingClientRect().right-icon.getBoundingClientRect().right;icon.style.transform=previous;return gap;});
+  const gap=await summary.evaluate(el=>{const icon=el.querySelector('.disclosure-chevron');const previous=icon.style.transform,transition=icon.style.transition;icon.style.transition='none';icon.style.transform='none';const gap=el.getBoundingClientRect().right-icon.getBoundingClientRect().right;icon.style.transform=previous;icon.getBoundingClientRect();icon.style.transition=transition;return gap;});
   expect(Math.round(Math.abs(gap)*100)/100).toBeLessThanOrEqual(3);
  }
 }
@@ -58,6 +58,27 @@ async function checkVisualizationStates(page,route){
     expect(geometry.x.every(x=>x===geometry.center)).toBe(true);
     expect(Math.abs(geometry.iconCenter-geometry.center)).toBeLessThan(.1);
     expect(geometry.iconBottom).toBeLessThan(geometry.labelY-5);
+    if(route==='compare-players'){
+     const layout=await g.evaluate(el=>{
+      const svg=el.ownerSVGElement,view=svg.viewBox.baseVal;
+      const label=el.querySelector('.profile-dna-label').getBBox();
+      const grid=svg.querySelector('.profile-dna-grid:last-of-type')||[...svg.querySelectorAll('.profile-dna-grid')].at(-1);
+      const plot=grid.getBBox();
+      const rows=[...el.querySelectorAll('.compare-radar-values > text')].map(e=>{const b=e.getBBox();return {x:b.x,y:b.y,right:b.x+b.width,bottom:b.y+b.height,text:e.querySelector('[data-compare-value-side]').textContent}});
+      return {rows,plot:{x:plot.x,y:plot.y,right:plot.x+plot.width,bottom:plot.y+plot.height},width:view.width,height:view.height,labelBottom:label.y+label.height};
+     });
+     expect(layout.rows.length).toBeGreaterThanOrEqual(2);
+     expect(layout.rows.length).toBeLessThanOrEqual(3);
+     for(const [i,row] of layout.rows.entries()){
+      expect(row.text).toMatch(/^(\d+\.\d%|—)$/);
+      expect(row.x).toBeGreaterThanOrEqual(0);
+      expect(row.right).toBeLessThanOrEqual(layout.width);
+      expect(row.bottom).toBeLessThanOrEqual(layout.height);
+      expect(row.y).toBeGreaterThanOrEqual((i?layout.rows[i-1].bottom:layout.labelBottom)-1);
+      const p=layout.plot;
+      expect(row.right<=p.x||row.x>=p.right||row.bottom<=p.y||row.y>=p.bottom).toBe(true);
+     }
+    }
    }
   }
  }

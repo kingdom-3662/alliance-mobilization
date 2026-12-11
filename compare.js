@@ -120,7 +120,7 @@ function compareTable(rows,label,subjects=[],mode='events'){
 // Distinct circle, square and diamond markers remain visible at coincident scores.
 function compareRadar(profiles,a,b,c,visibleSides=compareSides){
  const players=[a,b,...(c?[c]:[])],three=players.length===3,sides=compareSides.slice(0,players.length),visibleIndexes=sides.map((side,i)=>i).filter(i=>visibleSides.includes(sides[i]));
- const center=[210,180],radius=100;
+ const center=[210,250],radius=94;
  const point=(i,value)=>{const angle=i*Math.PI/3-Math.PI/2;return [center[0]+Math.cos(angle)*radius*value/100,center[1]+Math.sin(angle)*radius*value/100]};
  const polygon=values=>values.map((v,i)=>point(i,v).join(',')).join(' ');
  const grid=[25,50,75,100].map(v=>'<polygon class="profile-dna-grid'+(v===50?' profile-dna-mid':'')+'" points="'+polygon(Array(6).fill(v))+'"/>').join('');
@@ -136,7 +136,7 @@ function compareRadar(profiles,a,b,c,visibleSides=compareSides){
  }).join('');
  const fmtScore=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
  const names=players.map(p=>p.currentName);
- const labelPositions=[[210,40],[347,103],[347,254],[210,326],[73,254],[73,103]];
+ const labelPositions=[[210,42],[357,147],[357,310],[210,390],[63,310],[63,147]];
  const labels=profileAxes.map((axis,i)=>{
   const [x,y]=labelPositions[i];
   const details=visibleIndexes.map(j=>{
@@ -151,10 +151,10 @@ function compareRadar(profiles,a,b,c,visibleSides=compareSides){
   }).join('');
   const lastY=y+13;
   return '<g class="chart-tooltip-target compare-radar-target '+axis.group+'" data-compare-axis="'+axis.key+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+markers+radarAxisLabel(axis,x,y)+
-   '<text x="'+x+'" y="'+(lastY+17)+'" class="compare-radar-values" text-anchor="middle">'+visibleIndexes.map((j,k)=>(k?'<tspan class="compare-radar-separator"> / </tspan>':'')+'<tspan class="compare-radar-value '+sides[j]+'" data-compare-value-side="'+sides[j]+'">'+(three&&visibleIndexes.length>1&&Number.isFinite(values[j][i])?values[j][i].toFixed(1):fmtScore(values[j][i]))+'</tspan>').join('')+'</text></g>';
+   '<g class="compare-radar-values">'+visibleIndexes.map((j,k)=>'<text x="'+x+'" y="'+(lastY+17+k*16)+'" text-anchor="middle" class="compare-radar-value '+sides[j]+'"><tspan aria-hidden="true">'+['●','□','◇'][j]+' </tspan><tspan data-compare-value-side="'+sides[j]+'">'+fmtScore(values[j][i])+'</tspan></text>').join('')+'</g></g>';
  }).join('');
  const desc=profileAxes.map((axis,i)=>axis.label+': '+visibleIndexes.map(j=>names[j]+' '+fmtScore(values[j][i])).join(', ')).join('; ');
- return '<svg class="profile-dna-chart compare-radar'+(three?' compare-radar-three':'')+'" data-chart-pixel-markers viewBox="0 0 420 380" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
+ return '<svg class="profile-dna-chart compare-radar'+(three?' compare-radar-three':'')+'" data-chart-pixel-markers viewBox="0 0 420 510" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
 }
 function comparePlayerContent(a,b,s,c){
  const players=[a,b,...(c?[c]:[])],three=players.length===3,profiles=players.map(p=>profileSelectedPeriod(p,s.period)),period=s.period==='recent'?'Last 3 events':'All-time';
@@ -259,9 +259,11 @@ function compareGroupedDistribution(rows,events,measure){
 function compareView(){
  nav('compare');
  const s=compareState(),a=compareSubject(s.mode,s.a),b=compareSubject(s.mode,s.b),c=compareSubject(s.mode,s.c),ready=!!(a&&b);
+ const title=s.mode==='events'?'Compare events':'Compare players';
+ setPageTitle(title);
  const sections=s.mode==='events'?[['compareOutcome','Event comparison'],['compareQuality','Additional analysis']]: [['compareMetrics','Metric comparison'],['compareRecorded','Recorded results']];
  const hasBack=routeTrailPosition>0&&/^#(?:player|event)\//.test(routeTrail[routeTrailPosition-1]||'');
- app.innerHTML='<section class="detail-head '+(hasBack?'back-first':'')+'">'+(hasBack?detailBackButton(s.mode):'')+'<div><div class="eyebrow">Performance intelligence</div><h1>Compare</h1><p class="sub">Compare two or three players or recorded alliance events.</p></div></section>'+
+ app.innerHTML='<section class="detail-head '+(hasBack?'back-first':'')+'">'+(hasBack?detailBackButton(s.mode):'')+'<div><div class="eyebrow">Performance intelligence</div><h1>'+title+'</h1><p class="sub">Compare two or three '+(s.mode==='events'?'recorded alliance events':'players')+'.</p></div></section>'+
  (ready?inPageNavigation([['compareSelection','Comparison selection'],...sections]):'')+
  '<section class="card compare-setup" aria-labelledby="compareSelection"><div class="compare-chart-header"><h2 id="compareSelection" class="semantic-heading">'+signalMetricIcon('compare')+'Comparison selection</h2>'+compareSegment('mode',[['players','Players'],['events','Events']],s.mode,'Comparison type')+'</div><div class="compare-selector-grid'+(s.third?' compare-selector-three':'')+'">'+compareSelector(s,'a')+compareSwapButton(s,'a','b')+compareSelector(s,'b')+(s.third?compareSwapButton(s,'b','c')+compareSelector(s,'c'):'')+'</div><div class="compare-setup-footer">'+(!s.third?'<button type="button" class="watchlist-filter compare-add" id="compareAdd">+ Add another '+(s.mode==='events'?'event':'player')+'</button>':'')+'<button type="button" class="watchlist-filter" id="compareCopy" '+(!ready?'disabled':'')+'>'+signalMetricIcon('link')+'<span>Copy comparison link</span></button><span id="compareStatus" class="muted" role="status"></span></div></section>'+
  (ready?'<div id="compareResults">'+(s.mode==='players'?comparePlayerContent(a,b,s,c):compareEventContent(a,b,s,c))+'</div>':'<section class="card compare-empty" aria-label="Comparison results"><h2>Choose two '+(s.mode==='players'?'players':'events')+'</h2><p class="muted">Select two different subjects above to see their differences. Search or select a name directly in each field.</p></section>');
