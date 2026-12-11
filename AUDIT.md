@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Neutral light overview capture — proposed
+### Accessibility evidence first pass — proposed
+
+- Begin Phase 2 while retaining detailed visual follow-up. Read all ten raw axe JSON reports from CI 48836111339 (90 scans, zero confirmed violations; 62 scans with incomplete color-contrast rules only, 1,092 repeated node observations). Categorize unresolved cases by component. Add actual computed opaque foreground/background and 4.5:1 contrast assertions for Dashboard mini-chart values in both themes across five projects, with measured ratios logged. Keep axe gates and incomplete findings intact. This is a targeted style-level verification, not a rendered-pixel or full accessibility claim. Validation pending.
+
+### Neutral light overview capture — merged
+
+- #239 merged at `ffaf29a` after all eight jobs passed in CI 48836111339. Firefox and WebKit light overview montages reviewed across 13 states each; sampled empty Compare focus artifact absent. Latest dark montages prepared; detailed inspection remains open.
 
 - V07: current desktop/tablet/mobile light montages cover all 13 states, including four added comparison states. Empty Compare shows a focus outline in neutral tablet/mobile evidence. Consolidate light capture procedures with explicit focus and scroll checks after interaction assertions, preserving axe scans and production focus behavior. No production changes. Full CI and regenerated screenshot review pending.
 
