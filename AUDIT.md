@@ -16,7 +16,7 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #259, main `8154756`; [CI 48879169104](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48879169104) passed all eight jobs; three prior analytical digests unchanged; directory baseline established. |
+| Latest merged refinement | #260, main `434357b`; [CI 48880102100](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48880102100) passed all eight jobs; all four analytical digests matched. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
@@ -33,7 +33,13 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Player assessment helper extraction — proposed
+### Event comparison analytical extraction — proposed
+
+- Extract native-unit event comparison model construction, shared alliance development values and per-metric scale selection into analytics.js. Preserve reference order, raw metadata, concentration, distribution denominators, data-quality rows, labels, units and null handling; retain formatting, HTML/SVG and selection state in compare.js. Add independent workbook parity checks for all ordered pairs in both measures and recent triples, plus zero/missing denominator and scale fixtures. Existing four digests must match; new event-comparison digest is a baseline, not retroactive parity proof. Source reviewed; CI is first execution.
+
+### Player assessment helper extraction — merged
+
+- #260 merged at `434357b` after all eight jobs passed in CI 48880102100. All four established analytical digests matched, including directory and attention fingerprints now exercised through the extracted helpers.
 
 - Extract historical requirement summaries, period-specific directory rows, recent population ordering and classification transitions into analytics.js. Keep cache access and display labels in app.js. Exercise production period-row helpers with the existing directory digest and compare their results against the previous independent formulas. Add eligibility, event ID/name fallback, absent recent results, tie ordering and all classification-transition cases. All four established digests must match. Source reviewed; CI is first execution.
 
