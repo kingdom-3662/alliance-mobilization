@@ -3122,3 +3122,14 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 .disclosure-row.disclosure-compact{width:fit-content;max-width:100%;gap:var(--space-md)}
 .disclosure-row.disclosure-compact .disclosure-copy{flex:0 1 auto}
 .disclosure-row.disclosure-compact .disclosure-meta{overflow-wrap:anywhere}
+
+/* Narrow reflow: preserve controls without forcing document-wide horizontal scrolling. */
+.page-share-action>button,.compare-setup-footer #compareCopy,.compare-add{max-width:100%;min-width:44px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.page-share-action>button>span,#compareCopy>span{min-width:0;text-align:left}
+@media(max-width:370px){
+ .topbar .search-wrap{min-width:0;flex:1 1 0}
+ .topbar .search-wrap input{min-width:0;width:100%}
+ .detail-title-actions,.compare-setup-footer{max-width:100%;min-width:0;gap:8px}
+ .compare-setup-footer #compareCopy{margin-left:0;flex-shrink:1}
+ .profile-name-history .disclosure-row{max-width:100%}
+}
