@@ -2122,10 +2122,12 @@ test('Dashboard section navigation and inset analytical divider geometry',async(
  await page.goto('/');
  const data=await page.evaluate(()=>({events:D.events.slice(-2).map(e=>String(e.id)),players:D.players.filter(p=>p.events?.length>=3).slice(0,2).map(p=>String(p.id)),hasSignals:D.events.length>=4}));
  const sections=page.locator('.dashboard-section>.section-heading>a.section-action');
- await expect(sections).toHaveText(['Explore events →','Explore signals →','Explore players →']);
- expect(await sections.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')))).toEqual(['#events','#signals','#players']);
- await expect(page.locator('.dashboard-top-footer a[href="#players"]')).toHaveCount(0);
- await sections.last().click();
+ await expect(sections).toHaveText(['Explore events →','Explore signals →']);
+ expect(await sections.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')))).toEqual(['#events','#signals']);
+ const playersLink=page.locator('.dashboard-top-footer a[href="#players"]');
+ await expect(playersLink).toHaveText('Explore players →');
+ await expect(page.locator('.dashboard-player-section a[href="#players"]')).toHaveCount(1);
+ await playersLink.click();
  await expect(page.locator('#app h1')).toHaveText('Players');
  const close=(a,b,label)=>expect(Math.abs(a-b),label).toBeLessThanOrEqual(1);
  const geometry=async(parent,children,after=null)=>page.locator(parent).evaluate((el,{children,after})=>{
