@@ -35,6 +35,8 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ### Shared presentation helpers — proposed
 
+- CI 48866654163 passed source/data preflight, serial runtime and four browser configurations. WebKit failed the pre-existing directory keyboard-scroll test: 11 px remaining after ArrowRight/ArrowLeft (1 px allowed). The test reversed direction before waiting for native scroll settling and assumed symmetric key increments. Wait for stable positions, assert native movement in both directions, allow bounded additional native left presses to return to the start, and retain the original 1 px final tolerance. No production changes for this repair. Timing explanation is a hypothesis; fresh CI required.
+
 - Phase 3: move formatting, escaping, recorded date formatting, sort normalization and icon vocabulary unchanged from app.js into shared-ui.js (4,478 source characters). Preserve classic script scope and load before Compare/Dashboard/app. Update asset versioning, deployment path filter and copy list, syntax preflight, performance resource checks and README. No analytical or styling changes. Source extraction verified; full CI and deployment verification pending.
 
 ### Shared contrast test foundation — merged
