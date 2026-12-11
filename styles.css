@@ -1724,7 +1724,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 
 
 /* Visual language: shared outline icons and neutral interactive navigation. */
-:root{--space-xs:4px;--space-sm:8px;--space-md:12px;--space-lg:16px;--space-section:24px;--space-major:32px;--type-page:34px;--type-section:20px;--type-card:16px;--type-subheading:14px;--type-support:12px;--type-chart-axis:11px;--icon-stroke:1.75}
+:root{--space-xs:4px;--space-sm:8px;--space-md:12px;--space-lg:16px;--space-section:24px;--space-major:32px;--type-page:34px;--type-section:20px;--type-card:16px;--type-subheading:14px;--type-support:12px;--type-chart-axis:11px;--icon-stroke:1.75;--analytical-bar-height:6px;--analytical-bar-gap:2px;--analytical-bar-gap-wide:3px;--analytical-bar-gap-narrow:1px;--analytical-bar-radius:1px;--analytical-divider-inset:var(--space-sm)}
 .topbar .nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:40px;padding-inline:12px}
 .topbar .nav-btn>.signal-metric-icon{width:17px;height:17px;stroke-width:var(--icon-stroke);color:inherit}
 .topbar .nav-btn.active{box-shadow:none}
@@ -1990,9 +1990,10 @@ main{padding-top:var(--space-major)}
 }
 
 /* Signals: leadership attention first, analytical detail on demand. */
-.signal-review-scope{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
-.signal-review-scope>div{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
-.signal-review-scope .muted{font-size:12px}
+.signal-review-scope{display:flex;align-items:baseline;gap:var(--space-xs) var(--space-lg);flex-wrap:wrap;margin:0 0 var(--section-gap);color:var(--ui-secondary);font-size:var(--type-support);line-height:1.55}
+.signal-period-item{min-width:0;overflow-wrap:anywhere}
+.signal-period-item strong{color:var(--ui-primary);font-weight:600}
+@media(max-width:680px){.signal-review-scope{flex-direction:column;align-items:flex-start}}
 .attention-centre{margin:0 0 var(--section-gap)}
 .attention-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .attention-group{min-height:88px;min-width:0}
@@ -2115,12 +2116,12 @@ main{padding-top:var(--space-major)}
 .assessment-coverage{display:grid;gap:7px;min-width:0;padding:14px 0 0;border-top:1px solid var(--line);margin-top:14px}
 .assessment-coverage-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .assessment-coverage-heading strong{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ui-primary)}
-.assessment-coverage-track{--bar-color:var(--ui-secondary);--bar-gap:3px}
-.segmented-analytical-bar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:var(--bar-gap,2px);height:6px;min-width:0;align-items:stretch}
-.analytical-bar-segment{display:block;position:relative;min-width:0;height:100%;overflow:hidden;border-radius:1px;background:var(--line)}
+.assessment-coverage-track{--bar-color:var(--ui-secondary);--bar-gap:var(--analytical-bar-gap-wide)}
+.segmented-analytical-bar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:var(--bar-gap,var(--analytical-bar-gap));height:var(--analytical-bar-height);min-width:0;align-items:stretch}
+.analytical-bar-segment{display:block;position:relative;min-width:0;height:100%;overflow:hidden;border-radius:var(--analytical-bar-radius);background:var(--line)}
 .analytical-bar-segment:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--bar-fill);background:var(--bar-color,var(--neutral-chart))}
 .segmented-analytical-bar.hatched .analytical-bar-segment:before{background:repeating-linear-gradient(135deg,var(--bar-color,var(--neutral-chart)) 0 2px,transparent 2px 4px)}
-@media(max-width:680px){.classification-distribution-track,.event-band-track{--bar-gap:1px}}
+@media(max-width:680px){.classification-distribution-track,.event-band-track{--bar-gap:var(--analytical-bar-gap-narrow)}}
 .assessment-coverage-note{font-size:12px;line-height:1.5;margin:0}
 .signal-analysis-stack{display:grid;gap:var(--space-lg);min-width:0}
 .signal-analysis-stack>.card{margin:0;min-width:0}
@@ -2768,11 +2769,37 @@ button.trend-metric-badge{font-family:inherit}
 .dashboard-mini-reference-caption{font-size:var(--type-chart-axis);color:var(--ui-secondary);line-height:1.3}
 .dashboard-mini-reference-caption .attainment-reference-key{border-top-width:1px}
 
-/* Connected analytical dividers: a single boundary within one shared surface.
-   Leave isolated cards, selectable metric tiles and chart guides independent. */
+/* Analytical surfaces: preserve deliberate breathing room at rule intersections.
+   Keep the established cell grid and horizontal rules; inset vertical strokes. */
 .alliance-development-summary{align-items:stretch}
 @media(max-width:680px){
  .dashboard-player-section>.dashboard-period-heading{gap:var(--space-sm)}
  .compact-event-comparison .compare-event-subject:last-child{padding-bottom:var(--space-md)}
  .compare-three .compare-player-summary:last-child{padding-bottom:18px}
+}
+
+/* One inset divider standard. Reserve the existing one-pixel border space so
+   columns, text and responsive geometry are unchanged; paint only the inset rule. */
+:is(.performance-summary-strip,.profile-recorded-strip)>.dashboard-overview-item+.dashboard-overview-item,
+.profile-score-strip>.performance-score-card+.performance-score-card,
+.profile-signal-dimension:last-child,
+.alliance-development-summary>div+div,
+.dashboard-recent-attainment,
+.dashboard-latest-strip>.dashboard-overview-item:is(:nth-child(4),:nth-child(5)),
+.compare-player-summary+.compare-player-summary,
+.compare-event-subject+.compare-event-subject{position:relative;border-left-color:transparent}
+:is(.performance-summary-strip,.profile-recorded-strip)>.dashboard-overview-item+.dashboard-overview-item::before,
+.profile-score-strip>.performance-score-card+.performance-score-card::before,
+.profile-signal-dimension:last-child::before,
+.alliance-development-summary>div+div::before,
+.dashboard-recent-attainment::before,
+.dashboard-latest-strip>.dashboard-overview-item:is(:nth-child(4),:nth-child(5))::before,
+.compare-player-summary+.compare-player-summary::before,
+.compare-event-subject+.compare-event-subject::before{content:"";position:absolute;inset-block:var(--analytical-divider-inset);left:-1px;width:1px;background:var(--line);pointer-events:none}
+@media(max-width:680px){
+ :is(.performance-summary-strip,.profile-recorded-strip)>.dashboard-overview-item:nth-child(odd)::before,
+ .alliance-development-summary>div:nth-child(2)::before,
+ .dashboard-recent-attainment::before,
+ .compare-three .compare-player-summary+.compare-player-summary::before,
+ .compare-event-subject+.compare-event-subject::before{content:none}
 }
