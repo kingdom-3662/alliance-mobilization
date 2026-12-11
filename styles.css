@@ -2836,11 +2836,11 @@ html[data-theme="light"]{
  color-scheme:light;
  --bg:#f1f3f6;--panel:#ffffff;--panel2:#eef2f6;--line:#dce0e5;--surface-recessed:#f3f5f8;
  --ui-primary:#5b6b7e;--ui-secondary:#5c6b7b;--ui-selected:#e4eaf3;--ui-interaction:#31577e;--ui-interaction-rgb:49,87,126;
- --performance-overall:#5b6b7e;--performance-reliability:#396ca0;--performance-contribution:#896110;
- --compare-subject-a:#5b6b7e;--compare-subject-b:#8056a9;--compare-subject-c:#237270;
- --brand-primary:#896110;--brand-primary-rgb:137,97,16;
- --outcome-positive:#287448;--outcome-negative:#b04255;--outcome-stable:#5c6b7b;--outcome-unavailable:#566575;
- --positive-rgb:40,116,72;--negative-rgb:176,66,85;--neutral-rgb:92,107,123;
+ --performance-overall:#5b6b7e;--performance-reliability:#486b8e;--performance-reliability-white:#5178a0;--performance-contribution:#836424;--performance-contribution-white:#926f28;
+ --compare-subject-a:#5b6b7e;--compare-subject-b:#785d96;--compare-subject-b-white:#8668a7;--compare-subject-c:#33726f;--compare-subject-c-white:#39807d;
+ --brand-primary:#836424;--brand-primary-rgb:131,100,36;
+ --outcome-positive:#347553;--outcome-positive-white:#39825c;--outcome-negative:#9e515f;--outcome-negative-white:#b15a6a;--outcome-stable:#5c6b7b;--outcome-unavailable:#566575;
+ --positive-rgb:52,117,83;--negative-rgb:158,81,95;--neutral-rgb:92,107,123;
  --control-surface-initial:#f3f5f8;--search-focus-border:#31577e;--table-control-surface-initial:#f3f5f8;--progress-track:#e1e6ed;
  --hover-border:#768394;--table-header-surface:#f0f3f7;--table-divider:#dce0e5;--nav-label:#5c6b7b;--search-surface:#f3f5f8;--search-border:#8794a3;
  --neutral-detail-text:#3d4c5a;--tooltip-border:#768394;--mobile-menu-control-surface:#f0f3f7;--mobile-menu-surface:#ffffff;
@@ -3050,3 +3050,26 @@ html[data-theme="light"] .signal-matrix .signal-alert-badge.negative svg{color:v
 /* Shared listing hierarchy: readable counts, secondary context and independent data marks. */
 .attention-group.neutral .attention-count,.classification-distribution-row strong{color:var(--ui-primary)}
 .classification-distribution-row>.muted{color:var(--ui-secondary)}
+
+/* Light reading surfaces: hue-matched soft text, not graphical mark colors.
+   Keep root foregrounds safe on tinted, recessed, selected and table surfaces.
+   Scope softer foregrounds only to stable white reading surfaces. */
+html[data-theme="light"] :is(.dashboard-metric-leader,.profile-score-strip,.profile-development-signal){
+ --performance-reliability:var(--performance-reliability-white);
+ --performance-contribution:var(--performance-contribution-white);
+}
+html[data-theme="light"] :is(.compare-player-summaries,.compare-event-subjects){
+ --compare-subject-b:var(--compare-subject-b-white);
+ --compare-subject-c:var(--compare-subject-c-white);
+}
+html[data-theme="light"] :is(.performance-summary-strip,.profile-development-signal){
+ --outcome-positive:var(--outcome-positive-white);
+ --outcome-negative:var(--outcome-negative-white);
+ --performance-positive:var(--outcome-positive);
+ --performance-negative:var(--outcome-negative);
+}
+/* Keep chart mark colors independent even when scoped text foregrounds change. */
+html[data-theme="light"] .compare-radar-shape.b{fill:var(--compare-b-mark)}
+html[data-theme="light"] .compare-radar-shape.c{fill:var(--compare-c-mark)}
+html[data-theme="light"] .compare-fill.b{background:var(--compare-b-mark)}
+html[data-theme="light"] .compare-fill.c{background:var(--compare-c-mark)}
