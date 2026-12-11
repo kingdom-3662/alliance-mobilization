@@ -33,6 +33,10 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
+### Light primary foreground separation — proposed
+
+- User requested darker light-mode primary text to distinguish it from Reliability. Adopt the approved monochrome logo slate #34465B as the neutral primary, Overall and comparison A foreground; keep secondary and semantic text, dark appearance, surfaces and shadows unchanged. Separate established Overall and A chart marks into dedicated tokens retaining #5B6B7E in light and #F1F4F7 in dark. Verify actual Dashboard H1 color, neutral tokens and existing contrast and semantic palette gates. Stacked on #227; CI and visual review pending. No analytical changes.
+
 ### Comparison table alignment and Signals metric identity — proposed
 
 - User identified mixed alignment in recorded event metadata and requested understandable, dimension-colored Signals headings. Align full comparison subject cells consistently right, keep compact stacks left, normalize plain and interactive value minimum height. Use all six canonical metric names in a centered icon/word/word stack with theme-specific Reliability/Contribution foregrounds, retaining tooltips and neutral aggregate/exception headers. Expand contained full matrix minimum width to accommodate words. Add both-theme semantic color/heading geometry assertions and comparison alignment checks. No formula or workbook changes; CI and visual review pending.

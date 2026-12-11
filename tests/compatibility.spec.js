@@ -394,6 +394,9 @@ test('appearance: system default, live changes and persistent explicit preferenc
   expect(asset.gold).toBe(theme==='light'?'#34465b':'#f1f4f7');
  };
  await checkLogo('light');
+ await expectSemanticColor(page.locator('h1'),'color','--brand-foundation');
+ const neutralRoles=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--performance-overall','--compare-subject-a','--performance-overall-mark','--compare-a-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
+ expect(neutralRoles).toEqual({'--performance-overall':'#34465b','--compare-subject-a':'#34465b','--performance-overall-mark':'#5b6b7e','--compare-a-mark':'#5b6b7e'});
  await expect(summary).toHaveAccessibleName('Appearance settings: Automatic — follows device settings');
  await summary.click();
  await expect(control.locator('label').filter({has:page.locator('input[value="system"]')})).toContainText('Follows device settings');
@@ -405,7 +408,7 @@ test('appearance: system default, live changes and persistent explicit preferenc
  const lightSurfaces=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue(k).trim()])),["--bg","--panel","--surface-recessed","--ui-selected","--line","--control-selected","--neutral-fill"]);
  expect(lightSurfaces).toEqual({"--bg":"#f1f3f6","--panel":"#ffffff","--surface-recessed":"#f3f5f8","--ui-selected":"#e4eaf3","--line":"#dce0e5","--control-selected":"#ffffff","--neutral-fill":"#f4f6f9"});
  const lightColors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--ui-primary','--ui-secondary','--performance-reliability','--performance-contribution','--compare-subject-b','--compare-subject-c','--outcome-positive','--outcome-negative','--analytical-reliability-mark','--analytical-contribution-mark','--compare-b-mark','--compare-c-mark','--positive-mark','--negative-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
- expect(lightColors).toEqual({'--ui-primary':'#5b6b7e','--ui-secondary':'#5c6b7b','--performance-reliability':'#486b8e','--performance-contribution':'#836424','--compare-subject-b':'#785d96','--compare-subject-c':'#33726f','--outcome-positive':'#347553','--outcome-negative':'#9e515f','--analytical-reliability-mark':'#628fbc','--analytical-contribution-mark':'#af8530','--compare-b-mark':'#9f7bc2','--compare-c-mark':'#439691','--positive-mark':'#469b71','--negative-mark':'#ce697b'});
+ expect(lightColors).toEqual({'--ui-primary':'#34465b','--ui-secondary':'#5c6b7b','--performance-reliability':'#486b8e','--performance-contribution':'#836424','--compare-subject-b':'#785d96','--compare-subject-c':'#33726f','--outcome-positive':'#347553','--outcome-negative':'#9e515f','--analytical-reliability-mark':'#628fbc','--analytical-contribution-mark':'#af8530','--compare-b-mark':'#9f7bc2','--compare-c-mark':'#439691','--positive-mark':'#469b71','--negative-mark':'#ce697b'});
  const luminance=hex=>{const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
  const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
  for(const [key,value] of Object.entries(lightColors)){
