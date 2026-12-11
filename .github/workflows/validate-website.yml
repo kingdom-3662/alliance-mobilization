@@ -32,6 +32,7 @@ jobs:
       - name: Static source preflight
         run: |
           bash -n scripts/install-ci-browser.sh
+          node --check shared-ui.js
           node --check app.js
           node --check compare.js
           node --check dashboard.js
