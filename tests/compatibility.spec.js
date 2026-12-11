@@ -36,7 +36,7 @@ async function checkVisualizationStates(page,route){
  if(!selector)return;
  const target=page.locator(selector).first();
  if(!await target.count()||!await target.isVisible())return;
- await expect(target).toHaveAttribute('aria-label',/\\S/);
+ await expect(target).toHaveAttribute('aria-label',/\S/);
  await page.keyboard.press('Tab');await target.focus();
  await expect.poll(()=>target.evaluate(el=>el.matches(':focus-visible'))).toBe(true);
  const ring=target.locator('.chart-marker-hit,.compare-distribution-hit').first();
