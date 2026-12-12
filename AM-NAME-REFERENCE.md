@@ -1,6 +1,6 @@
 # Alliance Mobilization screenshot name reference
 
-Use the following leadership-approved transcription corrections when the screenshot is visually consistent with the listed character. Preserve Unicode code points, capitalization, diacritics and spacing. This is a transcription reference, not a global alias map or an ownership assignment. Never automatically substitute a genuine historical rename, a similar farm, or a different character. Flag uncertain screenshot readings. Compare with the current AM workbook and Kingdom name observations; the screenshot is the record of the event.
+Use the following leadership-approved transcription corrections when the screenshot is visually consistent with the listed character. Preserve Unicode code points, capitalization, diacritics and spacing. This is a transcription reference, not a global alias map or an ownership assignment. Never automatically substitute a genuine historical rename, a similar farm, or a different character. Flag uncertain screenshot readings. The native in-game KvK exports are authoritative for exact spellings at their observed dates. AM screenshots establish the event result and visible historical name; distinguish actual renames from transcription mistakes. Compare the screenshot with the current AM workbook and historical Character ID observations.
 
 | Previously misread | Corrected transcription |
 | --- | --- |
@@ -10,4 +10,17 @@ Use the following leadership-approved transcription corrections when the screens
 | BÈO BANK MGT | BÉO BANK MGT |
 | ツMonkeyDbroutch | ㋡MonkeyDbroutch |
 
-These five corrections were incorporated in the AM workbook on 12 December 2026. Other candidate spellings require review before adding them here. The screenshot-processing chat must consult this file or receive its contents; repository changes alone cannot change another chat's instructions.
+| PHO3NIX | PH03NIX |
+| ᴵTᶻdrigo | ᴵTᶻdrigo亗 |
+| メ Gölge メ | メ Gölqe メ |
+| ツBunnyHop | ッBunnyHop |
+| DaddyNixa | DaddyNixya |
+| WALECNYpl | WALECZNYpl |
+| wizard x̧01 | wizard x҉ 01 |
+| wizard x01 | wizard x҉ 01 |
+| Fireball | Firebаll |
+| Symphony | Symphоny |
+| Symphony F1 | Symphоny F1 |
+| Symphony F2 | Symphоny F2 |
+
+All listed corrections are approved by leadership. The first five are already incorporated in main's AM workbook. Additional corrections are confirmed on 12 December 2026; workbook replacement pending. Firebаll uses Cyrillic U+0430 and Symphоny uses Cyrillic U+043E. Fireball F1 and Fireball F2 are correctly spelled Latin historical names before the rename; do not rewrite them to the new names. Other candidates require review before adding them here. The screenshot-processing chat must consult this file or receive its contents; repository changes alone cannot change another chat's instructions.
