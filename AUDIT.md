@@ -35,7 +35,13 @@ Use the [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) for 
 
 ## Implementation log — newest first
 
-### Visual refinement 5 — contextual Compare and consistency — proposed
+### Visual refinement 6 — focal comparison, selector consistency and light typography — proposed
+
+- User selected gold for reference A to match individual detail context. B steel blue, C purple. All selector headings and tinted borders use the same slot contract; inputs stay neutral. Light primary #495159 and secondary #606970 give calculated white contrast 8.06:1 and 5.60:1; selected surface 6.73:1 and 4.67:1. Keep fixed branding, surfaces, geometry and analytical rules. Existing and new selector regression checks cover both appearances. CI first execution; manual acceptance remains open.
+
+### Visual refinement 5 — contextual Compare and consistency — merged
+
+- #301 validated (49002658521), merged at `8fb5de2` and deployed (49003407143) after separating metric text and graphical bar colors.
 
 - Equal-weight comparison subjects use steel blue, purple and teal; category headings and matrix axes neutral. Preserve circle/square/diamond, line patterns and semantic outcomes. Light A graphical variant #5E87B1 and text #486B8E retain contrast on comparison surfaces. Existing B/C contrast variants retained. Updated affected palette and marker tests; CI first execution. Manual acceptance remains open.
 

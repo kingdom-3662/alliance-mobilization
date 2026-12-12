@@ -263,3 +263,6 @@ Bundled rollout: #299 validated (49000268216), merged at `d09b902` and deployed 
 
 
 Final bundled visual package: #300 validated on first execution (49001032399), merged at `b091dbd` and deployed (49001546180). Compare and remaining matrix/category color roles migrated in the final proposed package. Verify all existing browser and analytical gates; manual acceptance remains outstanding.
+
+
+Focal comparison and light foreground refinement: #301 validated (49002658521), merged at `8fb5de2` and deployed (49003407143). The follow-up bundles gold reference A, steel-blue B, purple C, consistent selectors and softer light typography. Full browser validation and manual acceptance remain outstanding.
