@@ -16,6 +16,10 @@
     {
       "playerId": "p-000004",
       "label": "Tubylec"
+    },
+    {
+      "playerId": "p-000005",
+      "label": "WiedźmiN"
     }
   ],
   "relationships": [
@@ -594,120 +598,230 @@
       "playerId": "p-000004",
       "characterId": "84483138",
       "observedName": "Tubylec Rss001",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000059",
       "playerId": "p-000004",
       "characterId": "87486224",
       "observedName": "Tubylec Rss002",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000060",
       "playerId": "p-000004",
       "characterId": "124560714",
       "observedName": "Tubylec Rss003",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000061",
       "playerId": "p-000004",
       "characterId": "125976910",
       "observedName": "Tubylec Rss004",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000062",
       "playerId": "p-000004",
       "characterId": "177968241",
       "observedName": "Tubylec Rss005",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000063",
       "playerId": "p-000004",
       "characterId": "194283592",
       "observedName": "Tubylec Rss006",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000064",
       "playerId": "p-000004",
       "characterId": "191249099",
       "observedName": "Tubylec Rss007",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000065",
       "playerId": "p-000004",
       "characterId": "191334275",
       "observedName": "Tubylec Rss008",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000066",
       "playerId": "p-000004",
       "characterId": "88461590",
       "observedName": "Tubylec Rss009",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000067",
       "playerId": "p-000004",
       "characterId": "165746065",
       "observedName": "Tubylec Rss010",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000068",
       "playerId": "p-000004",
       "characterId": "174093453",
       "observedName": "Tubylec Rss011",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000069",
       "playerId": "p-000004",
       "characterId": "178906625",
       "observedName": "Tubylec Rss012",
-      "role": "unknown",
+      "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000070",
+      "playerId": "p-000005",
+      "characterId": "145192096",
+      "observedName": "亗WiedźmiN亗",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000071",
+      "playerId": "p-000005",
+      "characterId": "146293498",
+      "observedName": "WiedźmiN F1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000072",
+      "playerId": "p-000005",
+      "characterId": "159108614",
+      "observedName": "WiedźmiN F2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000073",
+      "playerId": "p-000005",
+      "characterId": "165284411",
+      "observedName": "WiedźmiN F3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000074",
+      "playerId": "p-000005",
+      "characterId": "187435431",
+      "observedName": "WiedźmiN F4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000075",
+      "playerId": "p-000005",
+      "characterId": "179685458",
+      "observedName": "WiedźmiN F5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000076",
+      "playerId": "p-000005",
+      "characterId": "178855210",
+      "observedName": "WiedźmiN F6",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000077",
+      "playerId": "p-000005",
+      "characterId": "179831192",
+      "observedName": "WiedźmiN F7",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000078",
+      "playerId": "p-000005",
+      "characterId": "188345297",
+      "observedName": "WiedźmiN F8",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000079",
+      "playerId": "p-000005",
+      "characterId": "201992165",
+      "observedName": "WiedźmiN F9",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000080",
+      "playerId": "p-000005",
+      "characterId": "205980818",
+      "observedName": "WiedźmiN F10",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
     }
   ]
 }
