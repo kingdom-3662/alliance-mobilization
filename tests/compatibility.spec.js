@@ -679,12 +679,12 @@ async function checkDashboardFocalMarks(page){
   const lum=color=>rgb(color).map(x=>x/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
   const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
   const resolve=token=>{const el=document.createElement('span');el.style.color='var('+token+')';document.body.append(el);const color=getComputedStyle(el).color;el.remove();return color;};
-  const focal=resolve('--chart-focus-mark'),context=resolve('--chart-context-mark');
+  const focal=resolve('--chart-focus-mark'),context=resolve('--chart-context-mark'),support=resolve('--chart-support-mark');
   const panel=getComputedStyle(document.querySelector('.dashboard-latest-card')).backgroundColor;
   const bars=['dna','reliability','contribution'].map(tone=>{
    const el=document.querySelector('.dashboard-metric-leader.'+tone+' .analytical-bar-segment');
    const mark=getComputedStyle(el,'::before').backgroundColor,track=getComputedStyle(el).backgroundColor;
-   return {role:tone,mark,track,expected:tone==='dna'?focal:context,ratio:contrast(mark,track)};
+   return {role:tone,mark,track,expected:tone==='dna'?focal:support,ratio:contrast(mark,track)};
   });
   const stems=[...document.querySelectorAll('.dashboard-mini-observation:not(.unavailable) .dashboard-mini-stem')].map(el=>{
    const latest=el.closest('.dashboard-mini-observation').classList.contains('latest');
@@ -695,7 +695,7 @@ async function checkDashboardFocalMarks(page){
  });
  const latestLabel=page.locator('.dashboard-mini-observation.latest .dashboard-mini-value');
  await expect(latestLabel).toHaveCount(1);
- await expectSemanticColor(latestLabel,'color','--ui-primary');
+ await expectSemanticColor(latestLabel,'color',(await latestLabel.evaluate(el=>el.closest('.dashboard-mini-observation').classList.contains('unavailable')))?'--ui-secondary':'--accent-text');
  for(const label of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(label,'color','--ui-secondary');
  expect(evidence.bars).toHaveLength(3);
  expect(evidence.stems.filter(x=>x.role==='latest')).toHaveLength(1);
