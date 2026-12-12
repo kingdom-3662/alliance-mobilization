@@ -2715,7 +2715,7 @@ test('Events contextual color roles in both appearances', async ({page})=>{
   const colors=await page.evaluate(()=>{
    const probe=document.createElement('span');document.body.append(probe);
    const resolve=token=>{probe.style.color='var('+token+')';return getComputedStyle(probe).color};
-   const expected={primary:resolve('--ui-primary'),context:resolve('--chart-context-mark'),focus:resolve('--chart-focus-mark')};probe.remove();
+   const expected={primary:resolve('--ui-primary'),context:resolve('--chart-support-mark'),focus:resolve('--chart-focus-mark')};probe.remove();
    return {expected,headings:[...document.querySelectorAll('.event-integrated-group h3,.event-integrated-metric strong')].map(e=>getComputedStyle(e).color),charts:[...document.querySelectorAll('.event-trend-svg')].map(e=>({lines:[...e.querySelectorAll('.chart-series-line')].map(n=>getComputedStyle(n).stroke),dots:[...e.querySelectorAll('.chart-marker-dot')].map(n=>getComputedStyle(n).fill)}))};
   });
   expect(colors.headings.length).toBeGreaterThan(2);
@@ -2779,6 +2779,7 @@ test('contextual coverage and distribution marks remain consistent across routes
     await expect(latest).toHaveCount(1);
     await expectSemanticColor(latest.locator('.dashboard-mini-value'),'color',(await latest.evaluate(el=>el.classList.contains('unavailable')))?'--ui-secondary':'--accent-text');
     await expectSemanticColor(latest.locator('.dashboard-mini-stem'),'color','--chart-focus-mark');
+    for(const stem of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-stem').all())await expectSemanticColor(stem,'color','--chart-support-mark');
     for(const value of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(value,'color','--ui-secondary');
     for(const period of ['all','recent','all']){
      await page.locator('[data-dashboard-period="'+period+'"]').click();
