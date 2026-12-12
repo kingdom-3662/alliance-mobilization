@@ -10,8 +10,8 @@ Approved direction: 11 December 2026. Baseline: main `ca0fc2e` (merged #233), fo
 | 2. Accessibility and interaction | Automated refinement consolidated; manual backlog open | Review incomplete axe findings; verify contrast, keyboard focus, zoom, touch and assistive technology; distinguish physical-device checks from emulation. |
 | 3. Technical consolidation | Planned work completed; residual debt deferred | Extract cohesive shared components and analytical functions incrementally; preserve calculation and rendering parity; reduce redundant CSS with evidence. |
 | 4. Performance optimization | Planned work completed; field checks deferred | Verified analytical/DOM improvements and observed production HTTP compression/revalidation; keep regression gates. |
-| 5. Analytical comprehension | In progress | Evaluate representative governor and leadership tasks; improve terminology and explanations only where justified; no additional KPIs by default. |
-| 6. Verification and fifth audit | Planned | Close or explicitly defer findings, validate changes, reassess the same eight criteria using documented evidence. |
+| 5. Analytical comprehension | Planned source-based work completed; human testing open | Evaluate representative governor and leadership tasks; improve terminology and explanations only where justified; no additional KPIs by default. |
+| 6. Verification and fifth audit | Fifth provisional assessment proposed; manual evidence open | Close or explicitly defer findings, validate changes, reassess the same eight criteria using documented evidence. |
 
 ## Phase 1 — visual review
 
@@ -163,3 +163,11 @@ Review interpretation tasks before changing the interface; use the existing metr
 #283 merged at `890561b` after all eight jobs passed in [CI 48963636680](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48963636680); all seven same-input analytical fingerprints matched. Next clarify attention-centre category definitions, stable versus unavailable, recent recorded population versus membership, and contextual leadership review; verify coverage reconciliation and preserve assignments and thresholds. Then review native-unit event statistics and prepare the fifth audit. Actual user comprehension and manual verification remain open.
 
 #284 merged at `67618d0` after all eight jobs passed in [CI 48964203074](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964203074); seven same-input analytical fingerprints matched and deployment 48964606285 succeeded. Final planned Phase 5 implementation: clarify descriptive event metrics, valid-row denominators, event averages versus pooled totals, uncapped attainment and native-unit comparison scales. Preserve all analytics and verify Events, event detail and Compare wording in existing tests. After validation, consolidate Phase 5 evidence and explicitly distinguish completed source-based refinement from outstanding human task testing before the fifth audit. Manual visual/accessibility/field review remains open.
+
+#285 merged at `5273de5` after all eight jobs passed in [CI 48964799723](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723); seven same-input fingerprints matched and deployment 48965187771 succeeded. Planned Phase 5 source-based implementation is complete. Human task observations remain open.
+
+## Phase 6 — verification and fifth audit
+
+The fifth provisional assessment in [AUDIT](AUDIT.md#fifth-assessment--12-december-2026-post-rollout-provisional) reviews baseline `5273de5` and the latest verified logs. Overall remains 9.6/10 (unrounded 9.6375 versus 9.575), with improved maintainability and accessibility evidence. No score increase is claimed from untested visual or user experience. Automated verification: all eight jobs, 126 browser/runtime executions, 90 axe scans with zero confirmed violations and 62 incomplete contrast scans, seven same-input fingerprints, successful deployment. This is a source/log-based assessment, not new manual visual, field or user evidence.
+
+Next: complete or explicitly defer the manual visual/accessibility/device and Discord backlog; conduct representative governor/leadership interpretation tasks with recorded outcomes and review field performance where evidence exists. Use the fifth audit acceptance criteria and log concrete findings before focused fixes; retain existing gates. Do not equate this provisional audit with completion of human verification. Keep the roster/identity/membership workstream deferred pending source data and agreed methodology.
