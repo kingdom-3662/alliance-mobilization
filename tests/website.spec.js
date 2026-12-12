@@ -2409,6 +2409,41 @@ test('Comparison share links: mode-specific metadata, Unicode selections, period
  expect(value.hash).toBe('');
 });
 
+test('Dashboard assessment period preserves independent sections and refreshes the ranking',async({page})=>{
+ await page.goto('/#dashboard');
+ await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
+ const stableSelectors=['#app .hero','#app .in-page-navigation','#app [aria-labelledby="dashboardLatestHeading"]','#app [aria-labelledby="dashboardPulseHeading"]','#app .dashboard-player-section'];
+ await page.evaluate(selectors=>{
+  window.__dashboardStableNodes=selectors.map(s=>document.querySelector(s));
+  if(window.__dashboardStableNodes.some(n=>!n))throw new Error('Missing Dashboard section');
+ },stableSelectors);
+ const table=page.locator('#dashboardTopTable'),scroll=page.locator('[data-mobile-listing="dashboard"]');
+ await enableFullMobileTable(page,'dashboard');
+ const mode=await scroll.getAttribute('data-mobile-mode');
+ const nameSort=table.locator('th[data-col="1"] button');
+ await nameSort.click();
+ await expect(table.locator('th[data-col="1"]')).toHaveAttribute('aria-sort','descending');
+ for(const period of ['recent','all']){
+  const button=page.locator('[data-dashboard-period="'+period+'"]');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed','true');
+  await expect(button).toBeFocused();
+  await expect(table.locator('th[data-col="2"]')).toHaveAttribute('aria-sort','descending');
+  await expect(table.locator('th[data-col="1"]')).toHaveAttribute('aria-sort','none');
+  await expect(scroll).toHaveAttribute('data-mobile-mode',mode);
+  expect(await page.evaluate(selectors=>selectors.every((s,i)=>document.querySelector(s)===window.__dashboardStableNodes[i]&&window.__dashboardStableNodes[i].isConnected),stableSelectors)).toBe(true);
+  const expected=await page.evaluate(period=>{
+   const pool=dashboardPerformancePool(period,buildPerformanceSignals(D));
+   return {names:sortDashboardTopRows(pool,period,{col:2,dir:'desc'}).map(e=>e.p.currentName),leaders:['dnaScore','reliabilityScore','contributionScore'].map(key=>dashboardMetricLeader(pool,key)?.p.currentName||'—')};
+  },period);
+  await expect(page.locator('.leader-name')).toHaveText(expected.leaders);
+  await expect(table.locator('tbody .player-link')).toHaveText(expected.names);
+  const overflow=await scroll.evaluate(el=>el.scrollWidth>el.clientWidth+2);
+  const hint=page.locator('.dashboard-ranking .listing-scroll-hint');
+  await expect(hint).toHaveClass(overflow?/has-horizontal-overflow/:/^(?!.*has-horizontal-overflow)/);
+ }
+});
+
 test('Dashboard section navigation and inset analytical divider geometry',async({page},testInfo)=>{
  await page.goto('/');
  const data=await page.evaluate(()=>({events:D.events.slice(-2).map(e=>String(e.id)),players:D.players.filter(p=>p.events?.length>=3).slice(0,2).map(p=>String(p.id)),hasSignals:D.events.length>=4}));
