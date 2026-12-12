@@ -34,32 +34,32 @@
     {
       "relationshipId": "r-000003",
       "playerId": "p-000002",
-      "characterId": null,
-      "observedName": "Symphony",
+      "characterId": "191730094",
+      "observedName": "Symphоny",
       "role": "main",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership clarification 2026-12-12: main character and two farms; Character ID and ownership dates unresolved."
+      "evidence": "Leadership confirmed 2026-12-12: main/farm relationship and Character ID from KvK name history; ownership dates remain unknown."
     },
     {
       "relationshipId": "r-000004",
       "playerId": "p-000002",
-      "characterId": null,
-      "observedName": "Symphony F1",
+      "characterId": "199107805",
+      "observedName": "Symphоny F1",
       "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership clarification 2026-12-12: main character and two farms; Character ID and ownership dates unresolved."
+      "evidence": "Leadership confirmed 2026-12-12: main/farm relationship and Character ID from KvK name history; ownership dates remain unknown."
     },
     {
       "relationshipId": "r-000005",
       "playerId": "p-000002",
-      "characterId": null,
-      "observedName": "Symphony F2",
+      "characterId": "207774064",
+      "observedName": "Symphоny F2",
       "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership clarification 2026-12-12: main character and two farms; Character ID and ownership dates unresolved."
+      "evidence": "Leadership confirmed 2026-12-12: main/farm relationship and Character ID from KvK name history; ownership dates remain unknown."
     },
     {
       "relationshipId": "r-000006",
