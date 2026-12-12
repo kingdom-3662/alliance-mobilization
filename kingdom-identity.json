@@ -8,6 +8,10 @@
     {
       "playerId": "p-000002",
       "label": "Symphony"
+    },
+    {
+      "playerId": "p-000003",
+      "label": "Andzia"
     }
   ],
   "relationships": [
@@ -70,6 +74,456 @@
       "from": null,
       "until": null,
       "evidence": "Leadership confirmed a character transfer of LanweiiiF. Exact name observed under older ID 190158588 in KvK5 and KvK6; later called nsjanahs in KvK7 Passes & KL. Does not assign the subsequent nsjanahs owner or establish dates."
+    },
+    {
+      "relationshipId": "r-000007",
+      "playerId": "p-000003",
+      "characterId": "111413398",
+      "observedName": "AndziaARCHmini0",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000008",
+      "playerId": "p-000003",
+      "characterId": "111533362",
+      "observedName": "AndziaCavMini3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000009",
+      "playerId": "p-000003",
+      "characterId": "112146411",
+      "observedName": "AndziaINF0",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000010",
+      "playerId": "p-000003",
+      "characterId": "112263352",
+      "observedName": "AndziaARCHmini3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000011",
+      "playerId": "p-000003",
+      "characterId": "112267251",
+      "observedName": "AndziaCavMini",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000012",
+      "playerId": "p-000003",
+      "characterId": "113232488",
+      "observedName": "AndziaCavMini2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000013",
+      "playerId": "p-000003",
+      "characterId": "113234738",
+      "observedName": "AndziaINFmini3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000014",
+      "playerId": "p-000003",
+      "characterId": "113270667",
+      "observedName": "AndziaARCHmini2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000015",
+      "playerId": "p-000003",
+      "characterId": "113302387",
+      "observedName": "AndziaCavMini1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000016",
+      "playerId": "p-000003",
+      "characterId": "113828865",
+      "observedName": "AndziaINFmini1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000017",
+      "playerId": "p-000003",
+      "characterId": "120029629",
+      "observedName": "AndziaARCHmini1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000018",
+      "playerId": "p-000003",
+      "characterId": "120037327",
+      "observedName": "AndziaCavMini5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000019",
+      "playerId": "p-000003",
+      "characterId": "120087271",
+      "observedName": "AndziaINFmini2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000020",
+      "playerId": "p-000003",
+      "characterId": "120094693",
+      "observedName": "AndziaCavMini4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000021",
+      "playerId": "p-000003",
+      "characterId": "121322225",
+      "observedName": "AndziaCAV",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000022",
+      "playerId": "p-000003",
+      "characterId": "121323255",
+      "observedName": "AndziaARCH",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000023",
+      "playerId": "p-000003",
+      "characterId": "121343503",
+      "observedName": "AndziaINF",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000024",
+      "playerId": "p-000003",
+      "characterId": "121774476",
+      "observedName": "亗Andzia亗",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000025",
+      "playerId": "p-000003",
+      "characterId": "122644818",
+      "observedName": "AndziaARCHmini5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000026",
+      "playerId": "p-000003",
+      "characterId": "134005557",
+      "observedName": "AndziaARCHmini6",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000027",
+      "playerId": "p-000003",
+      "characterId": "141772353",
+      "observedName": "AndziaF3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000028",
+      "playerId": "p-000003",
+      "characterId": "146425242",
+      "observedName": "Andzia02",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000029",
+      "playerId": "p-000003",
+      "characterId": "169485381",
+      "observedName": "AndziaF4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000030",
+      "playerId": "p-000003",
+      "characterId": "170029607",
+      "observedName": "AndziaF",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000031",
+      "playerId": "p-000003",
+      "characterId": "170834497",
+      "observedName": "AndziaF2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000032",
+      "playerId": "p-000003",
+      "characterId": "178775610",
+      "observedName": "AndziaCavMini6",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000033",
+      "playerId": "p-000003",
+      "characterId": "178775728",
+      "observedName": "AndziaCavMini7",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000034",
+      "playerId": "p-000003",
+      "characterId": "178775893",
+      "observedName": "AndziaARCHmini4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000035",
+      "playerId": "p-000003",
+      "characterId": "178775999",
+      "observedName": "AndziaARCHmini7",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000036",
+      "playerId": "p-000003",
+      "characterId": "178776178",
+      "observedName": "AndziaINFmini6",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000037",
+      "playerId": "p-000003",
+      "characterId": "178776411",
+      "observedName": "AndziaINFmini7",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000038",
+      "playerId": "p-000003",
+      "characterId": "191339562",
+      "observedName": "乂Andzia乂",
+      "role": "secondary",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000039",
+      "playerId": "p-000003",
+      "characterId": "191704720",
+      "observedName": "乂Andzia3乂",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000040",
+      "playerId": "p-000003",
+      "characterId": "191731617",
+      "observedName": "乂Andzia1乂",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000041",
+      "playerId": "p-000003",
+      "characterId": "191732611",
+      "observedName": "乂Andzia2乂",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000042",
+      "playerId": "p-000003",
+      "characterId": "191909377",
+      "observedName": "AndziaCavMini0",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000043",
+      "playerId": "p-000003",
+      "characterId": "191909620",
+      "observedName": "AndziaMINI",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000044",
+      "playerId": "p-000003",
+      "characterId": "191960772",
+      "observedName": "3Andzia3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown. Earlier swioniu/farm name history and potential ownership transfer remain under review. No prior owner or transfer date asserted."
+    },
+    {
+      "relationshipId": "r-000045",
+      "playerId": "p-000003",
+      "characterId": "194283315",
+      "observedName": "AndziaINFmini5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000046",
+      "playerId": "p-000003",
+      "characterId": "194285401",
+      "observedName": "AndziaINFmini4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000047",
+      "playerId": "p-000003",
+      "characterId": "197331607",
+      "observedName": "AndziaARCHmini8",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000048",
+      "playerId": "p-000003",
+      "characterId": "197332037",
+      "observedName": "AndziaARCHmini9",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000049",
+      "playerId": "p-000003",
+      "characterId": "201411698",
+      "observedName": "Andziaminimini",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000050",
+      "playerId": "p-000003",
+      "characterId": "204892422",
+      "observedName": "Andziamini",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000051",
+      "playerId": "p-000003",
+      "characterId": "204892846",
+      "observedName": "AndziaaaF",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
     }
   ]
 }
