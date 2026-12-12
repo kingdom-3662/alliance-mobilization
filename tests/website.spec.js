@@ -2777,3 +2777,35 @@ test('contextual coverage and distribution marks remain consistent across routes
   }
  }
 });
+
+test('player comparison recorded results follow shared period for two and three subjects',async({page})=>{
+ await page.goto('/');
+ const fixtures=await page.evaluate(()=>{
+  const window=D.events.slice(-3);
+  const mean=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+  const valid=(r,k)=>r.map(x=>x[k]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0).map(Number);
+  return D.players.filter(p=>p.events.length>3).slice(0,3).map(p=>{
+   const rows=p.events.filter(r=>window.some(e=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name))));
+   const ranks=valid(rows,'rank').filter(v=>v>0&&Number.isInteger(v));
+   return {id:String(p.id),all:[p.averagePoints,p.eventsParticipated,p.bestRank,p.averagePPQ],recent:[mean(valid(rows,'points')),rows.length,ranks.length?Math.min(...ranks):null,mean(valid(rows,'ppq'))]};
+  });
+ });
+ expect(fixtures).toHaveLength(3);
+ for(const count of [2,3]){
+  const params=new URLSearchParams({mode:'players',a:fixtures[0].id,b:fixtures[1].id,...(count===3?{c:fixtures[2].id}:{})});
+  await page.goto('/#compare?'+params);
+  const recorded=page.locator('section[aria-labelledby="compareRecorded"]');
+  const controls=page.locator('.compare-period-control');
+  for(const period of ['all','recent','all']){
+   await controls.locator('[data-compare-value="'+period+'"]').click();
+   await expect(recorded.locator('.section-heading .muted')).toHaveText(period==='recent'?'Last 3 events':'All-time');
+   await expect(recorded.locator('tbody tr')).toHaveCount(4);
+   for(let j=0;j<count;j++){
+    const side=['a','b','c'][j],values=fixtures[j][period];
+    const expected=await page.evaluate(v=>v.map((n,i)=>compareFormat(signalNumber(n),i===3?'decimal':'count')),values);
+    const cells=recorded.locator('tbody td.compare-column-'+side+' .compare-cell-value,tbody td.compare-column-'+side+' .compare-table-value');
+    await expect(cells).toHaveText(expected);
+   }
+  }
+ }
+});
