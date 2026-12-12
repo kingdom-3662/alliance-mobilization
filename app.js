@@ -228,11 +228,11 @@ function eventById(id){return D.events.find(e=>e.id===id);}
 const {hideChartTooltip,resetChartTooltip,shortEventLabel,chartPercentageChange,percentagePointHelp,chartTooltipAttributes,chartMarkerSvg,syncReviewScrollHint,bindReviewScrollHints,bindSvgChartMarkers}=initializeChartUI(app);
 
 // Shared analytical presentation; values and scope are supplied by each caller.
-function recordedKpi(label,value,note,valueTone='',noteTone=''){
- return '<div class="dashboard-overview-item analytical-kpi"><span class="kpi-label">'+esc(label)+'</span><strong class="dashboard-overview-value '+esc(valueTone)+'">'+esc(value)+'</strong><span class="kpi-note '+esc(noteTone)+'">'+esc(note)+'</span></div>';
+function recordedKpi(label,value,note,valueTone='',noteTone='',icon=''){
+ return '<div class="dashboard-overview-item analytical-kpi"><span class="kpi-label">'+esc(label)+'</span><strong class="dashboard-overview-value '+esc(valueTone)+'">'+kpiValueIcon(icon)+esc(value)+'</strong><span class="kpi-note '+esc(noteTone)+'">'+esc(note)+'</span></div>';
 }
-function chartSummary(value,caption,extraClass=''){
- return '<div class="chart-summary analytical-chart-summary '+esc(extraClass)+'"><strong>'+esc(value)+'</strong><span class="muted">'+esc(caption)+'</span></div>';
+function chartSummary(value,caption,extraClass='',icon=''){
+ return '<div class="chart-summary analytical-chart-summary '+esc(extraClass)+'"><strong>'+kpiValueIcon(icon)+esc(value)+'</strong><span class="muted">'+esc(caption)+'</span></div>';
 }
 function trendMetricBadge(change,unit='%',decimals=1,showPrefix=true,reference=''){
  const prefix=showPrefix?'<span class="trend-metric-prefix">Change:</span> ':'';
@@ -296,8 +296,8 @@ function assessmentCoverage(rated,total,denominator,missingLabel,context=''){
 // Dashboard and Signals present the same assessment population and thresholds.
 function performanceSignalSummary(report,variant,coverageContext){
  const counts=signalOverviewCounts(report),dashboard=variant==='dashboard';
- const items=[['Players assessed',counts.assessed,'Comparable aggregate signal','neutral'],['Improving',counts.up,'At least +5 pp','positive'],['Stable',counts.stable,'Between −5 and +5 pp','neutral'],['Declining',counts.down,'At most −5 pp','negative']];
- return '<section class="card performance-summary-card '+(dashboard?'dashboard-pulse-card':'signal-summary-card')+'" aria-labelledby="'+(dashboard?'dashboardPulseHeading':'signalSummaryHeading')+'"><div class="performance-summary-context"><span class="muted">'+(dashboard?'Latest event vs. previous 3 · '+esc(report.events.at(-1).name):'Comparable aggregate signals · six metrics')+'</span>'+percentagePointInfo()+'</div><div class="dashboard-overview-strip performance-summary-strip '+(dashboard?'dashboard-pulse-strip':'signal-overview-strip')+'">'+items.map(([l,v,n,t])=>recordedKpi(l,fmt(v),n,t)).join('')+'</div>'+assessmentCoverage(counts.assessed,report.entries.length,'baseline-qualified players','unavailable',coverageContext)+'</section>';
+ const items=[['Players assessed',counts.assessed,'Comparable aggregate signal','neutral','assessedPlayers'],['Improving',counts.up,'At least +5 pp','positive','outcomeUp'],['Stable',counts.stable,'Between −5 and +5 pp','neutral','outcomeStable'],['Declining',counts.down,'At most −5 pp','negative','outcomeDown']];
+ return '<section class="card performance-summary-card '+(dashboard?'dashboard-pulse-card':'signal-summary-card')+'" aria-labelledby="'+(dashboard?'dashboardPulseHeading':'signalSummaryHeading')+'"><div class="performance-summary-context"><span class="muted">'+(dashboard?'Latest event vs. previous 3 · '+esc(report.events.at(-1).name):'Comparable aggregate signals · six metrics')+'</span>'+percentagePointInfo()+'</div><div class="dashboard-overview-strip performance-summary-strip '+(dashboard?'dashboard-pulse-strip':'signal-overview-strip')+'">'+items.map(([l,v,n,t,icon])=>recordedKpi(l,fmt(v),n,t,'',icon)).join('')+'</div>'+assessmentCoverage(counts.assessed,report.entries.length,'baseline-qualified players','unavailable',coverageContext)+'</section>';
 }
 // Dashboard-specific state and rendering are defined in dashboard.js.
 
