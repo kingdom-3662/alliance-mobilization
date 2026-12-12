@@ -644,12 +644,60 @@ async function checkProfileHierarchy(page,route){
   }
  }
 }
+async function checkNeutralPrimaryNavigation(page){
+ const menu=page.locator('#mobileMenuButton');
+ const open=await menu.isVisible();
+ if(open)await menu.click();
+ const active=page.locator('#mainNavigation a[aria-current="page"]');
+ await expect(active).toHaveCount(1);
+ await expect(active).toBeVisible();
+ await expectSemanticColor(active,'background-color','--ui-selected');
+ await expectSemanticColor(active,'color','--ui-primary');
+ await expect(active).toHaveCSS('box-shadow','none');
+ await expectSemanticColor(active.locator('.signal-metric-icon'),'color','--ui-primary');
+ await active.hover();
+ await expect(active).toHaveCSS('box-shadow','none');
+ if(open){await page.keyboard.press('Escape');await expect(page.locator('#mainNavigation')).toBeHidden();}
+}
+async function checkDashboardFocalMarks(page){
+ // Resolve the actual pseudo-element paint and its backing track, not merely
+ // the token declaration. This preserves the graphical contrast contract.
+ const evidence=await page.evaluate(()=>{
+  const root=getComputedStyle(document.documentElement);
+  const rgb=color=>color.match(/[\d.]+/g).slice(0,3).map(Number);
+  const lum=color=>rgb(color).map(x=>x/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+  const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+  const resolve=token=>{const el=document.createElement('span');el.style.color='var('+token+')';document.body.append(el);const color=getComputedStyle(el).color;el.remove();return color;};
+  const focal=resolve('--chart-focus-mark'),context=resolve('--chart-context-mark');
+  const panel=getComputedStyle(document.querySelector('.dashboard-latest-card')).backgroundColor;
+  const bars=['dna','reliability','contribution'].map(tone=>{
+   const el=document.querySelector('.dashboard-metric-leader.'+tone+' .analytical-bar-segment');
+   const mark=getComputedStyle(el,'::before').backgroundColor,track=getComputedStyle(el).backgroundColor;
+   return {role:tone,mark,track,expected:tone==='dna'?focal:context,ratio:contrast(mark,track)};
+  });
+  const stems=[...document.querySelectorAll('.dashboard-mini-observation:not(.unavailable) .dashboard-mini-stem')].map(el=>{
+   const latest=el.closest('.dashboard-mini-observation').classList.contains('latest');
+   const mark=getComputedStyle(el).backgroundColor,tip=getComputedStyle(el,'::before').backgroundColor;
+   return {role:latest?'latest':'historical',mark,tip,expected:latest?focal:context,ratio:contrast(mark,panel)};
+  });
+  return {bars,stems};
+ });
+ expect(evidence.bars).toHaveLength(3);
+ expect(evidence.stems.filter(x=>x.role==='latest')).toHaveLength(1);
+ for(const item of [...evidence.bars,...evidence.stems]){
+  expect(item.mark,item.role+' actual mark').toBe(item.expected);
+  if(item.tip)expect(item.tip,item.role+' terminal mark').toBe(item.expected);
+  expect(item.ratio,item.role+' graphical contrast').toBeGreaterThanOrEqual(3);
+ }
+ console.log('Dashboard focal and context marks '+JSON.stringify(evidence));
+ for(const cell of await page.locator('#dashboardTopTable :is(.dashboard-reliability,.dashboard-contribution)').all())await expectSemanticColor(cell,'color','--ui-primary');
+}
 async function checkDashboardHierarchy(page){
  for(const [selector,token,count] of [
   ['.dashboard-latest-strip .dashboard-overview-value','--ui-primary',4],
   ['.dashboard-metric-leader.dna .leader-value','--ui-primary',1],
-  ['.dashboard-metric-leader.reliability .leader-value','--performance-reliability',1],
-  ['.dashboard-metric-leader.contribution .leader-value','--performance-contribution',1],
+  ['.dashboard-metric-leader.reliability .leader-value','--ui-primary',1],
+  ['.dashboard-metric-leader.contribution .leader-value','--ui-primary',1],
   ['.dashboard-pulse-strip .dashboard-overview-value.neutral','--ui-primary',2],
   ['.dashboard-pulse-strip .dashboard-overview-value.positive','--outcome-positive',1],
   ['.dashboard-pulse-strip .dashboard-overview-value.negative','--outcome-negative',1]
@@ -898,6 +946,8 @@ test('appearance: system default, live changes and persistent explicit preferenc
   expect(asset.gold).toBe(theme==='light'?'#b18410':'#e8c66d');
  };
  await checkLogo('light');
+ await checkNeutralPrimaryNavigation(page);
+ await checkDashboardFocalMarks(page);
  await expectSemanticColor(page.locator('h1'),'color','--brand-foundation');
  const neutralRoles=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--performance-overall','--compare-subject-a','--performance-overall-mark','--compare-a-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
  expect(neutralRoles).toEqual({'--performance-overall':'#30373e','--compare-subject-a':'#30373e','--performance-overall-mark':'#606b74','--compare-a-mark':'#606b74'});
@@ -923,7 +973,7 @@ test('appearance: system default, live changes and persistent explicit preferenc
  const series=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return ['--series-gold-mark','--series-steel-blue-mark','--series-purple-mark','--series-teal-mark'].map(k=>s.getPropertyValue(k).trim())});
  expect(series).toEqual(['#b18410','#628fbc','#9f7bc2','#0099b1']);
  for(const color of series)for(const surface of ['#ffffff','#f3f4f4'])expect(ratio(color,surface),color+' on '+surface).toBeGreaterThanOrEqual(3);
- expect(ratio('#876318','#e8ebed'),'selected gold underline').toBeGreaterThanOrEqual(3);
+ // Gold is available for focal graphical marks, not primary navigation selection.
  // Contribution trend markers also appear on recessed chart surfaces.
  for(const background of ['#f5f6f6','#eef0f1'])expect(ratio(lightColors['--analytical-contribution-mark'],background),'Contribution graphical gold on '+background).toBeGreaterThanOrEqual(3);
  const whiteRoles=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue(k).trim()])),["--performance-reliability-white","--performance-contribution-white","--compare-subject-b-white","--compare-subject-c-white","--outcome-positive-white","--outcome-negative-white"]);
@@ -932,7 +982,7 @@ test('appearance: system default, live changes and persistent explicit preferenc
  const displayValues=await page.locator('.dashboard-metric-leader.reliability .leader-value,.dashboard-metric-leader.contribution .leader-value').evaluateAll(nodes=>nodes.map(el=>{const s=getComputedStyle(el);return {size:parseFloat(s.fontSize),weight:Number(s.fontWeight),color:s.color};}));
  expect(displayValues).toHaveLength(2);
  for(const value of displayValues){expect(value.size).toBeGreaterThanOrEqual(18.67);expect(value.weight).toBeGreaterThanOrEqual(700);}
- expect(displayValues.map(v=>v.color).sort()).toEqual(['rgb(81, 120, 160)','rgb(150, 110, 16)'].sort());
+ expect(displayValues.map(v=>v.color)).toEqual(['rgb(48, 55, 62)','rgb(48, 55, 62)']);
  await checkDashboardHierarchy(page);
  await expectSemanticColor(page.locator('.dashboard-latest-strip>.dashboard-overview-item:first-child>.dashboard-overview-value'),'color','--ui-primary');
  const badgeColors=await page.evaluate(()=>['positive','negative'].map(tone=>{const el=document.createElement('span');el.className='trend-metric-badge '+tone;document.body.append(el);const s=getComputedStyle(el),canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');const hex=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return '#'+Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');};const result={tone,foreground:hex(s.color),background:hex(s.backgroundColor)};el.remove();return result;}));
@@ -943,6 +993,8 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await page.emulateMedia({colorScheme:'dark'});
  await expect(html).toHaveAttribute('data-theme','dark');
  await checkLogo('dark');
+ await checkNeutralPrimaryNavigation(page);
+ await checkDashboardFocalMarks(page);
  await checkDashboardHierarchy(page);
  await expectSemanticColor(html, 'background-color', '--bg');
  await expectSemanticColor(page.locator('.dashboard-latest-card'), 'background-color', '--panel');

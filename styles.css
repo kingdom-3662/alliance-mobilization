@@ -1190,16 +1190,15 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .dashboard-period-heading .section-heading{margin:0}
 .dashboard-period-heading .section-heading h2{margin:0}
 .dashboard-metric-leader.dna{--leader-metric:var(--text)}
-.dashboard-metric-leader.reliability{--leader-metric:var(--performance-reliability)}
-.dashboard-metric-leader.contribution{--leader-metric:var(--performance-contribution)}
+.dashboard-metric-leader.reliability,.dashboard-metric-leader.contribution{--leader-metric:var(--ui-primary)}
 .dashboard-metric-leader .leader-value,.dashboard-metric-leader .leader-label{color:var(--leader-metric)}
 .dashboard-metric-leader .leader-label .signal-metric-icon,.performance-score-label .signal-metric-icon{color:inherit;width:17px;height:17px}
 .performance-score-card.signal .performance-score-label{color:var(--text)}
 .dashboard-top-card .table-head{align-items:flex-start}
 .dashboard-top-card .table-head .muted{display:block;font-size:11px;line-height:1.45;margin-top:4px}
 #dashboardTopTable .dashboard-dna{color:var(--text);font-weight:750}
-#dashboardTopTable .dashboard-reliability,#dashboardTopTable th:nth-child(4){color:var(--performance-reliability)}
-#dashboardTopTable .dashboard-contribution,#dashboardTopTable th:nth-child(5){color:var(--performance-contribution)}
+#dashboardTopTable .dashboard-reliability,#dashboardTopTable .dashboard-contribution{color:var(--ui-primary)}
+#dashboardTopTable th:nth-child(4),#dashboardTopTable th:nth-child(5){color:var(--ui-secondary)}
 #dashboardTopTable th:nth-child(6),#dashboardTopTable td:nth-child(6){text-align:right}
 #dashboardTopTable th:nth-child(6) button{justify-content:flex-end}
 .dashboard-top-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line);font-size:11px}
@@ -2931,8 +2930,8 @@ html[data-theme="light"] .topbar{box-shadow:0 1px 4px rgba(32,43,57,.045)}
 
 /* Paired analytical identity: keep text contrast distinct from graphical emphasis.
    Data marks remain recognizable against their inactive tracks. */
-.dashboard-metric-leader.reliability .leader-progress{--bar-color:var(--analytical-reliability-mark)}
-.dashboard-metric-leader.contribution .leader-progress{--bar-color:var(--analytical-contribution-mark)}
+.dashboard-metric-leader.dna .leader-progress{--bar-color:var(--chart-focus-mark)}
+.dashboard-metric-leader.reliability .leader-progress,.dashboard-metric-leader.contribution .leader-progress{--bar-color:var(--chart-context-mark)}
 
 /* Brighter graphical marks are distinct from contrast-safe text in both themes. */
 :root{--compare-b-mark:var(--compare-subject-b);--compare-c-mark:var(--compare-subject-c)}
@@ -3236,6 +3235,10 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
  [data-mobile-listing="signals"][data-mobile-mode="compact"] #signalTable colgroup{display:none}
 }
 
-/* Contextual color rollout 1: identity and selection. Existing analytical category roles remain transitional until migrated per component. */
-.topbar #mainNavigation .nav-btn.active{color:var(--ui-primary);box-shadow:inset 0 -2px 0 var(--accent-selection)}
+/* Contextual color: neutral primary selection (Option E). Focus remains independent. */
+.topbar #mainNavigation .nav-btn.active{background:var(--ui-selected);color:var(--ui-primary);box-shadow:none}
+/* Dashboard: highlight Overall and the latest event, not a metric category. */
+:root{--chart-focus-mark:var(--series-gold-mark);--chart-context-mark:var(--neutral-chart)}
+.dashboard-mini-observation .dashboard-mini-stem{color:var(--chart-context-mark)}
+.dashboard-mini-observation.latest .dashboard-mini-stem{color:var(--chart-focus-mark)}
 @media(forced-colors:active){.topbar #mainNavigation .nav-btn.active{box-shadow:none;outline:1px solid Highlight}}

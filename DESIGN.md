@@ -25,7 +25,7 @@ These graphical variants are intended for opaque panel/canvas surfaces. Use sepa
 
 | Visualization / interface | Default | Justified exception |
 | --- | --- | --- |
-| Navigation, controls | Neutral labels and surfaces | Small gold selection indicator; independent visible keyboard focus |
+| Navigation, controls | Neutral labels, icons and selected surfaces (Option E) | Gold only if a particular selection elsewhere genuinely benefits from emphasis; independent visible keyboard focus |
 | KPI values, headings, ordinary icons | Neutral | Explicit outcome labels only |
 | Single-series chart | Neutral or gold | Gold for principal series or selected/latest observation, not every observation automatically |
 | Historical development | Neutral context | Gold focal observation; never confuse selection with best rank |
@@ -37,9 +37,9 @@ These graphical variants are intended for opaque panel/canvas surfaces. Use sepa
 | Benchmark/threshold | Neutral dashed line and key | No arbitrary accent |
 | Performance changes | Existing semantic red/green only for meaningful outcomes | Neutral stable/unavailable, signed values and direction symbols |
 
-Decision order: semantic outcome? use the documented outcome; brand or selection? gold; independent data series? categorical palette; deliberate focus? gold; otherwise neutral. Do not assign steel blue permanently to Reliability or gold permanently to Contribution. Separate `--brand-*` fixed identity, `--accent-*` adaptive application, `--series-*` categorical marks, future focal/context chart roles, `--outcome-*` semantic status and `--ui-*` neutral hierarchy. Same HEX can represent separate roles. Document component exceptions and test both appearances, actual background pairs, focus, selection, comparison visibility, shape identity and non-color encodings.
+Decision order: semantic outcome? use the documented outcome; brand identity? gold; independent data series? categorical palette; deliberate focus that neutral treatment cannot communicate as effectively? gold; otherwise neutral. Selection alone does not require color. Do not assign steel blue permanently to Reliability or gold permanently to Contribution. Separate `--brand-*` fixed identity, `--accent-*` adaptive application, `--series-*` categorical marks, future focal/context chart roles, `--outcome-*` semantic status and `--ui-*` neutral hierarchy. Same HEX can represent separate roles. Document component exceptions and test both appearances, actual background pairs, focus, selection, comparison visibility, shape identity and non-color encodings.
 
-**Migration status:** the first PR establishes the foundation, identity and gold navigation indicator; the older category/subject assignments and corresponding component tests elsewhere remain transitional, explicitly not the approved final G encoding. Subsequent focused PRs replace those roles page by page; existing descriptions of category-specific color below describe the current transitional implementation, not instructions for new work. No analytical definition, threshold, data or classification changes.
+**Migration status:** #297 establishes the foundation and identity. The next PR replaces the curved navigation underline with approved Option E (neutral selected surface), and migrates Dashboard focal/context marks and ranking/leader typography. Older category/subject assignments and corresponding component tests elsewhere remain transitional, explicitly not the approved final G encoding. Subsequent focused PRs replace those roles page by page; existing descriptions of category-specific color below describe the current transitional implementation, not instructions for new work. No analytical definition, threshold, data or classification changes.
 
 ## Contents
 
@@ -92,14 +92,14 @@ Use one H1 per route, H2 for analytical sections, H3/H4 for subordinate content.
 | Compare subject A | `--compare-subject-a` | `#f1f3f4` | Off-white |
 | Compare subject B | `--compare-subject-b` | `#B79AD8` | Violet |
 | Compare subject C | `--compare-subject-c` | `#64CCE3` | Cyan |
-| Brand foundation | `--brand-foundation` | `#30373e` | Fixed icon field, blue-slate |
-| Brand porcelain | `--brand-porcelain` | `#f1f3f4` | Fixed icon glyph, dark header tile |
+| Brand foundation | `--brand-foundation` | `#30373e` | Fixed icon field, graphite |
+| Brand porcelain | `--brand-porcelain` | `#f1f3f4` | Porcelain foreground, not shield identity |
 | Brand gold | `--brand-gold` | `#E8C66D` | Gold, invariant |
 | Brand primary UI foreground | `--brand-primary` | `#E8C66D` | Theme-adaptable UI accent |
 
 Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Analytical thresholds use the neutral `--chart-reference`, aliased to `--ui-secondary`. Violet is reserved for Compare subject B; reference lines are dashed and include an explicit key. Compare subject slots A/B/C retain semantic tokens. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
 
-Navigation labels and surfaces are neutral; gold marks the selected primary destination. Green/red indicate outcomes, never arbitrary metric identity. Use labels or shapes as well as color. Missing data must not be interpreted as zero. Check contrast on the actual surface, particularly subdued unavailable marks.
+Primary navigation uses the neutral selected surface, neutral primary label/icon, no shadow/underline, and aria-current. Preserve the separate keyboard-focus outline and unchanged straight in-page navigation indicator. Green/red indicate outcomes, never arbitrary metric identity. Use labels or shapes as well as color. Missing data must not be interpreted as zero. Check contrast on the actual surface, particularly subdued unavailable marks.
 
 ### Typography and spacing
 
@@ -221,6 +221,8 @@ Use neutral, unboxed tabular numbers for ranks in listings, preserving actual ra
 ## Page-specific standards
 
 ### Dashboard
+
+Contextual color: neutral leader labels, icons, values and ranking columns; gold Overall leader bar and latest available attainment lollipop mark are purposeful focal cues. Reliability/Contribution bars and older observations are neutral contextual marks. The latest label remains primary neutral and bolder; reference and outcome encodings stay unchanged. Preserve all chart dimensions, explicit labels, ranking and scoring. Verify actual mark/track and mark/panel contrast (≥3:1), label/value hierarchy, and both-theme neutral navigation on desktop/mobile.
 
 The Dashboard leads with a latest-event spotlight: large reported points with a compact zero-based five-event requirement-attainment lollipop context (88px plot track, continuous baseline, compact month/year labels, one-third / two-thirds desktop KPI/chart proportions, aligned with the three supporting KPI columns, marker-attached values, 24px reserved value-label zone, 12px heading gap, balanced padding, no redundant baseline/highlight caption; retain accessible context). Lollipops emphasize discrete event-level mean requirement attainment (uncapped, valid point entries and positive event minimum); mark the neutral dashed 100% threshold with a visible key, and retain missing observations. Pair the compact chart with the large number and three subordinate KPIs (placement, requirement met, quest completion), then Performance pulse and Player performance. Use explicit latest-event context and direct links instead of duplicating the historical chart. The event name is a linked H3 and the trend a figure/figcaption. The pulse uses the shared `recordedKpi` pattern and fixed recent signal scope. Keep the player assessment period independent.
 
