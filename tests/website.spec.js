@@ -549,6 +549,28 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await expect(attentionHelp).toHaveAttribute('data-tip-detail',/Stable means both assessments are comparable and the signal is strictly between −5 and \+5 pp; it does not mean expectations are met/);
  await expect(attentionHelp).toHaveAttribute('data-tip-detail',/neither establishes that a player needs no support/);
  await expect(attentionHelp).toHaveAttribute('data-tip-detail',/not verified kingdom membership.*No new score or automatic penalty/);
+ await expect(attentionHelp).toHaveAccessibleName(/Attention centre methodology.*No new score or automatic penalty/);
+ const originalViewport=page.viewportSize();
+ for(const width of [...new Set([originalViewport.width,320])]){
+  await page.setViewportSize({width,height:originalViewport.height});
+  const geometry=await attention.locator('.attention-centre-heading').evaluate(el=>{
+   const title=el.querySelector('h2').getBoundingClientRect(),subtitle=el.querySelector('.muted').getBoundingClientRect(),help=el.querySelector('button').getBoundingClientRect(),header=el.getBoundingClientRect();
+   return {titleBottom:title.bottom,subtitleTop:subtitle.top,subtitleBottom:subtitle.bottom,subtitleRight:subtitle.right,helpTop:help.top,helpBottom:help.bottom,helpLeft:help.left,helpRight:help.right,helpWidth:help.width,helpHeight:help.height,headerRight:header.right};
+  });
+  expect(geometry.titleBottom).toBeLessThanOrEqual(geometry.subtitleTop+1);
+  expect(geometry.helpLeft).toBeGreaterThanOrEqual(geometry.subtitleRight-1);
+  expect(geometry.helpTop).toBeLessThan(geometry.subtitleBottom);
+  expect(geometry.helpBottom).toBeGreaterThan(geometry.subtitleTop);
+  expect(geometry.helpRight).toBeLessThanOrEqual(geometry.headerRight+1);
+  expect(geometry.helpWidth).toBeGreaterThanOrEqual(24);
+  expect(geometry.helpHeight).toBeGreaterThanOrEqual(24);
+ }
+ await page.setViewportSize(originalViewport);
+ await attentionHelp.focus();
+ await expect(page.locator('.chart-hover-tooltip')).toBeVisible();
+ await expect(page.locator('.chart-hover-tooltip .chart-tip-detail')).toContainText('neither establishes that a player needs no support');
+ await page.keyboard.press('Escape');
+ await expect(page.locator('.chart-hover-tooltip')).toBeHidden();
  await expect(page.locator('.signal-summary-card .assessment-coverage')).toContainText('Baseline-qualified population: three eligible baseline results');
  const order=await page.evaluate(()=>['.signal-review-scope','.attention-centre','.signal-overview-strip','.signal-matrix'].map(s=>document.querySelector(s).getBoundingClientRect().top));
  expect(order[0]).toBeLessThan(order[1]);
