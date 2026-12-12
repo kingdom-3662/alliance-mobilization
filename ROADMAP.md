@@ -257,3 +257,6 @@ Next: complete or explicitly defer the manual visual/accessibility/device and Di
 
 
 Events contextual migration: #298 deployed successfully (48999245754). Events overview/detail color migration proposed; verify both appearances and preserve semantic outcomes and existing neutral distribution bands. Players/profile, Signals and Compare remain next.
+
+
+Bundled rollout: #299 validated (49000268216), merged at `d09b902` and deployed (49000717041). Package A combines Players/profile/Signals; package B combines Compare and global consistency/documentation review. Preserve all analytical gates.
