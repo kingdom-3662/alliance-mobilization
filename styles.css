@@ -2429,8 +2429,10 @@ figure.dashboard-recent-attainment{margin:0}
 .compare-chart-header :is(h2,h3){margin:0}
 .compare-selector-grid{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:end;gap:12px}
 .compare-selector{display:grid;min-width:0;gap:8px;padding:12px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface-recessed)}
+.compare-selector.a{border-color:color-mix(in srgb,var(--compare-subject-a) 40%,var(--line))}
 .compare-selector.b{border-color:color-mix(in srgb,var(--compare-subject-b) 40%,var(--line))}
 .compare-selector label{font-size:13px;font-weight:650;color:var(--ui-primary)}
+.compare-selector.a label{color:var(--compare-subject-a)}
 .compare-selector.b label{color:var(--compare-subject-b)}
 .compare-selector input{width:100%;min-width:0;max-width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;padding:8px 10px}
 .compare-swap{height:44px;width:44px;display:grid;place-items:center;align-self:center;padding:0}
