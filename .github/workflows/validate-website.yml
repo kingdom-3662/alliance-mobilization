@@ -84,6 +84,7 @@ jobs:
           path: |
             data.js
             share/
+            icons/*.png
           if-no-files-found: error
           retention-days: 1
       - name: Upload share-preview-cards

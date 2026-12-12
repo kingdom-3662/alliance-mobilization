@@ -317,3 +317,7 @@ The full Signals matrix uses explicit nine-column allocation and a 1080px minimu
 ### CI browser installation
 
 The website validation workflow uses `scripts/install-ci-browser.sh` for browser and serial runtime jobs. On GitHub-hosted Ubuntu runners it temporarily isolates dedicated Microsoft-only apt feeds, restores them on exit, and retries Playwright dependency installation and browser downloads independently (up to three attempts each). Package signature checks and all required validation gates remain enabled.
+
+### Appearance refinement
+
+The approved [contextual color philosophy](DESIGN.md#color-philosophy-and-graphical-encoding-authoritative-target) governs future visual decisions. The first rollout establishes graphite surfaces, adaptive gold cut-out shield, matching fixed app/favicon/share assets and a gold navigation indicator. Existing category colors remain transitional until migrated per component. `python generate_share.py` generates the four raster icons and share pages before local validation or deployment; the canonical SVG remains tracked. No analytical changes.

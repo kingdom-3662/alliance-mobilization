@@ -6,11 +6,44 @@ This document owns current visual, interaction, responsive and accessibility sta
 
 ## Appearance
 
-The website brand mark is a rounded adaptive monochrome tile (#34465B light / #F1F4F7 dark) with transparent numeral cut-outs, using the existing monogram mask (`icons/logo.svg`) subtracted from the decorative pseudo-element. Preserve the 3662 paths with a 6.8-unit rounded stroke. App icons and favicon use the fixed blue-slate field and porcelain glyph; the social-preview mark uses a porcelain tile and slate glyph. The favicon uses an 8-unit optical stroke. The analytical gold palette is independent. The Dashboard link keeps its accessible name; the decorative mark is hidden from assistive technology.
+Approved December 12, 2026: soft graphite in both appearances; S3-A shield version B and contextual color Option G. The header uses the single canonical even-odd shield path in `icons/logo.svg`: gold silhouette, genuinely transparent geometric lambda, no outer tile, gradient or serif. Gold adapts from #E8C66D (dark) to #B18410 (light); forced colors use CanvasText. Fixed favicon, app and share assets use gold #E8C66D on graphite #30373E with the same cut-out geometry. Preserve the accessible Dashboard link and 38px header geometry.
 
-Use one semantic token system for dark and light appearance. Dark uses a blue-slate canvas (#131C28) and blue-slate reading surfaces (#222E3D); light uses a restrained neutral-cool canvas (#F1F3F6), neutral white reading surfaces (#FFFFFF), deep slate primary text (#34465B), matching the light header logo, coordinated slate secondary text (#4F6073) and contrast-oriented semantic gold, blue, violet, cyan, green and red. Keep geometry, icons, typography, spacing and metric semantics identical. Light surface hierarchy is canvas → white card → recessed control track → white selected control. Use subtle low-opacity elevation on standalone cards and selected controls, never on nested transparent modules. Avoid heavy dark-derived popup shadows; use the theme's elevation token. Reduce overlapping radar area opacity in light mode while retaining strokes, markers and semantic colors. Both appearances use paired semantic tokens for surface elevation, control selection, radar fill opacity, graphical accents and navigation; dark selected surface #2E3B4D, light selected control #FFFFFF. Light semantic foregrounds preserve the hue of their graphical accents. On stable white KPI reading surfaces, use Reliability #5178A0, Contribution #966E10, comparison violet #8668A7 and cyan #00788F, positive #39825C and negative #B15A6A. For tinted, recessed, selected and table surfaces, use the same-hue contrast-safe defaults #486B8E, #876318, #785D96, #006E83, #347553 and #9E515F respectively. C uses a blue-leaning saturated cyan rather than green-adjacent teal, reserved exclusively for comparison subject identity. White foregrounds meet 4.6:1 on white; default foregrounds meet at least 4.5:1 on the selected surface. Scope the softer colors only to stable white reading surfaces and keep matched labels and values. Contribution uses the white-surface gold also for profile/comparison radar axis labels; the light adaptive brand accent matches the default Contribution foreground, while fixed brand gold and dark appearance remain unchanged. Do not use brighter graphical colors for ordinary text. Neutral chart marks use #628FBC; leader progress marks use steel blue #628FBC and saturated golden ochre #B18410, separately from their darker text colors. Comparison graphic marks use #9F7BC2 and #008fa8 in light, and the corresponding subject foregrounds in dark. Graphical outcome icons use #469B71 and #CE697B where text labels or directional symbols provide equivalent meaning. Use #34465B for light primary, Overall and comparison A foregrounds; retain #5B6B7E in the separate `--performance-overall-mark` and `--compare-a-mark` graphical roles for established chart strokes, bars and markers. Use #4F6073 for light secondary text and corresponding stable outcome, navigation, neutral change and chart axis labels. Keep unavailable-state foreground, chromatic semantic foregrounds, RGB surface/guide treatments and all other graphical tokens unchanged. Use a shared primary foreground for neutral recorded and summary KPIs, with the contrast-safe outcome foregrounds for directional counts. The legacy large-text display-neutral token and graphical text overrides are removed. Signals and Dashboard share this contract; attention counts retain their meaningful status colors, assessment coverage and classification counts use primary text, distribution percentages use secondary text, and listings retain dimension foregrounds. Graphical signal markers and chart accents remain independent. Player and event profiles use primary text for neutral recorded values, matching semantic dimension foregrounds for score/metric headings and values, and outcome text foregrounds for aggregate changes. Unavailable player scores use secondary text; stable aggregate changes use primary text. Preserve independent chart colors and selected event metric treatments. Dashboard neutral KPIs use the primary foreground, leader values match the dimension label foreground, and pulse counts use the semantic outcome foreground; brighter progress marks remain independent. Compare likewise follows this hierarchy: each subject name and headline value use the same contrast-safe subject foreground in both appearances. Size and weight establish hierarchy; brighter graphical tokens are reserved for the corresponding marks, not the headline numbers. Apply this relationship consistently to KPI modules rather than assuming a lighter large-text token is always desirable. The minimum large-text contrast is 3:1; smaller labels, units and compact values retain 4.5:1. Maintain stronger foregrounds at narrow breakpoints where values become smaller. Preserve established semantic assignments and validate actual rendered contrast, including interaction states. Check representative text token pairs against each appearance's panel, canvas and selected surfaces at 4.5:1; graphical mark tokens against panel and inactive track at 3:1. These token checks complement, rather than replace, rendered accessibility testing. Shared tint and neutral-overlay RGB tokens adapt translucent component treatments. Native controls use the resolved color-scheme. Default to Automatic (follows device settings); explicit Light or Dark persists locally. Apply before stylesheet loading and respond to system changes only in Automatic mode. The header contains a compact 44px outline-icon disclosure with native labelled radio choices, combined sun-and-moon / sun / moon outline icons, selection checkmark, visible keyboard focus and Escape dismissal. Narrow layouts reserve space for search and the mobile menu. Verify both themes independently; no WCAG conformance claim from palette or automated scans alone.
+Dark canvas #191D21, panel #252A30, recessed #202429, raised/selected #30363C, border #3B424B, primary #F1F3F4, secondary #ADB4BC. Light canvas #F3F4F4, panel #FFFFFF, recessed #F5F6F6, raised #EEF0F1, selected #E8EBED, border #DDE1E4, primary #30373E, secondary #545C64. Preserve layout, native color-scheme and Automatic/Light/Dark persistence. Existing outcome colors are unchanged. Keep both appearances equivalent in function and geometry. No conformance claim from palette checks alone.
+
+### Color philosophy and graphical encoding (authoritative target)
+
+Neutral by default; color requires a purpose. Typography, spacing, position and weight establish hierarchy. A chromatic mark must communicate brand identity, deliberate focus/selection, differentiation of independent data, or semantic outcome. Use the minimum effective amount: a colored marker need not color its adjacent label, value, border and surface. The same series retains its identity in linked charts, legends, tooltips, tables and interaction states (including hidden/reshown series). Shapes, labels, position and explicit values must make meaning independent of hue. Never imply good performance merely by gold or infer an outcome from magnitude alone.
+
+| Role / hue | Dark mark | Light mark | Purpose |
+| --- | --- | --- | --- |
+| Gold | #E8C66D | #B18410 | Brand and focal data; categorical series only where justified |
+| Steel blue | #8BAED3 | #628FBC | Independent series, secondary emphasis |
+| Purple | #B79AD8 | #9F7BC2 | Independent series |
+| Teal/cyan | #64CCE3 | #0099B1 | Independent series; never substitute for semantic green |
+
+These graphical variants are intended for opaque panel/canvas surfaces. Use separately contrast-safe text/selected/recessed/track variants rather than assuming these colors work everywhere. Normal text ≥4.5:1; large text and essential graphics ≥3:1. White-surface text accents #966E10, #5178A0, #8668A7, #007F96; darker light-mode text variants #876318, #486B8E, #785D96, #006E83 for other applicable surfaces, verified per actual pair. Existing semantic red/green stay independent. Missing, stable and unavailable are explicit neutral states.
+
+| Visualization / interface | Default | Justified exception |
+| --- | --- | --- |
+| Navigation, controls | Neutral labels and surfaces | Small gold selection indicator; independent visible keyboard focus |
+| KPI values, headings, ordinary icons | Neutral | Explicit outcome labels only |
+| Single-series chart | Neutral or gold | Gold for principal series or selected/latest observation, not every observation automatically |
+| Historical development | Neutral context | Gold focal observation; never confuse selection with best rank |
+| Progress bars | Neutral | Gold principal result; independent series only when differentiation adds meaning |
+| Individual radar | Single gold trace, neutral axes/labels/values | Grouping by labels and position, not permanent metric hues |
+| Equal-weight comparisons | Steel blue, purple, teal with established A circle/B square/C diamond | Gold for explicitly focal subject; maintain stable slot/subject encoding while hidden |
+| Multiple independent series | Distinct categorical colors, shapes/line styles and direct labels | Neutral benchmark/reference instead of another categorical color |
+| Distribution | Neutral frequency bars | Gold selected band or explicit red/green outcome; ordered intensity via sequential lightness |
+| Benchmark/threshold | Neutral dashed line and key | No arbitrary accent |
+| Performance changes | Existing semantic red/green only for meaningful outcomes | Neutral stable/unavailable, signed values and direction symbols |
+
+Decision order: semantic outcome? use the documented outcome; brand or selection? gold; independent data series? categorical palette; deliberate focus? gold; otherwise neutral. Do not assign steel blue permanently to Reliability or gold permanently to Contribution. Separate `--brand-*` fixed identity, `--accent-*` adaptive application, `--series-*` categorical marks, future focal/context chart roles, `--outcome-*` semantic status and `--ui-*` neutral hierarchy. Same HEX can represent separate roles. Document component exceptions and test both appearances, actual background pairs, focus, selection, comparison visibility, shape identity and non-color encodings.
+
+**Migration status:** the first PR establishes the foundation, identity and gold navigation indicator; the older category/subject assignments and corresponding component tests elsewhere remain transitional, explicitly not the approved final G encoding. Subsequent focused PRs replace those roles page by page; existing descriptions of category-specific color below describe the current transitional implementation, not instructions for new work. No analytical definition, threshold, data or classification changes.
 
 ## Contents
+
+- [Color philosophy and graphical encoding](#color-philosophy-and-graphical-encoding-authoritative-target)
 
 - [Principles and information architecture](#principles-and-information-architecture)
 - [Design tokens](#design-tokens)
@@ -39,34 +72,34 @@ Use one H1 per route, H2 for analytical sections, H3/H4 for subordinate content.
 
 | Semantic role | CSS token | HEX | Descriptive color |
 | --- | --- | --- | --- |
-| Background | `--bg` | `#131C28` | Deep blue-slate |
-| Panel | `--panel` | `#222E3D` | Blue-slate |
+| Background | `--bg` | `#191d21` | Deep blue-slate |
+| Panel | `--panel` | `#252a30` | Blue-slate |
 | Raised panel | `--panel2` | `#252A31` | Charcoal |
-| Recessed analytical surface | `--surface-recessed` | `#1A2533` | Recessed blue-slate |
-| Border | `--line` | `#39495D` | Dark slate |
-| Selected | `--ui-selected` | `#2E3B4D` | Elevated slate |
-| Primary text | `--ui-primary` | `#F1F4F7` | Off-white |
-| Secondary text | `--ui-secondary` | `#ABB6C3` | Cool gray |
+| Recessed analytical surface | `--surface-recessed` | `#202429` | Recessed blue-slate |
+| Border | `--line` | `#3b424b` | Dark slate |
+| Selected | `--ui-selected` | `#30363c` | Elevated slate |
+| Primary text | `--ui-primary` | `#f1f3f4` | Off-white |
+| Secondary text | `--ui-secondary` | `#adb4bc` | Cool gray |
 | Interaction | `--ui-interaction` | `#B8C2D0` | Silver gray |
-| Overall | `--performance-overall` | `#F1F4F7` | Off-white |
+| Overall | `--performance-overall` | `#f1f3f4` | Off-white |
 | Reliability | `--performance-reliability` | `#8BAED3` | Slate blue |
 | Contribution | `--performance-contribution` | `#E8C66D` | Gold |
 | Positive outcome | `--outcome-positive` | `#8AD8AF` | Mint green |
 | Negative outcome | `--outcome-negative` | `#F0A0AA` | Soft red |
-| Stable outcome | `--outcome-stable` | `#ABB6C3` | Cool gray |
+| Stable outcome | `--outcome-stable` | `#adb4bc` | Cool gray |
 | Unavailable | `--outcome-unavailable` | `#8993A2` | Muted gray |
-| Analytical reference / threshold | `--chart-reference` | `#ABB6C3` (alias of secondary text) | Cool gray |
-| Compare subject A | `--compare-subject-a` | `#F1F4F7` | Off-white |
+| Analytical reference / threshold | `--chart-reference` | `#adb4bc` (alias of secondary text) | Cool gray |
+| Compare subject A | `--compare-subject-a` | `#f1f3f4` | Off-white |
 | Compare subject B | `--compare-subject-b` | `#B79AD8` | Violet |
 | Compare subject C | `--compare-subject-c` | `#64CCE3` | Cyan |
-| Brand foundation | `--brand-foundation` | `#34465B` | Fixed icon field, blue-slate |
-| Brand porcelain | `--brand-porcelain` | `#F1F4F7` | Fixed icon glyph, dark header tile |
+| Brand foundation | `--brand-foundation` | `#30373e` | Fixed icon field, blue-slate |
+| Brand porcelain | `--brand-porcelain` | `#f1f3f4` | Fixed icon glyph, dark header tile |
 | Brand gold | `--brand-gold` | `#E8C66D` | Gold, invariant |
 | Brand primary UI foreground | `--brand-primary` | `#E8C66D` | Theme-adaptable UI accent |
 
 Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Analytical thresholds use the neutral `--chart-reference`, aliased to `--ui-secondary`. Violet is reserved for Compare subject B; reference lines are dashed and include an explicit key. Compare subject slots A/B/C retain semantic tokens. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
 
-Navigation and selection are neutral. Green/red indicate outcomes, never arbitrary metric identity. Use labels or shapes as well as color. Missing data must not be interpreted as zero. Check contrast on the actual surface, particularly subdued unavailable marks.
+Navigation labels and surfaces are neutral; gold marks the selected primary destination. Green/red indicate outcomes, never arbitrary metric identity. Use labels or shapes as well as color. Missing data must not be interpreted as zero. Check contrast on the actual surface, particularly subdued unavailable marks.
 
 ### Typography and spacing
 
@@ -223,12 +256,12 @@ Event comparison prioritizes one combined outcome/performance card. Align linked
 
 ### App identity
 
-Use the fixed blue-slate #34465B field and porcelain #F1F4F7 monogram for browser favicons and app icons. Browser favicon SVG and 32px PNG retain a 20% corner radius with transparent exterior corners and an 8-unit stroke. App SVG and 180/192/512 PNGs retain an opaque square field for native operating-system masking and a 6.8-unit stroke. All assets share the unchanged 3662 path geometry. The website uses adaptive monochrome and transparent glyph cut-outs in a rounded 38px header tile without a separate perimeter. Keep the accessible Dashboard link. Manifest opens Dashboard; offline functionality is not provided.
+Use fixed graphite #30373E tiles with gold #E8C66D cut-out shields. Browser favicon SVG and 32px PNG retain a 20% corner radius with transparent exterior corners; app SVG and 180/192/512 PNGs retain an opaque square field. Raster assets are generated by generate_share.py using the canonical SVG geometry. The header uses the unframed adaptive shield mask; retain its accessible Dashboard link. Manifest opens Dashboard; offline functionality is not provided.
 
 
 ### Social previews and copy links
 
-Use the approved branded analytical-preview direction: 1200×630 PNG, blue-slate #222E3D on dark canvas, blue-slate 3662 monogram on a rounded porcelain field, concise title and explanatory subtitle, restrained page-specific outline illustration. For Compare use white circle, violet square and cyan diamond as abstract slot markers, not fabricated data. Match the destination heading, subtitle wording and Performance intelligence eyebrow in both comparison preview graphics; keep Open Graph titles and image alt text synchronized with the graphic. Avoid cached scores and dense radar screenshots in the initial static preview. Actual player/event identity belongs in crawler-readable Open Graph titles, not a generic Dashboard title. Preview metadata is generated from the same data.js snapshot as the deployed site. The preview title and original URL should lead to the intended page; comparison share paths distinguish mode, with query parameters preserving subject IDs, period/measure and optional third slot.
+Use the approved branded analytical-preview direction: 1200×630 PNG, graphite #252A30 on dark canvas, gold Lambda shield on a rounded graphite field, concise title and explanatory subtitle, restrained page-specific outline illustration. For Compare use white circle, violet square and cyan diamond as abstract slot markers, not fabricated data. Match the destination heading, subtitle wording and Performance intelligence eyebrow in both comparison preview graphics; keep Open Graph titles and image alt text synchronized with the graphic. Avoid cached scores and dense radar screenshots in the initial static preview. Actual player/event identity belongs in crawler-readable Open Graph titles, not a generic Dashboard title. Preview metadata is generated from the same data.js snapshot as the deployed site. The preview title and original URL should lead to the intended page; comparison share paths distinguish mode, with query parameters preserving subject IDs, period/measure and optional third slot.
 
 Place the neutral chain-icon Copy page link action in each regular page header, grouping it with Compare player/event on detail pages. Preserve the existing Copy comparison link action within the comparison selection. Provide accessible copied status and selectable link fallback on clipboard denial. Do not change internal hash routing, focus/back behavior, analytical models or data. Plain copied address-bar hashes only receive the generic root preview. Phase 2 may introduce subject-specific metadata and preview images on a separately hosted service; require safe input validation and real Discord verification before activation.
 
