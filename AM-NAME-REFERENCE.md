@@ -74,3 +74,57 @@ The code spans preserve the intended literal spellings; `ヤ  Zoro Farm5 ヤ` an
 3. Simulate all proposed corrections against the event rows and historical workbook before export. Report duplicate resulting character names/identity collisions together, not one at a time. Flag and seek review for unresolved cases.
 4. Transcribe only fully visible rows. Never guess missing names or numerical values. Double-check visually similar digits (especially 1/7 and 5/6) and flag completed quests exceeding started quests for screenshot reinspection rather than silently correcting them.
 5. Keep the screenshot transcription reference separate from player ownership, historical aliases and scoring assignments. Do not infer identity or ownership from similar names alone.
+
+## Imported screenshot-chat teachings — 12 December 2026
+
+The following earlier screenshot-chat rules were supplied by leadership and reconciled with the newer identity review. Where an older target was itself superseded, the table uses the newer confirmed spelling directly. These are visual transcription aids, not instructions to rewrite historical in-game names or merge characters. The same screenshot/date and collision safeguards above apply.
+
+| Previously misread | Corrected transcription |
+| --- | --- |
+| `FIRTINA` | `FıRTINA` |
+| `SEMIHBZ14` | `SEMİHBZ14` |
+| `✗ Gingi ✗` | `メ Gingi メ` |
+| `✗ Gölçe ✗` | `メ Gölqe メ` |
+| `✗Dönnata` | `メDōɳɳata` |
+| `✗Natalli✗` | `メNatalliメ` |
+| `Aziel ✗ farmer` | `Aziel メ farmer` |
+| `Aziel ✗ farmer2` | `Aziel メ farmer2` |
+| `AUEndy ツ` | `ᴬᵁEndy ツ` |
+| `Ash KAMOL` | `ᴬˢʰ KAMOL` |
+| `frm Plush` | `ᶠʳᵐ Plush` |
+| `Mad Plush` | `ᴹᵃᵈ Plush` |
+| `weHaslie` | `ᵂᴱHaslie` |
+| `weMissAV` | `ᵂᴱMissAV` |
+| `wlMrChess` | `ᵂᴵMrChess` |
+| `IT¿drigo` | `ᴵTᶻdrigo亗` |
+| `ArekPL` | `Arekᴾᴸ` |
+| `KTFIGHTIER` | `ᴷᵀFIGHTIER` |
+| `NotAJITbIH` | `NøtAJITbIH` |
+| `ANSÍ` | `ANSأ` |
+| `ANS FARMÍ` | `ANS FARMأ` |
+| `PLTubylec` | `ᴾᴸTubylec` |
+| `PLTubylecG1` | `ᴾᴸTubylecG1` |
+| `PLTubylecG2` | `ᴾᴸTubylecG2` |
+| `PLTubylecG3` | `ᴾᴸTubylecG3` |
+| `PLTubylecG4` | `ᴾᴸTubylecG4` |
+| `MAndziaX` | `乂Andzia乂` |
+| `Musashi` | `乂 Musashi` |
+| `WiedzmiN` | `亗WiedźmiN亗` |
+| `XAdrianX` | `メAdrianメ` |
+| `FIGHTIER×62` | `FIGHTIERメ62` |
+| `Icefarm` | `・Icefarm・` |
+| `Boogyman15` | `忍 Boogyman15` |
+| `BunnyHop` | `ッBunnyHop` |
+| `MAndzia3X` | `乂Andzia3乂` |
+
+### Superseded screenshot-chat teachings (audit only; not active rules)
+
+| Original screenshot reading | Earlier target (superseded) | Current target |
+| --- | --- | --- |
+| `✗ Gölçe ✗` | `メ Gölge メ` | `メ Gölqe メ` |
+| `IT¿drigo` | `ᴵTᶻdrigo` | `ᴵTᶻdrigo亗` |
+| `WiedzmiN` | `WiedźmiN` | `亗WiedźmiN亗` |
+| `wizard x01` | `wizard x̧01` | `wizard x҉ 01` |
+| `BunnyHop` | `ツBunnyHop` | `ッBunnyHop` |
+
+The latest confirmed rules take precedence; preserve real historical rename evidence. `PLTubylec` and its numbered farm names refer to the prefixed characters; never apply the bare `Tubylec` correction to them. `MAndziaX` refers to `乂Andzia乂`, not the separate main `亗Andzia亗`. The spelling `・Icefarm・` does not in itself establish ownership or a name-history link. No new ownership, scoring or historical alias assignments are implied by this import.
