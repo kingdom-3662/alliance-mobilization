@@ -280,3 +280,7 @@ The small subject symbols beside each numerical radar-axis value are explicit SV
 ### Attention-centre methodology alignment
 
 Keep the attention-centre heading full width. Align the methodology control beside the explanatory text in a dedicated two-column grid, including narrow screens; keep its icon centered in a minimum 24 × 24px target. Use the shared chart-tooltip accessible name without a duplicate overriding label. Retain all established semantic styles and action-group controls.
+
+### Full player-directory column sizing
+
+At widths up to 900px, the full directory uses a 1142px minimum table with explicit rank (64px), player (168px), four equal metric columns (156px each), event count (96px) and classification (190px). Preserve full labels, normal word wrapping for header text, nonshrinking sort glyphs and sticky player identity. Scrolling stays within the listing. Compact mode remains unchanged. Validate actual text and icon bounds, equal widths and document reflow at tablet and narrow mobile widths.
