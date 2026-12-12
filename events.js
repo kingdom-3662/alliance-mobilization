@@ -148,7 +148,7 @@ function eventDistributionOverview(records,fixedEvent=false){
  ];
  const info=(label,value,detail)=>'<button type="button" class="profile-signals-info distribution-metric-info" '+chartTooltipAttributes(label,value,detail)+'>'+signalMetricIcon('info')+'</button>';
  const bands=[['zero','Zero points'],['below75','Below 75%'],['below100','75–<100%'],['below150','100–<150%'],['below200','150–<200%'],['atLeast200','200% or more'],['unavailable','Unavailable']];
- const bandRows=bands.map(([key,label])=>{const b=m.bands[key],v=mode==='points'?b.points:b.count,share=signalRatio(v,mode==='points'?m.recordedPoints:m.recordedEntries,100);return '<div class="event-deep-band'+(key==='below150'?' attainment-threshold':'')+(key==='unavailable'?' attainment-unavailable':'')+'"><span>'+esc(label)+'</span><div class="event-band-track segmented-analytical-bar'+(key==='unavailable'?' hatched':'')+'" aria-hidden="true">'+analyticalBarSegments(share)+'</div><strong>'+num(v)+'</strong><span class="muted">'+pct(share)+'</span></div>'}).join('');
+ const bandRows=bands.map(([key,label])=>{const b=m.bands[key],v=mode==='points'?b.points:b.count,share=signalRatio(v,mode==='points'?m.recordedPoints:m.recordedEntries,100);return '<div class="event-deep-band'+(key==='below150'?' attainment-threshold':'')+(key==='unavailable'?' attainment-unavailable':'')+'"><span>'+esc(label)+'</span><div class="event-band-track segmented-analytical-bar'+(mode==='points'?' is-points-share':'')+(key==='unavailable'?' hatched':'')+'" aria-hidden="true">'+analyticalBarSegments(share)+'</div><strong>'+num(v)+'</strong><span class="muted">'+pct(share)+'</span></div>'}).join('');
  const select='<label class="event-insight-event-select">Selected event <select data-event-insight="distributionEvent" onchange="setEventInsight(\'distributionEvent\',this.value)">'+records.slice().reverse().map(r=>'<option value="'+esc(String(r.event.id))+'"'+(r===selected?' selected':'')+'>'+esc(r.event.name)+'</option>').join('')+'</select></label>';
  return (fixedEvent?'':'<div class="section-heading event-insights-heading"><h2 id="eventDistributionHeading" class="semantic-heading">'+signalMetricIcon('distribution')+'Contribution distribution</h2>'+select+'</div>')+'<div class="event-distribution-layout"><section class="card event-insight-card distribution-summary-card"><div class="distribution-summary-heading"><h3 class="semantic-heading">'+signalMetricIcon('distribution')+'Contribution profile</h3><p class="muted">Typical scores and how evenly points are shared across recorded entries.</p></div><div class="event-insight-stats">'+stats.map(([l,v,n,detail])=>'<div><div class="distribution-metric-label"><span class="kpi-label">'+esc(l)+'</span>'+info(l,v,detail)+'</div><strong>'+esc(v)+'</strong><span class="kpi-note">'+esc(n)+'</span></div>').join('')+'</div></section><section class="card event-insight-card"><div class="event-deep-heading"><h3 class="semantic-heading">'+signalMetricIcon('distribution')+'Requirement attainment distribution</h3><div class="watchlist-filters" role="group" aria-label="Distribution measure">'+[['entries','Entries'],['points','Points']].map(([v,l])=>'<button type="button" class="watchlist-filter'+(mode===v?' active':'')+'" aria-pressed="'+(mode===v)+'" data-event-insight="distributionMode-'+v+'" onclick="setEventInsight(\'distributionMode\',\''+v+'\','+fixedEvent+')">'+l+'</button>').join('')+'</div></div><p class="muted">'+(mode==='points'?'Share of reconstructed valid points':'Share of recorded account entries')+' · 100% = minimum requirement</p>'+bandRows+'</section></div>';
 }
@@ -178,14 +178,33 @@ function eventsView(){
  '<section id="eventInsights" class="event-section" aria-labelledby="eventDistributionHeading">'+eventDistributionOverview(records)+'</section>'+
  '<div id="eventHistory" class="event-profile-history">'+eventHistory(records)+'</div>');
 }
+function eventDetailGraphReferences(e){
+ const valid=(e.rows||[]).filter(r=>profileNonnegative(r.points));
+ const efficiency=valid.filter(r=>profileNonnegative(r.completed)&&Number(r.completed)>0);
+ return {
+  maxIndividualPoints:valid.length?valid.reduce((max,r)=>Math.max(max,Number(r.points)),0):null,
+  maxIndividualEfficiency:efficiency.length?efficiency.reduce((max,r)=>Math.max(max,Number(r.points)/Number(r.completed)),0):null
+ };
+}
+function eventDetailMetricBar(m,key,references){
+ const value=m[key],percent=!['averagePoints','questEfficiency'].includes(key);
+ const attainment=key==='requirementAttainment';
+ const max=key==='averagePoints'?references.maxIndividualPoints:key==='questEfficiency'?references.maxIndividualEfficiency:attainment?Math.max(150,Math.ceil((Number.isFinite(value)?value:0)/50)*50):100;
+ const valid=Number.isFinite(value)&&Number.isFinite(max)&&max>0;
+ const share=valid?100*value/max:null;
+ const endpoint=Number.isFinite(max)?(percent?max+'%':key==='questEfficiency'?max.toLocaleString('en-US',{maximumFractionDigits:2}):fmt(max)):'—';
+ const reference=attainment?'100% = minimum requirement':key==='averagePoints'?'Maximum: highest valid individual points':key==='questEfficiency'?'Maximum: highest valid individual points per completed quest':'';
+ const label=valid?'Scale: 0 to '+endpoint+(reference?' · '+reference:''):'Graph unavailable: no positive valid scale';
+ return '<div class="event-detail-metric-bar" data-metric="'+key+'" data-value="'+(Number.isFinite(value)?value:'')+'" data-scale-max="'+(Number.isFinite(max)?max:'')+'"><div class="segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(share)+'</div>'+(attainment&&valid?'<span class="event-detail-metric-reference" aria-hidden="true" style="left:'+(10000/max)+'%"></span>':'')+'<div class="event-detail-metric-scale"><span>'+ (percent?'0%':'0')+'</span><span>'+esc(endpoint)+'</span></div>'+(reference?'<span class="event-detail-metric-reference-label">'+esc(reference)+'</span>':'')+(!valid?'<span class="event-detail-metric-reference-label">Graph unavailable</span>':'')+'<span class="sr-only">'+esc(label)+'</span></div>';
+}
 function eventIntelligencePanel(e){
- const m=eventAnalytics(e);
+ const m=eventAnalytics(e),references=eventDetailGraphReferences(e);
  const note=key=>{
   if(key==='questCompletion'&&m.invalidQuestRows>0)return 'Valid quest records · '+fmt(m.invalidQuestRows)+' excluded';
   if(['requirementRate','activeShare','averagePoints','requirementAttainment'].includes(key)&&m.invalidPointEntries>0)return eventProfileMetrics[key][2]+' · '+fmt(m.invalidPointEntries)+' invalid point records excluded';
   return eventProfileMetrics[key][2];
  };
- const groups=eventProfileGroups.map(([tone,title,keys])=>'<section class="event-profile-metric-group '+eventMetricClass(keys[0])+'"><h3 class="semantic-heading">'+signalMetricIcon(tone==='reliability'?'target':'bars')+title+'</h3><div class="event-profile-metrics">'+keys.map(key=>'<div><span class="kpi-label">'+eventProfileMetrics[key][0]+'</span><strong>'+eventProfileValue(m[key],key)+'</strong><span class="kpi-note">'+esc(note(key))+'</span></div>').join('')+'</div></section>').join('');
+ const groups=eventProfileGroups.map(([tone,title,keys])=>'<section class="event-profile-metric-group '+eventMetricClass(keys[0])+'"><h3 class="semantic-heading">'+signalMetricIcon(tone==='reliability'?'target':'bars')+title+'</h3><div class="event-profile-metrics">'+keys.map(key=>'<div><span class="kpi-label">'+eventProfileMetrics[key][0]+'</span><strong>'+eventProfileValue(m[key],key)+'</strong>'+eventDetailMetricBar(m,key,references)+'<span class="kpi-note">'+esc(note(key))+'</span></div>').join('')+'</div></section>').join('');
  return '<section class="card profile-period-overview event-profile-overview" aria-labelledby="eventDetailPerformanceHeading"><div class="profile-period-header"><div><h2 id="eventDetailPerformanceHeading" class="semantic-heading">'+signalMetricIcon('gauge')+'Performance overview</h2><span class="muted">Recorded account-level metrics · no normalized player scores</span></div></div><div class="event-profile-groups">'+groups+'</div></section>';
 }
 function eventDetailDiagnostics(e){

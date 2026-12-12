@@ -6,11 +6,13 @@ This document owns current visual, interaction, responsive and accessibility sta
 
 ## Appearance
 
-Approved December 12, 2026: soft graphite in both appearances; S3-A shield version B and contextual color Option G. The header uses the single canonical even-odd shield path in `icons/logo.svg`: gold silhouette, genuinely transparent geometric lambda, no outer tile, gradient or serif. Gold adapts from #E8C66D (dark) to #B18410 (light); forced colors use CanvasText. Fixed favicon, app and share assets use gold #E8C66D on graphite #30373E with the same cut-out geometry. Preserve the accessible Dashboard link and 38px header geometry.
+Approved December 12, 2026: soft graphite in both appearances; S3-A shield version B and contextual color Option G. The header uses the single canonical even-odd shield path in `icons/logo.svg`: gold silhouette, genuinely transparent geometric lambda, no outer tile, gradient or serif. Gold adapts from #E8C66D (dark) to #B18410 (light); forced colors use CanvasText. Fixed favicon, app and share assets use gold #E8C66D on graphite #303945 with the same cut-out geometry. Preserve the accessible Dashboard link and 38px header geometry.
 
-Dark canvas #191D21, panel #252A30, recessed #202429, raised/selected #30363C, border #3B424B, primary #F1F3F4, secondary #ADB4BC. Light canvas #F3F4F4, panel #FFFFFF, recessed #F5F6F6, raised #EEF0F1, selected #E8EBED, border #DDE1E4, primary #495159, secondary #606970. Preserve layout, native color-scheme and Automatic/Light/Dark persistence. Existing outcome colors are unchanged. Keep both appearances equivalent in function and geometry. No conformance claim from palette checks alone.
+Dark canvas #191E24, panel #252C34, recessed #20262E, raised/selected #303945, border #3B4551, primary #F0F3F6, secondary #ADB7C2. Light canvas #F1F3F5, panel #FFFFFF, recessed #F3F5F7, raised #ECF0F3, selected #E6EAEE, border #DCE1E6, primary #49525C, secondary #5D6772. Preserve layout, native color-scheme and Automatic/Light/Dark persistence. Existing outcome colors are unchanged. Keep both appearances equivalent in function and geometry. No conformance claim from palette checks alone.
 
 ### Color philosophy and graphical encoding (authoritative target)
+
+Cool graphite refinement: consistent blue-undertone neutral surfaces (light canvas #F1F3F5, white panel, recessed #F3F5F7; dark canvas #191E24, panel #252C34, recessed #20262E). Light secondary #5D6772 rather than candidate #606B76 preserves contrast headroom. Gold identifies focal detail titles and Overall score bars; steel blue identifies supporting event metric bars, Players/Signals coverage and points-share distributions. Entry-share attainment distributions remain neutral. Reuse 4px ten-segment bars; reference markers neutral. Event percentage scales are 0–100 except attainment (minimum 150%, rounded upward in 50-point increments as needed, explicit 100% reference). Average points and pooled quest efficiency use highest valid individual result in the corresponding existing event population as scale maximum; no positive denominator means unavailable graphic. These within-event scales are not comparable across events. Overall values retain right alignment, numerical sorting and existing table width; bars hidden at compact widths. No scoring formula changes. Full CI and manual review pending.
 
 Neutral by default; color requires a purpose. Typography, spacing, position and weight establish hierarchy. A chromatic mark must communicate brand identity, deliberate focus/selection, differentiation of independent data, or semantic outcome. Use the minimum effective amount: a colored marker need not color its adjacent label, value, border and surface. The same series retains its identity in linked charts, legends, tooltips, tables and interaction states (including hidden/reshown series). Shapes, labels, position and explicit values must make meaning independent of hue. Never imply good performance merely by gold or infer an outcome from magnitude alone.
 
@@ -72,8 +74,8 @@ Use one H1 per route, H2 for analytical sections, H3/H4 for subordinate content.
 
 | Semantic role | CSS token | HEX | Descriptive color |
 | --- | --- | --- | --- |
-| Background | `--bg` | `#191d21` | Deep blue-slate |
-| Panel | `--panel` | `#252a30` | Blue-slate |
+| Background | `--bg` | `#191e24` | Deep blue-slate |
+| Panel | `--panel` | `#252c34` | Blue-slate |
 | Raised panel | `--panel2` | `#252A31` | Charcoal |
 | Recessed analytical surface | `--surface-recessed` | `#202429` | Recessed blue-slate |
 | Border | `--line` | `#3b424b` | Dark slate |
@@ -92,12 +94,12 @@ Use one H1 per route, H2 for analytical sections, H3/H4 for subordinate content.
 | Compare subject A | `--compare-subject-a` | `#e8c66d` | Focal gold |
 | Compare subject B | `--compare-subject-b` | `#8BAED3` | Steel blue |
 | Compare subject C | `--compare-subject-c` | `#B79AD8` | Purple |
-| Brand foundation | `--brand-foundation` | `#30373e` | Fixed icon field, graphite |
+| Brand foundation | `--brand-foundation` | `#303945` | Fixed icon field, graphite |
 | Brand porcelain | `--brand-porcelain` | `#f1f3f4` | Porcelain foreground, not shield identity |
 | Brand gold | `--brand-gold` | `#E8C66D` | Gold, invariant |
 | Brand primary UI foreground | `--brand-primary` | `#E8C66D` | Theme-adaptable UI accent |
 
-Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Analytical thresholds use the neutral `--chart-reference`, aliased to `--ui-secondary`. Purple identifies Compare subject C in that context; reference lines are dashed and include an explicit key. Compare subject slots A/B/C retain semantic tokens. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
+Semantic naming is mandatory for tokens, chart tones, component classes and analytical logic; descriptive color names are documentation only. Analytical thresholds use the neutral `--chart-reference`, aliased to `--ui-secondary`. Purple identifies Compare subject C in that context; reference lines are dashed and include an explicit key. Compare subject slots A/B/C retain semantic tokens. The preview generator reads literal semantic colors directly from `styles.css`. Standalone SVG/PNG brand assets and HTML/manifest theme metadata intentionally retain self-contained colors; synchronize those assets when brand or theme colors change. Every foundation palette change must review the canonical SVG mask, fixed icon fields, generated PNGs and share cards, manifest, initial and runtime browser theme metadata, and their regression checks. Component-specific neutral surface, opacity and shadow treatments do not encode analytical meaning.
 
 Primary navigation uses the neutral selected surface, neutral primary label/icon, no shadow/underline, and aria-current. Preserve the separate keyboard-focus outline and unchanged straight in-page navigation indicator. Green/red indicate outcomes, never arbitrary metric identity. Use labels or shapes as well as color. Missing data must not be interpreted as zero. Check contrast on the actual surface, particularly subdued unavailable marks.
 
@@ -258,12 +260,12 @@ Event comparison prioritizes one combined outcome/performance card. Align linked
 
 ### App identity
 
-Use fixed graphite #30373E tiles with gold #E8C66D cut-out shields. Browser favicon SVG and 32px PNG retain a 20% corner radius with transparent exterior corners; app SVG and 180/192/512 PNGs retain an opaque square field. Raster assets are generated by generate_share.py using the canonical SVG geometry. The header uses the unframed adaptive shield mask; retain its accessible Dashboard link. Manifest opens Dashboard; offline functionality is not provided.
+Use fixed graphite #303945 tiles with gold #E8C66D cut-out shields. Browser favicon SVG and 32px PNG retain a 20% corner radius with transparent exterior corners; app SVG and 180/192/512 PNGs retain an opaque square field. Raster assets are generated by generate_share.py using the canonical SVG geometry. The header uses the unframed adaptive shield mask; retain its accessible Dashboard link. Manifest opens Dashboard; offline functionality is not provided.
 
 
 ### Social previews and copy links
 
-Use the approved branded analytical-preview direction: 1200×630 PNG, graphite #252A30 on dark canvas, gold Lambda shield on a rounded graphite field, concise title and explanatory subtitle, restrained page-specific outline illustration. For Compare use gold circle, steel-blue square and purple diamond as abstract slot markers, not fabricated data. Match the destination heading, subtitle wording and Performance intelligence eyebrow in both comparison preview graphics; keep Open Graph titles and image alt text synchronized with the graphic. Avoid cached scores and dense radar screenshots in the initial static preview. Actual player/event identity belongs in crawler-readable Open Graph titles, not a generic Dashboard title. Preview metadata is generated from the same data.js snapshot as the deployed site. The preview title and original URL should lead to the intended page; comparison share paths distinguish mode, with query parameters preserving subject IDs, period/measure and optional third slot.
+Use the approved branded analytical-preview direction: 1200×630 PNG, graphite #252C34 on dark canvas, gold Lambda shield on a rounded graphite field, concise title and explanatory subtitle, restrained page-specific outline illustration. For Compare use gold circle, steel-blue square and purple diamond as abstract slot markers, not fabricated data. Match the destination heading, subtitle wording and Performance intelligence eyebrow in both comparison preview graphics; keep Open Graph titles and image alt text synchronized with the graphic. Avoid cached scores and dense radar screenshots in the initial static preview. Actual player/event identity belongs in crawler-readable Open Graph titles, not a generic Dashboard title. Preview metadata is generated from the same data.js snapshot as the deployed site. The preview title and original URL should lead to the intended page; comparison share paths distinguish mode, with query parameters preserving subject IDs, period/measure and optional third slot.
 
 Place the neutral chain-icon Copy page link action in each regular page header, grouping it with Compare player/event on detail pages. Preserve the existing Copy comparison link action within the comparison selection. Provide accessible copied status and selectable link fallback on clipboard denial. Do not change internal hash routing, focus/back behavior, analytical models or data. Plain copied address-bar hashes only receive the generic root preview. Phase 2 may introduce subject-specific metadata and preview images on a separately hosted service; require safe input validation and real Discord verification before activation.
 
@@ -343,3 +345,6 @@ Include exact placement values, placement differences, names, date ranges, refer
 ### Signals matrix header visibility
 
 Verify the actual rendered Player and Exceptions rowspan header text at full-table scroll endpoints using text-range sample points and topmost hit targets. At configured viewports, the relevant endpoint label must be visible and unobstructed; when the table fits, both labels must be visible simultaneously. Preserve sticky identity, compact/full state and original scroll position. This complements computed text contrast and cell geometry; it does not replace rendered-pixel, intermediate-scroll or real-device review.
+
+
+PR #303 correction: analytical preflight 49007556457 detected a changed core digest from added graphical maximum fields. Restore the analytical core unchanged and derive graph-only references in the event presentation layer using matching valid populations. Keep parity checks intact. Synchronize fixed icon fields to #303945, browser/manifest dark panel #252C34 and canvas #191E24, generated assets through the existing generator; gold and geometry unchanged. Future palette changes must review all dependent assets and metadata. Revalidation pending.
