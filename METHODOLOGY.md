@@ -69,6 +69,8 @@ All six metrics have equal weight in Overall. Absolute average requirement attai
 
 ### Classification decision tree
 
+Classification is not a banding of Overall. The decision tree uses absolute expectations first, then relative contribution to distinguish higher tiers. Not rated indicates insufficient comparable evidence, not a zero score or below-expectations classification.
+
 1. If eligibility or any of the six scores is missing: Not rated.
 2. Check the Reliable baseline: Reliability ≥80, absolute average attainment ≥100%, requirements met ≥2/3.
 3. If baseline passes, check Elite first (R ≥95, C ≥90, met ≥90%), then Strong (R ≥90, C ≥75, met ≥80%), otherwise Reliable.

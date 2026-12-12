@@ -164,7 +164,7 @@ function comparePlayerContent(a,b,s,c){
  const subjects=players.map((p,i)=>{
   const profile=profiles[i],side=compareSides[i],category=s.period==='recent'?recentPlayerPerformance(p)?.category||'unavailable':playerRequirementScore(p).category;
   const score=compareFormat(profile.dnaScore,'score');
-  const help=chartTooltipAttributes(period+' classification',performanceLabels[category],classificationMethod+' · '+profile.count+' eligible events');
+  const help=chartTooltipAttributes(period+' classification',performanceLabels[category],assessmentInterpretationHelp()+' '+classificationMethod+' · '+profile.count+' eligible events');
   return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('players',side)+'</span><h3><a href="#player/'+encodeURIComponent(p.id)+'">'+esc(p.currentName)+'</a></h3><button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label">Overall score</span><strong class="compare-player-overall compare-summary-value" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+profile.count+' eligible events</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="Show '+esc(p.currentName)+' on radar">'+signalMetricIcon('attention')+'<span>Shown</span></button>':'')+'</div>';
  }).join('');
  const {raw,scores,spread}=buildPlayerComparison(players,profiles,compareSides);
