@@ -546,7 +546,7 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await expect(attention.locator('.table-head .muted')).toContainText('check player context before acting');
  const attentionHelp=attention.locator('.profile-signals-info').first();
  await expect(attentionHelp).toHaveAttribute('data-tip-detail',/Below expectations means Inconsistent Performer or Underperformer; meeting expectations means Reliable, Strong or Elite Performer/);
- await expect(attentionHelp).toHaveAttribute('data-tip-detail',/Stable means a signal strictly between −5 and \+5 pp, regardless of classification/);
+ await expect(attentionHelp).toHaveAttribute('data-tip-detail',/Stable means both assessments are comparable and the signal is strictly between −5 and \+5 pp; it does not mean expectations are met/);
  await expect(attentionHelp).toHaveAttribute('data-tip-detail',/neither establishes that a player needs no support/);
  await expect(attentionHelp).toHaveAttribute('data-tip-detail',/not verified kingdom membership.*No new score or automatic penalty/);
  await expect(page.locator('.signal-summary-card .assessment-coverage')).toContainText('Baseline-qualified population: three eligible baseline results');
