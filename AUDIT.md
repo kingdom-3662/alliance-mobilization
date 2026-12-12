@@ -16,14 +16,16 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 12 December 2026, main `5273de5` (fifth assessment below; merged via #286). |
-| Latest merged refinement | #293, main `b69e0e6`; [CI 48972130826](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48972130826) passed all eight jobs and seven same-input analytical fingerprints. Test/documentation-only. |
+| Latest merged refinement | #294, main `1ccd609`; [CI 48972776865](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48972776865) passed all eight jobs and seven same-input analytical fingerprints. Both-theme Signals header endpoint checks passed in all five browser projects. Test/documentation-only. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
-| Accessibility | 110 both-theme scans, zero confirmed violation rules, 72 scans with incomplete contrast findings (1,086 repeated node observations); [CI 48971287097](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48971287097). Includes 20 expanded-state scans. Manual review outstanding; no conformance claim. |
+| Accessibility | 110 both-theme scans, zero confirmed violation rules, 72 scans with incomplete contrast findings (1,086 repeated node observations); [CI 48972776865](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48972776865). Includes 20 expanded-state scans. Manual review outstanding; no conformance claim. |
 | Runtime | Verified structural improvements from #274, #276 and #277 remain gated. [Production probe 48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) served 176,031 gzip body bytes vs 927,611 identity bytes, 12/12 gzip and conditional 304 responses, observed asset version `0ea1517`; no browser-cache, real-device or field timing claim. |
 | Modularization | Five dedicated workspaces; DOM-independent analytics; shared UI and chart lifecycle; app.js retains routing, shared caches and orchestration. Nine frontend JavaScript components plus generated data. Planned Phase 3 extractions complete; classic-script global coupling remains explicitly deferred. |
-| Current follow-up | Phase 5 planned source-based work completed; Phase 6 fifth audit merged; first manual screenshot review begun. Human comprehension, manual visual/accessibility/field verification remain outstanding. |
+| Current follow-up | Planned source-based rollout and targeted automated refinements consolidated. Selected rendered states reviewed; [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) prepared, all formal manual tasks still open. |
 
 ### Outstanding verification and priorities
+
+Use the [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) for the next stage. Record actual observations here, with date, environment, task ID, result, issue severity and evidence; do not treat emulation or CI as a completed manual task.
 
 - Review the latest rendered screenshots from [desktop](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16613221830), [tablet](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16612557264), [mobile](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16612418515), [Firefox](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16612666896) and [WebKit](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16612741744); manual visual review remains outstanding.
 - Review inconclusive axe findings and actual rendered contrast, including interaction states; test keyboard navigation, zoom/reflow, screen readers and physical iOS/Safari. WebKit emulation is not a real-device test.
@@ -33,7 +35,13 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Signals matrix header overlap verification — proposed
+### Manual acceptance protocol — proposed
+
+- Consolidate the next stage after #294 rather than adding speculative automated assertions. ROADMAP now defines ten visual/interaction/accessibility/delivery tasks (A01–A10), six uncoached governor/leadership tasks (B01–B06), suggested real-device/browser/reader coverage, fixture and deployed-version recording, explicit pass/fail/blocked/not-run outcomes, severity triage, retest and exit criteria. Suggested sample and configurations are a practical starting point, not user recruitment or statistical claims. Keep actual dated findings here; no manual task has been executed through this documentation change. No new rating or conformance claim, no production changes. Remaining complex backgrounds, intermediate scroll positions, real zoom, touch, assistive technology, real Discord embeds, field observations and human comprehension need evidence.
+
+### Signals matrix header overlap verification — merged
+
+- #294 merged at `1ccd609` after all eight jobs passed in [CI 48972776865](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48972776865); seven same-input analytical fingerprints matched. Logs confirm Player at start and Exceptions at end each hit all three sampled text positions in all five browser projects and both themes. Both fit simultaneously at 1440px Chromium/Firefox; full-table horizontal ranges 362px at 768px and 720px at 390px Chromium/WebKit. Latest 110 AXE_EVIDENCE records: 0 confirmed violation rules, 72 incomplete scans and 1,086 repeated observations. No obstruction reproduced at tested endpoints; not a pixel-level or intermediate-position clearance claim. No production deployment required.
 
 - Desktop #292 axe node records show two `bgOverlap` contrast-incomplete targets in Signals: the rowspan Player and Exceptions header cells. Existing checks verify computed header colors, metric label fit and sticky identity position, but not whether another element actually covers the visible header text. Add rendered text-range hit testing at the full-table start/end scroll positions across configured browser viewports and both appearances. Require the Player label at the start and Exceptions at the end to be within the viewport and each sampled text position to hit its own header. Where the table fits, both headers must be clear simultaneously. Restore the original mode and scroll state; log measurements separately from axe. New CI first execution. This is a targeted obstruction test, not a rendered-pixel contrast measurement or a claim that every possible scroll position is covered. No production change.
 
