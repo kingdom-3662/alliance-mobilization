@@ -562,7 +562,7 @@ async function checkSharedHierarchy(page,route){
    await expect(headers).toHaveCount(6);
    const names=['Requirement met','Event participation','Quest completion','Points contribution','Quest efficiency','Requirement attainment'];
    for(const [i,heading] of (await headers.all()).entries()){
-    const token=i<3?'--performance-reliability':'--performance-contribution';
+    const token='--ui-primary';
     await expect(heading.locator('.signal-metric-name')).toHaveText(names[i]);
     await expect(heading.locator('.signal-metric-name>span')).toHaveCount(2);
     await expectSemanticColor(heading,'color',token);
@@ -603,7 +603,7 @@ async function checkSharedHierarchy(page,route){
    await expectSemanticColor(row.locator(':scope > .muted'),'color','--ui-secondary');
   }
   for(const dimension of ['reliability','contribution']){
-   for(const cell of await page.locator('#playersTable .players-'+dimension).all())await expectSemanticColor(cell,'color','--performance-'+dimension);
+   for(const cell of await page.locator('#playersTable .players-'+dimension).all())await expectSemanticColor(cell,'color','--ui-primary');
   }
  }
 }
@@ -612,7 +612,7 @@ async function checkProfileHierarchy(page,route){
  if(route==='events'||route==='player-profile')await expect(recorded).toHaveCount(4);
  for(const value of await recorded.all())await expectSemanticColor(value,'color','--ui-primary');
  if(route==='player-profile'){
-  for(const [tone,token] of [['dna','--ui-primary'],['reliability','--performance-reliability'],['contribution','--performance-contribution']]){
+  for(const [tone,token] of [['dna','--ui-primary'],['reliability','--ui-primary'],['contribution','--ui-primary']]){
    const card=page.locator('.profile-score-strip .performance-score-card.'+tone);
    await expect(card).toHaveCount(1);
    await expectSemanticColor(card.locator('.performance-score-label'),'color',token);
@@ -625,7 +625,7 @@ async function checkProfileHierarchy(page,route){
    await expectSemanticColor(signal.locator(':scope > .performance-score-value'),'color',{'positive':'--outcome-positive','negative':'--outcome-negative','stable':'--ui-primary','unavailable':'--ui-secondary'}[tone]);
    for(const dimension of ['reliability','contribution']){
     const component=signal.locator('.profile-signal-dimension.'+dimension);
-    await expectSemanticColor(component.locator('strong'),'color','--performance-'+dimension);
+    await expectSemanticColor(component.locator('strong'),'color','--ui-primary');
    }
   }
  }else{
