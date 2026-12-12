@@ -17,7 +17,7 @@
 - Retain all five browser projects, existing accessibility gates, diagnostics and the separate serial performance run on an isolated runner. The aggregate `Website validation` check fails unless build, all browser jobs and performance succeed; skipped or cancelled jobs cannot satisfy it. Upload accessibility, screenshots and Playwright diagnostics per project. No automatic retries for failed assertions. Superseded runs are cancelled.
 - Caches accelerate dependency/browser downloads, not test results. A cache miss must still perform the complete installation.
 - On failure, identify the exact rule/assertion and cause; fix the defect or demonstrably stale expectation. Never weaken a quality gate merely to pass. Retain the failed evidence in AUDIT and record the successful rerun and merge as separate facts.
-- Merge only after all required gates pass for the exact proposed revision. Verify production deployment and manual review separately; do not infer them from CI.
+- Merge only after all required gates pass for the exact proposed revision. Verify production deployment and manual review separately; do not infer them from CI. Follow the [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) for observed real-device, assistive-technology, visual and human-task results. Record Pass/Fail/Blocked/Not run and evidence in AUDIT; never upgrade the provisional score from unexecuted tasks.
 
 ## Follow-up
 
