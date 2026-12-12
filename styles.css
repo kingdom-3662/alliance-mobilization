@@ -2858,12 +2858,12 @@ html[data-theme="light"]{
  --hover-border:#79838b;--table-header-surface:#f0f2f3;--table-divider:#dce1e6;--nav-label:#5d6772;--search-surface:#f3f5f7;--search-border:#858e95;
  --neutral-detail-text:#3f4952;--tooltip-border:#79838b;--mobile-menu-control-surface:#f0f2f3;--mobile-menu-surface:#ffffff;
  --neutral-change-text:#5d6772;--chart-label-shadow:#ffffff;--metric-axis-label:#5d6772;--metric-label-outline:#ffffff;--chart-axis-label:#5d6772;--detail-control-surface:#f3f5f7;
- --neutral-chart:#65717a;--neutral-fill:#e2e7ec;--surface-tint-rgb:96,107,116;--neutral-overlay-rgb:100,109,117;
+ --neutral-chart:#65717a;--neutral-fill:#f0f3f5;--surface-tint-rgb:96,107,116;--neutral-overlay-rgb:100,109,117;
  --shadow:0 12px 30px rgba(96,107,116,.10);
  --surface-elevation:0 1px 2px rgba(96,107,116,.045),0 4px 12px rgba(96,107,116,.035);
  --control-elevation:0 1px 3px rgba(96,107,116,.10);
  --chart-guide-color:rgba(100,109,117,.22);
- --analytical-reliability-mark:#5e87b1;--analytical-contribution-mark:#ad8010;--positive-mark:#469b71;--negative-mark:#ce697b;
+ --analytical-reliability-mark:#5e87b1;--analytical-contribution-mark:#ab7e10;--positive-mark:#469b71;--negative-mark:#ce697b;
  --trend-positive-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-positive));--trend-negative-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-negative));
  --control-selected:var(--panel);--radar-fill-opacity:.07;--compare-fill-opacity:.045;
 }
@@ -3254,13 +3254,15 @@ html[data-theme="light"]{--chart-support-mark:#537da7;--chart-principal-mark:#a7
 .compare-detail-title h1{color:var(--focal-heading)}
 .event-detail-metric-bar{min-width:0;display:grid;gap:4px;position:relative}
 .event-detail-metric-bar .segmented-analytical-bar{--bar-color:var(--chart-support-mark)}
+html[data-theme="light"] :is(.event-detail-metric-bar,.players-overall-inner) .analytical-bar-segment{background:#e2e7ec}
 .event-detail-metric-scale{display:flex;justify-content:space-between;gap:4px;font-size:10px;color:var(--ui-secondary);font-variant-numeric:tabular-nums;line-height:1.35;flex-wrap:wrap}
 .event-detail-metric-reference{position:absolute;top:-3px;height:10px;border-left:1px dashed var(--ui-primary);pointer-events:none}
 .event-detail-metric-reference-label{font-size:10px;color:var(--ui-secondary)}
+.event-detail-metric-bar .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #playersTable .players-overall-inner{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
 #playersTable .players-overall-track{flex:1 1 0;min-width:0;max-width:64px;--bar-gap:1px;--bar-color:var(--chart-principal-mark)}
 #playersTable .players-overall-value{flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums}
 #eventInsights .event-band-track.is-points-share:not(.hatched),#eventDetailDistribution .event-band-track.is-points-share:not(.hatched){--bar-color:var(--chart-support-mark)}
-#app:has(#playersTable) .assessment-coverage-track,#app:has(.signal-summary-card):not(:has(.dashboard-metric-leader)) .assessment-coverage-track{--bar-color:var(--chart-support-mark)}
+#app:has(#playersTable) .assessment-coverage-track,.signal-summary-card .assessment-coverage-track{--bar-color:var(--chart-support-mark)}
 @media(max-width:760px){.event-detail-metric-bar{grid-column:1/-1}#playersTable .players-overall-track{display:none}}
 @media(forced-colors:active){.compare-detail-title h1{color:CanvasText}.event-detail-metric-reference{border-color:CanvasText}}
