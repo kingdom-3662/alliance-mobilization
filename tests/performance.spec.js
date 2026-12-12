@@ -160,6 +160,8 @@ test('analytical call diagnostics @performance',async({browser,browserName},test
    await page.goto('/',{waitUntil:'load'});
    await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
    await settle(page);
+   const cdp=await context.newCDPSession(page);
+   await cdp.send('Performance.enable');
    const data=await page.evaluate(names=>{
     const counters=Object.fromEntries(names.map(name=>[name,{calls:0,inclusiveMs:0}]));
     for(const name of names){
@@ -176,21 +178,55 @@ test('analytical call diagnostics @performance',async({browser,browserName},test
      reset(){for(const v of Object.values(counters)){v.calls=0;v.inclusiveMs=0;}},
      read(){return structuredClone(counters);}
     };
+    // Count child-list mutation records and direct children, not inferred rendering work.
+    // A moved node counts as both a removal and insertion. Nested records may overlap.
+    const root=document.getElementById('app');
+    const empty=()=>({childListRecords:0,addedNodes:0,removedNodes:0,rootRecords:0,rootAddedElements:0,rootRemovedElements:0});
+    let mutations=empty();
+    const record=records=>{for(const r of records){
+     mutations.childListRecords++;
+     mutations.addedNodes+=r.addedNodes.length;mutations.removedNodes+=r.removedNodes.length;
+     if(r.target===root){
+      mutations.rootRecords++;
+      mutations.rootAddedElements+=Array.from(r.addedNodes).filter(n=>n.nodeType===1).length;
+      mutations.rootRemovedElements+=Array.from(r.removedNodes).filter(n=>n.nodeType===1).length;
+     }
+    }};
+    const observer=new MutationObserver(record);
+    observer.observe(root,{childList:true,subtree:true});
+    const snapshot=()=>{
+     const table=root.querySelector('#eventPlayersTable');
+     const rows=table?Array.from(table.tBodies[0].rows):[];
+     return {appElements:root.querySelectorAll('*').length,eventResultRows:table?rows.length:null,eventResultUnhiddenRows:table?rows.filter(r=>!r.hidden).length:null};
+    };
+    window.__renderingProbe={
+     reset(){observer.takeRecords();mutations=empty();return snapshot();},
+     read(){record(observer.takeRecords());return {...mutations,...snapshot()};}
+    };
     return {events:D.events.length,event:D.events.at(-1),player:D.players.find(p=>p.events?.length>=3)||D.players[0]};
    },functions);
    expect(data.events).toBeGreaterThanOrEqual(2);
    expect(data.player).toBeTruthy();
    const actions=[];
    const measure=async(name,action)=>{
-    await page.evaluate(()=>window.__analyticalProbe.reset());
+    const beforeDom=await page.evaluate(()=>{window.__analyticalProbe.reset();return window.__renderingProbe.reset();});
+    const before=await cdpMetrics(cdp);
     await action();
     await settle(page);
-    const calls=await page.evaluate(()=>window.__analyticalProbe.read());
+    const after=await cdpMetrics(cdp);
+    const {calls,dom}=await page.evaluate(()=>({calls:window.__analyticalProbe.read(),dom:window.__renderingProbe.read()}));
+    const countDelta=key=>Number.isFinite(before[key])&&Number.isFinite(after[key])?after[key]-before[key]:null;
+    const rendering={layoutCount:countDelta('LayoutCount'),styleRecalcCount:countDelta('RecalcStyleCount'),layoutMs:deltaMs(before,after,'LayoutDuration'),styleRecalcMs:deltaMs(before,after,'RecalcStyleDuration'),taskMs:deltaMs(before,after,'TaskDuration'),scriptMs:deltaMs(before,after,'ScriptDuration'),...dom,appElementsBefore:beforeDom.appElements};
+    for(const [key,value] of Object.entries(rendering)){
+     if(key.startsWith('eventResult')&&value===null)continue;
+     expect(Number.isFinite(value)&&value>=0,name+' '+key).toBe(true);
+    }
+    if(rendering.eventResultRows!==null)expect(rendering.eventResultUnhiddenRows).toBeLessThanOrEqual(rendering.eventResultRows);
     for(const key of functions){
      expect(Number.isInteger(calls[key].calls)&&calls[key].calls>=0).toBe(true);
      expect(Number.isFinite(calls[key].inclusiveMs)&&calls[key].inclusiveMs>=0).toBe(true);
     }
-    actions.push({name,calls:Object.fromEntries(functions.map(key=>[key,{calls:calls[key].calls,inclusiveMs:round(calls[key].inclusiveMs)}]))});
+    actions.push({name,calls:Object.fromEntries(functions.map(key=>[key,{calls:calls[key].calls,inclusiveMs:round(calls[key].inclusiveMs)}])),rendering});
    };
    const navigate=async(hash,heading)=>{
     await page.evaluate(h=>{location.hash=h},hash);
@@ -227,6 +263,14 @@ test('analytical call diagnostics @performance',async({browser,browserName},test
     await page.locator('details').filter({has:page.locator('#eventDetailDistribution')}).locator('summary').click();
     await clickChoice('#eventDetailDistribution [data-event-insight="distributionMode-points"]');
    });
+   await measure('event-detail-query',async()=>{
+    await page.locator('#eventPlayerSearch').fill('no-such-player-000000');
+    await expect(page.locator('#eventResultsPageInfo')).toHaveText('No results');
+   });
+   await measure('event-detail-clear',async()=>{
+    await page.locator('#eventResultsReset').click();
+    await expect(page.locator('#eventPlayerSearch')).toHaveValue('');
+   });
    await measure('player-profile-route',()=>navigate('#player/'+encodeURIComponent(data.player.id),data.player.currentName));
    await measure('dashboard-revisit',()=>navigate('#dashboard','Alliance Mobilization'));
    await measure('dashboard-period',()=>clickChoice('[data-dashboard-period="recent"]'));
@@ -246,10 +290,20 @@ test('analytical call diagnostics @performance',async({browser,browserName},test
   const values=samples.map(s=>s.actions.find(a=>a.name===name).calls[key]);
   return [key,{calls:median(values.map(v=>v.calls)),inclusiveMs:median(values.map(v=>v.inclusiveMs)),minCalls:Math.min(...values.map(v=>v.calls)),maxCalls:Math.max(...values.map(v=>v.calls))}];
  }))]));
- const report={schemaVersion:1,project:testInfo.project.name,browser:browser.version(),viewport:use.viewport,revision:process.env.GITHUB_SHA||null,dataSha256:createHash('sha256').update(await fs.readFile('data.js')).digest('hex'),environment:'instrumented warm-session Chromium; inclusive nested durations overlap; not baseline timing',samples,medians};
+ const runner={platform:process.platform,arch:process.arch,node:process.version,cpu:os.cpus()[0]?.model||null,logicalCpus:os.cpus().length,runnerImage:process.env.ImageOS||null,runnerImageVersion:process.env.ImageVersion||null};
+ const report={schemaVersion:1,project:testInfo.project.name,browser:browser.version(),viewport:use.viewport,revision:process.env.GITHUB_SHA||null,dataSha256:createHash('sha256').update(await fs.readFile('data.js')).digest('hex'),runner,environment:'instrumented warm-session Chromium; inclusive nested durations overlap; not baseline timing',samples,medians};
+ const renderingMedians=Object.fromEntries(names.map(name=>[name,Object.fromEntries(Object.keys(samples[0].actions.find(a=>a.name===name).rendering).map(key=>{
+  const values=samples.map(s=>s.actions.find(a=>a.name===name).rendering[key]).filter(Number.isFinite);
+  return [key,{median:median(values),min:values.length?Math.min(...values):null,max:values.length?Math.max(...values):null,count:values.length}];
+ }))]));
+ const renderingReport={schemaVersion:1,project:report.project,browser:report.browser,viewport:report.viewport,revision:report.revision,dataSha256:report.dataSha256,runner,environment:'instrumented warm session; CDP cumulative counter deltas around actions plus readiness and two animation frames; mutation records count moves twice, not unique elements or layout cost',sampleCount:samples.length,medians:renderingMedians};
  const dir=path.join('performance-reports',testInfo.project.name),output=path.join(dir,'analytical-calls.json');
  await fs.mkdir(dir,{recursive:true});
  await fs.writeFile(output,JSON.stringify(report,null,2));
  console.log('ANALYTICAL_CALL_DIAGNOSTICS '+JSON.stringify({...report,samples:undefined}));
  await testInfo.attach('analytical-calls',{path:output,contentType:'application/json'});
+ const renderingOutput=path.join(dir,'rendering-diagnostics.json');
+ await fs.writeFile(renderingOutput,JSON.stringify({...renderingReport,samples:samples.map(s=>({sample:s.sample,actions:s.actions.map(a=>({name:a.name,...a.rendering}))}))},null,2));
+ console.log('RENDERING_DIAGNOSTICS '+JSON.stringify(renderingReport));
+ await testInfo.attach('rendering-diagnostics',{path:renderingOutput,contentType:'application/json'});
 });
