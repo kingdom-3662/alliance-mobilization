@@ -1447,7 +1447,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-intelligence-subheading{margin-top:16px!important}
 .event-band-row{display:grid;grid-template-columns:minmax(95px,1.3fr) minmax(35px,2fr) 32px 48px;align-items:center;gap:8px;padding:7px 0;font-size:12px}
 .event-band-row strong,.event-band-row>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.event-band-track{--bar-color:var(--neutral-chart)}
+.event-band-track{--bar-color:var(--chart-support-mark)}
+.event-band-track.hatched{--bar-color:var(--neutral-chart)}
 .event-intelligence-quality{margin-top:14px;padding:14px 16px}
 .event-intelligence-quality summary{cursor:pointer;font-weight:650}
 .event-intelligence-quality summary:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
@@ -3266,7 +3267,6 @@ html[data-theme="light"] :is(.event-detail-metric-bar,.players-overall-inner) .a
 #playersTable .players-overall-inner{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
 #playersTable .players-overall-track{flex:1 1 0;min-width:0;max-width:64px;--bar-gap:1px;--bar-color:var(--chart-principal-mark)}
 #playersTable .players-overall-value{flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums}
-#eventInsights .event-band-track.is-points-share:not(.hatched),#eventDetailDistribution .event-band-track.is-points-share:not(.hatched){--bar-color:var(--chart-support-mark)}
 
 @media(max-width:760px){.event-detail-metric-bar{grid-column:1/-1}#playersTable .players-overall-track{display:none}}
 @media(forced-colors:active){.event-detail-metric-reference{border-color:CanvasText}}

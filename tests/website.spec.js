@@ -1697,17 +1697,36 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
  const ordinary=dist.locator('.event-deep-band:not(.attainment-unavailable) .event-band-track');
  await expect(ordinary).toHaveCount(6);
  await expect(ordinary.locator('.analytical-bar-segment')).toHaveCount(60);
- const colors=await ordinary.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n.querySelector('.analytical-bar-segment'),':before').backgroundColor));
- expect(new Set(colors).size).toBe(1);
+ const checkDistributionColors=async root=>{
+  for(const theme of ['light','dark']){
+   await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+   for(const mode of ['Entries','Points','Entries']){
+    await root.getByRole('button',{name:mode,exact:true}).click();
+    const evidence=await root.locator('.event-band-track').evaluateAll(nodes=>nodes.map(el=>{
+     const probe=document.createElement('span');el.append(probe);
+     const resolve=token=>{probe.style.color='var('+token+')';return getComputedStyle(probe).color};
+     const expected=resolve(el.classList.contains('hatched')?'--neutral-chart':'--chart-support-mark');
+     probe.remove();
+     const segment=el.querySelector('.analytical-bar-segment'),paint=getComputedStyle(segment,':before');
+     return {hatched:el.classList.contains('hatched'),expected,actual:paint.backgroundColor,image:paint.backgroundImage,track:getComputedStyle(segment).backgroundColor};
+    }));
+    expect(evidence.filter(e=>!e.hatched)).toHaveLength(6);
+    for(const entry of evidence){
+     if(entry.hatched){expect(entry.image).toContain('repeating-linear-gradient');expect(entry.image).toContain(entry.expected);}
+     else{expect(entry.actual).toBe(entry.expected);expect(entry.image).toBe('none');}
+    }
+   }
+  }
+ };
+ await checkDistributionColors(dist);
  await expect(dist.locator('.attainment-threshold')).toContainText('100–<150%');
  await expect(dist).toContainText('100% = minimum requirement');
- await dist.getByRole('button',{name:'Points',exact:true}).click();
- expect(new Set(await ordinary.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n.querySelector('.analytical-bar-segment'),':before').backgroundColor))).size).toBe(1);
+
  const id=await page.evaluate(()=>D.events.at(-1).id);
  await page.goto('/#event/'+encodeURIComponent(id));
  await page.locator('#eventAdditionalAnalysis').click();
  const detail=page.locator('#eventDetailDistribution');
- expect(new Set(await detail.locator('.event-deep-band:not(.attainment-unavailable) .event-band-track').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n.querySelector('.analytical-bar-segment'),':before').backgroundColor))).size).toBe(1);
+ await checkDistributionColors(detail);
  for(const track of await detail.locator('.event-band-track').all()){await expect(track.locator('.analytical-bar-segment')).toHaveCount(10);await expect(track).toHaveCSS('height','4px');}
  await checkRank('results','#eventPlayersTable');
  await page.goto('/#dashboard');
