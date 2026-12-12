@@ -260,3 +260,6 @@ Events contextual migration: #298 deployed successfully (48999245754). Events ov
 
 
 Bundled rollout: #299 validated (49000268216), merged at `d09b902` and deployed (49000717041). Package A combines Players/profile/Signals; package B combines Compare and global consistency/documentation review. Preserve all analytical gates.
+
+
+Final bundled visual package: #300 validated on first execution (49001032399), merged at `b091dbd` and deployed (49001546180). Compare and remaining matrix/category color roles migrated in the final proposed package. Verify all existing browser and analytical gates; manual acceptance remains outstanding.
