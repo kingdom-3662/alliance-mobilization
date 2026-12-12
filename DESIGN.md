@@ -276,3 +276,7 @@ Use the shared horizontal reveal helper for section controls and scrollable tabl
 ### Player comparison radar marker outlines
 
 The small subject symbols beside each numerical radar-axis value are explicit SVG shapes, not font glyphs. B square and C diamond use the same 1.5px non-scaling outline; A remains a filled circle. Center each symbol/value pair using measured text width and responsive spacing. Preserve the pre-#254 plotted point styles (B 1.9px resting / 3px active, C 1.6px), which serve overlapping-data geometry, not the value-row legend. Keep the existing summary/table swatches unchanged. Verify equal value-symbol strokes, shape, spacing, color, row geometry, and visibility across themes and projects.
+
+### Attention-centre methodology alignment
+
+Keep the attention-centre heading full width. Align the methodology control beside the explanatory text in a dedicated two-column grid, including narrow screens; keep its icon centered in a minimum 24 × 24px target. Use the shared chart-tooltip accessible name without a duplicate overriding label. Retain all established semantic styles and action-group controls.

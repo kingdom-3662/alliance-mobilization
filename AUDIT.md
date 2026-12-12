@@ -15,13 +15,13 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 | Item | Latest verified evidence |
 | --- | --- |
-| Latest scored assessment | **9.6/10 (provisional)**, 12 December 2026, main `5273de5` (fifth assessment below; proposed audit documentation). |
+| Latest scored assessment | **9.6/10 (provisional)**, 12 December 2026, main `5273de5` (fifth assessment below; merged via #286). |
 | Latest merged refinement | #285, main `5273de5`; [CI 48964799723](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723) passed all eight jobs and seven same-input fingerprints. [Deployment 48965187771](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48965187771) succeeded. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | 90 both-theme scans, zero confirmed rule violations, 62 incomplete contrast scans (912 repeated node observations); [latest CI artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723). Manual review outstanding; no conformance claim. |
 | Runtime | Verified structural improvements from #274, #276 and #277 remain gated. [Production probe 48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) served 176,031 gzip body bytes vs 927,611 identity bytes, 12/12 gzip and conditional 304 responses, observed asset version `0ea1517`; no browser-cache, real-device or field timing claim. |
 | Modularization | Five dedicated workspaces; DOM-independent analytics; shared UI and chart lifecycle; app.js retains routing, shared caches and orchestration. Nine frontend JavaScript components plus generated data. Planned Phase 3 extractions complete; classic-script global coupling remains explicitly deferred. |
-| Current follow-up | Phase 5 planned source-based work completed; Phase 6 fifth audit proposed. Human comprehension, manual visual/accessibility/field verification remain outstanding. |
+| Current follow-up | Phase 5 planned source-based work completed; Phase 6 fifth audit merged; first manual screenshot review begun. Human comprehension, manual visual/accessibility/field verification remain outstanding. |
 
 ### Outstanding verification and priorities
 
@@ -33,7 +33,14 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Fifth assessment and rollout consolidation — proposed
+### Attention-centre help alignment and initial manual screenshot review — proposed
+
+- Retrieved the #285 Chromium desktop/tablet/mobile screenshot archives and visually reviewed overview contact sheets for nine canonical/populated route states per theme per viewport (54 captures, top portions; full-resolution crops for specific issues). At 390px in both themes the attention-centre methodology icon occupies an isolated line beneath the guidance. At 768px in full player-directory mode the Reliability, Contribution and Attainment headings visibly collide. Fix the attention-centre header with a two-column grid for subtitle and help, full-width heading, 24 × 24px minimum target; remove duplicate aria-label so existing generated accessible name exposes the methodology. Add geometry assertions at normal widths and 320px, accessible-name, focus and Escape checks. Follow up separately on player-directory header collision; do not treat horizontal scroll as an error. No analytical changes. New rendering verification pending CI and screenshot reinspection.
+- Desktop axe artifacts from #285 reviewed: 93 incomplete node observations in each theme (71 image-node backgrounds, 19 pseudo-element backgrounds, two overlap, one short text). Highest counts: Compare players 34, player profile 26, Events 18, Compare events eight, Dashboard five, Signals two per theme. These are inconclusive, not established failures or passes; targeted rendered contrast checks remain open. No manual screen-reader, physical-device, actual task or field evidence. No score change.
+
+### Fifth assessment and rollout consolidation — merged
+
+- #286 merged at `cf66b2c` after all eight jobs passed in [CI 48965456630](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48965456630); seven same-input analytical fingerprints matched. Documentation-only; deployment not yet verified at review time.
 
 - Consolidate the completed Phase 3–5 planned work and automated Phase 1–2 evidence. Review #285 CI logs: 126 browser/runtime executions, 90 axe scans, seven same-input fingerprints, all eight jobs passed; deployment successful. Fifth provisional assessment remains 9.6/10 (unrounded 9.6375); improve maintainability and accessibility evidence scores only. See the historical scored assessment below for criteria, limitations and next priorities. No production code, data or analytical changes in this audit PR.
 
