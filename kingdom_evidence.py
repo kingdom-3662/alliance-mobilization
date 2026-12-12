@@ -45,12 +45,15 @@ def json_value(value):
     return value
 
 
-def read_rows(ws, header_row, id_col, name_col, metric_cols):
+def read_rows(ws, header_row, id_col, name_col, metric_cols, allow_average_footer=False):
     result = []
     seen = set()
     for r in range(header_row + 1, ws.max_row + 1):
         raw_id, raw_name = ws.cell(r, id_col).value, ws.cell(r, name_col).value
         if raw_id is None and raw_name is None:
+            continue
+        # All seven supplied campaign sheets contain an explicit Average footer.
+        if allow_average_footer and raw_id == 'Average' and raw_name is None:
             continue
         try:
             cid, name = character_id(raw_id), text_name(raw_name)
@@ -85,7 +88,7 @@ def import_campaigns(path):
                 raise ValueError(f"{ws.title}: invalid campaign dates")
             cols = [(c, str(ws.cell(12,c).value)) for c in range(4, ws.max_column+1)
                     if ws.cell(12,c).value is not None]
-            rows = read_rows(ws, 12, 2, 3, cols)
+            rows = read_rows(ws, 12, 2, 3, cols, allow_average_footer=True)
             records.append({"id": f"kvk{match[1]}-{scope}", "kind": scope,
                             "campaign": int(match[1]), "source": str(ws["C10"].value),
                             "sheet": ws.title, "start": start, "end": end,
