@@ -360,3 +360,6 @@ Page-title refinement: restore neutral primary typography on all routes, includi
 
 
 Compare players: the shared All-time / Last 3 events toggle scopes both Metric comparison and Recorded results. All-time uses unchanged generated player totals/averages; recent uses recorded rows matched by event ID (name fallback only without ID) to the latest three alliance events, counts every recorded row including zero, averages valid nonnegative points and recorded PPQ independently, and uses the lowest positive integer rank. No matching rows means zero recorded events and unavailable averages/rank. Missing events are not zero-point rows; no normalized score, eligibility or benchmark changes. Two-/three-player difference and visibility rules remain unchanged. The table caption and accessible region label follow the selected period.
+
+
+Dashboard mini-chart: explicitly set latest numeric label to neutral primary and historical numeric labels to neutral secondary; only the latest stem and terminal marker use gold. Verify actual computed label colors in both appearances separately from graphical mark and contrast checks.

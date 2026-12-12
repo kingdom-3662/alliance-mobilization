@@ -3243,6 +3243,8 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 :root{--chart-focus-mark:var(--series-gold-mark);--chart-context-mark:var(--neutral-chart)}
 .dashboard-mini-observation .dashboard-mini-stem{color:var(--chart-context-mark)}
 .dashboard-mini-observation.latest .dashboard-mini-stem{color:var(--chart-focus-mark)}
+.dashboard-mini-observation .dashboard-mini-value{color:var(--ui-secondary)}
+.dashboard-mini-observation.latest .dashboard-mini-value{color:var(--ui-primary);font-weight:650}
 @media(forced-colors:active){.topbar #mainNavigation .nav-btn.active{box-shadow:none;outline:1px solid Highlight}}
 
 /* Events: independent single-metric charts, neutral context and focal latest observation. */
