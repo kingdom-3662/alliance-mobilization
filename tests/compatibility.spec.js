@@ -977,7 +977,7 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await checkLogo('light');
  await checkNeutralPrimaryNavigation(page);
  await checkDashboardFocalMarks(page);
- await expectSemanticColor(page.locator('h1'),'color','--ui-primary');
+ await expectSemanticColor(page.locator('h1'),'color','--focal-heading');
  const neutralRoles=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--performance-overall','--compare-subject-a','--performance-overall-mark','--compare-a-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
  expect(neutralRoles).toEqual({'--performance-overall':'#49525c','--compare-subject-a':'#876318','--performance-overall-mark':'#606b74','--compare-a-mark':'#ab7e10'});
  await expect(summary).toHaveAccessibleName('Appearance settings: Automatic — follows device settings');
@@ -991,7 +991,7 @@ test('appearance: system default, live changes and persistent explicit preferenc
  const lightSurfaces=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue(k).trim()])),["--bg","--panel","--surface-recessed","--ui-selected","--line","--control-selected","--neutral-fill"]);
  expect(lightSurfaces).toEqual({"--bg":"#f1f3f5","--panel":"#ffffff","--surface-recessed":"#f3f5f7","--ui-selected":"#e6eaee","--line":"#dce1e6","--control-selected":"#ffffff","--neutral-fill":"#f0f3f5"});
  const lightColors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--ui-primary','--ui-secondary','--performance-reliability','--performance-contribution','--compare-subject-b','--compare-subject-c','--outcome-positive','--outcome-negative','--analytical-reliability-mark','--analytical-contribution-mark','--compare-b-mark','--compare-c-mark','--positive-mark','--negative-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
- expect(lightColors).toEqual({'--ui-primary':'#49525c','--ui-secondary':'#5d6772','--performance-reliability':'#486b8e','--performance-contribution':'#876318','--compare-subject-b':'#486b8e','--compare-subject-c':'#785d96','--outcome-positive':'#347553','--outcome-negative':'#9e515f','--analytical-reliability-mark':'#5e87b1','--analytical-contribution-mark':'#ab7e10','--compare-b-mark':'#5e87b1','--compare-c-mark':'#9f7bc2','--positive-mark':'#469b71','--negative-mark':'#ce697b'});
+ expect(lightColors).toEqual({'--ui-primary':'#49525c','--ui-secondary':'#5d6772','--performance-reliability':'#486b8e','--performance-contribution':'#876318','--compare-subject-b':'#486b8e','--compare-subject-c':'#785d96','--outcome-positive':'#21754d','--outcome-negative':'#b24450','--analytical-reliability-mark':'#5e87b1','--analytical-contribution-mark':'#ab7e10','--compare-b-mark':'#5e87b1','--compare-c-mark':'#9f7bc2','--positive-mark':'#26935e','--negative-mark':'#d45a65'});
  const luminance=hex=>{const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
  const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
  for(const [key,value] of Object.entries(lightColors)){
@@ -1006,7 +1006,7 @@ test('appearance: system default, live changes and persistent explicit preferenc
  // Contribution trend markers also appear on recessed chart surfaces.
  for(const background of ['#f3f5f7','#ecf0f3'])expect(ratio(lightColors['--analytical-contribution-mark'],background),'Contribution graphical gold on '+background).toBeGreaterThanOrEqual(3);
  const whiteRoles=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue(k).trim()])),["--performance-reliability-white","--performance-contribution-white","--compare-subject-b-white","--compare-subject-c-white","--outcome-positive-white","--outcome-negative-white"]);
- expect(whiteRoles).toEqual({"--performance-reliability-white":"#5178a0","--performance-contribution-white":"#966e10","--compare-subject-b-white":"#5178a0","--compare-subject-c-white":"#8668a7","--outcome-positive-white":"#39825c","--outcome-negative-white":"#b15a6a"});
+ expect(whiteRoles).toEqual({"--performance-reliability-white":"#5178a0","--performance-contribution-white":"#966e10","--compare-subject-b-white":"#5178a0","--compare-subject-c-white":"#8668a7","--outcome-positive-white":"#237a50","--outcome-negative-white":"#b34450"});
  for(const [key,value] of Object.entries(whiteRoles))expect(ratio(value,'#ffffff'),key+' on white').toBeGreaterThanOrEqual(4.6);
  const displayValues=await page.locator('.dashboard-metric-leader.reliability .leader-value,.dashboard-metric-leader.contribution .leader-value').evaluateAll(nodes=>nodes.map(el=>{const s=getComputedStyle(el);return {size:parseFloat(s.fontSize),weight:Number(s.fontWeight),color:s.color};}));
  expect(displayValues).toHaveLength(2);

@@ -1163,7 +1163,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .classification-distribution{display:grid;gap:12px;padding:8px 0}
 .classification-distribution-row{display:grid;grid-template-columns:minmax(125px,1fr) minmax(50px,3fr) 44px 55px;gap:10px;align-items:center;font-size:12px}
 .classification-distribution-row strong,.classification-distribution-row>.muted{text-align:right;font-variant-numeric:tabular-nums}
-.classification-distribution-track{--bar-color:var(--neutral-chart)}
+.classification-distribution-track{--bar-color:var(--chart-support-mark)}
+.classification-distribution-track.hatched{--bar-color:var(--neutral-chart)}
 .profile-dna-target .chart-marker-dot{fill:var(--performance-series-primary)}
 .performance-score-card:not(.positive):not(.negative):not(.dna):not(.reliability):not(.contribution) .performance-score-value{color:var(--muted)}
 @media(max-width:680px){.classification-distribution-row{grid-template-columns:minmax(100px,1.3fr) minmax(35px,1fr) 30px 48px;gap:6px;font-size:11px}}
@@ -2120,7 +2121,7 @@ main{padding-top:var(--space-major)}
 .assessment-coverage{display:grid;gap:7px;min-width:0;padding:14px 0 0;border-top:1px solid var(--line);margin-top:14px}
 .assessment-coverage-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .assessment-coverage-heading strong{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ui-primary)}
-.assessment-coverage-track{--bar-color:var(--ui-secondary);--bar-gap:var(--analytical-bar-gap-wide)}
+.assessment-coverage-track{--bar-color:var(--chart-support-mark);--bar-gap:var(--analytical-bar-gap-wide)}
 .segmented-analytical-bar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:var(--bar-gap,var(--analytical-bar-gap));height:var(--analytical-bar-height);min-width:0;align-items:stretch}
 .analytical-bar-segment{display:block;position:relative;min-width:0;height:100%;overflow:hidden;border-radius:var(--analytical-bar-radius);background:var(--neutral-fill)}
 .analytical-bar-segment:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--bar-fill);background:var(--bar-color,var(--neutral-chart))}
@@ -2852,8 +2853,8 @@ html[data-theme="light"]{
  --performance-overall:#49525c;--performance-overall-mark:#606b74;--performance-reliability:#486b8e;--performance-reliability-white:#5178a0;--performance-contribution:#876318;--performance-contribution-white:#966e10;
  --compare-subject-a:#876318;--compare-a-mark:#ab7e10;--compare-subject-b:#486b8e;--compare-subject-b-white:#5178a0;--compare-subject-c:#785d96;--compare-subject-c-white:#8668a7;
  --brand-primary:#876318;--brand-primary-rgb:135,99,24;
- --outcome-positive:#347553;--outcome-positive-white:#39825c;--outcome-negative:#9e515f;--outcome-negative-white:#b15a6a;--outcome-stable:#5d6772;--outcome-unavailable:#606a73;
- --positive-rgb:52,117,83;--negative-rgb:158,81,95;--neutral-rgb:100,109,117;
+ --outcome-positive:#21754d;--outcome-positive-white:#237a50;--outcome-negative:#b24450;--outcome-negative-white:#b34450;--outcome-stable:#5d6772;--outcome-unavailable:#606a73;
+ --positive-rgb:33,117,77;--negative-rgb:178,68,80;--neutral-rgb:100,109,117;
  --control-surface-initial:#f3f5f7;--search-focus-border:#46535d;--table-control-surface-initial:#f3f5f7;--progress-track:#e3e7e9;
  --hover-border:#79838b;--table-header-surface:#f0f2f3;--table-divider:#dce1e6;--nav-label:#5d6772;--search-surface:#f3f5f7;--search-border:#858e95;
  --neutral-detail-text:#3f4952;--tooltip-border:#79838b;--mobile-menu-control-surface:#f0f2f3;--mobile-menu-surface:#ffffff;
@@ -2863,7 +2864,7 @@ html[data-theme="light"]{
  --surface-elevation:0 1px 2px rgba(96,107,116,.045),0 4px 12px rgba(96,107,116,.035);
  --control-elevation:0 1px 3px rgba(96,107,116,.10);
  --chart-guide-color:rgba(100,109,117,.22);
- --analytical-reliability-mark:#5e87b1;--analytical-contribution-mark:#ab7e10;--positive-mark:#469b71;--negative-mark:#ce697b;
+ --analytical-reliability-mark:#5e87b1;--analytical-contribution-mark:#ab7e10;--positive-mark:#26935e;--negative-mark:#d45a65;
  --trend-positive-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-positive));--trend-negative-surface:color-mix(in srgb,var(--panel) 92%,var(--outcome-negative));
  --control-selected:var(--panel);--radar-fill-opacity:.07;--compare-fill-opacity:.045;
 }
@@ -3250,8 +3251,8 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 
 /* Contextual graphical roles: fixed geometry, surface-safe marks. */
 :root{--chart-support-mark:#8baed3;--chart-principal-mark:#e8c66d;--focal-heading:#e8c66d}
-html[data-theme="light"]{--chart-support-mark:#537da7;--chart-principal-mark:#a77a10;--focal-heading:#966e10}
-.compare-detail-title h1{color:var(--focal-heading)}
+html[data-theme="light"]{--chart-support-mark:#537da7;--chart-principal-mark:#a77a10;--focal-heading:#ab7e10}
+.compare-detail-title h1,.hero h1.dashboard-focal-heading{color:var(--focal-heading)}
 .event-detail-metric-bar{min-width:0;display:grid;gap:4px;position:relative}
 .event-detail-metric-bar .segmented-analytical-bar{--bar-color:var(--chart-support-mark)}
 html[data-theme="light"] :is(.event-detail-metric-bar,.players-overall-inner) .analytical-bar-segment{background:#e2e7ec}
@@ -3263,9 +3264,9 @@ html[data-theme="light"] :is(.event-detail-metric-bar,.players-overall-inner) .a
 #playersTable .players-overall-track{flex:1 1 0;min-width:0;max-width:64px;--bar-gap:1px;--bar-color:var(--chart-principal-mark)}
 #playersTable .players-overall-value{flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums}
 #eventInsights .event-band-track.is-points-share:not(.hatched),#eventDetailDistribution .event-band-track.is-points-share:not(.hatched){--bar-color:var(--chart-support-mark)}
-#app:has(#playersTable) .assessment-coverage-track,.signal-summary-card .assessment-coverage-track{--bar-color:var(--chart-support-mark)}
+
 @media(max-width:760px){.event-detail-metric-bar{grid-column:1/-1}#playersTable .players-overall-track{display:none}}
-@media(forced-colors:active){.compare-detail-title h1{color:CanvasText}.event-detail-metric-reference{border-color:CanvasText}}
+@media(forced-colors:active){.compare-detail-title h1,.hero h1.dashboard-focal-heading{color:CanvasText}.event-detail-metric-reference{border-color:CanvasText}}
 
 /* Match the reference caption to the bar coordinate, keeping endpoints readable. */
 .event-detail-metric-tick{position:absolute;transform:translateX(-50%);white-space:nowrap}

@@ -2763,3 +2763,17 @@ test('event detail bars retain native scales and player table numeric values',as
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
+
+test('contextual coverage and distribution marks remain consistent across routes',async({page})=>{
+ for(const theme of ['light','dark']){
+  for(const route of ['dashboard','players','signals']){
+   await page.goto('/#'+route);
+   await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+   const tracks=page.locator('.assessment-coverage-track,.classification-distribution-track');
+   expect(await tracks.count()).toBeGreaterThan(0);
+   const marks=await tracks.evaluateAll(nodes=>nodes.map(el=>({actual:getComputedStyle(el.querySelector('.analytical-bar-segment'),':before').backgroundColor,expected:getComputedStyle(el).getPropertyValue(el.classList.contains('hatched')?'--neutral-chart':'--chart-support-mark').trim(),hatched:el.classList.contains('hatched')})));
+   for(const mark of marks)if(!mark.hatched)expect(mark.actual).toBe('rgb('+mark.expected.slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ')+')');
+   await expectSemanticColor(page.locator('#app h1'),'color',route==='dashboard'?'--focal-heading':'--ui-primary');
+  }
+ }
+});
