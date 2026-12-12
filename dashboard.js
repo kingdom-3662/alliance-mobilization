@@ -91,7 +91,7 @@ function dashboard(){
  nav("dashboard");
  const latest=D.events[D.events.length-1];
  app.innerHTML=`
- <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1 class="dashboard-focal-heading">Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
+ <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
  ${pageShareAction()}</section>
  ${inPageNavigation([['dashboardLatestHeading','Latest event'],['dashboardPulseHeading','Performance pulse'],['dashboardPlayerHeading','Player performance']])}
  ${dashboardLatestEvent(eventDeepRecords())}

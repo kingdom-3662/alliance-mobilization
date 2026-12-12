@@ -2743,7 +2743,7 @@ test('event detail bars retain native scales and player table numeric values',as
  }
  for(const theme of ['light','dark']){
   await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
-  await expectSemanticColor(page.locator('.compare-detail-title h1'),'color','--focal-heading');
+  await expectSemanticColor(page.locator('.compare-detail-title h1'),'color','--ui-primary');
   for(const bar of await bars.all())await expect(bar.locator('.segmented-analytical-bar')).toHaveCSS('height','4px');
   const marks=await bars.evaluateAll(nodes=>nodes.map(el=>({actual:getComputedStyle(el.querySelector('.analytical-bar-segment'),':before').backgroundColor,expected:getComputedStyle(el).getPropertyValue('--chart-support-mark').trim()})));
   for(const mark of marks){const expected=mark.expected.slice(1).match(/../g).map(x=>parseInt(x,16));expect(mark.actual).toBe('rgb('+expected.join(', ')+')');}
@@ -2773,7 +2773,39 @@ test('contextual coverage and distribution marks remain consistent across routes
    expect(await tracks.count()).toBeGreaterThan(0);
    const marks=await tracks.evaluateAll(nodes=>nodes.map(el=>({actual:getComputedStyle(el.querySelector('.analytical-bar-segment'),':before').backgroundColor,expected:getComputedStyle(el).getPropertyValue(el.classList.contains('hatched')?'--neutral-chart':'--chart-support-mark').trim(),hatched:el.classList.contains('hatched')})));
    for(const mark of marks)if(!mark.hatched)expect(mark.actual).toBe('rgb('+mark.expected.slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ')+')');
-   await expectSemanticColor(page.locator('#app h1'),'color',route==='dashboard'?'--focal-heading':'--ui-primary');
+   await expectSemanticColor(page.locator('#app h1'),'color','--ui-primary');
+  }
+ }
+});
+
+test('player comparison recorded results follow shared period for two and three subjects',async({page})=>{
+ await page.goto('/');
+ const fixtures=await page.evaluate(()=>{
+  const window=D.events.slice(-3);
+  const mean=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+  const valid=(r,k)=>r.map(x=>x[k]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0).map(Number);
+  return D.players.filter(p=>p.events.length>3).slice(0,3).map(p=>{
+   const rows=p.events.filter(r=>window.some(e=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name))));
+   const ranks=valid(rows,'rank').filter(v=>v>0&&Number.isInteger(v));
+   return {id:String(p.id),all:[p.averagePoints,p.eventsParticipated,p.bestRank,p.averagePPQ],recent:[mean(valid(rows,'points')),rows.length,ranks.length?Math.min(...ranks):null,mean(valid(rows,'ppq'))]};
+  });
+ });
+ expect(fixtures).toHaveLength(3);
+ for(const count of [2,3]){
+  const params=new URLSearchParams({mode:'players',a:fixtures[0].id,b:fixtures[1].id,...(count===3?{c:fixtures[2].id}:{})});
+  await page.goto('/#compare?'+params);
+  const recorded=page.locator('section[aria-labelledby="compareRecorded"]');
+  const controls=page.locator('.compare-period-control');
+  for(const period of ['all','recent','all']){
+   await controls.locator('[data-compare-value="'+period+'"]').click();
+   await expect(recorded.locator('.section-heading .muted')).toHaveText(period==='recent'?'Last 3 events':'All-time');
+   await expect(recorded.locator('tbody tr')).toHaveCount(4);
+   for(let j=0;j<count;j++){
+    const side=['a','b','c'][j],values=fixtures[j][period];
+    const expected=await page.evaluate(v=>v.map((n,i)=>compareFormat(signalNumber(n),i===3?'decimal':'count')),values);
+    const cells=recorded.locator('tbody td.compare-column-'+side+' .compare-cell-value,tbody td.compare-column-'+side+' .compare-table-value');
+    await expect(cells).toHaveText(expected);
+   }
   }
  }
 });

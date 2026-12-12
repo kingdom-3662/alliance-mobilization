@@ -1,5 +1,15 @@
 # Website audit and improvement record
 
+## 12 December 2026 — Compare player recorded-result scope (proposed)
+
+Compare players: the shared All-time / Last 3 events toggle scopes both Metric comparison and Recorded results. All-time uses unchanged generated player totals/averages; recent uses recorded rows matched by event ID (name fallback only without ID) to the latest three alliance events, counts every recorded row including zero, averages valid nonnegative points and recorded PPQ independently, and uses the lowest positive integer rank. No matching rows means zero recorded events and unavailable averages/rank. Missing events are not zero-point rows; no normalized score, eligibility or benchmark changes. Two-/three-player difference and visibility rules remain unchanged. The table caption and accessible region label follow the selected period. CI pending.
+
+
+## 12 December 2026 — neutral page headlines (proposed)
+
+Page-title refinement: restore neutral primary typography on all routes, including Dashboard, Event detail and Player detail, in both appearances. Gold remains for brand identity, focal graphical observations and principal scores, not general page headings. Dashboard latest attainment value remains neutral with gold marker. Performance leader bar colors are unchanged pending agreement on supporting steel-blue treatment. Preserve all layout, semantic outcome colors and analytics. Validation pending.
+
+
 ## 12 December 2026 — semantic and editorial consistency (proposed)
 
 Semantic and editorial consistency refinement: light positive text #21754D (white-only #237A50), mark #26935E; negative text #B24450 (white-only #B34450), mark #D45A65. These are contrast-adjusted clean emerald/red Option B variants; dark semantic palette unchanged. Focal headings use #AB7E10 in light and #E8C66D in dark on Dashboard, Event detail and Player detail; other headings neutral. Assessment coverage uses the shared steel-blue supporting mark on Dashboard, Players and Signals; assessed classification distribution bars use the same mark, unavailable stays neutral and hatched. Gold principal bars remain contrast-safe #A77A10 on light tracks; retain independent role tokens even when values coincide. Color follows analytical meaning, not route or metric category. No geometry, classification, scoring, branding or data changes. CI pending.

@@ -159,6 +159,14 @@ function compareRadar(profiles,a,b,c,visibleSides=compareSides){
  const desc=profileAxes.map((axis,i)=>axis.label+': '+visibleIndexes.map(j=>names[j]+' '+fmtScore(values[j][i])).join(', ')).join('; ');
  return '<svg class="profile-dna-chart compare-radar'+(three?' compare-radar-three':'')+'" data-chart-pixel-markers viewBox="0 0 420 510" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+desc)+'">'+grid+spokes+shapes+labels+'</svg>';
 }
+// Descriptive table scope follows the shared comparison period; normalized profiles remain independent.
+function compareRecordedPlayerPeriod(player,period){
+ if(period!=='recent')return player;
+ const rows=(player.events||[]).filter(r=>recentPerformanceEventWindow.some(e=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name))));
+ const values=key=>rows.map(r=>signalNumber(r[key])).filter(v=>v!==null&&v>=0);
+ const ranks=values('rank').filter(v=>v>0&&Number.isInteger(v));
+ return {...player,eventsParticipated:rows.length,averagePoints:signalMean(values('points')),bestRank:ranks.length?Math.min(...ranks):null,averagePPQ:signalMean(values('ppq'))};
+}
 function comparePlayerContent(a,b,s,c){
  const players=[a,b,...(c?[c]:[])],three=players.length===3,profiles=players.map(p=>profileSelectedPeriod(p,s.period)),period=s.period==='recent'?'Last 3 events':'All-time';
  const subjects=players.map((p,i)=>{
@@ -167,10 +175,10 @@ function comparePlayerContent(a,b,s,c){
   const help=chartTooltipAttributes(period+' classification',performanceLabels[category],assessmentInterpretationHelp()+' '+classificationMethod+' · '+profile.count+' eligible events');
   return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('players',side)+'</span><h3><a href="#player/'+encodeURIComponent(p.id)+'">'+esc(p.currentName)+'</a></h3><button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label">Overall score</span><strong class="compare-player-overall compare-summary-value" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+profile.count+' eligible events</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="Show '+esc(p.currentName)+' on radar">'+signalMetricIcon('attention')+'<span>Shown</span></button>':'')+'</div>';
  }).join('');
- const {raw,scores,spread}=buildPlayerComparison(players,profiles,compareSides);
+ const {raw,scores,spread}=buildPlayerComparison(players.map(p=>compareRecordedPlayerPeriod(p,s.period)),profiles,compareSides);
  const diff=three?'<div class="compare-inline-difference"><span class="muted">Overall score spread · Highest minus lowest</span><strong data-compare-spread>'+ (spread===null?'—':spread.toFixed(1)+' pts')+'</strong></div>':'<div class="compare-inline-difference"><span class="muted">Overall score difference · A − B</span><strong data-compare-delta="overall">'+compareDelta(scores[0],scores[1],'score')+'</strong></div>';
  return compareSection('compareMetrics','Metric comparison','radar','<div class="card compare-chart-card compare-player-radar-card'+(three?' compare-three':'')+'"><div class="compare-player-summaries">'+subjects+'</div>'+diff+compareRadar(profiles,a,b,c)+'<p class="muted profile-dna-caption">0–100% · Contribution target: 150% of matched alliance benchmarks. Select or hover a metric for underlying values and calculation details.</p><p class="muted compare-assessment-note">'+(s.period==='recent'?'Same latest three alliance events; eligible results may differ.':'All-time: individual starting events may differ.')+' Unavailable scores remain unavailable.</p></div>','', '<div class="compare-period-control">'+compareSegment('period',[['all','All-time'],['recent','Last 3 events']],s.period,'Shared player assessment period')+'</div>',compareRadarInfo(s.period,players.length))+
- compareSection('compareRecorded','Recorded results','results',compareLegend(a,b,'players',c)+compareTable(raw,'All-time recorded player results',players,'players'),'All-time · independent of selected period');
+ compareSection('compareRecorded','Recorded results','results',compareLegend(a,b,'players',c)+compareTable(raw,period+' recorded player results',players,'players'),period);
 }
 function compareEventMetricScale(key,values){return eventComparisonMetricScale(key,values,eventProfileMetrics[key]?.[1]);}
 function compareEventKeyMetrics(m,events){
