@@ -126,7 +126,7 @@ Volume delta = (12 + 12)/2 = +12 pp.
 Contribution delta = (12 + 8)/2 = +10 pp.
 Aggregate = (5 + 10)/2 = +7.5 pp.
 
-This is Improving for a player meeting expectations, or Recovering for one below expectations. At ≤−5 pp the corresponding labels are Declining or Deteriorating; strictly between −5 and +5 they are Stable or Below expectations. All six deltas must be finite. **The signal is not the difference between two displayed Overall scores**, because weights and capping differ.
+This is Improving for a player meeting expectations, or Recovering for one below expectations. At ≤−5 pp the corresponding labels are Declining or Deteriorating; strictly between −5 and +5 they are Stable or Below expectations. All six deltas must be finite. **The signal is not the difference between two displayed Overall scores**, because weights and capping differ. For example, a Contribution metric moving from 150% to 180% of its matched benchmark has normalized values 100 and 120, displayed scores 100 and 100, displayed score change 0 pp, and uncapped metric signal +20 pp. The metric tooltip distinguishes the two changes; this is not a +20 pp aggregate signal.
 
 The four Signals KPIs count every comparable aggregate independent of classification: assessed = improving + stable + declining. The attention centre additionally requires a recent classification; stable and unavailable are separately disclosed. Its four groups combine direction with meets/below expectations as specified in the README. A zero-point exception is a recorded zero result; a missed-event exception requires prior eligible results and no latest recorded result. Exceptions are context, not extra metric counts.
 

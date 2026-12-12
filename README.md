@@ -89,7 +89,7 @@ The four overview KPIs are **Players assessed**, **Improving**, **Stable** and *
 
 The matrix retains the six individual metric indicators, tooltips, a sortable aggregate Performance signal with the existing classification-aware development label, and an Exceptions column. Search, metric and direction filters, scope selection and pagination support detailed analysis. Exceptions are limited to **Missed latest event** and **Zero-point result**. These distinguish absent results from recorded zero scores; they do not add extra metric-signal counts.
 
-The aggregate label distinguishes Improving/Declining/Stable from Recovering/Deteriorating/Below expectations for players whose recent classification is below expectations. Unavailable signals remain unavailable.
+The Performance signal is not a difference between two displayed Overall scores: Contribution changes use uncapped normalized values, points and attainment share one weight, and the dimensions weigh equally. Player profiles and the matrix methodology explain the distinction. Contribution metric tooltips show the displayed (capped) score change separately from the uncapped signal change. The aggregate label distinguishes Improving/Declining/Stable from Recovering/Deteriorating/Below expectations for players whose recent classification is below expectations. Unavailable signals remain unavailable.
 
 #### Performance attention centre
 

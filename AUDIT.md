@@ -16,7 +16,7 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #281, main `f8641b0`; [CI 48962257425](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48962257425) passed all eight jobs and all seven same-input analytical fingerprints on corrected data. |
+| Latest merged refinement | #282, main `9273442`; [CI 48962950722](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48962950722) passed all eight jobs and all seven same-input analytical fingerprints. [Build and deploy 48963382384](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48963382384) succeeded. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Verified structural improvements from #274, #276 and #277 remain gated. [Production probe 48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) served 176,031 gzip body bytes vs 927,611 identity bytes, 12/12 gzip and conditional 304 responses, observed asset version `0ea1517`; no browser-cache, real-device or field timing claim. |
@@ -33,7 +33,13 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Score, attainment and classification comprehension — proposed
+### Signal versus displayed score change — proposed
+
+- Source review: the profile aggregate explanation called the signal an Overall change, and metric tooltips displayed capped endpoints beside the uncapped change without a separate capped delta. Use shared explanation in the existing profile and matrix disclosure, distinguish displayed endpoints and displayed Contribution score change in metric tooltips, and preserve the original uncapped delta, thresholds, weights, labels and data. Extend existing browser tests with a synthetic 150% to 180% matched-benchmark example: both displayed scores 100, capped change 0 pp, uncapped metric change +20 pp. Verify matrix marker and profile text. CI is first execution; no human comprehension or rendered readability claim.
+
+### Score, attainment and classification comprehension — merged
+
+- #282 merged at `9273442` after all eight jobs passed in [CI 48962950722](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48962950722); preflight confirmed all seven same-input analytical fingerprints. [Deployment 48963382384](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48963382384) succeeded.
 
 - Source review: directory, profile and Compare classification help lists the thresholds but does not explicitly distinguish normalized Overall, uncapped average requirement attainment and expectation-first classification. Add shared presentation-only wording, including Not rated as insufficient comparable evidence rather than poor performance. Extend existing directory, profile and Compare checks to verify the distinction; retain the threshold detail and all formulas, scores, labels and layouts. CI is first execution; tooltip readability and actual task comprehension remain for human review.
 
