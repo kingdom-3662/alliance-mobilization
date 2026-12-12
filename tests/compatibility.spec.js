@@ -961,7 +961,7 @@ test('appearance: system default, live changes and persistent explicit preferenc
  await checkDashboardFocalMarks(page);
  await expectSemanticColor(page.locator('h1'),'color','--brand-foundation');
  const neutralRoles=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(['--performance-overall','--compare-subject-a','--performance-overall-mark','--compare-a-mark'].map(k=>[k,s.getPropertyValue(k).trim()]));});
- expect(neutralRoles).toEqual({'--performance-overall':'#30373e','--compare-subject-a':'#30373e','--performance-overall-mark':'#606b74','--compare-a-mark':'#606b74'});
+ expect(neutralRoles).toEqual({'--performance-overall':'#30373e','--compare-subject-a':'#486b8e','--performance-overall-mark':'#606b74','--compare-a-mark':'#5e87b1'});
  await expect(summary).toHaveAccessibleName('Appearance settings: Automatic — follows device settings');
  await summary.click();
  await expect(control.locator('label').filter({has:page.locator('input[value="system"]')})).toContainText('Follows device settings');
