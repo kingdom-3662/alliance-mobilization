@@ -1854,7 +1854,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  expect(asset.distinct).toBe(true);expect(asset.logoRectCount).toBe(0);
  expect(asset.frameFree).toBe(true);expect(asset.radius).toBe(20);expect(asset.appRadius).toBe(0);
  expect(asset.matchingGlyph).toBe(true);expect(asset.fillRules).toEqual(['evenodd','evenodd','evenodd']);expect(asset.hole[3]).toBe(0);
- expect(asset.fields).toEqual(['#30373e','#30373e']);expect(asset.glyphColors).toEqual(['#e8c66d','#e8c66d']);
+ expect(asset.fields).toEqual(['#303945','#303945']);expect(asset.glyphColors).toEqual(['#e8c66d','#e8c66d']);
  for(const item of asset.images){
   expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);
   expect(item.glyph,item.src+' retained readable shield').toBeGreaterThan(item.w*item.h*.06);
