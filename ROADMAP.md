@@ -254,3 +254,6 @@ Next: complete or explicitly defer the manual visual/accessibility/device and Di
 5. Global consistency and verification; retain manual acceptance backlog and unchanged analytical parity gates.
 
 #297 merged at `7edcced`; [CI 48997135742](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48997135742) passed all eight jobs and seven same-input fingerprints; [deployment 48997543668](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48997543668) passed. User rejected the curved underline and selected Option E. Apply neutral primary navigation and Dashboard focal/context encoding in the next focused PR. Continue with Events/event detail, Players/profile and Signals, then Compare. Retain the manual acceptance backlog; no new layout or scoring changes.
+
+
+Events contextual migration: #298 deployed successfully (48999245754). Events overview/detail color migration proposed; verify both appearances and preserve semantic outcomes and existing neutral distribution bands. Players/profile, Signals and Compare remain next.
