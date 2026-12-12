@@ -16,7 +16,7 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #283, main `890561b`; [CI 48963636680](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48963636680) passed all eight jobs and all seven same-input analytical fingerprints. |
+| Latest merged refinement | #284, main `67618d0`; [CI 48964203074](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964203074) passed all eight jobs and all seven same-input analytical fingerprints. [Deployment 48964606285](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964606285) succeeded. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Verified structural improvements from #274, #276 and #277 remain gated. [Production probe 48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) served 176,031 gzip body bytes vs 927,611 identity bytes, 12/12 gzip and conditional 304 responses, observed asset version `0ea1517`; no browser-cache, real-device or field timing claim. |
@@ -33,7 +33,13 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Attention-centre decision context — proposed
+### Descriptive event metrics and comparison — proposed
+
+- Source review: Events and event detail reuse Reliability and Contribution labels without consistently distinguishing descriptive account-level metrics from normalized player scores; Compare metric tooltips provide brief notes but omit denominator details. Clarify overview and detail copy, equal-weighted event averages versus pooled totals, active scoring share versus membership participation, requirement-met share versus uncapped attainment, and the distinct quest efficiency population. Add shared native metric definitions to existing Compare tooltips; preserve all metric values, formulas, scales, reference directions and layout structure. Extend existing browser tests across the three views. CI is first execution; no human comprehension or rendered readability claim.
+
+### Attention-centre decision context — merged
+
+- #284 merged at `67618d0` after all eight jobs passed in [CI 48964203074](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964203074); seven same-input analytical fingerprints matched. [Deployment 48964606285](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964606285) succeeded.
 
 - Source review: the action-group methodology omitted the exact classification categories, the stable and unavailable distinction, and the recent population definition. Clarify these in existing help, identify stable signals explicitly in the coverage line, and encourage contextual review before acting. Avoid implying that decline predicts a future classification or that excluded players need no support. Retain all group assignments, thresholds, scores, counts, layout structure and links. Extend the existing Signals test with coverage reconciliation and interpretation assertions. CI is first execution; no human decision-quality or rendered tooltip readability claim.
 

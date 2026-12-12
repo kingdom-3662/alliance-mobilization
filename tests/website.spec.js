@@ -958,7 +958,14 @@ test('analytical clarity: scope, attainment reference and coverage match existin
  await expect(alliance.locator('.alliance-development-comparison .kpi-note')).toHaveText(records.comparison);
  await expect(page.locator('#eventProfileOverview .profile-period-header .muted').first()).toContainText('KPI values');
  await expect(page.locator('#eventProfileOverview .event-profile-note')).toContainText('Select a metric');
+ await expect(page.locator('#eventProfileOverview .event-profile-note')).toContainText('not normalized player scores');
+ await page.locator('#eventProfileOverview [data-event-period="recent"]').click();
+ await expect(page.locator('#eventProfileOverview .event-profile-note')).toContainText('Equal-weighted event averages (not pooled totals)');
+ await page.locator('#eventProfileOverview [data-event-period="latest"]').click();
  await page.goto('/#event/'+encodeURIComponent(data.eventId));
+ await expect(page.locator('[aria-labelledby="eventDetailPerformanceHeading"] .profile-period-header .muted')).toContainText('no normalized player scores');
+ await expect(page.locator('.event-intelligence-quality p.muted')).toContainText('Active scoring share is not membership participation');
+ await expect(page.locator('.event-intelligence-quality p.muted')).toContainText('can exceed 100%');
  const quest=page.locator('.event-profile-metrics>div').filter({has:page.locator('.kpi-label',{hasText:/^Quest completion$/})});
  await expect(quest.locator('strong')).toHaveText(data.questValue);
  if(data.questExcluded>0)await expect(quest.locator('.kpi-note')).toContainText(data.questExcluded+' excluded');
@@ -1985,6 +1992,9 @@ test('Compare events: reported totals, descriptive metrics, distribution and ref
  await expect(page.locator('[data-compare-points="a"]')).toHaveText(Number.isFinite(a.points)?a.points.toLocaleString('en-US'):'—');
  await expect(page.locator('[data-compare-points="b"]')).toHaveText(Number.isFinite(b.points)?b.points.toLocaleString('en-US'):'—');
  await expect(page.locator('.compact-event-comparison .compare-key-metric')).toHaveCount(6);
+ await expect(page.locator('[data-compare-key-metric="activeShare"] .compare-key-value').first()).toHaveAttribute('data-tip-detail',/valid point entries with positive points, not membership participation/);
+ await expect(page.locator('[data-compare-key-metric="requirementAttainment"] .compare-key-value').first()).toHaveAttribute('data-tip-detail',/100% equals the minimum and values can exceed 100%/);
+ await expect(page.locator('[data-compare-key-metric="questEfficiency"] .compare-key-value').first()).toHaveAttribute('data-tip-detail',/separate from quest-completion eligibility/);
  await expect(page.locator('.compact-event-comparison .compare-key-metric-row')).toHaveCount(12);
  await expect(page.locator('.compare-key-bar').first()).toHaveCSS('height','4px');
  await expect(page.locator('.compare-event-metric-table')).toHaveCount(0);
