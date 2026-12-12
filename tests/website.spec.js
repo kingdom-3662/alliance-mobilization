@@ -566,6 +566,7 @@ test('Signals prioritizes leadership attention without changing assessments', as
   expect(geometry.helpHeight).toBeGreaterThanOrEqual(24);
  }
  await page.setViewportSize(originalViewport);
+ await attentionHelp.scrollIntoViewIfNeeded();
  await attentionHelp.focus();
  await expect(page.locator('.chart-hover-tooltip')).toBeVisible();
  await expect(page.locator('.chart-hover-tooltip .chart-tip-detail')).toContainText('neither establishes that a player needs no support');
