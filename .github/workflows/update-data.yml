@@ -6,6 +6,9 @@ on:
     paths:
       - 'alliance-mobilization.xlsx'
       - 'build.py'
+      - 'kingdom_evidence.py'
+      - 'kvk-kingdom-stats.xlsx'
+      - 'kingdom-monthly.xlsx'
       - 'generate_share.py'
       - 'app.js'
       - 'shared-ui.js'
@@ -50,7 +53,9 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Generate data.js
-        run: python build.py
+        run: |
+          python build.py
+          python kingdom_evidence.py
 
       - name: Commit regenerated data.js to the repository
         # Commits created with GITHUB_TOKEN do not trigger another push workflow.
