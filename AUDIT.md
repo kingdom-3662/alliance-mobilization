@@ -16,7 +16,7 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 12 December 2026, main `5273de5` (fifth assessment below; merged via #286). |
-| Latest merged refinement | #292, main `739406a`; [CI 48971287097](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48971287097) passed all eight jobs and seven same-input analytical fingerprints. Test/documentation-only; no production deployment required. |
+| Latest merged refinement | #293, main `b69e0e6`; [CI 48972130826](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48972130826) passed all eight jobs and seven same-input analytical fingerprints. Test/documentation-only. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | 110 both-theme scans, zero confirmed violation rules, 72 scans with incomplete contrast findings (1,086 repeated node observations); [CI 48971287097](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48971287097). Includes 20 expanded-state scans. Manual review outstanding; no conformance claim. |
 | Runtime | Verified structural improvements from #274, #276 and #277 remain gated. [Production probe 48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) served 176,031 gzip body bytes vs 927,611 identity bytes, 12/12 gzip and conditional 304 responses, observed asset version `0ea1517`; no browser-cache, real-device or field timing claim. |
@@ -33,7 +33,13 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Event comparison outcome text contrast — proposed
+### Signals matrix header overlap verification — proposed
+
+- Desktop #292 axe node records show two `bgOverlap` contrast-incomplete targets in Signals: the rowspan Player and Exceptions header cells. Existing checks verify computed header colors, metric label fit and sticky identity position, but not whether another element actually covers the visible header text. Add rendered text-range hit testing at the full-table start/end scroll positions across configured browser viewports and both appearances. Require the Player label at the start and Exceptions at the end to be within the viewport and each sampled text position to hit its own header. Where the table fits, both headers must be clear simultaneously. Restore the original mode and scroll state; log measurements separately from axe. New CI first execution. This is a targeted obstruction test, not a rendered-pixel contrast measurement or a claim that every possible scroll position is covered. No production change.
+
+### Event comparison outcome text contrast — merged
+
+- #293 merged at `b69e0e6` after all eight jobs passed in [CI 48972130826](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48972130826); seven same-input fingerprints matched. Desktop placement values/differences against the opaque cards: A/B/C 9.66/4.61/5.14:1 light and 12.46/5.65/7.40:1 dark; reversed two-event reference orders passed. No palette adjustment warranted for those measured pairs. Tests and documentation only.
 
 - Reviewed the detailed #292 desktop axe reports (dark and light) and aggregate logs for all five projects. Across 110 scans: 0 confirmed violation rules, 72 incomplete scans, 1,086 repeated node observations. By route: Compare players 328, player profile 276, Events 198, expanded Compare events 174, collapsed Compare events 44, Dashboard 34, Event detail 12, expanded Event detail 12, Signals 8; Players and unpopulated Compare 0. Counts are observations, not distinct defects. Expanded Compare adds 130 SVG-label observations across the ten matched theme/project scans; the distribution text already has a separate computed opaque-background contrast check. The desktop reports also flag placement numbers in the Compare event subject cards because of pseudo-element backgrounds. Existing score-card checks cover other flagged labels but not the placement number itself. Extend the computed text-contrast gate to event placement values, placement differences, reference labels, event names and dates, verifying one placement per subject and one difference per non-reference subject. Exercise both reference orders of the two-event fixture and the three-event fixture in both themes across all five projects. Require 4.5:1 against the resolved opaque surface; preserve independent axe evidence and all existing gates. No production or palette changes. CI first execution; no inferred accessibility certification.
 
