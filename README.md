@@ -98,11 +98,11 @@ The attention centre combines the recent classification with the same aggregate 
 | Group | Recent classification | Signal | Suggested action |
 | --- | --- | --- | --- |
 | Priority attention | Below expectations | ≤−5 pp | Review decline and offer targeted support. |
-| Early warning | Meets expectations | ≤−5 pp | Check in before performance falls below expectations. |
+| Early warning | Meets expectations | ≤−5 pp | Check in to understand the decline and help maintain performance. |
 | Recovering players | Below expectations | ≥+5 pp | Encourage progress and monitor sustained recovery. |
 | Positive development | Meets expectations | ≥+5 pp | Recognize progress and reinforce good performance. |
 
-Below expectations means Inconsistent Performer or Underperformer; meets expectations means Reliable, Strong or Elite. Stable players and those without comparable classification or signal are disclosed separately. Selecting a group opens its player list, including recent classification, Overall score, signal and profile links. These groups are leadership decision support, not automatic penalties or a new scoring system.
+Below expectations means Inconsistent Performer or Underperformer; meets expectations means Reliable, Strong or Elite. Stable players (both assessments comparable and signal strictly between −5 and +5 pp) and those without comparable classification or signal are disclosed separately. Neither exclusion is an all-clear. The recent population consists of players with at least one eligible result in the latest three recorded alliance events, not verified kingdom membership. Leadership should review player profiles and relevant context before acting. Selecting a group opens its player list, including recent classification, Overall score, signal and profile links. These groups are leadership decision support, not automatic penalties or a new scoring system.
 
 ## Compare workspace
 
