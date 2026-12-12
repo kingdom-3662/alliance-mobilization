@@ -2,6 +2,8 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const {createHash}=require('node:crypto');
+const os=require('node:os');
 
 const round=n=>Number.isFinite(n)?Math.round(n*100)/100:null;
 const median=values=>{
@@ -36,10 +38,12 @@ test('runtime performance baseline @performance',async({browser,browserName},tes
  await fs.mkdir(dir,{recursive:true});
  const output=path.join(dir,'runtime-baseline.json');
  const assets=await sourceSizes();
+ const dataSha256=createHash('sha256').update(await fs.readFile('data.js')).digest('hex');
+ const runner={platform:process.platform,arch:process.arch,node:process.version,cpu:os.cpus()[0]?.model||null,logicalCpus:os.cpus().length,runnerImage:process.env.ImageOS||null,runnerImageVersion:process.env.ImageVersion||null};
  const persist=async()=>{
   const coldMedian=Object.fromEntries(timingKeys.map(key=>[key,median(samples.map(s=>s.cold[key]))]));
   const routeMedian=Object.fromEntries((samples[0]?.routes||[]).map(route=>[route.name,Object.fromEntries(['readyMs','taskMs','scriptMs'].map(key=>[key,median(samples.map(s=>s.routes.find(r=>r.name===route.name)?.[key]))]))]));
-  await fs.writeFile(output,JSON.stringify({schemaVersion:1,project:testInfo.project.name,browser:browser.version(),viewport:use.viewport,revision:process.env.GITHUB_SHA||null,environment:'unthrottled local HTTP, serial Chromium, fresh context per sample',observationWindowMsAfterLoad:250,samples,medians:{cold:coldMedian,routes:routeMedian},assets},null,2));
+  await fs.writeFile(output,JSON.stringify({schemaVersion:1,project:testInfo.project.name,browser:browser.version(),viewport:use.viewport,revision:process.env.GITHUB_SHA||null,dataSha256,runner,environment:'unthrottled local HTTP, serial Chromium, fresh context per sample',observationWindowMsAfterLoad:250,samples,medians:{cold:coldMedian,routes:routeMedian},assets},null,2));
  };
  for(let i=0;i<3;i++){
   const context=await browser.newContext({baseURL:use.baseURL||'http://127.0.0.1:8000',viewport:use.viewport,isMobile:!!use.isMobile,hasTouch:!!use.hasTouch,deviceScaleFactor:use.deviceScaleFactor||1,reducedMotion:'reduce'});
@@ -121,5 +125,22 @@ test('runtime performance baseline @performance',async({browser,browserName},tes
   }finally{await context.close()}
  }
  expect(samples).toHaveLength(3);
+ // Publish only after all samples are complete, outside all timed intervals.
+ // Keep raw artifacts as the authoritative measurement record.
+ const report=JSON.parse(await fs.readFile(output,'utf8'));
+ const range=values=>{
+  const finite=values.filter(Number.isFinite);
+  return finite.length?{min:Math.min(...finite),max:Math.max(...finite),count:finite.length}:{min:null,max:null,count:0};
+ };
+ const coldRanges=Object.fromEntries(timingKeys.map(key=>[key,range(samples.map(s=>s.cold[key]))]));
+ const routeRanges=Object.fromEntries(Object.keys(report.medians.routes).map(name=>[name,Object.fromEntries(['readyMs','taskMs','scriptMs'].map(key=>[key,range(samples.map(s=>s.routes.find(r=>r.name===name)?.[key]))]))]));
+ const totals=Object.fromEntries(['rawBytes','gzipBytes','brotliBytes'].map(key=>[key,assets.reduce((sum,a)=>sum+a[key],0)]));
+ const summary={schemaVersion:1,project:report.project,browser:report.browser,viewport:report.viewport,revision:report.revision,dataSha256,runner,environment:report.environment,observationWindowMsAfterLoad:report.observationWindowMsAfterLoad,sampleCount:samples.length,medians:report.medians,coldRanges,routeRanges,sourceAssetTotals:totals,assets};
+ console.log('PERFORMANCE_BASELINE '+JSON.stringify(summary));
+ if(process.env.GITHUB_STEP_SUMMARY){
+  const show=v=>Number.isFinite(v)?String(v):'Unavailable';
+  const lines=['','### Runtime baseline — '+report.project,'','Revision: `'+(report.revision||'local')+'` · Chromium '+report.browser+' · '+report.viewport.width+'×'+report.viewport.height+' · '+samples.length+' samples','','Data SHA-256: `'+dataSha256+'`','','Unthrottled local HTTP, serial fresh contexts; initial 250 ms observation window. Descriptive only, not production or field metrics.','','| Cold metric | Median | Min | Max | Samples |','|---|---:|---:|---:|---:|',...timingKeys.map(key=>'| '+key+' | '+show(report.medians.cold[key])+' | '+show(coldRanges[key].min)+' | '+show(coldRanges[key].max)+' | '+coldRanges[key].count+' |'),'','| Route | Ready (ms) | Task (ms) | Script (ms) |','|---|---:|---:|---:|',...Object.entries(report.medians.routes).map(([name,v])=>'| '+name+' | '+show(v.readyMs)+' | '+show(v.taskMs)+' | '+show(v.scriptMs)+' |'),'','Principal source assets (bytes; compression estimates only): raw '+totals.rawBytes+', gzip '+totals.gzipBytes+', Brotli '+totals.brotliBytes+'.','','Raw samples and per-resource evidence: performance-baseline artifact.',''];
+  await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,lines.join('\n')+'\n');
+ }
  await testInfo.attach('runtime-baseline',{path:output,contentType:'application/json'});
 });
