@@ -75,7 +75,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: node tests/check-analytical-parity.cjs "$BASE_SHA"
+        run: |
+          # Explicitly fetch the PR base, including its tree, after shallow checkout.
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          node tests/check-analytical-parity.cjs "$BASE_SHA"
       - name: Cache npm downloads
         uses: actions/cache@v4
         with:
