@@ -12,6 +12,10 @@
     {
       "playerId": "p-000003",
       "label": "Andzia"
+    },
+    {
+      "playerId": "p-000004",
+      "label": "Tubylec"
     }
   ],
   "relationships": [
@@ -524,6 +528,186 @@
       "from": null,
       "until": null,
       "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000052",
+      "playerId": "p-000004",
+      "characterId": "191338928",
+      "observedName": "亗Tubylec亗",
+      "role": "secondary",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000053",
+      "playerId": "p-000004",
+      "characterId": "120764663",
+      "observedName": "ᴾᴸTubylec",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000054",
+      "playerId": "p-000004",
+      "characterId": "83724515",
+      "observedName": "ᴾᴸTubylecG1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000055",
+      "playerId": "p-000004",
+      "characterId": "87432470",
+      "observedName": "ᴾᴸTubylecG2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000056",
+      "playerId": "p-000004",
+      "characterId": "120761924",
+      "observedName": "ᴾᴸTubylecG3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000057",
+      "playerId": "p-000004",
+      "characterId": "146425267",
+      "observedName": "ᴾᴸTubylecG4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000058",
+      "playerId": "p-000004",
+      "characterId": "84483138",
+      "observedName": "Tubylec Rss001",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000059",
+      "playerId": "p-000004",
+      "characterId": "87486224",
+      "observedName": "Tubylec Rss002",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000060",
+      "playerId": "p-000004",
+      "characterId": "124560714",
+      "observedName": "Tubylec Rss003",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000061",
+      "playerId": "p-000004",
+      "characterId": "125976910",
+      "observedName": "Tubylec Rss004",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000062",
+      "playerId": "p-000004",
+      "characterId": "177968241",
+      "observedName": "Tubylec Rss005",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000063",
+      "playerId": "p-000004",
+      "characterId": "194283592",
+      "observedName": "Tubylec Rss006",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000064",
+      "playerId": "p-000004",
+      "characterId": "191249099",
+      "observedName": "Tubylec Rss007",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000065",
+      "playerId": "p-000004",
+      "characterId": "191334275",
+      "observedName": "Tubylec Rss008",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000066",
+      "playerId": "p-000004",
+      "characterId": "88461590",
+      "observedName": "Tubylec Rss009",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000067",
+      "playerId": "p-000004",
+      "characterId": "165746065",
+      "observedName": "Tubylec Rss010",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000068",
+      "playerId": "p-000004",
+      "characterId": "174093453",
+      "observedName": "Tubylec Rss011",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000069",
+      "playerId": "p-000004",
+      "characterId": "178906625",
+      "observedName": "Tubylec Rss012",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss character role not explicitly confirmed. Ownership and role dates unknown."
     }
   ]
 }
