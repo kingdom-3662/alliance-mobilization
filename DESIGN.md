@@ -292,3 +292,7 @@ At widths up to 900px, use an 806px minimum full-table width: Rank 76px, Player 
 ### Comparison value-row contrast evidence
 
 Verify the actual computed fill of the A circle and strokes of the B square and C diamond, matching their adjacent numerical value colors. Against the nearest opaque chart surface require at least 3:1 graphical contrast and 4.5:1 normal-size value-text contrast, in both themes for two- and three-player comparisons. Preserve existing geometry and outline assertions. These checks do not establish contrast against intersecting polygons or complex backgrounds; retain independent axe evidence and manual rendered review.
+
+### Long methodology tooltip readability
+
+Keep shared tooltip content within the layout viewport and allow detail text to wrap. Overflowing methodology help shows a scroll hint, supports Page Up/Down and Home/End while its help button retains focus, contains scroll chaining, and remains open for interactions inside its content. Escape dismisses; opening another target or reopening resets scrolling to the top. Ordinary short chart tips retain their existing interaction. Test the actual long help at a short 320×400 CSS viewport, including both scroll endpoints. This does not substitute for physical-device and assistive-technology testing.

@@ -8,9 +8,10 @@ function initializeChartUI(root){
  chartTip.setAttribute('role','status');
  chartTip.setAttribute('aria-live','off');
  chartTip.hidden=true;
- const tipTitle=document.createElement('div'),tipValue=document.createElement('strong'),tipDetail=document.createElement('small');
+ const tipTitle=document.createElement('div'),tipValue=document.createElement('strong'),tipDetail=document.createElement('small'),tipScrollHint=document.createElement('small');
  tipTitle.className='chart-tip-title';tipValue.className='chart-tip-value';tipDetail.className='chart-tip-detail';
- chartTip.append(tipTitle,tipValue,tipDetail);
+ tipScrollHint.className='chart-tip-scroll-hint';tipScrollHint.textContent='Scroll for more · Page Up / Down';tipScrollHint.hidden=true;
+ chartTip.append(tipTitle,tipValue,tipScrollHint,tipDetail);
  document.body.appendChild(chartTip);
  let chartTipTarget=null,chartTouchTarget=null,lastChartTouch=0,chartTipDismissTimer=0;
  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')lastChartTouch=Date.now()});
@@ -23,7 +24,8 @@ function initializeChartUI(root){
  function showChartTooltip(target){
   if(!target||!target.isConnected)return;
   clearTimeout(chartTipDismissTimer);
-  if(chartTipTarget!==target){
+  const changed=chartTipTarget!==target;
+  if(changed){
    chartTipTarget?.classList.remove('is-chart-hovered');
    chartTipTarget=target;target.classList.add('is-chart-hovered');
   }
@@ -31,7 +33,10 @@ function initializeChartUI(root){
   tipValue.textContent=target.dataset.tipValue||'';
   tipDetail.textContent=target.dataset.tipDetail||'';
   tipDetail.hidden=!tipDetail.textContent;
+  tipScrollHint.hidden=true;
   chartTip.hidden=false;
+  if(target.matches('button.profile-signals-info,button.pp-info')&&chartTip.scrollHeight>chartTip.clientHeight+1)tipScrollHint.hidden=false;
+  if(changed)chartTip.scrollTop=0;
   placeChartTooltip(target);
  }
  function placeChartTooltip(target){
@@ -62,9 +67,10 @@ function initializeChartUI(root){
  chartTip.addEventListener('pointerleave',e=>{if(!chartTipTarget?.contains(e.relatedTarget)&&document.activeElement!==chartTipTarget)hideChartTooltip()});
  document.addEventListener('focusin',e=>{const t=e.target.closest?.('[data-chart-tip]');if(t)showChartTooltip(t)});
  document.addEventListener('focusout',e=>{
-  if(chartTipTarget&&chartTipTarget.contains(e.target)&&!chartTipTarget.contains(e.relatedTarget))hideChartTooltip();
+  if(chartTipTarget&&chartTipTarget.contains(e.target)&&!chartTipTarget.contains(e.relatedTarget)&&!chartTip.matches(':hover'))hideChartTooltip();
  });
  document.addEventListener('click',e=>{
+  if(chartTip.contains(e.target))return;
   const target=e.target.closest?.('[data-chart-tip]');
   if(!target){chartTouchTarget=null;hideChartTooltip();return}
   // First tap previews a linked event; a second tap follows its original href.
@@ -75,13 +81,25 @@ function initializeChartUI(root){
    }else{chartTouchTarget=null;if(!target.closest('a[href]'))hideChartTooltip()}
   }else if(!target.closest('a[href]'))showChartTooltip(target);
  });
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){chartTouchTarget=null;hideChartTooltip()}});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){chartTouchTarget=null;hideChartTooltip();return}
+  // Long methodology help remains readable without moving focus into the
+  // tooltip or scrolling the underlying page. Short chart tips are unchanged.
+  if(chartTip.hidden||document.activeElement!==chartTipTarget||!chartTipTarget?.matches('button.profile-signals-info,button.pp-info')||chartTip.scrollHeight<=chartTip.clientHeight+1||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const step=Math.max(24,chartTip.clientHeight-24);
+  if(e.key==='PageDown')chartTip.scrollTop+=step;
+  else if(e.key==='PageUp')chartTip.scrollTop-=step;
+  else if(e.key==='Home')chartTip.scrollTop=0;
+  else if(e.key==='End')chartTip.scrollTop=chartTip.scrollHeight;
+  else return;
+  e.preventDefault();
+ });
  window.addEventListener('scroll',()=>{
   // Keyboard focus can scroll a help button into view. Preserve its open
   // tooltip while the focused control is visible; ordinary chart hover
   // tooltips still dismiss on scroll, and Escape never reopens a tooltip.
   const target=chartTipTarget;
-  if(target?.matches('.pp-info,[data-chart-tip].trend-metric-badge')&&document.activeElement===target&&target.isConnected){
+  if(target?.matches('.pp-info,.profile-signals-info,[data-chart-tip].trend-metric-badge')&&document.activeElement===target&&target.isConnected){
    const r=target.getBoundingClientRect();
    if(r.bottom>0&&r.top<window.innerHeight&&r.right>0&&r.left<window.innerWidth){
     placeChartTooltip(target);return;
