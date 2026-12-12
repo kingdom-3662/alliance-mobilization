@@ -102,7 +102,7 @@ function eventAnalytics(event){
   metEntries:met,requirementRate:hasMinimum?signalRatio(met,n,100):null,
   validQuestRows:questRows.length,invalidQuestRows:rows.length-questRows.length,validStartedQuests:started,validCompletedQuests:completed,
   questCompletion:signalRatio(completed,started,100),efficiencyQuests,efficiencyPoints,questEfficiency:signalRatio(efficiencyPoints,efficiencyQuests),
-  averagePoints:signalRatio(points,n),medianPoints:median,requirementAttainment:hasMinimum?signalRatio(points,n*minimum,100):null,
+  averagePoints:signalRatio(points,n),maxIndividualPoints:n?descending[0]:null,maxIndividualEfficiency:efficiencyRows.length?efficiencyRows.reduce((max,r)=>Math.max(max,Number(r.points)/Number(r.completed)),0):null,medianPoints:median,requirementAttainment:hasMinimum?signalRatio(points,n*minimum,100):null,
   top10Share:topShare(10),top20PercentEntries:Math.ceil(n*.2),top20PercentShare:topShare(Math.ceil(n*.2)),bands};
 }
 function profileEventBenchmarks(data){
