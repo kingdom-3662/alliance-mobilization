@@ -1920,10 +1920,13 @@ main{padding-top:var(--space-major)}
 .signal-controls select{min-height:40px;border-radius:8px;background:var(--surface-recessed)}
 @media(max-width:900px){
  .shared-listing .listing-scroll-hint{display:block}
- .players-period-table-card #playersTable{table-layout:fixed;min-width:970px}
- .players-period-table-card #playersTable th:first-child{width:55px}
- .players-period-table-card #playersTable th:nth-child(2){width:165px}
+ .players-period-table-card #playersTable{table-layout:fixed;min-width:1142px}
+ .players-period-table-card #playersTable th:first-child{width:64px}
+ .players-period-table-card #playersTable th:nth-child(2){width:168px}
+ .players-period-table-card #playersTable th:nth-child(n+3):nth-child(-n+6){width:156px}
+ .players-period-table-card #playersTable th:nth-child(7){width:96px}
  .players-period-table-card #playersTable th:last-child{width:190px}
+ .players-period-table-card #playersTable th button{white-space:normal;line-height:1.35;overflow-wrap:normal}
  .players-period-table-card #playersTable :is(th,td):nth-child(2),
  .signal-matrix #signalTable :is(.signal-group-head th:first-child,tbody td:first-child){position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:1px 0 0 var(--line);white-space:normal;overflow-wrap:anywhere}
  .players-period-table-card #playersTable th:nth-child(2),
