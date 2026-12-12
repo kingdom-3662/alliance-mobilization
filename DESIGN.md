@@ -296,3 +296,7 @@ Verify the actual computed fill of the A circle and strokes of the B square and 
 ### Long methodology tooltip readability
 
 Keep shared tooltip content within the layout viewport and allow detail text to wrap. Overflowing methodology help shows a scroll hint, supports Page Up/Down and Home/End while its help button retains focus, contains scroll chaining, and remains open for interactions inside its content. Escape dismisses; opening another target or reopening resets scrolling to the top. Ordinary short chart tips retain their existing interaction. Test the actual long help at a short 320×400 CSS viewport, including both scroll endpoints. This does not substitute for physical-device and assistive-technology testing.
+
+### Expanded analytical disclosure validation
+
+Preserve collapsed native details by default. Verify expanded Event detail analysis and data-quality content together, and populated Compare events additional analysis, in both appearances across all five browser projects. Native Enter activation reveals content and returns to a focused summary on close. Capture neutral full-page expanded screenshots and separately labelled axe observations, preserving the original collapsed route evidence and document reflow. Confirmed violations remain blocking; incomplete findings require review. Do not equate this evidence with full manual accessibility verification.
