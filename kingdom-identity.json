@@ -36,6 +36,10 @@
     {
       "playerId": "p-000009",
       "label": "MonkeyDbroutch"
+    },
+    {
+      "playerId": "p-000010",
+      "label": "Monkey D・Ace"
     }
   ],
   "relationships": [
@@ -1154,20 +1158,110 @@
       "playerId": "p-000009",
       "characterId": "161665634",
       "observedName": "Monkey D Bro",
-      "role": "unknown",
+      "role": "main",
       "from": null,
       "until": null,
-      "evidence": "Leadership confirmed 2026-12-12: Monkey D Bro was an earlier character of the player known as MonkeyDbroutch. Native KvK5 Total records this name on this ID. Role, ownership dates and later owner not yet qualified."
+      "evidence": "Leadership confirmed 2026-12-12: Monkey D Bro was the former main character of MonkeyDbroutch and subsequently acquired by Monkey D・Ace. Exact transfer and role dates unknown."
     },
     {
       "relationshipId": "r-000113",
       "playerId": "p-000009",
       "characterId": "189647067",
       "observedName": "㋡MonkeyDbroutch",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: ㋡MonkeyDbroutch was the subsequent main character of the player formerly using Monkey D Bro. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000114",
+      "playerId": "p-000009",
+      "characterId": "190917588",
+      "observedName": "Broutch Tractor",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000115",
+      "playerId": "p-000009",
+      "characterId": "194143745",
+      "observedName": "MiniMugiBroutch",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000116",
+      "playerId": "p-000009",
+      "characterId": "194847703",
+      "observedName": "Broutchi paysan",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000117",
+      "playerId": "p-000009",
+      "characterId": "195729863",
+      "observedName": "MiniBroutch",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000118",
+      "playerId": "p-000009",
+      "characterId": "195829354",
+      "observedName": "Broutchi BN",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000119",
+      "playerId": "p-000009",
+      "characterId": "197652447",
+      "observedName": "Broutchi Mugi",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000120",
+      "playerId": "p-000009",
+      "characterId": "204191640",
+      "observedName": "Minibroutchi",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000121",
+      "playerId": "p-000009",
+      "characterId": "204399108",
+      "observedName": "MiniBroutchifrm",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000122",
+      "playerId": "p-000010",
+      "characterId": "161665634",
+      "observedName": "Monkey D・Ace",
       "role": "unknown",
       "from": null,
       "until": null,
-      "evidence": "Leadership identifies the player as MonkeyDbroutch; native KvK6 and KvK7 cohort observations record the exact name on this ID. Role and ownership dates remain unresolved."
+      "evidence": "Leadership confirmed 2026-12-12: Monkey D・Ace acquired former Monkey D Bro character from MonkeyDbroutch. AM name chain records Ace; native KvK observations record Bro and Zoro names on the same ID. Ace/Zoro same-player relationship remains likely, not confirmed; role and exact ownership dates unknown."
     }
   ]
 }
