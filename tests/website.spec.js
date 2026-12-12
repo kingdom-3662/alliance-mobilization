@@ -1247,6 +1247,22 @@ test('analytical tables: separated signal cards, explicit view choices and clean
   await expect(full).toHaveAttribute('aria-pressed','true');
   await expect(compact).toHaveAttribute('aria-pressed','false');
   expect(await table.locator('tbody tr.clickable').allTextContents()).toEqual(values);
+  const originalViewport=page.viewportSize();
+  for(const width of [...new Set([originalViewport.width,768,320])]){
+   await page.setViewportSize({width,height:originalViewport.height});
+   await enableFullMobileTable(page,'directory');
+   const headers=await table.locator('thead th').evaluateAll(cells=>cells.map(cell=>{
+    const button=cell.querySelector('button'),icon=button.querySelector('.sort-icon'),range=document.createRange();
+    range.selectNodeContents(button.firstChild);
+    const label=range.getBoundingClientRect(),arrow=icon.getBoundingClientRect(),box=cell.getBoundingClientRect();
+    return {label:button.textContent,width:box.width,inside:label.left>=box.left-1&&label.right<=box.right+1&&arrow.left>=box.left-1&&arrow.right<=box.right+1,separated:label.right<=arrow.left+1};
+   }));
+   expect(headers).toHaveLength(8);
+   for(const header of headers){expect(header.inside,header.label).toBe(true);expect(header.separated,header.label).toBe(true)}
+   for(const header of headers.slice(2,6))expect(Math.abs(header.width-headers[2].width)).toBeLessThanOrEqual(1);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  }
+  await page.setViewportSize(originalViewport);
   const output=path.join('screenshots',testInfo.project.name);
   await fs.mkdir(output,{recursive:true});
   await toolbar.scrollIntoViewIfNeeded();
