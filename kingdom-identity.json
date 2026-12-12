@@ -14,22 +14,22 @@
     {
       "relationshipId": "r-000001",
       "playerId": "p-000001",
-      "characterId": null,
+      "characterId": "202793302",
       "observedName": "LanweiiF",
       "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership clarification 2026-12-12: distinct farm characters ultimately played by the same player; exact Character ID and ownership dates unresolved."
+      "evidence": "Leadership confirmed farm relationship on 2026-12-12; exact name LanweiiF observed under 202793302 in KvK8 Total Campaign. Ownership dates unknown."
     },
     {
       "relationshipId": "r-000002",
       "playerId": "p-000001",
-      "characterId": null,
+      "characterId": "125822740",
       "observedName": "LanweiiiF",
       "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership clarification 2026-12-12: same eventual player as LanweiiF; name also transferred between characters. Which ID and ownership dates remain unresolved."
+      "evidence": "Leadership confirmed LanweiiiF transferred to another character and shares eventual owner with LanweiiF; exact name observed under 125822740 in KvK8 Total Campaign. Ownership dates unknown."
     },
     {
       "relationshipId": "r-000003",
@@ -60,6 +60,16 @@
       "from": null,
       "until": null,
       "evidence": "Kingdom leadership clarification 2026-12-12: main character and two farms; Character ID and ownership dates unresolved."
+    },
+    {
+      "relationshipId": "r-000006",
+      "playerId": "p-000001",
+      "characterId": "190158588",
+      "observedName": "LanweiiiF",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed a character transfer of LanweiiiF. Exact name observed under older ID 190158588 in KvK5 and KvK6; later called nsjanahs in KvK7 Passes & KL. Does not assign the subsequent nsjanahs owner or establish dates."
     }
   ]
 }
