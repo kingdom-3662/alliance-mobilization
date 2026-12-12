@@ -84,7 +84,7 @@ function performanceSignalsSection(report){
 }
 function signalsView(){
  nav('signals');
- const report=buildPerformanceSignals(D);
+ const report=performanceSignalReport();
  app.innerHTML=`<section class="hero"><div><div class="eyebrow">Performance intelligence</div><h1>Signals</h1><p class="sub">Identify players who may need support, monitoring or recognition, then explore their performance changes.</p></div>${pageShareAction()}</section>
  ${report.events.length>=4?inPageNavigation([['attentionHeading','Attention centre'],['signalSummaryHeading','Change overview'],['signalMatrixHeading','Signal matrix']]):''}
  ${signalReviewScope(report)}
@@ -96,7 +96,7 @@ function refreshPerformanceSignals(){
  const tbody=document.getElementById('signalTbody');
  if(!tbody)return;
  hideChartTooltip();
- const content=signalTableContent(buildPerformanceSignals(D),signalState);
+ const content=signalTableContent(performanceSignalReport(),signalState);
  signalState.page=content.page;
  tbody.innerHTML=content.rows;
  const head=document.querySelector('.aggregate-signal-heading');if(head){head.outerHTML=aggregateSignalHeading();}
@@ -151,5 +151,5 @@ function setAttentionGroup(key){
  if(!attentionGroups.some(g=>g[0]===key))return;
  attentionSelection=key;
  document.querySelectorAll('[data-attention-group]').forEach(button=>{const selected=button.dataset.attentionGroup===key;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));});
- const list=document.getElementById('attentionList');if(list){list.innerHTML=attentionList(attentionAssessment(buildPerformanceSignals(D)),key);bindReviewScrollHints();}
+ const list=document.getElementById('attentionList');if(list){list.innerHTML=attentionList(attentionAssessment(performanceSignalReport()),key);bindReviewScrollHints();}
 }
