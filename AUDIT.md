@@ -1,6 +1,6 @@
 # Website audit and improvement record
 
-Current evidence date: 11 December 2026. This is a living audit, not a release changelog or a standardized certification. Newest evidence and decisions come first. Historical scores describe the reviewed versions, not every later merge.
+Current evidence date: 12 December 2026. This is a living audit, not a release changelog or a standardized certification. Newest evidence and decisions come first. Historical scores describe the reviewed versions, not every later merge.
 
 **Documentation:** [README](README.md) · [Design system](DESIGN.md) · [Calculation methodology](METHODOLOGY.md) · [Audit and improvement record](AUDIT.md)
 
@@ -16,12 +16,12 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #270, main `e52bbf3`; [CI 48893542383](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48893542383) passed all eight jobs and seven analytical fingerprints. |
+| Latest merged refinement | #271, main `36513cf`; [CI 48950199416](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48950199416) passed all eight jobs, 116 non-performance test identities verified and seven analytical fingerprints matched. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
-| Runtime | Both serial desktop/mobile runtime gates passed in CI 48818472315. [Latest performance evidence](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540114367); comparable baseline PR #195 median local load 90/90.2 ms desktop/mobile, script 33.04/30.45 ms. New raw measurements not yet compared. No field Core Web Vitals claim. |
-| Modularization | Compare and Dashboard scripts extracted; shared analytics and application lifecycle remain in app.js. |
-| Current follow-up | Rendered contrast and interaction-state review, keyboard/reflow testing, performance comparison and incremental modularization. |
+| Runtime | Both serial desktop/mobile runtime tests passed in CI 48950199416. [Phase 3 endpoint performance artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48950199416/artifacts/16606516533). Artifact inventory verified; raw measurement values have not been independently extracted or compared in this review. No field Core Web Vitals claim. |
+| Modularization | Five dedicated workspaces; DOM-independent analytics; shared UI and chart lifecycle; app.js retains routing, shared caches and orchestration. Nine frontend JavaScript components plus generated data. Planned Phase 3 extractions complete; classic-script global coupling remains explicitly deferred. |
+| Current follow-up | Phase 4: establish comparable runtime evidence, measure production loading separately, optimize measured bottlenecks. Manual visual/accessibility and comprehension backlog remains open. |
 
 ### Outstanding verification and priorities
 
@@ -33,7 +33,14 @@ Current evidence date: 11 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Signals workspace extraction — proposed
+### Phase 3 architectural closure and Phase 4 measurement readiness — proposed
+
+- Source review at `36513cf`: app.js 46,542 characters / 67 top-level function declarations; analytics.js 29,778 / 38; chart-ui.js 11,992 / 1 initializer; shared-ui.js 4,597 / 3; dashboard.js 13,578 / 9; events.js 38,342 / 30; players.js 37,053 / 35; signals.js 18,620 / 26; compare.js 34,956 / 33; styles.css 238,336 characters. These are source inventory indicators, not network bytes, complexity scores or runtime gains. All nine scripts plus generated data appear in versioned HTML, deployment packaging, syntax checks and runtime source inventory; nine component resource checks are present. Phase 3 planned extraction and duplicate-only CSS work completed. Remaining classic-script shared global dependencies, controller-owned navigation/assessment adapters, large stylesheet and absence of verified lockfile remain acknowledged debt; defer module migration, bundling or splitting until evidence justifies changes. Manual visual/physical-device/assistive-technology verification remains outstanding.
+- Phase 4 baseline candidate: CI 48950199416 passed both serial runtime tests and uploaded artifact 16606516533 (9,478 archive bytes, not page payload); raw values not extracted in this review. Add CI log/summary evidence after all timed samples, including data SHA-256, runner metadata, per-metric medians/ranges/counts, route timings and raw/gzip/Brotli source asset inventory. Preserve three fresh-context samples per desktop/mobile, timing protocol, raw artifacts and all existing gates. No performance budget or runtime optimization yet. Repeated same-data runs and production network measurements precede claims of improvements. Candidate bottlenecks for measurement: repeated buildPerformanceSignals and event analytics construction, eager script/data loading and redraw costs; no bottleneck claimed before profiling. CI first execution for reporting changes.
+
+### Signals workspace extraction — merged
+
+- #271 merged at `36513cf` after all eight jobs passed in CI 48950199416. 116 non-performance test identities verified; seven analytical fingerprints matched; both serial runtime tests passed. Manual visual/accessibility review remains outstanding.
 
 - Extract the Signals matrix, attention centre, associated rendering, filters, sorting, pagination and independent review state into signals.js. Keep the shared assessment adapters, signed-value formatter, percentage-point help, momentum labels, shared coverage/summary and routing in app.js. Preserve existing function bodies, initialization defaults and call-time dependencies. App controller source characters decrease from 64,975 to 46,542; this is redistribution, not a transfer-size saving. Include versioned asset in HTML, Pages triggers/packaging, syntax preflight and runtime resource evidence. Extend navigation coverage for independent attention-group and matrix filter state across revisits and resetting the matrix without changing the attention group. Existing full CI and seven analytical fingerprints remain required. Source reviewed; CI is first execution. Manual visual/accessibility verification remains outstanding.
 
