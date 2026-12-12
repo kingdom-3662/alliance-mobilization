@@ -278,6 +278,10 @@ test('analytical call diagnostics @performance',async({browser,browserName},test
    await measure('player-profile-route',()=>navigate('#player/'+encodeURIComponent(data.player.id),data.player.currentName));
    await measure('dashboard-revisit',()=>navigate('#dashboard','Alliance Mobilization'));
    await measure('dashboard-period',()=>clickChoice('[data-dashboard-period="recent"]'));
+   const periodAction=actions.at(-1);
+   expect(periodAction.rendering.rootRecords,'Dashboard period must not replace application root children').toBe(0);
+   expect(periodAction.calls.eventDeepRecords.calls,'Dashboard period must not rebuild independent event records').toBe(0);
+   expect(periodAction.calls.eventAnalytics.calls,'Dashboard period must not recompute independent event statistics').toBe(0);
    expect(errors).toEqual([]);
    samples.push({sample:i+1,actions});
   }finally{await context.close();}
