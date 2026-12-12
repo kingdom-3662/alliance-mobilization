@@ -1,5 +1,9 @@
 # Website audit and improvement record
 
+## 12 December 2026 — Unified measured distribution colors (proposed)
+
+User approved Option B: use the same surface-safe steel-blue supporting mark for all measured single-population distribution bands, including Entries and Points on Events overview and detail, aligned with Players classification and coverage. Unavailable bands retain neutral hatching; thresholds, comparison subject colors, semantics, values and geometry unchanged. Remove the measure-specific CSS exception. Update design guidance and rendered assertions for both appearances, both modes and both routes, preserving contrast and analytical parity. Full CI pending.
+
 ## 12 December 2026 — Steel-blue historical chart series (proposed)
 
 User approved Option B: use shared supporting steel-blue marks for chronological single-series traces and prior points, and gold for the latest available observation. Applies to Events alliance development (points/placement) and metric charts, Player requirement history, Dashboard lollipops. Missing data remains unavailable; last finite marker is emphasized without fabricating a value. Reference lines, axes, historical labels, comparison identities, individual radars and outcome colors remain unchanged. Updated current DESIGN rules and existing rendered both-theme regression checks to assert the shared supporting token independently; keep contrast gates. Full CI pending.
