@@ -333,3 +333,6 @@ Semantic and editorial consistency refinement: light positive text #21754D (whit
 
 
 Page-title refinement: restore neutral primary typography on all routes, including Dashboard, Event detail and Player detail, in both appearances. Gold remains for brand identity, focal graphical observations and principal scores, not general page headings. Dashboard latest attainment value remains neutral with gold marker. Performance leader bar colors are unchanged pending agreement on supporting steel-blue treatment. Preserve all layout, semantic outcome colors and analytics. Validation pending.
+
+
+Kingdom membership qualification: see [KINGDOM-DATA](KINGDOM-DATA.md) for the optional independent evidence import, source contracts and reconciliation safeguards. Existing AM scores and browser data are unchanged; review-only output is not published.
