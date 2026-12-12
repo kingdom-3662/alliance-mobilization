@@ -33,6 +33,9 @@ function assessmentWindowHelp(period){
 function assessmentInterpretationHelp(){
  return 'Overall is a normalized score from 0 to 100. Average requirement attainment is the mean of actual event attainment percentages and can exceed 100%. Classification is not determined by Overall alone; absolute expectations come first. Not rated means insufficient comparable evidence, not zero or poor performance.';
 }
+function signalInterpretationHelp(){
+ return 'The signal is not a difference between two displayed Overall scores. Contribution changes are uncapped; points and attainment share one weight. Both dimensions have equal weight.';
+}
 function assessmentMetricDescription(axis,scope){
  if(axis.key!=='participation')return axis.description;
  if(scope==='signals')return 'Eligible results divided by recorded alliance events in each comparison window: the previous three alliance events and the latest event. Actual membership dates are unknown.';
