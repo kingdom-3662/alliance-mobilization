@@ -16,12 +16,12 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 12 December 2026, main `5273de5` (fifth assessment below; merged via #286). |
-| Latest merged refinement | #294, main `1ccd609`; [CI 48972776865](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48972776865) passed all eight jobs and seven same-input analytical fingerprints. Both-theme Signals header endpoint checks passed in all five browser projects. Test/documentation-only. |
+| Latest merged refinement | #295, main `c93794b`; [CI 48973463363](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48973463363) passed all eight jobs and seven same-input analytical fingerprints. Manual acceptance protocol merged; documentation-only. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | 110 both-theme scans, zero confirmed violation rules, 72 scans with incomplete contrast findings (1,086 repeated node observations); [CI 48972776865](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48972776865). Includes 20 expanded-state scans. Manual review outstanding; no conformance claim. |
-| Runtime | Verified structural improvements from #274, #276 and #277 remain gated. [Production probe 48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) served 176,031 gzip body bytes vs 927,611 identity bytes, 12/12 gzip and conditional 304 responses, observed asset version `0ea1517`; no browser-cache, real-device or field timing claim. |
+| Runtime | Verified structural improvements from #274, #276 and #277 remain gated. Latest observed [production probe 48971014161](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48971014161), 12 December 2026 11:53 UTC, asset version `61525b3`: 177,847 gzip body bytes vs 933,567 identity bytes; 12/12 gzip, conditional 304 and decoded-content matches. No browser-cache, real-device or field timing claim. |
 | Modularization | Five dedicated workspaces; DOM-independent analytics; shared UI and chart lifecycle; app.js retains routing, shared caches and orchestration. Nine frontend JavaScript components plus generated data. Planned Phase 3 extractions complete; classic-script global coupling remains explicitly deferred. |
-| Current follow-up | Planned source-based rollout and targeted automated refinements consolidated. Selected rendered states reviewed; [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) prepared, all formal manual tasks still open. |
+| Current follow-up | Manual acceptance protocol merged; first supplementary artifact/production review recorded below. A01/A09/A10 have partial supporting evidence, not formal passes. Actual device, reader, Discord-client and human tasks remain outstanding. |
 
 ### Outstanding verification and priorities
 
@@ -35,7 +35,33 @@ Use the [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) for 
 
 ## Implementation log — newest first
 
-### Manual acceptance protocol — proposed
+### Manual acceptance — first supporting evidence, 12 December 2026
+
+Review performed against [CI 48973463363](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48973463363), PR #295 head `6c58f13` (documentation only), and the observed deployed asset version `61525b3` from the last functional deployment #291. CI screenshots are not live interactive browser sessions.
+
+| Task / scope | Environment / evidence | Observed | Result / limitation |
+| --- | --- | --- | --- |
+| A01 · selected screenshot review | Firefox desktop 1440×900 and WebKit mobile emulation 390×844, [Firefox captures](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48973463363/artifacts/16615654311), [WebKit captures](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48973463363/artifacts/16616810376) | Inspected top regions of nine light routes in each engine (18 total); coherent headings/navigation, visible major controls, no gross clipping in sampled regions. Also inspected dark Firefox three-event expanded overview, dark WebKit three-event expanded overview and full-width crop of recorded results/data quality, and light WebKit event-detail data quality crop. Sampled revealed sections remain legible and aligned. | Supporting visual observation only. A01 not passed: remaining full-resolution areas, both-theme interaction states and real devices untested. |
+| A09 · generated preview assets | [Eight share card images](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48973463363/artifacts/16616815017), all 1200×630 | Inspected montage of all eight cards: consistent dark branding, distinguishable route titles and subject iconography, no visible clipping in the inspected montage. | Generated-image subcheck passed; actual Discord client/crawler, pasted links, cache and destinations not tested. Formal A09 blocked in this review by lack of interactive Discord access. |
+| A10 · production HTTP delivery | [Measure production delivery 48971014161](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48971014161), 11:53:31 UTC, served SHA `61525b3` | All 12 sampled resources returned gzip, decoded hashes matched identity responses, 12 conditional requests returned 304, all identity responses advertise max-age=600. See byte comparison below. | Supporting production HTTP evidence only; real browser/network timing, cold/warm field visits and device responsiveness not tested. Formal A10 remains open. |
+
+Production byte comparison, identical resource categories (HTML, CSS and ten JS assets), different deployed revisions and workbook content:
+
+| Observation | Earlier probe [48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) | Latest probe [48971014161](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48971014161) |
+| --- | ---: | ---: |
+| Observed asset version | `0ea1517` | `61525b3` |
+| Identity body bytes | 927,611 | 933,567 |
+| Gzip body bytes | 176,031 | 177,847 |
+| Gzip reduction vs identity | 81.02% | 80.95% |
+| Gzip responses / conditional 304 / decoded-content matches | 12 / 12 / 12 | 12 / 12 / 12 |
+
+Gzip payload increased by 1,816 bytes (+1.03%) and identity payload by 5,956 bytes (+0.64%). These are observed byte totals, not a causal speed comparison or a regression against an approved budget. Neither probe measures browser cache hits, actual user experience, or field Core Web Vitals. No delivery issue warrants a production change from these samples.
+
+No concrete new layout defect was observed in the sampled images. No formal manual acceptance task is closed: remaining interactive states, physical devices, actual zoom, assistive technology, live Discord verification and uncoached participant observations require access to those environments/participants. A02–A08 and B01–B06 not executed in this review. Keep the 9.6/10 provisional score unchanged. Do not start a new automated refinement solely to generate another green CI run.
+
+### Manual acceptance protocol — merged
+
+- #295 merged at `c93794b` after all eight jobs passed in [CI 48973463363](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48973463363), with seven same-input analytical fingerprints matched. Documentation only; no production redeployment required.
 
 - Consolidate the next stage after #294 rather than adding speculative automated assertions. ROADMAP now defines ten visual/interaction/accessibility/delivery tasks (A01–A10), six uncoached governor/leadership tasks (B01–B06), suggested real-device/browser/reader coverage, fixture and deployed-version recording, explicit pass/fail/blocked/not-run outcomes, severity triage, retest and exit criteria. Suggested sample and configurations are a practical starting point, not user recruitment or statistical claims. Keep actual dated findings here; no manual task has been executed through this documentation change. No new rating or conformance claim, no production changes. Remaining complex backgrounds, intermediate scroll positions, real zoom, touch, assistive technology, real Discord embeds, field observations and human comprehension need evidence.
 
