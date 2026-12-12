@@ -2933,7 +2933,7 @@ html[data-theme="light"] .topbar{box-shadow:0 1px 4px rgba(32,43,57,.045)}
 /* Paired analytical identity: keep text contrast distinct from graphical emphasis.
    Data marks remain recognizable against their inactive tracks. */
 .dashboard-metric-leader.dna .leader-progress{--bar-color:var(--chart-focus-mark)}
-.dashboard-metric-leader.reliability .leader-progress,.dashboard-metric-leader.contribution .leader-progress{--bar-color:var(--chart-context-mark)}
+.dashboard-metric-leader.reliability .leader-progress,.dashboard-metric-leader.contribution .leader-progress{--bar-color:var(--chart-support-mark)}
 
 /* Brighter graphical marks are distinct from contrast-safe text in both themes. */
 :root{--compare-b-mark:var(--compare-subject-b);--compare-c-mark:var(--compare-subject-c)}
@@ -3244,7 +3244,8 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 .dashboard-mini-observation .dashboard-mini-stem{color:var(--chart-context-mark)}
 .dashboard-mini-observation.latest .dashboard-mini-stem{color:var(--chart-focus-mark)}
 .dashboard-mini-observation .dashboard-mini-value{color:var(--ui-secondary)}
-.dashboard-mini-observation.latest .dashboard-mini-value{color:var(--ui-primary);font-weight:650}
+.dashboard-mini-observation.latest:not(.unavailable) .dashboard-mini-value{color:var(--accent-text);font-weight:650}
+.dashboard-mini-observation.latest.unavailable .dashboard-mini-value{color:var(--ui-secondary);font-weight:650}
 @media(forced-colors:active){.topbar #mainNavigation .nav-btn.active{box-shadow:none;outline:1px solid Highlight}}
 
 /* Events: independent single-metric charts, neutral context and focal latest observation. */

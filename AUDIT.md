@@ -1,5 +1,10 @@
 # Website audit and improvement record
 
+## 12 December 2026 — Dashboard focal and supporting color correction (proposed)
+
+User confirmed the latest available attainment chart number should be gold and Reliability/Contribution leader bars steel blue; supersedes the earlier neutral-label decision. Source inspection found explicit neutral assignments still on main. Reuse contrast-safe adaptive accent text for the latest available label, retain neutral historical/unavailable labels and gold marker; retain gold Overall leader bar and use the shared supporting steel-blue mark for the other two bars. No changes to headings, data, geometry, semantic colors or score typography. Extend the existing rendered both-theme color test to verify label, marker and actual segment pseudo-element backgrounds for both assessment periods. CI pending.
+
+
 ## 12 December 2026 — Grouped character identity reconciliation (proposed)
 
 PR #308 validated on corrected AM workbook (49022297652), merged 531f70b, production deployment 49022783384 passed. Inspected review artifact 16637341511: 814 characters, 1191 AM rows, 1025 exact candidates, 166 unmatched rows across 79 names, 326 legacy profiles, 71 profiles with no exact-name candidate, one multi-ID profile (・Ares・). Add non-binding grouped review with historical profile context, explicit Unicode comparison tiers and limited fuzzy candidates; preserve raw names, scores and existing exact-match counts. Firebаll / Symphоny contain Cyrillic a/o; both observed under 191730094. Add approved screenshot spelling reference, no speculative corrections. Validation pending.
