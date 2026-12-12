@@ -619,6 +619,17 @@ async function checkProfileHierarchy(page,route){
    const unavailable=await card.evaluate(el=>el.classList.contains('unavailable'));
    await expectSemanticColor(card.locator('.performance-score-value'),'color',unavailable?'--ui-secondary':token);
   }
+  const radar=page.locator('.profile-dna-chart');
+  if(await radar.count()){
+   for(const mark of await radar.locator('.profile-dna-shape,.profile-dna-segment').all())await expectSemanticColor(mark,'stroke','--chart-focus-mark');
+   for(const label of await radar.locator('.profile-dna-target .profile-dna-label,.profile-dna-target .profile-dna-value').all())await expectSemanticColor(label,'fill','--ui-primary');
+  }
+  const history=page.locator('.profile-requirement-history .player-requirement-line');
+  if(await history.count()){
+   for(const line of await history.locator('.chart-series-line').all())await expectSemanticColor(line,'stroke','--chart-context-mark');
+   const markers=history.locator('.chart-marker-dot');
+   if(await markers.count())await expectSemanticColor(markers.last(),'fill','--chart-focus-mark');
+  }
   const signal=page.locator('.profile-development-signal');
   if(await signal.count()){
    const tone=await signal.evaluate(el=>['positive','negative','stable','unavailable'].find(t=>el.classList.contains(t)));
