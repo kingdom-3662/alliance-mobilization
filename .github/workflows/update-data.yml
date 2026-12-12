@@ -8,6 +8,8 @@ on:
       - 'build.py'
       - 'kingdom_evidence.py'
       - 'kingdom_identity.py'
+      - 'kingdom_review.py'
+      - 'AM-NAME-REFERENCE.md'
       - 'kingdom-identity.json'
       - 'kvk-kingdom-stats.xlsx'
       - 'kingdom-monthly.xlsx'
