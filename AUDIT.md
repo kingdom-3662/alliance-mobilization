@@ -16,7 +16,7 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #279, main `cddda68`; [CI 48958275750](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958275750) passed all eight jobs, two production-probe fixture tests and seven analytical fingerprints. |
+| Latest merged refinement | #281, main `f8641b0`; [CI 48962257425](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48962257425) passed all eight jobs and all seven same-input analytical fingerprints on corrected data. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Verified structural improvements from #274, #276 and #277 remain gated. [Production probe 48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) served 176,031 gzip body bytes vs 927,611 identity bytes, 12/12 gzip and conditional 304 responses, observed asset version `0ea1517`; no browser-cache, real-device or field timing claim. |
@@ -33,7 +33,13 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Assessment-window comprehension and corrected-data verification — proposed
+### Score, attainment and classification comprehension — proposed
+
+- Source review: directory, profile and Compare classification help lists the thresholds but does not explicitly distinguish normalized Overall, uncapped average requirement attainment and expectation-first classification. Add shared presentation-only wording, including Not rated as insufficient comparable evidence rather than poor performance. Extend existing directory, profile and Compare checks to verify the distinction; retain the threshold detail and all formulas, scores, labels and layouts. CI is first execution; tooltip readability and actual task comprehension remain for human review.
+
+### Assessment-window comprehension and corrected-data verification — merged
+
+- #281 merged at `f8641b0` after all eight jobs passed in [CI 48962257425](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48962257425). The preflight log confirms all seven same-input analytical fingerprints matched on corrected data. No claim of human comprehension or deployed visual verification.
 
 - 12 December 2026: corrected workbook-generated data on main `3adcd2f`, blob `d48a5337449432283d36911fa488be130a24ce59`. Checked all 1,191 account rows in nine events against the previous dataset. All 16 invalid quest rows resolved: twelve started/completed pairs corrected to one incomplete quest each, Kruncer completed corrected 27 to 17, three Tubylec accounts started corrected 1 to 7. January reported total corrected 268,670 to 268,580, matching reconstructed total. No invalid point/quest rows, PPQ mismatches above 0.051, or rank sequence/descending-point anomalies remain in generated data. The two Ares scoring exceptions remain. All nine totals reconcile; completion now varies 99.73–100%, not uniformly 100%. Source screenshots not independently checked; importer still maps missing numeric cells to zero. No workbook or methodology changes by this PR. Update the dated worked example and data-quality observations. Original #280 passed all eight jobs in CI 48959400325 on the old workbook; replay its ten changed files on the updated main without changing workbook/data or rewriting branch history, and require fresh full validation and same-input parity on corrected data. Prior analytical fingerprints are data-dependent and expected to change when the workbook changes.
 
