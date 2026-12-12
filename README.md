@@ -292,6 +292,8 @@ Keep the four documents in sync with each pull request. Each has one primary res
 | [METHODOLOGY](METHODOLOGY.md) | Current definitions, eligibility, formulas, aggregation, interpretation and worked examples. |
 | [AUDIT](AUDIT.md) | Dated assessments, decisions, PR evidence, measured outcomes and unresolved verification. |
 
+For actual acceptance testing, follow the [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) and record dated task observations in AUDIT. It covers visual/interaction/accessibility, physical devices, assistive technology, Discord sharing, production observations and uncoached governor/leadership comprehension. Automated results remain separate from manual outcomes.
+
 - Maintain the first three as topic-based current-state references; revise the existing section rather than appending a new rollout note. Use present tense for shipped functionality and explicitly label proposed work.
 - Put dated decisions, superseded approaches, validation results and evidence in AUDIT, newest first. Link to the relevant PR and run; distinguish automated validation, visual inspection, deployment and manual testing. A successful merge does not create a new audit score.
 - Give each detailed rule one authoritative home. Cross-reference rather than duplicating color palettes, formulas or test results. Retain short orientation summaries where they help readers.
