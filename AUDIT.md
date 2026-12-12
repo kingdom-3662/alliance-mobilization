@@ -16,10 +16,10 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #275, main `9ed6b7e`; [CI 48953253463](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48953253463) passed all eight jobs, seven analytical fingerprints and both runtime/diagnostic profiles. |
+| Latest merged refinement | #276, main `d9f03be`; [CI 48955244883](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48955244883) passed all eight jobs and seven analytical fingerprints. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
-| Runtime | [CI 48953253463](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48953253463) verifies rendering diagnostics: sampled event detail 135 DOM rows, 25 unhidden, 2,273 app elements, 274 child-list mutation records. Zero repeat signal builds remain. [Raw artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48953253463/artifacts/16607871979). CPU differs from earlier runs; no cross-run timing or field metric claim. |
+| Runtime | [CI 48955244883](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48955244883) verifies event detail 25 vs 135 DOM rows, 732 vs 2,273 app elements and five vs 274 child-list mutation records; zero rows on no-match search. Zero repeat signal builds remain. [Raw artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48955244883/artifacts/16608867196). Different runner CPUs prevent a timing-gain claim. |
 | Modularization | Five dedicated workspaces; DOM-independent analytics; shared UI and chart lifecycle; app.js retains routing, shared caches and orchestration. Nine frontend JavaScript components plus generated data. Planned Phase 3 extractions complete; classic-script global coupling remains explicitly deferred. |
 | Current follow-up | Phase 4: establish comparable runtime evidence, measure production loading separately, optimize measured bottlenecks. Manual visual/accessibility and comprehension backlog remains open. |
 
@@ -33,7 +33,13 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Event-results page-only rendering — proposed
+### Targeted Dashboard assessment-period rendering — proposed
+
+- CI 48955244883 reproduced full Dashboard root replacement on a period change: one root child-list record, five top-level elements removed and five added, both profiles. The independent event records were recalculated (nine event analytics calls in the earlier diagnostics). Target only the player performance section, using the same content renderer for route entry and period updates. Preserve the section wrapper, hero, navigation, latest-event spotlight and performance pulse identities; reset tooltip state, rebind table overflow observers without re-normalizing independent charts, schedule section navigation and restore focus. Preserve period/sort reset, table mode, ranking and leader content. Add browser regression for preserved node identity, both periods, correct leader/ranking values, sort, focus and table overflow; enforce zero app-root replacement and independent event analytics calls on period change in warm diagnostics. No intended design, workbook or scoring changes. CI first execution.
+
+### Event-results page-only rendering — merged
+
+- #276 merged at `d9f03be` after all eight jobs passed in CI 48955244883, all seven fingerprints unchanged, 119 non-performance test identities verified. Corrected mobile sorting test passed in 3.2 s. Both desktop/mobile reproduced 25 rendered/unhidden rows vs 135 total/25 unhidden, 732 app elements vs 2,273, five mutation records vs 274, zero rows for no-match search. Initial and corrected runtime runs confirm structural gains. Different runner CPUs prevent reliable cross-run timing claims. [Raw artifact](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48955244883/artifacts/16608867196).
 
 - Initial CI 48953940972: six jobs passed; Chromium mobile timed out on the Rank header, which is intentionally hidden in compact mode. The aggregate gate failed. Corrected the sorting test to select Full table through the existing control, verify header visibility, reset horizontal scroll before each sort, and restore compact mode before the remaining checks. All sort and pagination assertions retained. No production changes. Runtime diagnostics passed: 25 rows instead of 135, 732 application elements instead of 2,273, five child-list mutation records instead of 274; no-match search renders zero rows. CPU differs from earlier run; no timing improvement claim. Revalidation required before merge.
 
