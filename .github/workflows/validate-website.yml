@@ -43,6 +43,7 @@ jobs:
           node --check dashboard.js
           node --check events.js
           node --check players.js
+          node --check signals.js
           node --check data.js
           node --check playwright.config.js
           for file in tests/*.js tests/*.cjs; do node --check "$file"; done
