@@ -860,10 +860,10 @@
       "playerId": "p-000007",
       "characterId": "191498020",
       "observedName": "Aresツ",
-      "role": "unknown",
+      "role": "main",
       "from": null,
       "until": null,
-      "evidence": "Leadership previously confirmed swioniu took over the former Ares character. Native KvK exports record RamONa, then Aresツ, then świoniu on this ID. Ares ownership is confirmed for the Ares character period; precise dates, role and RamONa ownership remain to be qualified."
+      "evidence": "Leadership confirmed 2026-12-12: RamONa and Ares were the same player; this was his main character before its transfer to swioniu. Exact dates unknown."
     },
     {
       "relationshipId": "r-000084",
@@ -890,10 +890,80 @@
       "playerId": "p-000007",
       "characterId": "129964669",
       "observedName": "・Ares・",
-      "role": "unknown",
+      "role": "main",
       "from": null,
       "until": null,
-      "evidence": "Leadership previously confirmed Ares took over the account of ms2. KvK7 Passes & KL records 乂 Ares 乂, KvK7 Total and KvK8 Passes & KL record ・Iceball・, KvK8 Total records ・Ares・. Exact ownership dates and role unknown."
+      "evidence": "Leadership confirmed 2026-12-12: Ares acquired the former ms2 character and used it as his subsequent main; 乂 Ares 乂, ・Iceball・, ・Ares・ are observed names. Exact dates unknown."
+    },
+    {
+      "relationshipId": "r-000087",
+      "playerId": "p-000007",
+      "characterId": "191654620",
+      "observedName": "AresF2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: former Ares farm transferred to swioniu. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000088",
+      "playerId": "p-000006",
+      "characterId": "191654620",
+      "observedName": "świoniu v1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: acquired former Ares farm. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000089",
+      "playerId": "p-000007",
+      "characterId": "191616644",
+      "observedName": "Ares f",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: former Ares farm transferred to swioniu. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000090",
+      "playerId": "p-000006",
+      "characterId": "191616644",
+      "observedName": "świoniu v2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: acquired former Ares farm. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000091",
+      "playerId": "p-000007",
+      "characterId": "192508735",
+      "observedName": "AresFf3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: former Ares farm transferred to swioniu. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000092",
+      "playerId": "p-000006",
+      "characterId": "192508735",
+      "observedName": "świoniu v3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: acquired former Ares farm. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000093",
+      "playerId": "p-000007",
+      "characterId": "116717055",
+      "observedName": "・Icefarm・",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: farm belongs to Ares. Earlier name Aresfff1; exact ownership dates unknown."
     }
   ]
 }
