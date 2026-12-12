@@ -1,5 +1,10 @@
 # Website audit and improvement record
 
+## 12 December 2026 — semantic and editorial consistency (proposed)
+
+Semantic and editorial consistency refinement: light positive text #21754D (white-only #237A50), mark #26935E; negative text #B24450 (white-only #B34450), mark #D45A65. These are contrast-adjusted clean emerald/red Option B variants; dark semantic palette unchanged. Focal headings use #AB7E10 in light and #E8C66D in dark on Dashboard, Event detail and Player detail; other headings neutral. Assessment coverage uses the shared steel-blue supporting mark on Dashboard, Players and Signals; assessed classification distribution bars use the same mark, unavailable stays neutral and hatched. Gold principal bars remain contrast-safe #A77A10 on light tracks; retain independent role tokens even when values coincide. Color follows analytical meaning, not route or metric category. No geometry, classification, scoring, branding or data changes. CI pending.
+
+
 ## 12 December 2026 — consolidated cool graphite review
 
 Consolidated visual review, 12 December 2026: production baseline `abb6272`, CI 49008456293 (all eight jobs successful), deployment 49008988312 successful. Retrieved Chromium desktop/mobile screenshot archives 16631980142 and 16631193019; inspected desktop overview montage of seven page types plus light/dark Event detail and Players, and targeted mobile Event detail both appearances and light Players coverage crops. Sampled captures show coherent cool graphite hierarchy and no obvious gross clipping in inspected regions. Event detail scale caption was disconnected from the reference marker and used a bespoke 10px size; align the visible 100% caption with the marker, use shared axis typography, shorten scale notes and explicitly place the bar in compact metric rows. Add reference-coordinate, bar-height, focal-heading and both-theme supporting mark assertions. Existing table geometry, palette, analytical parity and formulas remain unchanged. Other screenshot regions, physical devices, screen readers and real Discord embeds remain open; no new audit score or accessibility conformance claim. CI first execution for follow-up.
