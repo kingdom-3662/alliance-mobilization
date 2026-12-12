@@ -65,6 +65,13 @@ const signalMetricIcons={
  cross:'<path d="m6 6 12 12M18 6 6 18"/>',
 
  signal:'<path d="M2 12h4l3-7 5 14 3-7h5"/>',
+ assessedPlayers:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m1-8 2 2 4-4"/>',
+ latestResult:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ bestRecord:'<circle cx="12" cy="8" r="5"/><path d="m8 12-2 9 6-3 6 3-2-9"/>',
+ outcomeUp:'<path d="M12 19V5m-6 6 6-6 6 6"/>',
+ outcomeDown:'<path d="M12 5v14m-6-6 6 6 6-6"/>',
+ outcomeStable:'<path d="M5 9h14M5 15h14"/>',
+ outcomeUnavailable:'<path d="M5 12h14"/>',
  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
  bars:'<path d="M5 20V10m7 10V4m7 16v-7"/>',
  quests:'<path d="m3 6 2 2 4-4M11 6h10M3 13l2 2 4-4m2 2h10M3 20l2 2 4-4m2 2h10"/>',
@@ -80,3 +87,7 @@ function signalMetricIcon(key,cssClass="signal-metric-icon"){
  const shape=signalMetricIcons[key];
  return shape?'<svg class="'+cssClass+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+shape+'</svg>':'';
 }
+
+// Outcome symbols are shared across the signal matrix and summary KPIs; metric symbols remain independent.
+function outcomeIconKey(direction){return ({up:'outcomeUp',down:'outcomeDown',stable:'outcomeStable',unavailable:'outcomeUnavailable'})[direction]||'outcomeUnavailable';}
+function kpiValueIcon(key){return key?signalMetricIcon(key,'kpi-value-icon kpi-icon-'+key):'';}
