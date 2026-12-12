@@ -12,6 +12,7 @@ function updateTableSortHeaders(table,col,direction){
 }
 function sortTable(tableId,col,type,options={}){
   if(tableId==='dashboardTopTable'){sortDashboardTop(col,options.direction);return;}
+  if(tableId==='eventPlayersTable'){sortEventResults(col,type,options);return;}
   const table=document.getElementById(tableId); if(!table) return;
   const tbody=table.tBodies[0]; if(!tbody) return;
   const rows=Array.from(tbody.rows);
@@ -32,12 +33,6 @@ function sortTable(tableId,col,type,options={}){
   rows.forEach(r=>tbody.appendChild(r));
   table.dataset.sortCol=col; table.dataset.sortDir=direction;
   updateTableSortHeaders(table,col,direction);
-  if(tableId==='eventPlayersTable'){
-    const state=eventResultsState();
-    state.sort={col,type,dir:direction};
-    if(!options.preservePage)state.page=0;
-    refreshEventResults();
-  }
 }
 function sortHead(label,table,col,type="text"){
  const alignRight=(table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===7) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
