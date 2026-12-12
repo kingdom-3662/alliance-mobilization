@@ -313,6 +313,7 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
  const data=await page.evaluate(()=>({total:window.ALLIANCE_DATA.players.length,former:window.ALLIANCE_DATA.players.find(p=>(p.names||[]).length>1)?.names[0]}));
  const directory=page.locator('.players-period-table-card'),search=directory.locator('#playerFilter'),rows=directory.locator('tbody tr.clickable');
  await expect(directory.locator('#playersListingCount')).toHaveText(data.total+' of '+data.total+' matching players');
+ await expect(page.locator('.watchlist-mix-header .profile-signals-info')).toHaveAttribute('data-tip-detail',/can exceed 100%.*Classification is not determined by Overall alone.*Not rated means insufficient comparable evidence/);
  await expect(rows).toHaveCount(Math.min(25,data.total));
  if(data.total>25){
   await directory.getByRole('button',{name:'Next page',exact:true}).click();
@@ -671,6 +672,7 @@ test('player profile prioritizes assessment and preserves independent developmen
   await expect(assessment.locator('[data-profile-period="'+period+'"]')).toHaveAttribute('aria-pressed','true');
   await expect(assessment.locator('.profile-score-strip .performance-score-value')).toHaveText(data.scores[i]);
   await expect(assessment.locator('.player-performance-profile .profile-signals-info')).toHaveAttribute('data-tip-detail',period==='recent'?/latest three recorded events, not a player’s last three participations/:/first eligible result through the latest alliance event/);
+  await expect(assessment.locator('.profile-classification-title')).toHaveAttribute('data-tip-detail',/can exceed 100%.*Classification is not determined by Overall alone.*Not rated means insufficient comparable evidence/);
   const participation=assessment.locator('.profile-dna-target').filter({hasText:/Event\s*participation/});
   if(await participation.count())await expect(participation).toHaveAttribute('data-tip-detail',period==='recent'?/including missed events in that fixed window/:/events since the first eligible recorded result/);
   expect(await development.innerText()).toBe(developmentText);
@@ -1859,6 +1861,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
    await expect(subject.locator('h3 a')).toHaveText(p.name);
    await expect(subject.locator('[data-compare-classification]')).toHaveText(p.classification[period]);
    await expect(subject.locator('[data-compare-classification]')).toHaveAttribute('data-tip-value',p.classification[period]);
+   await expect(subject.locator('[data-compare-classification]')).toHaveAttribute('data-tip-detail',/can exceed 100%.*Classification is not determined by Overall alone.*Not rated means insufficient comparable evidence/);
    await expect(subject.locator('[data-compare-score]')).toContainText(format(p[period]));
    await expect(subject.locator('.compare-coverage')).toHaveText(p.coverage[period]+' eligible events');
   }
