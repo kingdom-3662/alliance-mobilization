@@ -1,0 +1,38 @@
+name: Measure production delivery
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build and deploy"]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-delivery-evidence
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Measure deployed HTTP delivery
+        run: python scripts/probe-production-delivery.py
+      - name: Upload production evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: production-delivery
+          path: production-delivery.json
+          if-no-files-found: error
+          retention-days: 30
