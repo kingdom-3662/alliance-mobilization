@@ -1,5 +1,10 @@
 # Website audit and improvement record
 
+## 12 December 2026 — Steel-blue historical chart series (proposed)
+
+User approved Option B: use shared supporting steel-blue marks for chronological single-series traces and prior points, and gold for the latest available observation. Applies to Events alliance development (points/placement) and metric charts, Player requirement history, Dashboard lollipops. Missing data remains unavailable; last finite marker is emphasized without fabricating a value. Reference lines, axes, historical labels, comparison identities, individual radars and outcome colors remain unchanged. Updated current DESIGN rules and existing rendered both-theme regression checks to assert the shared supporting token independently; keep contrast gates. Full CI pending.
+
+
 ## 12 December 2026 — Dashboard focal and supporting color correction (proposed)
 
 User confirmed the latest available attainment chart number should be gold and Reliability/Contribution leader bars steel blue; supersedes the earlier neutral-label decision. Source inspection found explicit neutral assignments still on main. Reuse contrast-safe adaptive accent text for the latest available label, retain neutral historical/unavailable labels and gold marker; retain gold Overall leader bar and use the shared supporting steel-blue mark for the other two bars. No changes to headings, data, geometry, semantic colors or score typography. Extend the existing rendered both-theme color test to verify label, marker and actual segment pseudo-element backgrounds for both assessment periods. CI pending.

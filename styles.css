@@ -3240,7 +3240,7 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 /* Contextual color: neutral primary selection (Option E). Focus remains independent. */
 .topbar #mainNavigation .nav-btn.active{background:var(--ui-selected);color:var(--ui-primary);box-shadow:none}
 /* Dashboard: highlight Overall and the latest event, not a metric category. */
-:root{--chart-focus-mark:var(--series-gold-mark);--chart-context-mark:var(--neutral-chart)}
+:root{--chart-focus-mark:var(--series-gold-mark);--chart-context-mark:var(--chart-support-mark)}
 .dashboard-mini-observation .dashboard-mini-stem{color:var(--chart-context-mark)}
 .dashboard-mini-observation.latest .dashboard-mini-stem{color:var(--chart-focus-mark)}
 .dashboard-mini-observation .dashboard-mini-value{color:var(--ui-secondary)}
