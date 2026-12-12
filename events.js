@@ -209,42 +209,64 @@ function eventResultsState(){
  if(!eventResultsStates.has(key))eventResultsStates.set(key,{query:'',mode:'all',page:0,sort:{col:0,type:'number',dir:'asc'}});
  return eventResultsStates.get(key);
 }
-function eventResultsTable(e){
- const state=eventResultsState(),rows=e.rows.slice().sort((a,b)=>a.rank-b.rank);
- const byId=new Map(D.players.map(p=>[p.id,p]));
- const met=rows.filter(r=>Number(r.points)>=Number(e.minimumPoints)).length;
- const belowCount=rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length;
- const filter='<div class="watchlist-filters" role="group" aria-label="Filter event results">'+[['all','All players'],['below','Below requirement']].map(([key,label])=>'<button type="button" class="watchlist-filter'+(state.mode===key?' active':'')+'" data-requirement-period="'+key+'" aria-pressed="'+(state.mode===key)+'" onclick="setRequirementFilter(\''+key+'\')">'+label+'</button>').join('')+'</div>';
- const headers=[['Rank','number'],['Player','text'],['Points','number'],['Quests started','number'],['Quests completed','number'],['Points per quest','number']];
- const body=rows.map(r=>{
-  const below=Number(r.points)<Number(e.minimumPoints),p=byId.get(r.playerId);
-  const names=[r.name,p?.currentName,...(p?.names||[])].filter(Boolean).join('\n').toLowerCase();
+// Keep the full sorted data only for the current event; DOM contains the selected page.
+let eventResultsModel=null;
+function eventResultRow({r,p,below,names}){
   const note=p&&p.currentName!==r.name?' <span class="current-name-note">now: '+esc(p.currentName)+'</span>':'';
   const status=below?'Below requirement':'Requirement met';
   const mark='<span class="event-requirement-indicator '+(below?'unmet':'met')+'" role="img" aria-label="'+status+'" title="'+status+'"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">'+(below?'<path d="m4 4 8 8m0-8-8 8"/>':'<path d="m3 8 3 3 7-7"/>')+'</svg></span>';
   const points='<span class="event-points-value">'+mark+fmt(r.points)+'</span>';
   return '<tr class="clickable '+(below?'below-requirement':'met-requirement')+'" data-below-requirement="'+below+'" data-search-names="'+esc(names)+'" onclick="location.hash=\'player/'+encodeURIComponent(r.playerId)+'\'"><td class="rank" data-value="'+esc(r.rank)+'">'+rankValue(r.rank)+'</td><td data-value="'+esc(r.name)+'"><button class="player-link">'+esc(r.name)+'</button>'+note+'</td><td class="num" data-value="'+esc(r.points)+'">'+points+'<span class="mobile-listing-meta mobile-requirement-status '+(below?'negative':'positive')+'">'+status+'</span></td><td class="num" data-value="'+esc(r.started)+'">'+esc(r.started)+'</td><td class="num" data-value="'+esc(r.completed)+'">'+esc(r.completed)+'</td><td class="num" data-value="'+esc(r.ppq)+'">'+avg(r.ppq)+'</td></tr>';
- }).join('');
+
+}
+function eventResultsTable(e){
+ const state=eventResultsState(),rows=e.rows.slice().sort((a,b)=>a.rank-b.rank);
+ const byId=new Map(D.players.map(p=>[p.id,p]));
+ // Rebuild rank-ordered data on each route entry, matching the prior DOM sort lifecycle.
+ eventResultsModel={rows:rows.map(r=>{
+  const p=byId.get(r.playerId);
+  return {r,p,below:Number(r.points)<Number(e.minimumPoints),names:[r.name,p?.currentName,...(p?.names||[])].filter(Boolean).join('\n').toLowerCase()};
+ })};
+ const met=rows.filter(r=>Number(r.points)>=Number(e.minimumPoints)).length;
+ const belowCount=rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length;
+ const filter='<div class="watchlist-filters" role="group" aria-label="Filter event results">'+[['all','All players'],['below','Below requirement']].map(([key,label])=>'<button type="button" class="watchlist-filter'+(state.mode===key?' active':'')+'" data-requirement-period="'+key+'" aria-pressed="'+(state.mode===key)+'" onclick="setRequirementFilter(\''+key+'\')">'+label+'</button>').join('')+'</div>';
+ const headers=[['Rank','number'],['Player','text'],['Points','number'],['Quests started','number'],['Quests completed','number'],['Points per quest','number']];
+
  const legend='<span><span class="event-requirement-indicator met" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span> Requirement met</span><span><span class="event-requirement-indicator unmet" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8"/></svg></span> Below requirement</span>';
- return '<section class="card table-card event-results-listing event-player-results" aria-labelledby="eventResultsHeading"><div class="table-head event-results-head"><div><h2 id="eventResultsHeading" class="semantic-heading">'+signalMetricIcon('users')+'Player results</h2><span class="muted">'+rows.length+' players · '+met+' met requirement · '+belowCount+' below requirement</span></div>'+filter+'</div><div class="listing-toolbar"><div class="listing-search">'+signalMetricIcon('search')+'<input id="eventPlayerSearch" type="search" aria-label="Search event players" placeholder="Search players…" value="'+esc(state.query)+'" oninput="setEventResultsQuery(this.value)"></div><button type="button" class="watchlist-filter listing-reset" id="eventResultsReset" onclick="resetEventResults()">Clear filters</button><span id="eventResultsCount" class="muted listing-count" aria-live="polite"></span></div><div class="requirement-legend">'+legend+'</div>'+ mobileListingStart('results','event-results-scroll','Scrollable event player results') +'<table id="eventPlayersTable" data-requirement-filter="'+state.mode+'"><thead><tr>'+headers.map(([label,type],i)=>sortHead(label,'eventPlayersTable',i,type)).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div><div id="eventResultsEmpty" class="empty" hidden>No matching players. Try a different name or clear the filters.</div><div class="listing-footer"><span class="muted" id="eventResultsPageInfo"></span><div class="pagination" id="eventResultsPagination" role="navigation" aria-label="Event results pages"></div></div></section>';
+ return '<section class="card table-card event-results-listing event-player-results" aria-labelledby="eventResultsHeading"><div class="table-head event-results-head"><div><h2 id="eventResultsHeading" class="semantic-heading">'+signalMetricIcon('users')+'Player results</h2><span class="muted">'+rows.length+' players · '+met+' met requirement · '+belowCount+' below requirement</span></div>'+filter+'</div><div class="listing-toolbar"><div class="listing-search">'+signalMetricIcon('search')+'<input id="eventPlayerSearch" type="search" aria-label="Search event players" placeholder="Search players…" value="'+esc(state.query)+'" oninput="setEventResultsQuery(this.value)"></div><button type="button" class="watchlist-filter listing-reset" id="eventResultsReset" onclick="resetEventResults()">Clear filters</button><span id="eventResultsCount" class="muted listing-count" aria-live="polite"></span></div><div class="requirement-legend">'+legend+'</div>'+ mobileListingStart('results','event-results-scroll','Scrollable event player results') +'<table id="eventPlayersTable" data-requirement-filter="'+state.mode+'"><thead><tr>'+headers.map(([label,type],i)=>sortHead(label,'eventPlayersTable',i,type)).join('')+'</tr></thead><tbody></tbody></table></div><div id="eventResultsEmpty" class="empty" hidden>No matching players. Try a different name or clear the filters.</div><div class="listing-footer"><span class="muted" id="eventResultsPageInfo"></span><div class="pagination" id="eventResultsPagination" role="navigation" aria-label="Event results pages"></div></div></section>';
+}
+function sortEventResults(col,type,options={}){
+ const table=document.getElementById('eventPlayersTable');
+ if(!table||!eventResultsModel)return;
+ const state=eventResultsState(),direction=options.direction||((table.dataset.sortCol===String(col)&&table.dataset.sortDir==='asc')?'desc':'asc');
+ const value=({r})=>sortValue(String([r.rank,r.name,r.points,r.started,r.completed,r.ppq][col]),type);
+ // Stable sort preserves the prior complete ordering for ties, including off-page rows.
+ eventResultsModel.rows.sort((a,b)=>{
+  const av=value(a),bv=value(b);
+  return av<bv?(direction==='asc'?-1:1):av>bv?(direction==='asc'?1:-1):0;
+ });
+ state.sort={col,type,dir:direction};
+ if(!options.preservePage)state.page=0;
+ table.dataset.sortCol=col;table.dataset.sortDir=direction;
+ refreshEventResults();
 }
 function initializeEventResults(){
  const state=eventResultsState();
- sortTable('eventPlayersTable',state.sort.col,state.sort.type,{direction:state.sort.dir,preservePage:true});
+ sortEventResults(state.sort.col,state.sort.type,{direction:state.sort.dir,preservePage:true});
 }
 function refreshEventResults(){
  const table=document.getElementById('eventPlayersTable');
  if(!table)return;
  const state=eventResultsState(),query=state.query.trim().toLowerCase();
- const rows=Array.from(table.tBodies[0].rows);
- const matches=rows.filter(row=>(state.mode==='all'||row.dataset.belowRequirement==='true')&&(!query||row.dataset.searchNames.includes(query)));
+ if(!eventResultsModel)return;
+ const rows=eventResultsModel.rows;
+ const matches=rows.filter(row=>(state.mode==='all'||row.below)&&(!query||row.names.includes(query)));
  const pages=Math.max(1,Math.ceil(matches.length/eventResultsPageSize));
  state.page=Math.max(0,Math.min(state.page,pages-1));
  const start=state.page*eventResultsPageSize;
- const visible=new Set(matches.slice(start,start+eventResultsPageSize));
- rows.forEach(row=>row.hidden=!visible.has(row));
+ table.tBodies[0].innerHTML=matches.slice(start,start+eventResultsPageSize).map(eventResultRow).join('');
  table.dataset.requirementFilter=state.mode;
- table.querySelectorAll('th.sortable').forEach(th=>th.setAttribute('aria-sort',Number(th.dataset.col)===state.sort.col?(state.sort.dir==='asc'?'ascending':'descending'):'none'));
+ updateTableSortHeaders(table,state.sort.col,state.sort.dir);
  document.querySelectorAll('[data-requirement-period]').forEach(button=>{
   const selected=button.dataset.requirementPeriod===state.mode;
   button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));
