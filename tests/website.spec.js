@@ -529,7 +529,7 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await page.goto('/#signals');
  const data=await page.evaluate(()=>{
   const report=buildPerformanceSignals(D),a=attentionAssessment(report),c=signalOverviewCounts(report);
-  return {hasSignals:report.events.length>=4,counts:attentionGroups.map(g=>fmt(a.groups[g[0]].length)),overview:[c.assessed,c.up,c.stable,c.down].map(fmt)};
+  return {hasSignals:report.events.length>=4,counts:attentionGroups.map(g=>fmt(a.groups[g[0]].length)),overview:[c.assessed,c.up,c.stable,c.down].map(fmt),attentionCoverage:'Recent population: '+fmt(a.active)+' players · '+fmt(a.stable)+' with stable signal · '+fmt(a.unavailable)+' without comparable classification or signal',reconciles:Object.values(a.groups).reduce((n,g)=>n+g.length,0)+a.stable+a.unavailable===a.active};
  });
  test.skip(!data.hasSignals,'At least four events required');
  const scope=page.locator('.signal-review-scope'),attention=page.locator('.attention-centre'),overview=page.locator('.signal-overview-strip'),matrix=page.locator('.signal-matrix');
@@ -541,7 +541,14 @@ test('Signals prioritizes leadership attention without changing assessments', as
  const period=await page.evaluate(()=>{const e=buildPerformanceSignals(D).events;return {latest:e[3].name,baseline:e.slice(0,3).map(x=>x.name).join(' · ')}});
  await expect(scope.locator('.signal-period-item').first()).toHaveText('Latest event: '+period.latest);
  await expect(scope.locator('.signal-period-item').last()).toHaveText('Baseline: '+period.baseline);
- await expect(attention.locator('.attention-coverage')).toContainText('Recent population:');
+ await expect(attention.locator('.attention-coverage')).toHaveText(data.attentionCoverage);
+ expect(data.reconciles).toBe(true);
+ await expect(attention.locator('.table-head .muted')).toContainText('check player context before acting');
+ const attentionHelp=attention.locator('.profile-signals-info').first();
+ await expect(attentionHelp).toHaveAttribute('data-tip-detail',/Below expectations means Inconsistent Performer or Underperformer; meeting expectations means Reliable, Strong or Elite Performer/);
+ await expect(attentionHelp).toHaveAttribute('data-tip-detail',/Stable means both assessments are comparable and the signal is strictly between −5 and \+5 pp; it does not mean expectations are met/);
+ await expect(attentionHelp).toHaveAttribute('data-tip-detail',/neither establishes that a player needs no support/);
+ await expect(attentionHelp).toHaveAttribute('data-tip-detail',/not verified kingdom membership.*No new score or automatic penalty/);
  await expect(page.locator('.signal-summary-card .assessment-coverage')).toContainText('Baseline-qualified population: three eligible baseline results');
  const order=await page.evaluate(()=>['.signal-review-scope','.attention-centre','.signal-overview-strip','.signal-matrix'].map(s=>document.querySelector(s).getBoundingClientRect().top));
  expect(order[0]).toBeLessThan(order[1]);

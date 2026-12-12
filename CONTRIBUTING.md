@@ -60,3 +60,5 @@ For analytical-comprehension changes, preserve formulas, thresholds, denominator
 Use `assessmentInterpretationHelp()` in directory, profile and Compare classification explanations to distinguish normalized Overall, uncapped absolute average attainment and expectation-first classification. Not rated is an evidence state, not a low rating. Preserve the authoritative `classificationMethod` and numerical rules in analytics.js.
 
 Use `signalInterpretationHelp()` for the distinction between the aggregate Performance signal and a difference between displayed Overall scores. Contribution tooltips must identify the capped displayed scores and displayed change separately from the uncapped signal delta. Preserve both calculation weights and direction thresholds. Cover above-target changes that remain capped at 100 in displayed scores.
+
+Attention-centre presentation must distinguish the recent recorded player population from membership, rated stable signals from unavailable assessments, and suggested leadership actions from automatic decisions. Keep existing group assignments and thresholds; verify reconciliation to the recent population and preserve profile links.

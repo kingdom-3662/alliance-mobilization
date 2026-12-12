@@ -16,7 +16,7 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #282, main `9273442`; [CI 48962950722](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48962950722) passed all eight jobs and all seven same-input analytical fingerprints. [Build and deploy 48963382384](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48963382384) succeeded. |
+| Latest merged refinement | #283, main `890561b`; [CI 48963636680](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48963636680) passed all eight jobs and all seven same-input analytical fingerprints. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
 | Runtime | Verified structural improvements from #274, #276 and #277 remain gated. [Production probe 48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) served 176,031 gzip body bytes vs 927,611 identity bytes, 12/12 gzip and conditional 304 responses, observed asset version `0ea1517`; no browser-cache, real-device or field timing claim. |
@@ -33,7 +33,13 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Signal versus displayed score change — proposed
+### Attention-centre decision context — proposed
+
+- Source review: the action-group methodology omitted the exact classification categories, the stable and unavailable distinction, and the recent population definition. Clarify these in existing help, identify stable signals explicitly in the coverage line, and encourage contextual review before acting. Avoid implying that decline predicts a future classification or that excluded players need no support. Retain all group assignments, thresholds, scores, counts, layout structure and links. Extend the existing Signals test with coverage reconciliation and interpretation assertions. CI is first execution; no human decision-quality or rendered tooltip readability claim.
+
+### Signal versus displayed score change — merged
+
+- #283 merged at `890561b` after all eight jobs passed in [CI 48963636680](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48963636680); source preflight confirmed all seven same-input analytical fingerprints.
 
 - Source review: the profile aggregate explanation called the signal an Overall change, and metric tooltips displayed capped endpoints beside the uncapped change without a separate capped delta. Use shared explanation in the existing profile and matrix disclosure, distinguish displayed endpoints and displayed Contribution score change in metric tooltips, and preserve the original uncapped delta, thresholds, weights, labels and data. Extend existing browser tests with a synthetic 150% to 180% matched-benchmark example: both displayed scores 100, capped change 0 pp, uncapped metric change +20 pp. Verify matrix marker and profile text. CI is first execution; no human comprehension or rendered readability claim.
 
