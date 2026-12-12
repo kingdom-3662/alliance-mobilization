@@ -221,7 +221,11 @@ test('analytical call diagnostics @performance',async({browser,browserName},test
      if(key.startsWith('eventResult')&&value===null)continue;
      expect(Number.isFinite(value)&&value>=0,name+' '+key).toBe(true);
     }
-    if(rendering.eventResultRows!==null)expect(rendering.eventResultUnhiddenRows).toBeLessThanOrEqual(rendering.eventResultRows);
+    if(rendering.eventResultRows!==null){
+     expect(rendering.eventResultRows,name+': at most one result page in the DOM').toBeLessThanOrEqual(25);
+     expect(rendering.eventResultUnhiddenRows,name+': no hidden off-page result rows').toBe(rendering.eventResultRows);
+     if(name==='event-detail-query')expect(rendering.eventResultRows).toBe(0);
+    }
     for(const key of functions){
      expect(Number.isInteger(calls[key].calls)&&calls[key].calls>=0).toBe(true);
      expect(Number.isFinite(calls[key].inclusiveMs)&&calls[key].inclusiveMs>=0).toBe(true);
