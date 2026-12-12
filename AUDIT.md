@@ -15,17 +15,17 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 | Item | Latest verified evidence |
 | --- | --- |
-| Latest scored assessment | **9.6/10 (provisional)**, 11 December 2026, main `253ce85` (fourth assessment below). |
-| Latest merged refinement | #284, main `67618d0`; [CI 48964203074](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964203074) passed all eight jobs and all seven same-input analytical fingerprints. [Deployment 48964606285](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964606285) succeeded. |
+| Latest scored assessment | **9.6/10 (provisional)**, 12 December 2026, main `5273de5` (fifth assessment below; proposed audit documentation). |
+| Latest merged refinement | #285, main `5273de5`; [CI 48964799723](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723) passed all eight jobs and seven same-input fingerprints. [Deployment 48965187771](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48965187771) succeeded. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
-| Accessibility | Latest automated gates passed across all five projects. Zero confirmed rule violations in the nine logged route scans per project; incomplete rules remain for manual review. See the [validation artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315). No conformance claim. |
+| Accessibility | 90 both-theme scans, zero confirmed rule violations, 62 incomplete contrast scans (912 repeated node observations); [latest CI artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723). Manual review outstanding; no conformance claim. |
 | Runtime | Verified structural improvements from #274, #276 and #277 remain gated. [Production probe 48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) served 176,031 gzip body bytes vs 927,611 identity bytes, 12/12 gzip and conditional 304 responses, observed asset version `0ea1517`; no browser-cache, real-device or field timing claim. |
 | Modularization | Five dedicated workspaces; DOM-independent analytics; shared UI and chart lifecycle; app.js retains routing, shared caches and orchestration. Nine frontend JavaScript components plus generated data. Planned Phase 3 extractions complete; classic-script global coupling remains explicitly deferred. |
-| Current follow-up | Phase 4 planned work completed; Phase 5 analytical comprehension in progress. Actual governor/leadership task testing and manual visual/accessibility/field backlog remain open. |
+| Current follow-up | Phase 5 planned source-based work completed; Phase 6 fifth audit proposed. Human comprehension, manual visual/accessibility/field verification remain outstanding. |
 
 ### Outstanding verification and priorities
 
-- Review the latest rendered screenshots from [desktop](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16539987896), [tablet](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16539703153), [mobile](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16540498277), [Firefox](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16538368220) and [WebKit](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48818472315/artifacts/16539427506); manual visual review remains outstanding.
+- Review the latest rendered screenshots from [desktop](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16613221830), [tablet](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16612557264), [mobile](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16612418515), [Firefox](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16612666896) and [WebKit](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16612741744); manual visual review remains outstanding.
 - Review inconclusive axe findings and actual rendered contrast, including interaction states; test keyboard navigation, zoom/reflow, screen readers and physical iOS/Safari. WebKit emulation is not a real-device test.
 - Compare the latest serial lab performance evidence with PR #195; measure production/network and real-user performance separately.
 - Test task comprehension with governors and leadership; continue small, evidence-led modularization only where useful. Avoid needless rewrites or new metrics.
@@ -33,7 +33,13 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Descriptive event metrics and comparison — proposed
+### Fifth assessment and rollout consolidation — proposed
+
+- Consolidate the completed Phase 3–5 planned work and automated Phase 1–2 evidence. Review #285 CI logs: 126 browser/runtime executions, 90 axe scans, seven same-input fingerprints, all eight jobs passed; deployment successful. Fifth provisional assessment remains 9.6/10 (unrounded 9.6375); improve maintainability and accessibility evidence scores only. See the historical scored assessment below for criteria, limitations and next priorities. No production code, data or analytical changes in this audit PR.
+
+### Descriptive event metrics and comparison — merged
+
+- #285 merged at `5273de5` after all eight jobs passed in [CI 48964799723](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723); seven same-input analytical fingerprints matched. [Deployment 48965187771](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48965187771) succeeded.
 
 - Source review: Events and event detail reuse Reliability and Contribution labels without consistently distinguishing descriptive account-level metrics from normalized player scores; Compare metric tooltips provide brief notes but omit denominator details. Clarify overview and detail copy, equal-weighted event averages versus pooled totals, active scoring share versus membership participation, requirement-met share versus uncapped attainment, and the distinct quest efficiency population. Add shared native metric definitions to existing Compare tooltips; preserve all metric values, formulas, scales, reference directions and layout structure. Extend existing browser tests across the three views. CI is first execution; no human comprehension or rendered readability claim.
 
@@ -686,6 +692,39 @@ Decision: the former Beta experience is now the sole Events overview/detail. Six
 ## Historical scored assessments — newest first
 
 These are historical review snapshots. Preserve their original evidence, limitations and recommendations; the implementation log above records subsequent decisions and verification.
+
+### Fifth assessment — 12 December 2026 (post-rollout, provisional)
+
+Baseline: main `5273de5514dc601e5eed9f5952867d341b642ba1` (merged #285). Evidence: [CI 48964799723](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723), all eight jobs successful, all seven same-input analytical fingerprints matched, [deployment 48965187771](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48965187771) successful. Reviewed the current source, previous scored assessment and documented rollout, latest browser, source preflight and runtime logs. Same eight equally weighted heuristic criteria; no new manual rendered screenshot inspection, direct production interaction, physical-device, screen-reader or governor/leadership sessions.
+
+| Criterion | Fourth | Fifth | Evidence / remaining gap |
+| --- | ---: | ---: | --- |
+| Analytical clarity | 9.8 | 9.8 | Five validated Phase 5 explanation refinements; corrected workbook resolves documented quest/total inconsistencies. Retain the high score pending human task evidence; membership/identity limitations remain. |
+| Visual consistency | 9.5 | 9.5 | Responsive and contrast gates retained; no fresh rendered visual inspection, including longer help text. |
+| Information architecture | 9.8 | 9.8 | Five destinations and canonical workspaces retained; no new structural change justifying a higher score. |
+| Usability | 9.6 | 9.6 | Contextual explanations and leadership guidance refined; task completion, comprehension and tooltip readability remain unmeasured with users. |
+| Responsive experience | 9.5 | 9.5 | Five browser projects pass; physical devices, actual zoom and touch remain unverified. |
+| Maintainability | 9.3 | 9.7 | app.js reduced from 175,706 to 46,817 characters (73.4%); cohesive analytics/UI/workspace boundaries and same-input parity gate. styles.css remains 238,336 characters, classic-script global dependencies remain; not a payload reduction claim. |
+| Quality assurance | 9.9 | 9.9 | 126 browser/runtime test executions (114 Chromium, 4 Firefox, 4 WebKit, 4 serial runtime); all eight jobs, source preflight and seven fingerprints passed. Keep existing high score; automation is not exhaustive. |
+| Accessibility | 9.2 | 9.3 | 90 latest axe scans across both themes and five projects, zero confirmed violation rules; 62 scans with incomplete contrast rules, 912 repeated node observations. Stronger targeted contrast and keyboard gates; no conformance claim. |
+| **Mean (rounded)** | **9.6** | **9.6** | Unrounded mean 9.6375 vs 9.575. Provisional expert assessment, not a standardized measurement. |
+
+#### Verified rollout outcomes
+
+- Phase 1/2: automated captures, contrast, keyboard and reflow coverage established; manual evidence remains open. Latest accessibility results are not a guarantee of accessibility.
+- Phase 3: planned modularization complete; app.js source length is not total site weight. Analytics and workspace logic are separately organized, with seven same-input numerical parity checks.
+- Phase 4: verified deterministic reductions in repeated signal builds, event result DOM rows (135 to 25 in the sampled event), Dashboard period-change root replacements and independent event analytics. Production HTTP sample [48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) verified 81.0% smaller gzip bodies and conditional 304 responses on 12 resources; it observed earlier asset revision `0ea1517`, not this release. Latest local unthrottled Chromium sample (three per profile) cold-load medians 113.7/117.5 ms desktop/mobile; Signals readiness 109.4/94.6 ms and event-detail readiness 78.7/77.1 ms. Different corrected workbook and hosted-run variation preclude causal comparison; no field speed claim.
+- Phase 5: #281 assessment windows, #282 score/classification interpretation, #283 uncapped signals, #284 attention context, #285 native event metrics. Each passed all eight jobs and same-input parity. Workbook correction reviewed separately; no scoring migration. Planned source-based work completed, actual human task testing deferred.
+
+#### Next priorities and acceptance evidence
+
+1. Inspect both-theme current captures and interacted tooltip/disclosure states across desktop, tablet and mobile; log observed clipping, layering, spacing or contrast issues with route and state. No unresolved critical visual issue before claiming manual completion.
+2. Review remaining inconclusive axe nodes, actual contrast and focus visibility, keyboard navigation, 400% zoom/reflow, physical iOS/Android and VoiceOver/NVDA tasks. Record device/browser, steps, result and unresolved cases; no compliance claim from automation.
+3. Observe representative governor and leadership tasks without coaching: explain rating eligibility and Not rated, distinguish Overall/attainment/classification, interpret a capped metric with nonzero signal, choose attention actions without treating exclusion as an all-clear, and compare event outcomes without inferring membership. Record task outcomes and misunderstandings, not assumed success.
+4. Verify actual Discord embeds and real-device/browser delivery; collect comparable field data only where available. Keep current runtime gates and avoid speculative optimization.
+5. Review forthcoming dated roster data before proposing identity, membership or account-transfer methodology. Keep that workstream separate from this audit; no inferred ownership or stable-URL migration.
+
+Evidence artifacts: [desktop](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16613221830), [tablet](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16612557264), [mobile](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16612418515), [runtime](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723/artifacts/16613001329), [all artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723). Artifact inventory verified; images not manually inspected in this assessment. Links expire according to retention.
 
 ### Fourth assessment — 11 December 2026 (post-rollout, provisional)
 
