@@ -287,3 +287,6 @@ Compare players: the shared All-time / Last 3 events toggle scopes both Metric c
 
 
 Kingdom evidence foundation: [KINGDOM-DATA](KINGDOM-DATA.md). Next: add original campaign workbook to repository, run actual import, review name candidates and ownership cases, ingest monthly sources when available, then assess membership-aware scoring impact. No KvK UI yet.
+
+
+Identity register foundation added in PR #308: stable player and relationship IDs, concurrent character ownership, historical roles, review-only provenance and validation. Next: reconcile actual source Character IDs and event rows; do not aggregate farms or change existing assessments before separate methodology approval.
