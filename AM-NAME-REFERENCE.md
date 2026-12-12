@@ -32,4 +32,45 @@ Use the following leadership-approved transcription corrections when the screens
 | WiedzmiN F1 | WiedźmiN F1 |
 | ✗ Ares ✗ | 乂 Ares 乂 |
 
-All listed corrections are approved by leadership. The first five are already incorporated in main's AM workbook. Additional corrections are confirmed on 12 December 2026; workbook replacement pending. Firebаll uses Cyrillic U+0430 and Symphоny uses Cyrillic U+043E. Fireball F1 and Fireball F2 are correctly spelled Latin historical names before the rename; do not rewrite them to the new names. The six Andzia corrections were confirmed on 12 December 2026. Match entire names only: Andzia is the main character 121774476, not a prefix replacement or an alias of the secondary 乂Andzia乂 (191339562). AndziaINF ends with uppercase I-N-F; AndziaINF0 ends in digit zero. Tubylec → 亗Tubylec亗 confirmed 2026-12-12: this refers to the secondary character 191338928; keep the main character ᴾᴸTubylec (120764663) and all other Tubylec names distinct. Both WiedźmiN corrections confirmed 2026-12-12. Match whole names; retain all farm suffixes. Other candidates require review before adding them here. The screenshot-processing chat must consult this file or receive its contents; repository changes alone cannot change another chat's instructions.
+All listed corrections are approved by leadership. The first five are already incorporated in main's AM workbook. Additional corrections were confirmed on 12 December 2026; see the later section for the latest deployment status. Firebаll uses Cyrillic U+0430 and Symphоny uses Cyrillic U+043E. Fireball F1 and Fireball F2 are correctly spelled Latin historical names before the rename; do not rewrite them to the new names. The six Andzia corrections were confirmed on 12 December 2026. Match entire names only: Andzia is the main character 121774476, not a prefix replacement or an alias of the secondary 乂Andzia乂 (191339562). AndziaINF ends with uppercase I-N-F; AndziaINF0 ends in digit zero. Tubylec → 亗Tubylec亗 confirmed 2026-12-12: this refers to the secondary character 191338928; keep the main character ᴾᴸTubylec (120764663) and all other Tubylec names distinct. Both WiedźmiN corrections confirmed 2026-12-12. Match whole names; retain all farm suffixes. Other candidates require review before adding them here. The screenshot-processing chat must consult this file or receive its contents; repository changes alone cannot change another chat's instructions.
+
+## Additional confirmed corrections — 12 December 2026
+
+| Previously misread | Corrected transcription |
+| --- | --- |
+| `ZORO✞` | `⼄OƦO҉ ヤ` |
+| `✞ Zoro Farm5 ✞` | `ヤ  Zoro Farm5 ヤ` |
+| `✗OnlyFarms✗` | `メOnlyFarmsメ` |
+| `arczi×D` | `arcziˣᴰ` |
+| `Johnson` | `忍Johnson` |
+| `Koy659` | `Koy559` |
+| `Sheeesshh Food` | `Sheeesshh  Food` |
+| `øɞK BÉO` | `ʚɞK BÉO` |
+| `Black ROosTeR` | `BLack ROosTeR` |
+| `Drug0nBall` | `DrugOnBall` |
+| `KaRaa92` | `KaRa92` |
+| `Ks4thLegion` | `ᴷˢ4thLegion` |
+| `KsRudziak` | `ᴷˢRudziak` |
+| `ORION1` | `ORİON1` |
+| `Sáu chành` | `Sáu chảnh` |
+| `Trà Dá 5k` | `Trà Đá 5k` |
+| `itZfarm` | `itZFarm` |
+| `świoniu vs` | `swioniu vs` |
+| `メ53 MERUEM` | `〤53 MERUEM` |
+| `Meeii` | `Meeiii` |
+
+The code spans preserve the intended literal spellings; `ヤ  Zoro Farm5 ヤ` and `Sheeesshh  Food` each contain two consecutive U+0020 spaces at the indicated position. Match whole names, never substrings. `Meeii` → `Meeiii` is approved for the historical AM correction; verify any new ambiguous screenshot rather than assuming a rename. The latest AM workbook corrections have been deployed successfully according to leadership.
+
+## Protected distinctions and identity evidence
+
+- **DovyS:** `ᴷᴴDovyS` is the main; `DovyS farm` and `Dovy5 farm` are separate farms of the same player. Do not map either farm to the other. The previously proposed DovyS farm → Dovy5 farm rule is revoked. Historical AM records: November 2025 ranks 64 (`Dovy5 farm`) and 120 (`DovyS farm`); February 2026 ranks 106 (`Dovy5 farm`) and 131 (`DovyS farm`).
+- **Koy:** `ᵏᴳ Koy659` (191702277) is the main; `Koy559` (192369634), `Koyfram2` (195147969), `Koyfarm4` (195148443), and `Koy fram 3` (203767308) are separate farms of the same player. Preserve the exact unusual spellings and spaces. Historical unprefixed `Koy659` was a misreading of `Koy559` (November 2025 rank 97; January 2026 rank 75), not of the main. The KvK 5–8 workbook contains no unprefixed `Koy659`. Keep `ᵏᴳ Koy659` unchanged. Apply this correction only when the screenshot/evidence supports it; flag uncertainty.
+- Shared ownership is not a name-change relationship and must never collapse distinct characters or their AM event rows. Preserve historical names when the screenshot reflects a real rename.
+
+## Mandatory pre-export screenshot QA
+
+1. Read the current reference and compare ambiguous names with native KvK observations and historical AM records. Preserve exact Unicode, capitalization and whitespace, including lookalike scripts, digits and spaces; do not normalize them away.
+2. Before proposing or applying a correction, check whether both variants occur in the same event. If so, treat them as potentially separate characters and investigate; do not merge or delete rows or add scoring exceptions to suppress collisions.
+3. Simulate all proposed corrections against the event rows and historical workbook before export. Report duplicate resulting character names/identity collisions together, not one at a time. Flag and seek review for unresolved cases.
+4. Transcribe only fully visible rows. Never guess missing names or numerical values. Double-check visually similar digits (especially 1/7 and 5/6) and flag completed quests exceeding started quests for screenshot reinspection rather than silently correcting them.
+5. Keep the screenshot transcription reference separate from player ownership, historical aliases and scoring assignments. Do not infer identity or ownership from similar names alone.
