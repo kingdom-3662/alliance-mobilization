@@ -2,6 +2,13 @@ name: Measure production delivery
 
 on:
   workflow_dispatch:
+  # Re-evaluate the deployed site when the measurement contract itself changes.
+  # This is independent of the Pages deployment workflow.
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/measure-production-delivery.yml'
+      - 'scripts/probe-production-delivery.py'
   workflow_run:
     workflows: ["Build and deploy"]
     branches: [main]
@@ -16,7 +23,7 @@ concurrency:
 
 jobs:
   measure:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
