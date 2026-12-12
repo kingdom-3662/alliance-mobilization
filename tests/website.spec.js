@@ -1858,8 +1858,8 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
  for(const item of asset.images){
   expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);
   expect(item.glyph,item.src+' retained readable shield').toBeGreaterThan(item.w*item.h*.06);
-  for(const side of item.sidePixels)if(item.kind==='logo')expect(side[3]).toBe(0);else expect(side).toEqual([48,55,62,255]);
-  for(const corner of item.corners)if(item.kind==='app')expect(corner).toEqual([48,55,62,255]);else expect(corner[3]).toBe(0);
+  for(const side of item.sidePixels)if(item.kind==='logo')expect(side[3]).toBe(0);else expect(side).toEqual([48,57,69,255]);
+  for(const corner of item.corners)if(item.kind==='app')expect(corner).toEqual([48,57,69,255]);else expect(corner[3]).toBe(0);
   if(item.expected)expect(item.w).toBe(item.expected);
  }
 });
