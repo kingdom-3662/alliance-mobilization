@@ -61,26 +61,83 @@ def font(size, bold=False):
         return ImageFont.load_default(size=size)
 
 
+# Raster assets and social previews share the canonical even-odd SVG silhouette.
+def shield_polygons():
+    import xml.etree.ElementTree as ET
+    root = ET.parse(Path(__file__).parent / "icons" / "logo.svg").getroot()
+    path = root.find("{http://www.w3.org/2000/svg}path")
+    if path is None or path.get("fill-rule") != "evenodd":
+        raise ValueError("Expected the canonical cut-out shield")
+    tokens = re.findall(r"[A-Za-z]|-?\d+(?:\.\d+)?", path.attrib["d"])
+    polygons, points, current = [], [], (0.0, 0.0)
+    i = 0
+    while i < len(tokens):
+        cmd = tokens[i]
+        i += 1
+        if cmd == "Z":
+            polygons.append(points)
+            points = []
+            continue
+        count = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "Q": 4}.get(cmd)
+        if count is None:
+            raise ValueError("Unsupported shield path command: " + cmd)
+        values = [float(v) for v in tokens[i:i+count]]
+        i += count
+        if cmd in ("M", "L"):
+            current = tuple(values)
+            points.append(current)
+        elif cmd in ("H", "V"):
+            current = (values[0], current[1]) if cmd == "H" else (current[0], values[0])
+            points.append(current)
+        else:
+            start = current
+            controls = list(zip(values[::2], values[1::2]))
+            current = controls[-1]
+            for step in range(1, 65):
+                t = step / 64
+                u = 1 - t
+                weights = (u*u, 2*u*t, t*t) if cmd == "Q" else (u**3, 3*u*u*t, 3*u*t*t, t**3)
+                points.append(tuple(sum(w*p[k] for w,p in zip(weights, [start]+controls)) for k in (0,1)))
+    if len(polygons) != 2 or points:
+        raise ValueError("Shield must contain one outer contour and one lambda cut-out")
+    return polygons
+
+
+def brand_icon(size, rounded=False):
+    n = size * 4
+    im = Image.new("RGBA", (n, n))
+    draw = ImageDraw.Draw(im)
+    if rounded:
+        draw.rounded_rectangle((0, 0, n-1, n-1), radius=n*.2, fill=BRAND_FOUNDATION)
+    else:
+        draw.rectangle((0, 0, n-1, n-1), fill=BRAND_FOUNDATION)
+    mask = Image.new("L", (n, n))
+    md = ImageDraw.Draw(mask)
+    for index, polygon in enumerate(shield_polygons()):
+        md.polygon([((3+x*.94)*n/100,(3+y*.94)*n/100) for x,y in polygon], fill=255 if index == 0 else 0)
+    im.paste(BRAND_PRIMARY, (0, 0, n, n), mask)
+    return im.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def generate_icons(output):
+    directory = output / "icons"
+    directory.mkdir(parents=True, exist_ok=True)
+    for name, size, rounded in (("favicon-32.png",32,True),("apple-touch-icon.png",180,False),("icon-192.png",192,False),("icon-512.png",512,False)):
+        brand_icon(size, rounded).save(directory / name, optimize=True)
+
+
 def draw_card(key, destination):
-    """Fixed 1200×630 PNG using exact brand colors and original monogram paths."""
+    """Fixed 1200×630 PNG using the canonical shield and exact brand colors."""
     title, subtitle, category = CARDS[key]
     im = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((36, 36, 1164, 594), radius=30, fill=PANEL, outline=BORDER, width=2)
-    d.rounded_rectangle((76, 76, 164, 164), radius=18, fill=BRAND_PORCELAIN)
-    source = Path(__file__).parent / "icons" / "app-icon.svg"
-    paths = re.findall(r'<path d="([^"]+)"', source.read_text(encoding="utf-8"))
-    # The monogram consists exclusively of straight, round-joined paths.
-    for path in paths:
-        coords = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", path)]
-        points = [(76 + x*.88, 76 + y*.88) for x, y in zip(coords[::2], coords[1::2])]
-        d.line(points, fill=BRAND_FOUNDATION, width=6, joint="curve")
-        for x, y in points:
-            d.ellipse((x-3,y-3,x+3,y+3), fill=BRAND_FOUNDATION)
+    icon = brand_icon(88, rounded=True)
+    im.paste(icon, (76, 76), icon)
     d.text((188, 87), "KINGDOM 3662", font=font(27, True), fill=BRAND_PRIMARY)
     d.text((188, 126), "Last of 300 Spartan", font=font(24), fill=UI_SECONDARY)
     d.line((76, 192, 1124, 192), fill=BORDER, width=2)
-    d.text((76, 240), category.upper(), font=font(20, True), fill=RELIABILITY)
+    d.text((76, 240), category.upper(), font=font(20, True), fill=UI_SECONDARY)
     # Large headline and short explanatory line. Leave room for a semantic
     # outline motif on the right, with no fabricated analytical data.
     size = 56
@@ -219,6 +276,7 @@ def main():
     args = parser.parse_args()
     source = args.data.read_text(encoding="utf-8")
     data = json.loads(source.split("=", 1)[1].strip().removesuffix(";"))
+    generate_icons(args.output)
     for card in CARDS:
         draw_card(card, args.output / "share" / "cards" / (card + ".png"))
     def page(relative, title, description, card, route, mode=None):

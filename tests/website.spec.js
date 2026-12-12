@@ -1508,7 +1508,7 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
  // Check the principal text palette on its intended opaque surfaces;
  // not a substitute for complete rendered WCAG contrast testing.
  const palette=await page.evaluate(()=>{const style=getComputedStyle(document.documentElement);return Object.fromEntries(['--chart-reference','--compare-subject-a','--compare-subject-b','--compare-subject-c','--performance-reliability'].map(token=>[token,style.getPropertyValue(token).trim().toLowerCase()]));});
- expect(palette).toEqual({'--chart-reference':'#abb6c3','--compare-subject-a':'#f1f4f7','--compare-subject-b':'#b79ad8','--compare-subject-c':'#64cce3','--performance-reliability':'#8baed3'});
+ expect(palette).toEqual({'--chart-reference':'#adb4bc','--compare-subject-a':'#f1f3f4','--compare-subject-b':'#b79ad8','--compare-subject-c':'#64cce3','--performance-reliability':'#8baed3'});
  const ratios=await page.evaluate(()=>{
   const style=getComputedStyle(document.documentElement);
   const channel=s=>{const v=parseInt(s,16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
@@ -1844,22 +1844,22 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
    const n=canvas.width,mid=Math.floor(n/2),rgba=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data);
    const pixels=ctx.getImageData(0,0,n,n).data;let glyph=0;
    for(let y=Math.floor(n*.12);y<Math.ceil(n*.88);y++)for(let x=Math.floor(n*.12);x<Math.ceil(n*.88);x++){
-    const i=4*(y*n+x);if(pixels[i+3]===255&&(kind==='logo'?(pixels[i]<105&&pixels[i+1]<120&&pixels[i+2]<135):(pixels[i]>210&&pixels[i+1]>210&&pixels[i+2]>210)))glyph++;
+    const i=4*(y*n+x);if(pixels[i+3]===255&&(kind==='logo'?(pixels[i]<105&&pixels[i+1]<120&&pixels[i+2]<135):(pixels[i]===232&&pixels[i+1]===198&&pixels[i+2]===109)))glyph++;
    }
-   return {src,expected,kind,w:n,h:canvas.height,glyph,corners:[[0,0],[n-1,0],[0,n-1],[n-1,n-1]].map(([x,y])=>rgba(x,y)),sidePixels:[[mid,0],[mid,n-1],[0,mid],[n-1,mid]].map(([x,y])=>rgba(x,y))};
+   return {src,expected,kind,w:n,h:canvas.height,glyph,hole:rgba(Math.floor(n*.385),Math.floor(n*.53)),corners:[[0,0],[n-1,0],[0,n-1],[n-1,n-1]].map(([x,y])=>rgba(x,y)),sidePixels:[[mid,0],[mid,n-1],[0,mid],[n-1,mid]].map(([x,y])=>rgba(x,y))};
   }));
-  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images,distinct:logoUrl!==svgUrl,logoRectCount:logo.querySelectorAll('rect').length,frameFree:vector.querySelectorAll('rect').length===1&&appIcon.querySelectorAll('rect').length===1&&!vector.querySelector('rect[stroke]')&&!appIcon.querySelector('rect[stroke]'),radius:Number(vector.querySelector('rect')?.getAttribute('rx')),appRadius:Number(appIcon.querySelector('rect')?.getAttribute('rx')),matchingGlyph:geometry(logo)===geometry(vector)&&geometry(logo)===geometry(appIcon),strokeWidths:[logo,vector,appIcon].map(s=>s.querySelector('g').getAttribute('stroke-width')),fields:[vector,appIcon].map(s=>s.querySelector('rect').getAttribute('fill')),glyphColors:[vector,appIcon].map(s=>s.querySelector('g').getAttribute('stroke'))};
+  return {ok:response.ok,display:manifest.display,start:manifest.start_url,scope:manifest.scope,name:manifest.short_name,images,distinct:logoUrl!==svgUrl,logoRectCount:logo.querySelectorAll('rect').length,frameFree:vector.querySelectorAll('rect').length===1&&appIcon.querySelectorAll('rect').length===1&&!vector.querySelector('rect[stroke]')&&!appIcon.querySelector('rect[stroke]'),radius:Number(vector.querySelector('rect')?.getAttribute('rx')),appRadius:Number(appIcon.querySelector('rect')?.getAttribute('rx')),matchingGlyph:geometry(logo)===geometry(vector)&&geometry(logo)===geometry(appIcon),fillRules:[logo,vector,appIcon].map(s=>s.querySelector('path').getAttribute('fill-rule')),fields:[vector,appIcon].map(s=>s.querySelector('rect').getAttribute('fill')),glyphColors:[vector,appIcon].map(s=>s.querySelector('path').getAttribute('fill')),hole:images[0].hole};
  });
  expect(asset.ok).toBe(true);expect(asset.display).toBe('standalone');expect(asset.start).toBe('./#dashboard');expect(asset.scope).toBe('./');expect(asset.name).toBe('3662 AM');
  expect(asset.distinct).toBe(true);expect(asset.logoRectCount).toBe(0);
  expect(asset.frameFree).toBe(true);expect(asset.radius).toBe(20);expect(asset.appRadius).toBe(0);
- expect(asset.matchingGlyph).toBe(true);expect(asset.strokeWidths).toEqual(['6.8','8','6.8']);
- expect(asset.fields).toEqual(['#34465b','#34465b']);expect(asset.glyphColors).toEqual(['#f1f4f7','#f1f4f7']);
+ expect(asset.matchingGlyph).toBe(true);expect(asset.fillRules).toEqual(['evenodd','evenodd','evenodd']);expect(asset.hole[3]).toBe(0);
+ expect(asset.fields).toEqual(['#30373e','#30373e']);expect(asset.glyphColors).toEqual(['#e8c66d','#e8c66d']);
  for(const item of asset.images){
   expect(item.w).toBeGreaterThan(0);expect(item.h).toBe(item.w);
-  expect(item.glyph,item.src+' retained readable monogram').toBeGreaterThan(item.w*item.h*.06);
-  for(const side of item.sidePixels)if(item.kind==='logo')expect(side[3]).toBe(0);else expect(side).toEqual([52,70,91,255]);
-  for(const corner of item.corners)if(item.kind==='app')expect(corner).toEqual([52,70,91,255]);else expect(corner[3]).toBe(0);
+  expect(item.glyph,item.src+' retained readable shield').toBeGreaterThan(item.w*item.h*.06);
+  for(const side of item.sidePixels)if(item.kind==='logo')expect(side[3]).toBe(0);else expect(side).toEqual([48,55,62,255]);
+  for(const corner of item.corners)if(item.kind==='app')expect(corner).toEqual([48,55,62,255]);else expect(corner[3]).toBe(0);
   if(item.expected)expect(item.w).toBe(item.expected);
  }
 });

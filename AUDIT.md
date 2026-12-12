@@ -35,6 +35,11 @@ Use the [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) for 
 
 ## Implementation log — newest first
 
+### Visual refinement 1 — graphite, Lambda identity and contextual color contract — proposed
+
+- User approved graphite, original S3-A version B transparent lambda with adaptive gold, and contextual Option G on December 12, 2026. Establish the foundation and palette tokens, fixed icons and generated previews, gold navigation indicator and regression contracts. Adopt a staged migration rather than changing every graphical encoding simultaneously. Legacy category colors remain until page-level migration. Slightly darker legacy graphical variants on raised/recessed contexts protect contrast; primary series palette is unchanged from the approved proposal. CI first execution; no analytical changes or manual conformance claim.
+
+
 ### Manual acceptance — first supporting evidence, 12 December 2026
 
 Review performed against [CI 48973463363](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48973463363), PR #295 head `6c58f13` (documentation only), and the observed deployed asset version `61525b3` from the last functional deployment #291. CI screenshots are not live interactive browser sessions.

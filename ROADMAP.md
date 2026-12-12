@@ -244,3 +244,11 @@ Next: complete or explicitly defer the manual visual/accessibility/device and Di
 #294 merged at `1ccd609` after all eight jobs passed in [CI 48972776865](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48972776865); seven fingerprints matched. Signals Player/Exceptions endpoint text hit-tests passed in all ten browser/theme combinations; desktop fits, tablet scroll range 362px, mobile 720px. Latest 110 axe scans: zero confirmed rule violations, 72 incomplete scans, 1,086 repeated node observations. Consolidate follow-up into the [manual acceptance protocol](#manual-acceptance-protocol); keep the score provisional and continue evidence-led fixes only. No human, physical-device, actual screen-reader, Discord-client or field-performance task has been claimed complete.
 
 #295 merged at `c93794b` after all eight jobs passed in [CI 48973463363](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48973463363); seven fingerprints matched. The manual acceptance protocol is established. First supporting review of Firefox/WebKit screenshots, eight generated share cards and the latest actual HTTP probe is recorded in AUDIT; no new concrete defect or formal manual pass. Remaining acceptance tasks require real interactive environments and participants. Preserve existing gates and defer further speculative refinement until actionable evidence is available.
+
+## Visual refinement rollout — approved December 12, 2026
+
+1. Graphite foundation, adaptive cut-out Lambda identity, synchronized assets and contextual color contract (first PR).
+2. Apply Option G per component: neutral headings/values and bars, gold focal series or observations, neutral distributions, semantic outcomes unchanged; verify Dashboard, Events, event detail, Players, profiles and Signals.
+3. Compare: equal-weight series with stable steel blue/purple/teal and shapes; neutral text; inspect both modes and selected/hidden states. Explicit focal gold only when justified. Retire obsolete category-color tokens after migration.
+4. Review typography and interface hierarchy, then layout alternatives and chart refinements with before/after previews before committing new decisions.
+5. Global consistency and verification; retain manual acceptance backlog and unchanged analytical parity gates.
