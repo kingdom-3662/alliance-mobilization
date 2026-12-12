@@ -16,7 +16,7 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 12 December 2026, main `5273de5` (fifth assessment below; merged via #286). |
-| Latest merged refinement | #287, main `315de89`; [CI 48966526502](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48966526502) passed all eight jobs and seven same-input analytical fingerprints. Mobile screenshot reinspection confirmed the attention-centre correction. |
+| Latest merged refinement | #288, main `8a1ed11`; [CI 48967048816](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48967048816) passed all eight jobs and seven same-input analytical fingerprints. [Deployment 48967547547](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48967547547) succeeded. Tablet and mobile directory captures reinspected. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | 90 both-theme scans, zero confirmed rule violations, 62 incomplete contrast scans (912 repeated node observations); [latest CI artifacts](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48964799723). Manual review outstanding; no conformance claim. |
 | Runtime | Verified structural improvements from #274, #276 and #277 remain gated. [Production probe 48958919734](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48958919734) served 176,031 gzip body bytes vs 927,611 identity bytes, 12/12 gzip and conditional 304 responses, observed asset version `0ea1517`; no browser-cache, real-device or field timing claim. |
@@ -33,7 +33,13 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 
 ## Implementation log — newest first
 
-### Full player-directory heading fit — proposed
+### Event results full-table header fit — proposed
+
+- Continued #288 dark-theme screenshot review; the 768px Event detail Player results table visibly collides at Points, Quests started, Quests completed and Points per quest. The player profile event-history header at 768px is separately inspected and has no comparable collision. Increase narrow full Event results table minimum from 760px to 806px, use explicit rank width 76px and three equal 144px quest-related columns, and permit normal word wrapping. Preserve player/points widths, full labels, compact mode, sticky identity, contained scrolling and calculations. Extend existing event-results browser test to measure every rendered text-line range and sort-icon bounds at configured narrow width, 768px and 320px; verify equal quest widths, all six columns and no document overflow. Capture full-table start/end viewport states for subsequent review. CI and post-change rendering inspection pending. Other dense tables and both-theme contrast review remain open; no score change.
+
+### Full player-directory heading fit — merged
+
+- #288 merged at `8a1ed11` after all eight jobs passed in [CI 48967048816](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48967048816); seven same-input fingerprints matched. [Deployment 48967547547](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48967547547) succeeded. Reinspected `full-table-control.png` from [tablet](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48967048816/artifacts/16613518550) and [mobile](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48967048816/artifacts/16613786536) dark captures: visible headings are separated; off-screen columns remain accessible by scrolling and tested by geometry. The original tablet collision is resolved in the visible area. No claim of exhaustive both-theme or all-scroll-position inspection.
 
 - Observed at 768px in #285 full-directory screenshot: metric headers overlap because the 970px fixed table allocates too little width to the five unspecified columns. Increase the narrow full-table minimum to 1142px, allocate equal 156px columns to Overall, Reliability, Contribution and Attainment, explicitly size rank, player, events and classification; allow header wrapping at word boundaries without shrinking the sort indicator. Preserve compact mode, horizontal contained scrolling, sticky player identity, full labels and analytics. Extend the existing responsive listing test to verify actual text-range and sort-icon containment and separation, equal metric widths, eight columns and no document overflow at configured, 768px and 320px widths. New CI and rendered inspection pending.
 
