@@ -57,6 +57,14 @@ jobs:
           python build.py
           python kingdom_evidence.py
 
+      - name: Upload Kingdom evidence for review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: kingdom-evidence-review
+          path: kingdom-evidence.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Commit regenerated data.js to the repository
         # Commits created with GITHUB_TOKEN do not trigger another push workflow.
         # data.js is also intentionally absent from the push paths filter.
