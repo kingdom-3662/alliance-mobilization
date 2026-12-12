@@ -7,6 +7,7 @@ from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
 import openpyxl
+from kingdom_identity import load_register
 
 
 def iso_date(value):
@@ -186,6 +187,7 @@ def main():
     parser.add_argument("--campaigns",type=Path,default=Path("kvk-kingdom-stats.xlsx"))
     parser.add_argument("--monthly",type=Path,default=Path("kingdom-monthly.xlsx"))
     parser.add_argument("--am-data",type=Path,default=Path("data.js"))
+    parser.add_argument("--identity",type=Path,default=Path("kingdom-identity.json"))
     parser.add_argument("--output",type=Path,default=Path("kingdom-evidence.json"))
     args = parser.parse_args()
     sources=[]
@@ -196,6 +198,7 @@ def main():
                 source.update({"workbook":path.name,"sha256":digest})
                 sources.append(source)
     if not sources:
+        load_register(args.identity, set())
         print("No Kingdom evidence workbooks present; existing AM build unaffected.")
         return
     am=None
@@ -206,6 +209,7 @@ def main():
             raise ValueError("Unexpected Alliance Mobilization data format")
         am=json.loads(value[len(prefix):-1])
     result=reconcile(sources,am)
+    result["identityRegister"]=load_register(args.identity, {c["characterId"] for c in result["characters"]})
     # Atomic replacement: retain any previous local review file on invalid input.
     payload=json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+"\n"
     temporary=args.output.with_suffix(args.output.suffix+".tmp")
@@ -221,6 +225,7 @@ def main():
              f"- Shared observed names: {len(result['nameConflicts'])}",
              f"- Ambiguous AM rows: {len(review['ambiguous'])}",
              f"- Unmatched AM rows: {len(review['unmatched'])}",
+             f"- Identity register review items: {len(result['identityRegister']['review'])}",
              "- Unique name candidates are not verified identity assignments.",
              "- No identity or score changes are applied by this import.",
              "- Download kingdom-evidence-review from this run to review the detailed evidence."]
@@ -230,7 +235,7 @@ def main():
             handle.write("\n".join(summary)+"\n")
     for line in summary:
         print(line)
-    if os.environ.get("GITHUB_ACTIONS") and (result["nameConflicts"] or review["ambiguous"] or review["unmatched"]):
+    if os.environ.get("GITHUB_ACTIONS") and (result["nameConflicts"] or review["ambiguous"] or review["unmatched"] or result["identityRegister"]["review"]):
         print("::warning title=Kingdom evidence needs review::Unresolved name candidates or shared names; see run summary and review artifact.")
     print("Kingdom evidence:",len(sources),"sources,",len(result["characters"]),"characters,",
           len(result["mobilizationCandidates"]),"AM candidate rows")
