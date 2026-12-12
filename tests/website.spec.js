@@ -581,6 +581,20 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await expect(details).toContainText('the baseline does not skip missed events');
  await expect(matrix.locator('.signal-metric-heading').filter({hasText:/Event\s*participation/})).toHaveAttribute('data-tip-detail',/previous three alliance events and the latest event/);
  await expect(details).toContainText('±5 percentage points (pp)');
+ await expect(details).toContainText('not a difference between two displayed Overall scores');
+ await expect(details).toContainText('points and attainment share one weight');
+ const cappedExample=await page.evaluate(()=>{
+  const metric=signalMetrics.find(m=>m.key==='points');
+  const result=signalCompare(metric,150,180);
+  const presentation=signalPresentation({metrics:{points:result}},metric);
+  return {baseline:result.baseline,latest:result.latest,delta:result.delta,displayDelta:result.displayDelta,change:presentation.change,detail:presentation.detail};
+ });
+ expect(cappedExample).toMatchObject({baseline:100,latest:100,delta:20,displayDelta:0});
+ expect(cappedExample.change).toMatch(/^\+20(?:\.0)? pp$/);
+ expect(cappedExample.detail).toContain('Previous 3 displayed score: 100%');
+ expect(cappedExample.detail).toContain('Latest displayed score: 100%');
+ expect(cappedExample.detail).toMatch(/Displayed score change: [+-]?0(?:\.0)? pp/);
+ await expect(matrix.locator('tbody .signal-row td:nth-child(5) .signal-marker').first()).toHaveAttribute('data-tip-detail',/Previous 3 displayed score:.*Latest displayed score:/);
  await details.locator('summary').click();
  await expect(details).not.toHaveAttribute('open','');
  const compact=await page.evaluate(()=>innerWidth<=900);
@@ -655,6 +669,7 @@ test('player profile prioritizes assessment and preserves independent developmen
  const signal=development.locator('.profile-development-signal');
  await expect(signal.locator('.performance-score-value')).toHaveText(data.overall);
  await expect(signal.locator('[data-signal-component]')).toHaveText(data.components);
+ if(data.overall!=='—')await expect(signal.locator('.profile-signal-explanation')).toContainText('not a difference between two displayed Overall scores');
  for(const name of data.events.length>=4?data.events:[])await expect(signal.locator('.profile-signal-scope')).toContainText(name);
  const requirementChart=development.locator('.player-requirement-line');
  if(data.requirementHistory.length){
