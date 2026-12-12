@@ -348,3 +348,6 @@ Verify the actual rendered Player and Exceptions rowspan header text at full-tab
 
 
 PR #303 correction: analytical preflight 49007556457 detected a changed core digest from added graphical maximum fields. Restore the analytical core unchanged and derive graph-only references in the event presentation layer using matching valid populations. Keep parity checks intact. Synchronize fixed icon fields to #303945, browser/manifest dark panel #252C34 and canvas #191E24, generated assets through the existing generator; gold and geometry unchanged. Future palette changes must review all dependent assets and metadata. Revalidation pending.
+
+
+Event detail scale presentation: use shared chart-axis typography; place the 100% caption at the reference coordinate; retain explicit minimum-requirement context and native endpoint values. Compact metric rows place the bar below label/value/note across both columns.
