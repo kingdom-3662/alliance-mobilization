@@ -57,44 +57,9 @@ function rankValue(r){return `<span class="rank-number">${esc(r)}</span>`}
    A missing/non-positive requirement is not a meaningful denominator.
    At least 3 eligible participations are needed before assigning a score. */
 const requirementScoreMinEvents=3;
-const requirementMinimumById=new Map(D.events.map(e=>[String(e.id),Number(e.minimumPoints)]));
-const requirementMinimumByName=new Map(D.events.map(e=>[String(e.name),Number(e.minimumPoints)]));
 function playerRequirementScore(p){
  const {percent,count,category,dna}=buildPlayerRequirementScore(historicalProfileFor(p));
  return {percent,count,category,label:performanceLabels[category],dna};
-}
-const requirementPercentLabel=score=>score.percent===null?'Not rated':score.percent.toLocaleString('en-US',{maximumFractionDigits:1})+'%';
-let playerSort={col:2,dir:'desc'};
-let playersPeriod='all';
-let playersCategoryFilter='all';
-let playerRecentSort={col:2,dir:'desc'};
-const currentPlayersSort=()=>playersPeriod==='recent'?playerRecentSort:playerSort;
-function playerPeriodStats(player,period){
- const recent=period==='recent'?recentPlayerPerformance(player):null;
- if(period==='recent'&&!recent)return null;
- const row=buildPlayerPeriodStats(player,period,recent?null:historicalProfileFor(player),recent,recentPerformanceEventWindow);
- row.requirementScore.label=performanceLabels[row.requirementScore.category];
- return row;
-}
-function sortedPlayers(query=''){
- return rankPlayerDirectory(D.players.map(p=>playerPeriodStats(p,playersPeriod)),query,playersCategoryFilter,currentPlayersSort());
-}
-function playerTableRow(p){
- const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
- return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition??''}">${p.originalPosition===null?'—':rankValue(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button><span class="mobile-listing-meta">${classificationLabel(score.category)}</span></td><td class="num players-overall">${display(p.overall)}</td><td class="num players-reliability">${display(p.reliability)}</td><td class="num players-contribution">${display(p.contribution)}</td><td class="num">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num">${p.eventsParticipated}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;
-}
-function playerPagination(page,pages){return listingPagination(page,pages,'setPlayerListingPage')}
-function setPlayerListingPage(page){
- sessionStorage.setItem('playerPage',String(page));filterPlayersLive(document.getElementById('playerFilter')?.value||'');
- document.querySelector('#playersPagination [aria-current="page"]')?.focus({preventScroll:true});
-}
-function clearPlayerListingFilters(){
- const input=document.getElementById('playerFilter');if(input)input.value='';
- setPlayersCategoryFilter('all');input?.focus({preventScroll:true});
-}
-function playerListingCount(list){
- const total=playersPeriod==='recent'?recentPerformancePlayers().length:D.players.length;
- return list.length+' of '+total+' matching players';
 }
 function listingPageInfo(page,size,total){
  return total?'Showing '+(page*size+1)+'–'+Math.min((page+1)*size,total)+' of '+total:'No results';
@@ -255,9 +220,6 @@ function listingSearch(id,query,handler,label){
 function listingFooter(infoId,paginationId,label,info,buttons){
  return '<div class="listing-footer"><span class="muted" id="'+infoId+'">'+esc(info)+'</span><div class="pagination" id="'+paginationId+'" role="navigation" aria-label="'+esc(label)+'">'+buttons+'</div></div>';
 }
-function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');const active=Number(th.dataset.col)===sort.col;th.setAttribute('aria-sort',active?(sort.dir==='asc'?'ascending':'descending'):'none');if(active)th.classList.add(sort.dir==='asc'?'sort-asc':'sort-desc')})}
-function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===col&&sort.dir==='asc'?'desc':'asc';sort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
-
 function nav(view){
  document.querySelectorAll(".nav-btn").forEach(b=>{
   const active=b.dataset.view===view;
@@ -267,8 +229,6 @@ function nav(view){
 }
 function playerById(id){try{return D.players.find(p=>String(p.id)===decodeURIComponent(id));}catch{return undefined;}}
 function eventById(id){return D.events.find(e=>e.id===id);}
-function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));return p.events.slice().sort((a,b)=>(order.get(b.event)??-1)-(order.get(a.event)??-1)).map(x=>`<tr><td data-value="${order.get(x.event)??-1}">${esc(x.event)}</td><td class="num" data-value="${x.rank}">${rankValue(x.rank)}</td><td class="num">${fmt(x.points)}</td><td class="num">${x.started}</td><td class="num">${x.completed}</td><td class="num">${avg(x.ppq)}</td></tr>`).join("")}
-
 // One shared chart presentation lifecycle; the page controller owns navigation and redraw timing.
 const {hideChartTooltip,resetChartTooltip,shortEventLabel,chartPercentageChange,percentagePointHelp,chartTooltipAttributes,chartMarkerSvg,syncReviewScrollHint,bindReviewScrollHints,bindSvgChartMarkers}=initializeChartUI(app);
 
@@ -326,11 +286,6 @@ function classificationTransition(player){
 function transitionBadge(category,short=false){
  return '<span class="watchlist-status '+category+'">'+classificationLabel(category,short)+'</span>';
 }
-function profilePeriodClassification(player,period){
- const t=classificationTransition(player),recent=period==='recent',category=recent?t.to:t.from,score=recent?t.recent:t.historical;
- const title=recent?'Last 3 events':'All-time';
- return '<button type="button" class="profile-classification-title requirement-score-'+category+'" '+chartTooltipAttributes(title+' classification',performanceLabels[category],classificationMethod+' · Average requirement attainment: '+(Number.isFinite(score?.percent)?performancePercent(score.percent):'Unavailable')+' · '+(score?.count||0)+' eligible results.')+'>'+classificationLabel(category)+'<svg class="profile-classification-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></button>';
-}
 function performancePercent(number){
  return number.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 }
@@ -339,57 +294,6 @@ function analyticalBarSegments(value){
  const share=Number.isFinite(value)?Math.max(0,Math.min(100,value)):0;
  return Array.from({length:10},(_,i)=>'<span class="analytical-bar-segment" style="--bar-fill:'+Math.max(0,Math.min(100,share*10-i*100))+'%"></span>').join('');
 }
-/* One classification distribution per selected assessment period. */
-function performanceMixChart(entries,period='recent'){
- const descriptions={elite:'Exceptional reliability and contribution',strong:'Above-average contribution with strong reliability',reliable:'Meets absolute expectations',developing:'Below absolute expectations',underperformer:'Substantially below expectations',unavailable:'Insufficient comparable data'};
- const counts=Object.fromEntries(performanceCategories.map(k=>[k,0]));
- for(const entry of entries)counts[entry.category]++;
- const total=entries.length;
- const rows=performanceCategories.map(k=>{
-  const share=total?100*counts[k]/total:0,active=playersCategoryFilter===k;
-  return '<button type="button" class="classification-distribution-row classification-filter-row'+(active?' active':'')+'" data-filter="'+k+'" aria-controls="playersTable" aria-pressed="'+active+'" '+chartTooltipAttributes(performanceLabels[k],fmt(counts[k])+' players · '+performancePercent(share),descriptions[k]+' · Select to filter the listing. Select again to clear.')+' onclick="togglePlayersCategoryFilter(\''+k+'\')">'+classificationLabel(k)+'<span class="classification-distribution-track segmented-analytical-bar'+(k==='unavailable'?' hatched':'')+'" aria-hidden="true">'+analyticalBarSegments(share)+'</span><strong>'+fmt(counts[k])+'</strong><span class="muted">'+performancePercent(share)+'</span><svg class="classification-filter-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
- }).join('');
- const scope=period==='recent'?recentPerformanceEventWindow.map(e=>e.name).join(' · ')+'. Established players require at least two eligible results and all six comparable metrics; missed events reduce participation. Players who missed all three are excluded.':'All historical players are included. At least three eligible results and all six comparable metrics are required.';
- const help=chartTooltipAttributes('Performance classification',period==='recent'?'Last 3 events':'All-time',scope+' '+classificationMethod+' Each player is counted once; incomplete assessments are Not rated.');
- return '<section class="card watchlist-mix-card interactive-distribution" aria-labelledby="performanceMixHeading"><div class="watchlist-mix-header"><div><h3 id="performanceMixHeading" class="semantic-heading">'+signalMetricIcon('distribution')+'Performance distribution</h3><p class="muted">'+fmt(total)+' players · '+(period==='recent'?'Last 3 events':'All-time')+'</p></div><button type="button" class="profile-signals-info" '+help+'>'+signalMetricIcon('info')+'</button></div><div class="classification-distribution" role="group" aria-label="Filter by performance classification"><div class="classification-distribution-head"><span>Classification</span><span></span><span>Players</span><span>Share</span><span></span></div>'+rows+'</div>'+assessmentCoverage(total-counts.unavailable,total,'players','not rated','A complete rating requires eligible history and all six comparable metrics.')+'<div class="distribution-footer"><span class="muted">Select a classification to filter the listing.</span><button type="button" class="watchlist-filter" id="clearClassificationFilter" onclick="setPlayersCategoryFilter(\'all\')" '+(playersCategoryFilter==='all'?'disabled':'')+'>Clear filter</button></div></section>';
-}
-function togglePlayersCategoryFilter(key){
- setPlayersCategoryFilter(playersCategoryFilter===key?'all':key);
-}
-function syncRecentPerformanceFilters(tableId,next){
- document.querySelectorAll(`.watchlist-filter[aria-controls="${tableId}"], .watchlist-summary-card[data-filter][aria-controls="${tableId}"], .classification-filter-row[aria-controls="${tableId}"]`).forEach(button=>{
-  const selected=button.dataset.filter===next;
-  button.classList.toggle('active',selected);
-  button.setAttribute('aria-pressed',String(selected));
- });
-}
-function setPlayersCategoryFilter(next){
- if(!['all',...performanceCategories].includes(next))return;
- playersCategoryFilter=next;
- sessionStorage.setItem('playerPage','0');
- filterPlayersLive(document.getElementById('playerFilter')?.value||'');
- syncRecentPerformanceFilters('playersTable',next);
- const clear=document.getElementById('clearClassificationFilter');if(clear)clear.disabled=next==='all';
- const scope=document.getElementById('playersListingScope');if(scope)scope.textContent=(next==='all'?(playersPeriod==='recent'?'Recent players':'All players'):performanceLabels[next])+' · '+(playersPeriod==='recent'?'Last 3 events':'All-time');
-}
-
-function setPlayersPeriod(next){
- if(!['all','recent'].includes(next)||next===playersPeriod)return;
- const query=document.getElementById('playerFilter')?.value||'';
- playersPeriod=next;
- sessionStorage.setItem('playerPage','0');
- playersView(query);
- document.querySelector('.players-period-toggle [data-period="'+next+'"]')?.focus({preventScroll:true});
-}
-function playersList(query=''){return sortedPlayers(query);}
-function playersListRows(list,page,size){
- return list.slice(page*size,(page+1)*size).map(playerTableRow).join('')||'<tr><td colspan="8" class="muted">No matching players.</td></tr>';
-}
-function playersTableHeading(){
- const id='playersTable';
- return [sortHead('#',id,0,'number'),sortHead('Player',id,1),sortHead('Overall',id,2,'number'),sortHead('Reliability',id,3,'number'),sortHead('Contribution',id,4,'number'),sortHead('Attainment (%)',id,5,'number'),sortHead('Events',id,6,'number'),sortHead('Classification',id,7,'number')].join('');
-}
-
 function assessmentCoverage(rated,total,denominator,missingLabel,context=''){
  const unavailable=total-rated,share=total?100*rated/total:null;
  return '<div class="assessment-coverage"><div class="assessment-coverage-heading"><span class="kpi-label">Assessment coverage</span><strong>'+(share===null?'—':performancePercent(share))+'</strong></div><div class="assessment-coverage-track segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(share)+'</div><p class="muted assessment-coverage-note">'+fmt(rated)+' of '+fmt(total)+' '+esc(denominator)+' assessed · '+fmt(unavailable)+' '+esc(missingLabel)+'</p>'+(context?'<p class="muted assessment-coverage-note">'+esc(context)+'</p>':'')+'</div>';
@@ -536,73 +440,6 @@ function clearSignalListingFilters(){
  refreshPerformanceSignals();document.getElementById('signalQuery')?.focus({preventScroll:true});
 }
 
-function playersView(query=''){
- nav('players');
- const recent=playersPeriod==='recent';
- const eventWindow=recent?recentPerformanceEventWindow:D.events;
- const entries=recent?recentPerformancePlayers():D.players.map(player=>({...playerRequirementScore(player),player}));
- const list=playersList(query),size=25,pages=Math.max(1,Math.ceil(list.length/size));
- const page=Math.min(Math.max(0,Number(sessionStorage.getItem('playerPage')||0)),pages-1);
- app.innerHTML=`<section class="hero"><div><div class="eyebrow">Player index</div><h1>Players</h1><p class="sub" id="playersCount">${list.length} matching unique identities</p></div>${pageShareAction()}</section>
- ${inPageNavigation([['playersPerformanceHeading','Player performance'],['playersListingHeading','Player directory']])}
- <section class="players-assessment-section" aria-labelledby="playersPerformanceHeading">
- <div class="dashboard-period-heading players-assessment-heading"><div class="section-heading"><h2 id="playersPerformanceHeading" class="semantic-heading">${signalMetricIcon("users")}Player performance</h2><span class="muted">${recent?"Last three alliance events":eventWindow.length+" recorded alliance events"}</span></div><div class="players-period-toggle watchlist-filters" role="group" aria-label="Player performance time period">
-  ${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button type="button" class="watchlist-filter${playersPeriod===key?' active':''}" data-period="${key}" aria-pressed="${playersPeriod===key}" onclick="setPlayersPeriod('${key}')">${label}</button>`).join('')}
- </div></div>
- ${performanceMixChart(entries,playersPeriod)}
- <section class="card table-card players-period-table-card shared-listing" aria-labelledby="playersListingHeading"><div class="table-head watchlist-table-head"><div><h3 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}Player directory</h3><span id="playersListingScope" class="muted">${playersCategoryFilter==='all'?(recent?'Recent players':'All players'):esc(performanceLabels[playersCategoryFilter])} · ${recent?'Last 3 events':'All-time'}</span></div>
- </div>
- <div class="listing-toolbar">${listingSearch('playerFilter',query,"sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)",'Search player directory')}<button type="button" class="watchlist-filter listing-reset" id="playersListingReset" onclick="clearPlayerListingFilters()" ${!query.trim()&&playersCategoryFilter==='all'?'disabled':''}>Clear filters</button><span class="muted listing-count" id="playersListingCount" aria-live="polite">${playerListingCount(list)}</span></div>
- ${mobileListingStart('directory','directory-listing-scroll','Scrollable player directory')}<table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div>${listingFooter('playersPageInfo','playersPagination','Player directory pages',listingPageInfo(page,size,list.length),playerPagination(page,pages))}</section></section>`;
- updatePlayerSortHeaders();
- bindReviewScrollHints();
-}
-function filterPlayersLive(query=''){
- const list=playersList(query),size=25,pages=Math.max(1,Math.ceil(list.length/size));
- const page=Math.min(Math.max(0,Number(sessionStorage.getItem('playerPage')||0)),pages-1);
- const tbody=document.getElementById('playersTbody'),pagination=document.getElementById('playersPagination'),count=document.getElementById('playersCount');
- if(tbody)tbody.innerHTML=playersListRows(list,page,size);
- if(pagination)pagination.innerHTML=playerPagination(page,pages);
- if(count)count.textContent=`${list.length} matching unique identities`;
- sessionStorage.setItem('playerPage',String(page));
- const listingCount=document.getElementById('playersListingCount');if(listingCount)listingCount.textContent=playerListingCount(list);
- const info=document.getElementById('playersPageInfo');if(info)info.textContent=listingPageInfo(page,size,list.length);
- const reset=document.getElementById('playersListingReset');if(reset)reset.disabled=!query.trim()&&playersCategoryFilter==='all';
- updatePlayerSortHeaders();
-}
-
-/* Player results: eligible requirement history with a zero-based percentage line chart. */
-function playerRequirementHistory(p){
- return (p.events||[]).flatMap(result=>{
-  const minimum=requirementMinimumById.get(String(result.eventId))??requirementMinimumByName.get(String(result.event));
-  const points=signalNumber(result.points);
-  if(!Number.isFinite(minimum)||minimum<=0||points===null)return [];
-  return [{event:result.event,points,minimum,percentage:100*points/minimum}];
- });
-}
-function playerRequirementChart(events){
- if(!events.length)return '<div class="empty">No eligible requirement results yet.</div>';
- const values=events.map(e=>e.percentage);
- const max=Math.max(...values,100),step=Math.max(50,Math.ceil(max/4/50)*50),ceiling=4*step;
- const w=620,h=192,left=65,right=18,top=16,bottom=150;
- const x=i=>events.length===1?(left+w-right)/2:left+i*(w-left-right)/(events.length-1);
- const y=v=>bottom-v/ceiling*(bottom-top);
- const ticks=Array.from({length:5},(_,i)=>{
-  const v=i*step,yy=y(v);
-  return '<line class="unified-chart-grid" x1="'+left+'" x2="'+(w-right)+'" y1="'+yy+'" y2="'+yy+'"/>'+(i%2===0?'<text class="unified-chart-y" x="'+(left-9)+'" y="'+(yy+4)+'" text-anchor="end">'+fmt(v)+'%</text>':'');
- }).join('');
- const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
- const line=values.length>1?'<polyline class="chart-series-line" points="'+points+'" fill="none" stroke="var(--chart-line-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':'';
- const marks=events.map((event,i)=>{
-  const value=values[i];
-  return '<g class="chart-tooltip-target" tabindex="0" focusable="true" role="img" '+chartTooltipAttributes(event.event,performancePercent(value),fmt(event.points)+' of '+fmt(event.minimum)+' required points · '+(i?'vs previous eligible event: '+signalSigned(value-values[i-1],' pp'):'First eligible recorded event'))+'>'+chartMarkerSvg(x(i),y(value),i===events.length-1,'line')+'</g>';
- }).join('');
- const labelPositions=[0,Math.floor((events.length-1)/2),events.length-1].filter((v,i,a)=>a.indexOf(v)===i);
- const labels=labelPositions.map(i=>'<text class="unified-chart-x" x="'+x(i)+'" y="'+(h-10)+'" text-anchor="'+(events.length===1?'middle':i===0?'start':i===events.length-1?'end':'middle')+'">'+esc(shortEventLabel(events[i].event))+'</text>').join('');
- return '<svg class="unified-line-chart player-requirement-line" data-chart-pixel-markers viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc('Player requirement attainment by eligible event; 100% is the minimum requirement; '+events.map((e,i)=>e.event+': '+performancePercent(values[i])).join('; '))+'">'+ticks+'<line class="attainment-reference-line" x1="'+left+'" x2="'+(w-right)+'" y1="'+y(100)+'" y2="'+y(100)+'" data-reference-value="100" aria-hidden="true"/><line class="unified-chart-x-axis" x1="'+left+'" x2="'+(w-right)+'" y1="'+bottom+'" y2="'+bottom+'"/>'+line+marks+labels+'</svg>';
-}
-
-
 /* Historical profile: independent metrics, no composite rating. Use the same
    eligible scoring records as the other player views and explicit sample limits. */
 
@@ -611,155 +448,21 @@ function historicalProfileFor(player){
  if(!historicalProfileCache)historicalProfileCache=buildHistoricalProfiles(D);
  return historicalProfileCache.profiles.get(String(player.id));
 }
-function historicalProfileValue(axis){
- return Number.isFinite(axis.value)?axis.value.toFixed(1)+'%':'Unavailable';
-}
-function historicalProfileFindings(profile){
- if(profile.eligible===false||profile.count<(profile.minimumEvents??profileMinimumEvents))return {strengths:'There is not enough event history to identify a reliable strength yet.',weaknesses:'Build a larger performance history by participating in upcoming events.'};
- const a=Object.fromEntries(profile.axes.map(x=>[x.key,x]));
- const valid=key=>Number.isFinite(a[key]?.score)&&Number.isFinite(a[key]?.value);
- const pct=key=>a[key].value.toFixed(1)+'%';
- const strengths=[],weaknesses=[],opportunities=[];
- const add=(list,priority,phrase)=>list.push({priority,phrase});
- const reliability=[
-  ['reliability','meets the minimum requirement in '+profile.met+' of '+profile.count+' eligible events','meet the minimum requirement more consistently (currently '+(valid('reliability')?pct('reliability'):'—')+' of eligible events)'],
-  ['participation','has recorded participation in '+(valid('participation')?pct('participation'):'—')+' of '+(profile.period==='recent'?'the latest three alliance events':'events since the first eligible result'),'participate in more alliance events (currently '+(valid('participation')?pct('participation'):'—')+' recorded participation)'],
-  ['completion','completes '+(valid('completion')?pct('completion'):'—')+' of valid started quests','finish more of the quests started (currently '+(valid('completion')?pct('completion'):'—')+' completed)']
- ];
- for(const [key,positive,negative] of reliability){
-  if(!valid(key))continue;
-  const v=a[key].value;
-  if(v>=90)add(strengths,v-90,positive);
-  else add(weaknesses,90-v,negative);
-  if(v<100)add(opportunities,100-v,negative);
- }
- // Treat points and attainment as one contribution dimension.
- const volume=['points','attainment'].filter(valid);
- if(volume.length){
-  const high=volume.slice().sort((x,y)=>a[y].value-a[x].value)[0];
-  const low=volume.slice().sort((x,y)=>a[x].value-a[y].value)[0];
-  const label=key=>key==='points'?'points contribution':'requirement attainment';
-  if(a[high].value>=125&&a[low].value>=90)add(strengths,(a[high].value-125)/1.5,'achieves '+pct(high)+' of the matched alliance benchmark for '+label(high));
-  if(a[low].value<90)add(weaknesses,(90-a[low].value)/1.5,'raise '+label(low)+' (currently '+pct(low)+' of the matched alliance benchmark)');
-  if(a[low].value<150)add(opportunities,(150-a[low].value)/1.5,'raise '+label(low)+' (currently '+pct(low)+' of the matched alliance benchmark)');
- }
- if(valid('efficiency')){
-  const v=a.efficiency.value;
-  if(v>=100)add(strengths,(v-100)/1.5,'earns '+pct('efficiency')+' of the matched alliance points-per-quest benchmark');
-  if(v<90)add(weaknesses,(90-v)/1.5,'earn more points per completed quest (currently '+pct('efficiency')+' of the matched alliance benchmark)');
-  if(v<150)add(opportunities,(150-v)/1.5,'improve points per completed quest (currently '+pct('efficiency')+' of the matched alliance benchmark)');
- }
- const top=list=>list.slice().sort((x,y)=>y.priority-x.priority).slice(0,2).map(x=>x.phrase);
- const join=phrases=>phrases.join(' and ');
- const good=top(strengths),bad=top(weaknesses),next=top(opportunities).slice(0,1);
- const incomplete=profile.axes.some(x=>!Number.isFinite(x.score));
- return {
-  strengths:good.length?'The player '+join(good)+'.':'No clear strength in this assessment period reaches the established assessment thresholds yet.',
-  weaknesses:bad.length?'The player should '+join(bad)+'.':next.length?'The player could '+join(next)+' while maintaining current strengths.':incomplete?'More valid quest or event results are needed to identify further improvement opportunities.':'The player should maintain this level of performance, as no measurable improvement priority stands out.'
- };
-}
-
 // Shared two-word radar labels: icon, first word, second word, optional value.
 function radarAxisLabel(axis,x,y,value=null){
  const icon='<g class="profile-dna-icon '+axis.group+'" aria-hidden="true" transform="translate('+(x-7)+' '+(y-30)+') scale('+(14/24)+')">'+signalMetricIcons[axis.icon]+'</g>';
  return icon+'<text class="profile-dna-label '+axis.group+'" x="'+x+'" y="'+y+'" data-label-y="'+y+'" text-anchor="middle">'+axis.lines.map((line,j)=>'<tspan x="'+x+'" dy="'+(j?13:0)+'">'+esc(line)+'</tspan>').join('')+(value===null?'':'<tspan class="profile-dna-value" x="'+x+'" dy="16">'+esc(value)+'</tspan>')+'</text>';
 }
-function profileDnaChart(profile){
- const center=[210,180],radius=100;
- const point=(i,value)=>{const a=i*Math.PI/3-Math.PI/2;return [center[0]+Math.cos(a)*radius*value/100,center[1]+Math.sin(a)*radius*value/100]};
- const polygon=values=>values.map((v,i)=>point(i,v).join(',')).join(' ');
- const grid=[25,50,75,100].map(v=>'<polygon class="profile-dna-grid'+(v===50?' profile-dna-mid':'')+'" points="'+polygon(Array(6).fill(v))+'"/>').join('');
- const spokes=profile.axes.map((axis,i)=>{const [x,y]=point(i,100);return '<line class="profile-dna-spoke" x1="'+center[0]+'" y1="'+center[1]+'" x2="'+x+'" y2="'+y+'"/>'}).join('');
- const scores=profile.axes.map(a=>a.score);
- const complete=scores.every(Number.isFinite);
- // Incomplete profiles display only observed markers and adjacent known segments.
- const shape=complete?'<polygon class="profile-dna-shape" points="'+polygon(scores)+'"/>':scores.map((v,i)=>{
-  const j=(i+1)%scores.length;
-  if(!Number.isFinite(v)||!Number.isFinite(scores[j]))return '';
-  const [x1,y1]=point(i,v),[x2,y2]=point(j,scores[j]);
-  return '<line class="profile-dna-segment" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
- }).join('');
- const labelPositions=[[210,40],[347,103],[347,254],[210,326],[73,254],[73,103]];
- const labels=profile.axes.map((axis,i)=>{
-  const [x,y]=labelPositions[i],value=axis.score;
-  const tooltip=chartTooltipAttributes(axis.label,Number.isFinite(value)?value.toFixed(1)+'% performance metric':'Not rated',historicalProfileValue(axis)+(axis.group==='contribution'?' of matched alliance benchmark · 150% target = 100% performance metric':' actual reliability')+' · '+axis.evidence+' · '+axis.description+(Number.isFinite(value)?'':' · Insufficient data: '+(profile.period==='recent'?'minimum two of the latest three eligible events and three historical eligible results':'minimum three eligible events')+'; quest metrics require at least 15 valid starts or completed quests, respectively.'));
-  const marker=Number.isFinite(value)?chartMarkerSvg(...point(i,value),false,'player'):'';
-  return '<g class="chart-tooltip-target profile-dna-target '+axis.group+'" tabindex="0" focusable="true" role="img" '+tooltip+'>'+marker+radarAxisLabel(axis,x,y,Number.isFinite(value)?value.toFixed(1)+'%':'—')+'</g>';
- }).join('');
- return '<svg class="profile-dna-chart" data-chart-pixel-markers viewBox="0 0 420 380" role="img" aria-label="'+esc('Six performance metrics, each 0–100%: '+profile.axes.map(a=>a.label+' '+(Number.isFinite(a.score)?a.score.toFixed(1)+'%':'not rated')).join('; '))+'">'+grid+spokes+shape+labels+'</svg>';
-}
-function profileRequirementHistory(history){
- const latest=history[history.length-1],previous=history[history.length-2];
- const delta=latest&&previous?latest.percentage-previous.percentage:null;
- return `<div class="profile-requirement-history"><div class="chart-metric-head"><h3 class="assessment-heading">Requirement attainment</h3>${trendMetricBadge(delta,' pp',1,true,previous?.event||'')}</div>
-    ${chartSummary(latest?performancePercent(latest.percentage):'—','Of the minimum requirement · '+(latest?.event||'no eligible event'),'player-points-summary')}
-    ${playerRequirementChart(history)}
-    <div class="chart-metric-foot"><span class="attainment-reference-key" aria-hidden="true"></span>100% = minimum requirement · Recorded eligible events in sequence${previous?' · Change vs. '+esc(previous.event):''}</div></div>`;
-}
-function profilePerformanceProfile(profile,period){
- if(!profile)return '';
- const rated=profile.eligible!==false&&profile.count>=(profile.minimumEvents??profileMinimumEvents);
- const findings=historicalProfileFindings(profile);
- const heading=(tone,label,path)=>'<h4 class="assessment-heading '+tone+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+path+'</svg>'+label+'</h4>';
-
- const help=chartTooltipAttributes('Performance profile',(period==='recent'?'Last 3 events':'All-time')+' · Reliability and Contribution','Reliability: actual requirement fulfillment, recorded participation and quest completion. Contribution: points, quest efficiency and requirement attainment against matched event alliance averages; all three need 150% of the benchmark for a 100% performance metric. Cap after aggregation. All six equally weighted; minimum three historical eligible events, plus at least two of the last three for recent assessment, and 15 valid started or completed quests for the respective quest metric. Missing values are unavailable. Findings use actual reliability and alliance-relative values, not the normalized performance scores: reliability strengths at least 90%, below 90% areas for improvement; contribution strength at least 125%, below 90% area for improvement; efficiency strength at least 100%, below 90% area for improvement. Related contribution findings combined. Each sentence highlights up to two strongest threshold findings; if no weakness is flagged, the largest remaining gap to the metric target is an optional opportunity.');
- const dna=rated?profileDnaChart(profile)+'<p class="muted profile-dna-caption">0–100% · Contribution target: 150% of matched alliance benchmarks. Select or hover a metric for underlying values and calculation details.</p>':'<p class="muted profile-dna-unavailable">The overall score requires '+(period==='recent'?'at least two of the last three eligible results and three historical eligible results':'at least three eligible event results')+' ('+profile.count+' recorded in selected period).</p>';
- const findingsMarkup='<div class="assessment-columns profile-findings"><div>'+heading('positive','Strengths','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+'<p class="muted profile-assessment-sentence">'+esc(findings.strengths)+'</p></div><div>'+heading('negative',findings.weaknesses.startsWith('The player could')||findings.weaknesses.startsWith('The player should maintain')?'Further opportunities':'Areas for improvement','<path d="M12 3 2 21h20L12 3ZM12 10v4m0 3h.01"/>')+'<p class="muted profile-assessment-sentence">'+esc(findings.weaknesses)+'</p></div></div>';
- return '<section class="card player-assessment player-performance-profile" aria-labelledby="playerPerformanceProfileHeading"><div class="table-head compact profile-signals-header"><div><h3 id="playerPerformanceProfileHeading" class="semantic-heading profile-card-title">'+signalMetricIcon('radar')+'Performance profile</h3></div><button type="button" class="profile-signals-info" '+help+'>'+signalMetricIcon('info')+'</button></div><div class="profile-period-analysis"><div class="profile-metric-detail">'+dna+'</div>'+findingsMarkup+'</div></section>';
-}
-
 /* Momentum is a change measure, not another historical rating. All six
    comparable metrics are required; correlated volume axes share one weight. */
 function performanceMomentumLabel(value,category){
  const below=category==='developing'||category==='underperformer';
  return !Number.isFinite(value)?'Unavailable':value>=5?(below?'Recovering':'Improving'):value<=-5?(below?'Deteriorating':'Declining'):(below?'Below expectations':'Stable');
 }
-function performanceScoreCards(profile,period){
- const items=[
-  {label:'Overall',value:profile?.dnaScore,tone:'dna',note:'Combined assessment of Reliability and Contribution',icon:'gauge'},
-  {label:'Reliability',value:profile?.reliabilityScore,tone:'reliability',note:'Requirement fulfillment, participation and quest completion',icon:'target'},
-  {label:'Contribution',value:profile?.contributionScore,tone:'contribution',note:'Contribution relative to alliance benchmarks',icon:'bars'}
- ];
- return '<div class="profile-score-strip" role="group" aria-label="Performance scores">'+items.map(item=>{
-  const valid=Number.isFinite(item.value);
-  return '<div class="performance-score-card '+item.tone+(valid?'':' unavailable')+'"><span class="performance-score-label">'+signalMetricIcon(item.icon)+esc(item.label)+'</span><strong class="performance-score-value">'+(valid?item.value.toFixed(1)+'<small> / 100</small>':'—')+'</strong><span class="kpi-note">'+esc(item.note)+'</span></div>';
- }).join('')+'</div>';
-}
-function profileSignalCard(player,entry,report){
- const momentum=performanceMomentum(entry),valid=Number.isFinite(momentum?.value),tone=!valid?'unavailable':momentum.value>=5?'positive':momentum.value<=-5?'negative':'stable';
- const scope=report.events.length>=4?'<div class="profile-signal-scope"><span class="muted">Latest event</span><strong>'+esc(report.events[3].name)+'</strong><span class="muted">Baseline events</span><span>'+esc(report.events.slice(0,3).map(e=>e.name).join(' · '))+'</span></div>':'<p class="muted profile-signal-scope">At least four recorded alliance events are required.</p>';
- const dimensions=[['Reliability change','reliability','target',momentum?.reliability],['Contribution change','contribution','bars',momentum?.contribution]];
- return '<div class="card performance-score-card signal '+tone+' profile-development-signal"><div class="profile-signal-heading"><h3 class="performance-score-label">'+signalMetricIcon('signal')+'Performance signal</h3>'+percentagePointInfo()+'</div><strong class="performance-score-value">'+(valid?esc(signalSigned(momentum.value,' pp')):'—')+'</strong><span class="kpi-note">'+esc(performanceMomentumLabel(momentum?.value,recentPlayerPerformance(player)?.category))+' · latest vs. previous 3</span><div class="profile-signal-dimensions" role="group" aria-label="Performance signal components">'+dimensions.map(([label,key,icon,value])=>'<div class="profile-signal-dimension '+key+'"><span class="profile-signal-dimension-label">'+signalMetricIcon(icon)+'<span>'+esc(label)+'</span></span><strong data-signal-component="'+key+'">'+(Number.isFinite(value)?esc(signalSigned(value,' pp')):'—')+'</strong></div>').join('')+'</div><p class="muted profile-signal-explanation">'+(valid?'Overall change equally weights both dimensions. Points and attainment share one weight within Contribution.':'A comparable signal requires all six metric changes. Missing comparisons are not treated as zero.')+'</p>'+scope+'</div>';
-}
 function profileSelectedPeriod(player,period){
  if(period!=='recent')return historicalProfileFor(player);
  const recent=recentPlayerPerformance(player);
  return recent?.profile||{player,period:'recent',minimumEvents:2,eligible:false,count:0,axes:profileAxes.map(a=>({...a,value:null,score:null,evidence:'No eligible recent results'})),dnaScore:null,reliabilityScore:null,contributionScore:null};
-}
-function profileRawOverview(player){
- const items=[
-  {label:'Average / event',value:fmt(player.averagePoints),note:'Points per recorded event'},
-  {label:'Events participated',value:player.eventsParticipated,note:'Recorded participation'},
-  {label:'Best event rank',value:player.bestRank??'—',note:'Highest placement'},
-  {label:'Average points / quest',value:avg(player.averagePPQ),note:'Average across events'}
- ];
- return '<section class="profile-recorded-overview" aria-labelledby="profileRecordedHeading"><div class="section-heading dashboard-overview-heading"><h2 id="profileRecordedHeading" class="semantic-heading">'+signalMetricIcon('results')+'Recorded results</h2><span class="muted">All-time</span></div><div class="card dashboard-overview-strip profile-recorded-strip">'+items.map(item=>recordedKpi(item.label,item.value,item.note)).join('')+'</div></section>';
-}
-function profilePeriodContent(player,period){
- const profile=profileSelectedPeriod(player,period),title=period==='recent'?'Last 3 events':'All-time';
- return '<div class="profile-period-header"><div><h2 id="profilePeriodHeading" class="semantic-heading">'+signalMetricIcon('gauge')+'Performance overview</h2><span class="muted">'+profile.count+' eligible events · '+title+'</span></div><div class="watchlist-filters" role="group" aria-label="Player assessment period">'+[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>'<button type="button" class="watchlist-filter'+(period===key?' active':'')+'" data-profile-period="'+key+'" aria-pressed="'+(period===key)+'" onclick="setProfilePeriod(\''+key+'\')">'+label+'</button>').join('')+'</div></div><div class="profile-period-classification">'+profilePeriodClassification(player,period)+'</div>'+performanceScoreCards(profile,period)+profilePerformanceProfile(profile,period);
-}
-const profilePeriodByPlayer=new Map();
-let displayedProfilePlayer=null;
-function setProfilePeriod(period){
- if(!['all','recent'].includes(period)||!displayedProfilePlayer)return;
- const player=displayedProfilePlayer,root=document.getElementById('profilePeriodOverview');
- if(!root)return;
- profilePeriodByPlayer.set(String(player.id),period);
- root.innerHTML=profilePeriodContent(player,period);
- const compareLink=app.querySelector('.compare-entry');if(compareLink)compareLink.href=compareUrl({mode:'players',a:player.id,period});
- root.querySelector('[data-profile-period="'+period+'"]')?.focus({preventScroll:true});
- requestAnimationFrame(bindSvgChartMarkers);
 }
 const attentionGroups=[
  ['priority','Priority attention','Below expectations and deteriorating','Review the decline and offer targeted support.','negative'],
@@ -787,28 +490,6 @@ function setAttentionGroup(key){
  attentionSelection=key;
  document.querySelectorAll('[data-attention-group]').forEach(button=>{const selected=button.dataset.attentionGroup===key;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));});
  const list=document.getElementById('attentionList');if(list){list.innerHTML=attentionList(attentionAssessment(buildPerformanceSignals(D)),key);bindReviewScrollHints();}
-}
-
-function profileNameHistory(player){
- const names=player.names||[];
- if(names.length<=1)return '<p class="sub">No recorded name changes</p>';
- return '<details class="profile-name-history"><summary class="disclosure-row disclosure-compact"><svg class="disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 1 2.64 6.36M3 12V5m0 7h7"/><path d="M12 7v5l3 2"/></svg><span class="disclosure-copy"><span class="disclosure-title">Name history</span><span class="disclosure-meta">'+(names.length-1)+' former '+(names.length===2?'name':'names')+'</span></span><svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="disclosure-content">'+names.slice().reverse().map((n,i)=>'<div class="name-history-row"><span class="badge '+(i===0?'current-name-badge':'former-name-badge')+'">'+(i===0?'Current':'Former')+'</span><strong>'+esc(n)+'</strong></div>').join('')+'</div></details>';
-}
-
-function playerView(id){
- const p=playerById(id); if(!p){dashboard();return}
- nav("players");
- displayedProfilePlayer=p;
- const period=profilePeriodByPlayer.get(String(p.id))||'all';
- const requirementHistory=playerRequirementHistory(p);
- const signalReport=buildPerformanceSignals(D);
- app.innerHTML=`<section class="detail-head back-first">${detailBackButton('players')}<div><div class="eyebrow">Player profile</div><div class="compare-detail-title"><h1>${esc(p.currentName)}</h1><div class="detail-title-actions">${compareEntryLink('players',p.id,period)}${pageShareAction()}</div></div>
- ${profileNameHistory(p)}</div></section>
- ${inPageNavigation([['profilePeriodHeading','Performance overview'],['profileDevelopmentHeading','Performance development'],['profileRecordedHeading','Recorded results'],['profileEventHistoryHeading','Event history']])}
- <section id="profilePeriodOverview" class="card profile-period-overview" aria-labelledby="profilePeriodHeading">${profilePeriodContent(p,period)}</section>
- <section class="profile-development" aria-labelledby="profileDevelopmentHeading"><div class="section-heading"><h2 id="profileDevelopmentHeading" class="semantic-heading">${signalMetricIcon("signal")}Performance development</h2><span class="muted">Independent of selected assessment period</span></div><div class="profile-development-grid">${profileSignalCard(p,signalReport.entries.find(e=>String(e.player.id)===String(p.id)),signalReport)}<div class="card">${profileRequirementHistory(requirementHistory)}</div></div></section>
- ${profileRawOverview(p)}
- <section class="card table-card profile-event-history" aria-labelledby="profileEventHistoryHeading"><div class="table-head"><h2 id="profileEventHistoryHeading" class="semantic-heading">${signalMetricIcon("history")}Event history</h2><span class="muted">All recorded results</span></div>${mobileListingStart('profile','profile-history-scroll','Scrollable player event history')}<table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
 }
 
 function listingPagination(page,pages,handler){

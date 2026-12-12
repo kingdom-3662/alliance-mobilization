@@ -591,6 +591,16 @@ test('player profile prioritizes assessment and preserves independent developmen
   if(await scroll.evaluate(el=>el.scrollWidth>el.clientWidth+2))await checkListingSticky(scroll,'thead th:first-child','tbody tr:first-child td:first-child');
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+ // Each player retains a separate assessment period across same-document navigation.
+ const other=await page.evaluate(id=>D.players.find(p=>String(p.id)!==String(id))?.id??null,data.id);
+ if(other!==null){
+  await page.goto('/#player/'+encodeURIComponent(other));
+  await expect(assessment.locator('[data-profile-period="all"]')).toHaveAttribute('aria-pressed','true');
+  await page.goto('/#player/'+encodeURIComponent(data.id));
+  await expect(assessment.locator('[data-profile-period="recent"]')).toHaveAttribute('aria-pressed','true');
+  await expect(assessment.locator('.profile-score-strip .performance-score-value')).toHaveText(data.scores[1]);
+  await expect(page.locator('.compare-entry')).toHaveAttribute('href',/period=recent/);
+ }
 });
 
 test('clean primary navigation and contextual detail Back', async ({page},testInfo)=>{
