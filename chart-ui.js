@@ -8,9 +8,10 @@ function initializeChartUI(root){
  chartTip.setAttribute('role','status');
  chartTip.setAttribute('aria-live','off');
  chartTip.hidden=true;
- const tipTitle=document.createElement('div'),tipValue=document.createElement('strong'),tipDetail=document.createElement('small');
+ const tipTitle=document.createElement('div'),tipValue=document.createElement('strong'),tipDetail=document.createElement('small'),tipScrollHint=document.createElement('small');
  tipTitle.className='chart-tip-title';tipValue.className='chart-tip-value';tipDetail.className='chart-tip-detail';
- chartTip.append(tipTitle,tipValue,tipDetail);
+ tipScrollHint.className='chart-tip-scroll-hint';tipScrollHint.textContent='Scroll for more · Page Up / Down';tipScrollHint.hidden=true;
+ chartTip.append(tipTitle,tipValue,tipScrollHint,tipDetail);
  document.body.appendChild(chartTip);
  let chartTipTarget=null,chartTouchTarget=null,lastChartTouch=0,chartTipDismissTimer=0;
  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')lastChartTouch=Date.now()});
@@ -32,7 +33,9 @@ function initializeChartUI(root){
   tipValue.textContent=target.dataset.tipValue||'';
   tipDetail.textContent=target.dataset.tipDetail||'';
   tipDetail.hidden=!tipDetail.textContent;
+  tipScrollHint.hidden=true;
   chartTip.hidden=false;
+  if(target.matches('button.profile-signals-info,button.pp-info')&&chartTip.scrollHeight>chartTip.clientHeight+1)tipScrollHint.hidden=false;
   if(changed)chartTip.scrollTop=0;
   placeChartTooltip(target);
  }
