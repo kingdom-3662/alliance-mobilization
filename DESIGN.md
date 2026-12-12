@@ -288,3 +288,7 @@ At widths up to 900px, the full directory uses a 1142px minimum table with expli
 ### Full event-results header sizing
 
 At widths up to 900px, use an 806px minimum full-table width: Rank 76px, Player 178px, Points 120px, and three equal 144px quest-related columns. Allow header labels to wrap at word boundaries; keep sort indicators intact and contained within cells. Keep full labels, sticky player identity and scrolling within the listing. Compact presentation remains unchanged. Verify actual rendered text-line and icon bounds, equal quest widths and document reflow at tablet and narrow mobile widths.
+
+### Comparison value-row contrast evidence
+
+Verify the actual computed fill of the A circle and strokes of the B square and C diamond, matching their adjacent numerical value colors. Against the nearest opaque chart surface require at least 3:1 graphical contrast and 4.5:1 normal-size value-text contrast, in both themes for two- and three-player comparisons. Preserve existing geometry and outline assertions. These checks do not establish contrast against intersecting polygons or complex backgrounds; retain independent axe evidence and manual rendered review.
