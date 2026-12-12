@@ -284,3 +284,7 @@ Keep the attention-centre heading full width. Align the methodology control besi
 ### Full player-directory column sizing
 
 At widths up to 900px, the full directory uses a 1142px minimum table with explicit rank (64px), player (168px), four equal metric columns (156px each), event count (96px) and classification (190px). Preserve full labels, normal word wrapping for header text, nonshrinking sort glyphs and sticky player identity. Scrolling stays within the listing. Compact mode remains unchanged. Validate actual text and icon bounds, equal widths and document reflow at tablet and narrow mobile widths.
+
+### Full event-results header sizing
+
+At widths up to 900px, use an 806px minimum full-table width: Rank 76px, Player 178px, Points 120px, and three equal 144px quest-related columns. Allow header labels to wrap at word boundaries; keep sort indicators intact and contained within cells. Keep full labels, sticky player identity and scrolling within the listing. Compact presentation remains unchanged. Verify actual rendered text-line and icon bounds, equal quest widths and document reflow at tablet and narrow mobile widths.

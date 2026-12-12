@@ -286,6 +286,30 @@ test('event results search, sorting, pagination and route state', async ({page},
   if(testInfo.project.name!=='desktop'){
    await enableFullMobileTable(page,'results');
    const scroll=page.locator('.event-results-scroll');
+   const originalViewport=page.viewportSize();
+   for(const width of [...new Set([originalViewport.width,768,320])]){
+    await page.setViewportSize({width,height:originalViewport.height});
+    await enableFullMobileTable(page,'results');
+    await scroll.evaluate(el=>{el.scrollLeft=0});
+    const headers=await table.locator('thead th').evaluateAll(cells=>cells.map(cell=>{
+     const button=cell.querySelector('button'),icon=button.querySelector('.sort-icon'),range=document.createRange();
+     range.selectNodeContents(button.firstChild);
+     const labels=[...range.getClientRects()],arrow=icon.getBoundingClientRect(),box=cell.getBoundingClientRect();
+     return {label:button.textContent,width:box.width,inside:labels.length>0&&labels.every(r=>r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1)&&arrow.left>=box.left-1&&arrow.right<=box.right+1&&arrow.top>=box.top-1&&arrow.bottom<=box.bottom+1,separated:labels.every(r=>r.right<=arrow.left+1)};
+    }));
+    expect(headers).toHaveLength(6);
+    for(const header of headers){expect(header.inside,header.label).toBe(true);expect(header.separated,header.label).toBe(true)}
+    for(const header of headers.slice(3))expect(Math.abs(header.width-headers[3].width)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+   }
+   await page.setViewportSize(originalViewport);
+   await scroll.evaluate(el=>{el.scrollLeft=0});
+   await table.locator('thead').scrollIntoViewIfNeeded();
+   const output=path.join('screenshots',testInfo.project.name);
+   await fs.mkdir(output,{recursive:true});
+   await page.screenshot({path:path.join(output,'event-results-full-headers.png'),animations:'disabled'});
+   await scroll.evaluate(el=>{el.scrollLeft=el.scrollWidth});
+   await page.screenshot({path:path.join(output,'event-results-full-headers-end.png'),animations:'disabled'});
    await expect(table.locator('th:nth-child(2)')).toHaveCSS('position','sticky');
    const geometry=await scroll.evaluate(el=>{
     el.scrollLeft=0;
