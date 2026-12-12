@@ -2774,6 +2774,26 @@ test('contextual coverage and distribution marks remain consistent across routes
    const marks=await tracks.evaluateAll(nodes=>nodes.map(el=>({actual:getComputedStyle(el.querySelector('.analytical-bar-segment'),':before').backgroundColor,expected:getComputedStyle(el).getPropertyValue(el.classList.contains('hatched')?'--neutral-chart':'--chart-support-mark').trim(),hatched:el.classList.contains('hatched')})));
    for(const mark of marks)if(!mark.hatched)expect(mark.actual).toBe('rgb('+mark.expected.slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ')+')');
    await expectSemanticColor(page.locator('#app h1'),'color','--ui-primary');
+   if(route==='dashboard'){
+    const latest=page.locator('.dashboard-mini-observation.latest');
+    await expect(latest).toHaveCount(1);
+    await expectSemanticColor(latest.locator('.dashboard-mini-value'),'color',(await latest.evaluate(el=>el.classList.contains('unavailable')))?'--ui-secondary':'--accent-text');
+    await expectSemanticColor(latest.locator('.dashboard-mini-stem'),'color','--chart-focus-mark');
+    for(const value of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(value,'color','--ui-secondary');
+    for(const period of ['all','recent','all']){
+     await page.locator('[data-dashboard-period="'+period+'"]').click();
+     for(const [role,token] of [['dna','--chart-focus-mark'],['reliability','--chart-support-mark'],['contribution','--chart-support-mark']]){
+      const bar=page.locator('.dashboard-metric-leader.'+role+' .leader-progress');
+      await expect(bar).toHaveCSS('height','4px');
+      const colors=await bar.evaluate((el,token)=>{
+       const probe=document.createElement('span');el.append(probe);
+       probe.style.color='var('+token+')';const expected=getComputedStyle(probe).color;probe.remove();
+       return {expected,actual:getComputedStyle(el.querySelector('.analytical-bar-segment'),':before').backgroundColor};
+      },token);
+      expect(colors.actual).toBe(colors.expected);
+     }
+    }
+   }
   }
  }
 });
