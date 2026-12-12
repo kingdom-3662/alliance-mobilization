@@ -21,7 +21,15 @@ function dashboardTopRows(pool){
 }
 function setDashboardPeriod(period){
  if(!['all','recent'].includes(period)||period===dashboardPeriod)return;
- dashboardPeriod=period;dashboardSort={col:2,dir:'desc'};dashboard();requestAnimationFrame(bindSvgChartMarkers);document.querySelector('[data-dashboard-period="'+period+'"]')?.focus({preventScroll:true});
+ const section=app.querySelector('.dashboard-player-section');
+ if(!section)return;
+ dashboardPeriod=period;dashboardSort={col:2,dir:'desc'};
+ resetChartTooltip();
+ section.innerHTML=dashboardPlayerPerformanceContent();
+ // Only the table was replaced; the independent charts retain their nodes and observers.
+ bindReviewScrollHints();
+ scheduleSectionNavigation();
+ section.querySelector('[data-dashboard-period="'+period+'"]')?.focus({preventScroll:true});
 }
 function refreshDashboardTop(){
  const pool=dashboardPerformancePool(dashboardPeriod);
@@ -56,9 +64,8 @@ function dashboardLatestEvent(records){
  ];
  return '<section class="dashboard-section dashboard-latest-event" aria-labelledby="dashboardLatestHeading"><div class="section-heading dashboard-section-heading"><h2 id="dashboardLatestHeading" class="semantic-heading">'+signalMetricIcon('results')+'Latest event</h2><a class="section-action" href="#events">Events<svg class="section-action-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div><div class="card dashboard-latest-card"><div class="dashboard-latest-context"><div><h3 id="dashboardLatestEventName"><a class="player-link" href="#event/'+encodeURIComponent(latest.event.id)+'">'+esc(latest.event.name)+'</a></h3><span class="muted">'+esc(formatEventDateRange(latest.event.start,latest.event.end))+'</span></div></div><div class="dashboard-overview-strip dashboard-latest-strip">'+items.map(([l,v,n,t],i)=>recordedKpi(l,v,n,'',t)+(i===0?dashboardRecentAttainment(records):'')).join('')+'</div></div></section>';
 }
-function dashboard(){
- nav("dashboard");
- const latest=D.events[D.events.length-1];
+// The period-dependent content is rendered identically on route entry and section refresh.
+function dashboardPlayerPerformanceContent(){
  const pool=dashboardPerformancePool(dashboardPeriod);
  const dnaLeader=dashboardMetricLeader(pool,'dnaScore'),reliabilityLeader=dashboardMetricLeader(pool,'reliabilityScore'),contributionLeader=dashboardMetricLeader(pool,'contributionScore');
  // Decorative, consistent outline symbols: no platform-specific emoji rendering.
@@ -66,13 +73,7 @@ function dashboard(){
   const p=entry?.p,score=entry?.profile[key],valid=Number.isFinite(score),value=valid?score.toFixed(1):'—';
   return `<${p?'a':'div'} ${p?`href="#player/${encodeURIComponent(p.id)}"`:''} class="card leader-card dashboard-metric-leader ${tone} ${p?'interactive-card':''}"><div class="leader-label">${signalMetricIcon(icon)}<span>${label}</span></div><div class="leader-identity"><strong class="leader-name">${p?esc(p.currentName):'—'}</strong></div><div class="leader-achievement-score"><div class="leader-score-row"><strong class="leader-value">${value}</strong>${valid?'<span class="muted leader-score-max">/ 100</span>':''}</div><div class="leader-progress segmented-analytical-bar" aria-hidden="true">${analyticalBarSegments(score)}</div><span class="kpi-note">${note}${entry?.ties>1?` · ${entry.ties} tied; highest Overall shown`:''}</span></div></${p?'a':'div'}>`;
  };
- app.innerHTML=`
- <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
- ${pageShareAction()}</section>
- ${inPageNavigation([['dashboardLatestHeading','Latest event'],['dashboardPulseHeading','Performance pulse'],['dashboardPlayerHeading','Player performance']])}
- ${dashboardLatestEvent(eventDeepRecords())}
- ${dashboardPerformancePulse()}
- <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading"><div class="section-heading dashboard-section-heading"><h2 id="dashboardPlayerHeading" class="semantic-heading">${signalMetricIcon("users")}Player performance</h2><a class="section-action" href="#players">Players<svg class="section-action-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div><div class="dashboard-period-heading dashboard-assessment-scope"><span class="muted" id="dashboardAssessmentLabel">Assessment period</span><div class="watchlist-filters" role="group" aria-labelledby="dashboardAssessmentLabel" aria-controls="dashboardLeadersHeading dashboardTopHeading">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
+ return `<div class="section-heading dashboard-section-heading"><h2 id="dashboardPlayerHeading" class="semantic-heading">${signalMetricIcon("users")}Player performance</h2><a class="section-action" href="#players">Players<svg class="section-action-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div><div class="dashboard-period-heading dashboard-assessment-scope"><span class="muted" id="dashboardAssessmentLabel">Assessment period</span><div class="watchlist-filters" role="group" aria-labelledby="dashboardAssessmentLabel" aria-controls="dashboardLeadersHeading dashboardTopHeading">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${label}</button>`).join('')}</div></div>
  <section class="leader-section" aria-labelledby="dashboardLeadersHeading"><h3 id="dashboardLeadersHeading" class="semantic-heading analytical-subheading">${signalMetricIcon("rank")}Performance leaders</h3><div class="grid leader-grid" role="group" aria-label="Player leaders">
  ${leaderCard('Overall leader',dnaLeader,'dnaScore','Combined Reliability and Contribution','gauge','dna')}
  ${leaderCard('Reliability leader',reliabilityLeader,'reliabilityScore','Dependability','target','reliability')}
@@ -84,6 +85,17 @@ function dashboard(){
     <div class="dashboard-top-footer"><span class="muted">Scores and classification reflect the selected period.</span></div>
    </section>
 
- </div></section>`;
+ </div>`;
+}
+function dashboard(){
+ nav("dashboard");
+ const latest=D.events[D.events.length-1];
+ app.innerHTML=`
+ <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>Alliance Mobilization</h1><p class="sub">${D.events.length} recorded events · latest: ${esc(latest.name)}</p></div>
+ ${pageShareAction()}</section>
+ ${inPageNavigation([['dashboardLatestHeading','Latest event'],['dashboardPulseHeading','Performance pulse'],['dashboardPlayerHeading','Player performance']])}
+ ${dashboardLatestEvent(eventDeepRecords())}
+ ${dashboardPerformancePulse()}
+ <section class="dashboard-section dashboard-player-section" aria-labelledby="dashboardPlayerHeading">${dashboardPlayerPerformanceContent()}</section>`;
 }
 
