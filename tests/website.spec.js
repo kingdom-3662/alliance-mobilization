@@ -336,6 +336,7 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
  await expect(directory.locator('#playersListingReset')).toBeDisabled();
  await page.locator('.players-period-toggle [data-period="recent"]').click();
  await expect(directory.locator('#playersListingCount')).toContainText('matching players');
+ await expect(page.locator('.watchlist-mix-header .profile-signals-info')).toHaveAttribute('data-tip-detail',/latest three recorded events, not a player’s last three participations/);
  await page.locator('.players-period-toggle [data-period="all"]').click();
  if(testInfo.project.name!=='desktop'){await enableFullMobileTable(page,'directory');await checkListingSticky(directory.locator('.directory-listing-scroll'),'th:nth-child(2)','tbody tr.clickable td:nth-child(2)');}
 
@@ -576,6 +577,8 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await details.locator('summary').click();
  await expect(details).toHaveAttribute('open','');
  await expect(details).toContainText('10 percentage points');
+ await expect(details).toContainText('the baseline does not skip missed events');
+ await expect(matrix.locator('.signal-metric-heading').filter({hasText:/Event\s*participation/})).toHaveAttribute('data-tip-detail',/previous three alliance events and the latest event/);
  await expect(details).toContainText('±5 percentage points (pp)');
  await details.locator('summary').click();
  await expect(details).not.toHaveAttribute('open','');
@@ -667,6 +670,9 @@ test('player profile prioritizes assessment and preserves independent developmen
   await assessment.locator('[data-profile-period="'+period+'"]').click();
   await expect(assessment.locator('[data-profile-period="'+period+'"]')).toHaveAttribute('aria-pressed','true');
   await expect(assessment.locator('.profile-score-strip .performance-score-value')).toHaveText(data.scores[i]);
+  await expect(assessment.locator('.player-performance-profile .profile-signals-info')).toHaveAttribute('data-tip-detail',period==='recent'?/latest three recorded events, not a player’s last three participations/:/first eligible result through the latest alliance event/);
+  const participation=assessment.locator('.profile-dna-target').filter({hasText:/Event\s*participation/});
+  if(await participation.count())await expect(participation).toHaveAttribute('data-tip-detail',period==='recent'?/including missed events in that fixed window/:/events since the first eligible recorded result/);
   expect(await development.innerText()).toBe(developmentText);
   expect(await recorded.innerText()).toBe(recordedText);
   expect(await history.innerText()).toBe(historyText);
@@ -1882,6 +1888,9 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(metrics.locator('[data-compare-axis]').first()).toHaveAttribute('data-chart-tip','');
  await periodControls.locator('[data-compare-value="recent"]').click();
  await expect(info).toHaveAttribute('data-tip-value','Last 3 events · Six equally weighted metrics');
+ await expect(info).toHaveAttribute('data-tip-detail',/alliance event window is identical for all players/);
+ await expect(metrics.locator('.compare-assessment-note')).toContainText('Same latest three alliance events; eligible results may differ.');
+ await expect(metrics.locator('[data-compare-axis="participation"]')).toHaveAttribute('data-tip-detail',/including missed events in that fixed window/);
  await expect(chartTooltip).toHaveCount(1);
  await expect(chartTooltip).toBeHidden();
  expect(await originalTooltip.evaluate(node=>node.isConnected&&node===document.querySelector('.chart-hover-tooltip'))).toBe(true);

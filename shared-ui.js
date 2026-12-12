@@ -24,6 +24,19 @@ function sortValue(text,type){
   return t.toLocaleLowerCase();
 }
 
+// Presentation-only assessment language. Keep calculation rules in analytics.js.
+function assessmentWindowHelp(period){
+ return period==='recent'
+  ?'Last 3 events means the alliance’s latest three recorded events, not a player’s last three participations. A rating requires at least two eligible results in that fixed window and at least three eligible results historically.'
+  :'All-time requires at least three eligible results. Participation is measured from the first eligible result through the latest alliance event.';
+}
+function assessmentMetricDescription(axis,scope){
+ if(axis.key!=='participation')return axis.description;
+ if(scope==='signals')return 'Eligible results divided by recorded alliance events in each comparison window: the previous three alliance events and the latest event. Actual membership dates are unknown.';
+ if(scope==='recent')return 'Eligible results divided by the alliance’s latest three recorded events, including missed events in that fixed window. Actual membership dates are unknown.';
+ return axis.description;
+}
+
 // Shared outline icon vocabulary for navigation, headings and analytical metrics.
 const signalMetricIcons={
  dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
