@@ -144,3 +144,107 @@ test('runtime performance baseline @performance',async({browser,browserName},tes
  }
  await testInfo.attach('runtime-baseline',{path:output,contentType:'application/json'});
 });
+
+// Isolated warm-session diagnostic. Never instrument the cold/route baseline above.
+test('analytical call diagnostics @performance',async({browser,browserName},testInfo)=>{
+ test.setTimeout(180000);
+ expect(browserName).toBe('chromium');
+ const use=testInfo.project.use;
+ const functions=['buildPerformanceSignals','profileEventBenchmarks','eventAnalytics','eventDeepRecords','buildHistoricalProfiles','buildRecentProfiles'];
+ const samples=[];
+ for(let i=0;i<3;i++){
+  const context=await browser.newContext({baseURL:use.baseURL||'http://127.0.0.1:8000',viewport:use.viewport,isMobile:!!use.isMobile,hasTouch:!!use.hasTouch,deviceScaleFactor:use.deviceScaleFactor||1,reducedMotion:'reduce'});
+  try{
+   const page=await context.newPage(),errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.goto('/',{waitUntil:'load'});
+   await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
+   await settle(page);
+   const data=await page.evaluate(names=>{
+    const counters=Object.fromEntries(names.map(name=>[name,{calls:0,inclusiveMs:0}]));
+    for(const name of names){
+     const original=window[name];
+     if(typeof original!=='function')throw new Error('Missing diagnostic target: '+name);
+     window[name]=function(...args){
+      const start=performance.now();
+      counters[name].calls++;
+      try{return Reflect.apply(original,this,args);}
+      finally{counters[name].inclusiveMs+=performance.now()-start;}
+     };
+    }
+    window.__analyticalProbe={
+     reset(){for(const v of Object.values(counters)){v.calls=0;v.inclusiveMs=0;}},
+     read(){return structuredClone(counters);}
+    };
+    return {events:D.events.length,event:D.events.at(-1),player:D.players.find(p=>p.events?.length>=3)||D.players[0]};
+   },functions);
+   expect(data.events).toBeGreaterThanOrEqual(2);
+   expect(data.player).toBeTruthy();
+   const actions=[];
+   const measure=async(name,action)=>{
+    await page.evaluate(()=>window.__analyticalProbe.reset());
+    await action();
+    await settle(page);
+    const calls=await page.evaluate(()=>window.__analyticalProbe.read());
+    for(const key of functions){
+     expect(Number.isInteger(calls[key].calls)&&calls[key].calls>=0).toBe(true);
+     expect(Number.isFinite(calls[key].inclusiveMs)&&calls[key].inclusiveMs>=0).toBe(true);
+    }
+    actions.push({name,calls:Object.fromEntries(functions.map(key=>[key,{calls:calls[key].calls,inclusiveMs:round(calls[key].inclusiveMs)}]))});
+   };
+   const navigate=async(hash,heading)=>{
+    await page.evaluate(h=>{location.hash=h},hash);
+    await expect(page.locator('#app h1')).toHaveText(heading);
+   };
+   const clickChoice=async(selector)=>{
+    const control=page.locator(selector);
+    await control.click();
+    await expect(control).toHaveAttribute('aria-pressed','true');
+   };
+   await measure('signals-route',()=>navigate('#signals','Signals'));
+   if(data.events>=4){
+    await expect(page.locator('#signalTable')).toBeVisible();
+    await measure('signals-scope',async()=>{
+     await page.locator('#signalScope').selectOption('assessed');
+     await expect(page.locator('#signalScope')).toHaveValue('assessed');
+    });
+    await measure('signals-query-three-keys',async()=>{
+     await page.locator('#signalQuery').pressSequentially('xyz');
+     await expect(page.locator('#signalQuery')).toHaveValue('xyz');
+    });
+    await measure('signals-clear',async()=>{
+     await page.locator('#signalListingReset').click();
+     await expect(page.locator('#signalQuery')).toHaveValue('');
+    });
+    await measure('attention-group',()=>clickChoice('[data-attention-group="warning"]'));
+   }
+   await measure('events-route',()=>navigate('#events','Events'));
+   await measure('events-period',()=>clickChoice('[data-event-period="all"]'));
+   await measure('events-development',()=>clickChoice('[data-development-mode="placement"]'));
+   await measure('events-distribution',()=>clickChoice('#eventInsights [data-event-insight="distributionMode-points"]'));
+   await measure('event-detail-route',()=>navigate('#event/'+encodeURIComponent(data.event.id),data.event.name));
+   await measure('event-detail-distribution',async()=>{
+    await page.locator('details').filter({has:page.locator('#eventDetailDistribution')}).locator('summary').click();
+    await clickChoice('#eventDetailDistribution [data-event-insight="distributionMode-points"]');
+   });
+   await measure('player-profile-route',()=>navigate('#player/'+encodeURIComponent(data.player.id),data.player.currentName));
+   await measure('dashboard-revisit',()=>navigate('#dashboard','Alliance Mobilization'));
+   await measure('dashboard-period',()=>clickChoice('[data-dashboard-period="recent"]'));
+   expect(errors).toEqual([]);
+   samples.push({sample:i+1,actions});
+  }finally{await context.close();}
+ }
+ expect(samples).toHaveLength(3);
+ const names=samples[0].actions.map(a=>a.name);
+ for(const sample of samples)expect(sample.actions.map(a=>a.name)).toEqual(names);
+ const medians=Object.fromEntries(names.map(name=>[name,Object.fromEntries(functions.map(key=>{
+  const values=samples.map(s=>s.actions.find(a=>a.name===name).calls[key]);
+  return [key,{calls:median(values.map(v=>v.calls)),inclusiveMs:median(values.map(v=>v.inclusiveMs)),minCalls:Math.min(...values.map(v=>v.calls)),maxCalls:Math.max(...values.map(v=>v.calls))}];
+ }))]));
+ const report={schemaVersion:1,project:testInfo.project.name,browser:browser.version(),viewport:use.viewport,revision:process.env.GITHUB_SHA||null,dataSha256:createHash('sha256').update(await fs.readFile('data.js')).digest('hex'),environment:'instrumented warm-session Chromium; inclusive nested durations overlap; not baseline timing',samples,medians};
+ const dir=path.join('performance-reports',testInfo.project.name),output=path.join(dir,'analytical-calls.json');
+ await fs.mkdir(dir,{recursive:true});
+ await fs.writeFile(output,JSON.stringify(report,null,2));
+ console.log('ANALYTICAL_CALL_DIAGNOSTICS '+JSON.stringify({...report,samples:undefined}));
+ await testInfo.attach('analytical-calls',{path:output,contentType:'application/json'});
+});
