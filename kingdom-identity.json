@@ -880,10 +880,10 @@
       "playerId": "p-000008",
       "characterId": "129964669",
       "observedName": "ms2",
-      "role": "unknown",
+      "role": "main",
       "from": null,
       "until": null,
-      "evidence": "Leadership previously confirmed Ares took over the account of ms2. KvK5 Total records ms2 on this ID; exact ownership dates and role unknown."
+      "evidence": "Kingdom leadership confirmed 2026-12-12: ms2 was the original player's main character, subsequently acquired by Ares. Exact ownership and role dates unknown."
     },
     {
       "relationshipId": "r-000086",
@@ -1044,6 +1044,56 @@
       "from": null,
       "until": null,
       "evidence": "Kingdom leadership confirmation 2026-12-12: swioniu vs, later FarmFarm, belonged to swioniu as a farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000102",
+      "playerId": "p-000008",
+      "characterId": null,
+      "observedName": "ms2 F1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Character ID and ownership dates unresolved. Ares acquired at least one of the five ms2 farms, but which farms and how many remain unspecified; no individual transfer asserted."
+    },
+    {
+      "relationshipId": "r-000103",
+      "playerId": "p-000008",
+      "characterId": null,
+      "observedName": "ms2 F2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Character ID and ownership dates unresolved. Ares acquired at least one of the five ms2 farms, but which farms and how many remain unspecified; no individual transfer asserted."
+    },
+    {
+      "relationshipId": "r-000104",
+      "playerId": "p-000008",
+      "characterId": null,
+      "observedName": "ms2 F3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Character ID and ownership dates unresolved. Ares acquired at least one of the five ms2 farms, but which farms and how many remain unspecified; no individual transfer asserted."
+    },
+    {
+      "relationshipId": "r-000105",
+      "playerId": "p-000008",
+      "characterId": null,
+      "observedName": "ms2 F4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Character ID and ownership dates unresolved. Ares acquired at least one of the five ms2 farms, but which farms and how many remain unspecified; no individual transfer asserted."
+    },
+    {
+      "relationshipId": "r-000106",
+      "playerId": "p-000008",
+      "characterId": null,
+      "observedName": "ms2 F5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Character ID and ownership dates unresolved. Ares acquired at least one of the five ms2 farms, but which farms and how many remain unspecified; no individual transfer asserted."
     }
   ]
 }
