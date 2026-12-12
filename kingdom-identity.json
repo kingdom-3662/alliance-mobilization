@@ -20,6 +20,10 @@
     {
       "playerId": "p-000005",
       "label": "WiedźmiN"
+    },
+    {
+      "playerId": "p-000006",
+      "label": "swioniu"
     }
   ],
   "relationships": [
@@ -461,7 +465,7 @@
       "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown. Earlier swioniu/farm name history and potential ownership transfer remain under review. No prior owner or transfer date asserted."
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Andzia acquired former swioniu character 191960772 after its farmFARM period and uses it as farm 3Andzia3. Observed as 3Andzia3 in KvK8 Total Campaign (2026-11-13); exact transfer and role dates unknown."
     },
     {
       "relationshipId": "r-000045",
@@ -822,6 +826,26 @@
       "from": null,
       "until": null,
       "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000081",
+      "playerId": "p-000006",
+      "characterId": "191960772",
+      "observedName": "swioniu",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Original main character before taking over former Ares character. Observed name in earlier KvK exports. Exact role interval dates unknown."
+    },
+    {
+      "relationshipId": "r-000082",
+      "playerId": "p-000006",
+      "characterId": "191960772",
+      "observedName": "świoniu farm",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Converted to farm after changing main character. Observed as świoniu farm in KvK7 Total Campaign; still owned by swioniu when named farmFARM in KvK8 Passes & KL. Subsequently acquired by Andzia. Exact transfer date unknown. Exact role interval dates unknown."
     }
   ]
 }
