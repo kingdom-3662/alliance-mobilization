@@ -8,58 +8,1260 @@
     {
       "playerId": "p-000002",
       "label": "Symphony"
+    },
+    {
+      "playerId": "p-000003",
+      "label": "Andzia"
+    },
+    {
+      "playerId": "p-000004",
+      "label": "Tubylec"
+    },
+    {
+      "playerId": "p-000005",
+      "label": "WiedźmiN"
+    },
+    {
+      "playerId": "p-000006",
+      "label": "swioniu"
+    },
+    {
+      "playerId": "p-000007",
+      "label": "Ares"
+    },
+    {
+      "playerId": "p-000008",
+      "label": "ms2"
+    },
+    {
+      "playerId": "p-000009",
+      "label": "MonkeyDbroutch"
+    },
+    {
+      "playerId": "p-000010",
+      "label": "Zoro"
     }
   ],
   "relationships": [
     {
       "relationshipId": "r-000001",
       "playerId": "p-000001",
-      "characterId": null,
+      "characterId": "202793302",
       "observedName": "LanweiiF",
       "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership clarification 2026-12-12: distinct farm characters ultimately played by the same player; exact Character ID and ownership dates unresolved."
+      "evidence": "Leadership confirmed farm relationship on 2026-12-12; exact name LanweiiF observed under 202793302 in KvK8 Total Campaign. Ownership dates unknown."
     },
     {
       "relationshipId": "r-000002",
       "playerId": "p-000001",
-      "characterId": null,
+      "characterId": "125822740",
       "observedName": "LanweiiiF",
       "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership clarification 2026-12-12: same eventual player as LanweiiF; name also transferred between characters. Which ID and ownership dates remain unresolved."
+      "evidence": "Leadership confirmed LanweiiiF transferred to another character and shares eventual owner with LanweiiF; exact name observed under 125822740 in KvK8 Total Campaign. Ownership dates unknown."
     },
     {
       "relationshipId": "r-000003",
       "playerId": "p-000002",
-      "characterId": null,
-      "observedName": "Symphony",
+      "characterId": "191730094",
+      "observedName": "Symphоny",
       "role": "main",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership clarification 2026-12-12: main character and two farms; Character ID and ownership dates unresolved."
+      "evidence": "Leadership confirmed 2026-12-12: main/farm relationship and Character ID from KvK name history; ownership dates remain unknown."
     },
     {
       "relationshipId": "r-000004",
       "playerId": "p-000002",
-      "characterId": null,
-      "observedName": "Symphony F1",
+      "characterId": "199107805",
+      "observedName": "Symphоny F1",
       "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership clarification 2026-12-12: main character and two farms; Character ID and ownership dates unresolved."
+      "evidence": "Leadership confirmed 2026-12-12: main/farm relationship and Character ID from KvK name history; ownership dates remain unknown."
     },
     {
       "relationshipId": "r-000005",
       "playerId": "p-000002",
-      "characterId": null,
-      "observedName": "Symphony F2",
+      "characterId": "207774064",
+      "observedName": "Symphоny F2",
       "role": "farm",
       "from": null,
       "until": null,
-      "evidence": "Kingdom leadership clarification 2026-12-12: main character and two farms; Character ID and ownership dates unresolved."
+      "evidence": "Leadership confirmed 2026-12-12: main/farm relationship and Character ID from KvK name history; ownership dates remain unknown."
+    },
+    {
+      "relationshipId": "r-000006",
+      "playerId": "p-000001",
+      "characterId": "190158588",
+      "observedName": "LanweiiiF",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed a character transfer of LanweiiiF. Exact name observed under older ID 190158588 in KvK5 and KvK6; later called nsjanahs in KvK7 Passes & KL. Does not assign the subsequent nsjanahs owner or establish dates."
+    },
+    {
+      "relationshipId": "r-000007",
+      "playerId": "p-000003",
+      "characterId": "111413398",
+      "observedName": "AndziaARCHmini0",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000008",
+      "playerId": "p-000003",
+      "characterId": "111533362",
+      "observedName": "AndziaCavMini3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000009",
+      "playerId": "p-000003",
+      "characterId": "112146411",
+      "observedName": "AndziaINF0",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000010",
+      "playerId": "p-000003",
+      "characterId": "112263352",
+      "observedName": "AndziaARCHmini3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000011",
+      "playerId": "p-000003",
+      "characterId": "112267251",
+      "observedName": "AndziaCavMini",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000012",
+      "playerId": "p-000003",
+      "characterId": "113232488",
+      "observedName": "AndziaCavMini2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000013",
+      "playerId": "p-000003",
+      "characterId": "113234738",
+      "observedName": "AndziaINFmini3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000014",
+      "playerId": "p-000003",
+      "characterId": "113270667",
+      "observedName": "AndziaARCHmini2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000015",
+      "playerId": "p-000003",
+      "characterId": "113302387",
+      "observedName": "AndziaCavMini1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000016",
+      "playerId": "p-000003",
+      "characterId": "113828865",
+      "observedName": "AndziaINFmini1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000017",
+      "playerId": "p-000003",
+      "characterId": "120029629",
+      "observedName": "AndziaARCHmini1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000018",
+      "playerId": "p-000003",
+      "characterId": "120037327",
+      "observedName": "AndziaCavMini5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000019",
+      "playerId": "p-000003",
+      "characterId": "120087271",
+      "observedName": "AndziaINFmini2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000020",
+      "playerId": "p-000003",
+      "characterId": "120094693",
+      "observedName": "AndziaCavMini4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000021",
+      "playerId": "p-000003",
+      "characterId": "121322225",
+      "observedName": "AndziaCAV",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000022",
+      "playerId": "p-000003",
+      "characterId": "121323255",
+      "observedName": "AndziaARCH",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000023",
+      "playerId": "p-000003",
+      "characterId": "121343503",
+      "observedName": "AndziaINF",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000024",
+      "playerId": "p-000003",
+      "characterId": "121774476",
+      "observedName": "亗Andzia亗",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000025",
+      "playerId": "p-000003",
+      "characterId": "122644818",
+      "observedName": "AndziaARCHmini5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000026",
+      "playerId": "p-000003",
+      "characterId": "134005557",
+      "observedName": "AndziaARCHmini6",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000027",
+      "playerId": "p-000003",
+      "characterId": "141772353",
+      "observedName": "AndziaF3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000028",
+      "playerId": "p-000003",
+      "characterId": "146425242",
+      "observedName": "Andzia02",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000029",
+      "playerId": "p-000003",
+      "characterId": "169485381",
+      "observedName": "AndziaF4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000030",
+      "playerId": "p-000003",
+      "characterId": "170029607",
+      "observedName": "AndziaF",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000031",
+      "playerId": "p-000003",
+      "characterId": "170834497",
+      "observedName": "AndziaF2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000032",
+      "playerId": "p-000003",
+      "characterId": "178775610",
+      "observedName": "AndziaCavMini6",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000033",
+      "playerId": "p-000003",
+      "characterId": "178775728",
+      "observedName": "AndziaCavMini7",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000034",
+      "playerId": "p-000003",
+      "characterId": "178775893",
+      "observedName": "AndziaARCHmini4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000035",
+      "playerId": "p-000003",
+      "characterId": "178775999",
+      "observedName": "AndziaARCHmini7",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000036",
+      "playerId": "p-000003",
+      "characterId": "178776178",
+      "observedName": "AndziaINFmini6",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000037",
+      "playerId": "p-000003",
+      "characterId": "178776411",
+      "observedName": "AndziaINFmini7",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000038",
+      "playerId": "p-000003",
+      "characterId": "191339562",
+      "observedName": "乂Andzia乂",
+      "role": "secondary",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000039",
+      "playerId": "p-000003",
+      "characterId": "191704720",
+      "observedName": "乂Andzia3乂",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000040",
+      "playerId": "p-000003",
+      "characterId": "191731617",
+      "observedName": "乂Andzia1乂",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000041",
+      "playerId": "p-000003",
+      "characterId": "191732611",
+      "observedName": "乂Andzia2乂",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000042",
+      "playerId": "p-000003",
+      "characterId": "191909377",
+      "observedName": "AndziaCavMini0",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000043",
+      "playerId": "p-000003",
+      "characterId": "191909620",
+      "observedName": "AndziaMINI",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000044",
+      "playerId": "p-000003",
+      "characterId": "191960772",
+      "observedName": "3Andzia3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Andzia acquired former swioniu character 191960772 after its farmFARM period and uses it as farm 3Andzia3. Observed as 3Andzia3 in KvK8 Total Campaign (2026-11-13); exact transfer and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000045",
+      "playerId": "p-000003",
+      "characterId": "194283315",
+      "observedName": "AndziaINFmini5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000046",
+      "playerId": "p-000003",
+      "characterId": "194285401",
+      "observedName": "AndziaINFmini4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000047",
+      "playerId": "p-000003",
+      "characterId": "197331607",
+      "observedName": "AndziaARCHmini8",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000048",
+      "playerId": "p-000003",
+      "characterId": "197332037",
+      "observedName": "AndziaARCHmini9",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000049",
+      "playerId": "p-000003",
+      "characterId": "201411698",
+      "observedName": "Andziaminimini",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000050",
+      "playerId": "p-000003",
+      "characterId": "204892422",
+      "observedName": "Andziamini",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000051",
+      "playerId": "p-000003",
+      "characterId": "204892846",
+      "observedName": "AndziaaaF",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 45 characters in reviewed Andzia groups A–C belong or have belonged to one player; roles explicitly confirmed. Character ID and name observed in campaign data; ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000052",
+      "playerId": "p-000004",
+      "characterId": "191338928",
+      "observedName": "亗Tubylec亗",
+      "role": "secondary",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000053",
+      "playerId": "p-000004",
+      "characterId": "120764663",
+      "observedName": "ᴾᴸTubylec",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000054",
+      "playerId": "p-000004",
+      "characterId": "83724515",
+      "observedName": "ᴾᴸTubylecG1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000055",
+      "playerId": "p-000004",
+      "characterId": "87432470",
+      "observedName": "ᴾᴸTubylecG2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000056",
+      "playerId": "p-000004",
+      "characterId": "120761924",
+      "observedName": "ᴾᴸTubylecG3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000057",
+      "playerId": "p-000004",
+      "characterId": "146425267",
+      "observedName": "ᴾᴸTubylecG4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Role explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000058",
+      "playerId": "p-000004",
+      "characterId": "84483138",
+      "observedName": "Tubylec Rss001",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000059",
+      "playerId": "p-000004",
+      "characterId": "87486224",
+      "observedName": "Tubylec Rss002",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000060",
+      "playerId": "p-000004",
+      "characterId": "124560714",
+      "observedName": "Tubylec Rss003",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000061",
+      "playerId": "p-000004",
+      "characterId": "125976910",
+      "observedName": "Tubylec Rss004",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000062",
+      "playerId": "p-000004",
+      "characterId": "177968241",
+      "observedName": "Tubylec Rss005",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000063",
+      "playerId": "p-000004",
+      "characterId": "194283592",
+      "observedName": "Tubylec Rss006",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000064",
+      "playerId": "p-000004",
+      "characterId": "191249099",
+      "observedName": "Tubylec Rss007",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000065",
+      "playerId": "p-000004",
+      "characterId": "191334275",
+      "observedName": "Tubylec Rss008",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000066",
+      "playerId": "p-000004",
+      "characterId": "88461590",
+      "observedName": "Tubylec Rss009",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000067",
+      "playerId": "p-000004",
+      "characterId": "165746065",
+      "observedName": "Tubylec Rss010",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000068",
+      "playerId": "p-000004",
+      "characterId": "174093453",
+      "observedName": "Tubylec Rss011",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000069",
+      "playerId": "p-000004",
+      "characterId": "178906625",
+      "observedName": "Tubylec Rss012",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 18 reviewed Tubylec characters belong to one player; Rss farm role explicitly confirmed by leadership. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000070",
+      "playerId": "p-000005",
+      "characterId": "145192096",
+      "observedName": "亗WiedźmiN亗",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000071",
+      "playerId": "p-000005",
+      "characterId": "146293498",
+      "observedName": "WiedźmiN F1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000072",
+      "playerId": "p-000005",
+      "characterId": "159108614",
+      "observedName": "WiedźmiN F2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000073",
+      "playerId": "p-000005",
+      "characterId": "165284411",
+      "observedName": "WiedźmiN F3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000074",
+      "playerId": "p-000005",
+      "characterId": "187435431",
+      "observedName": "WiedźmiN F4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000075",
+      "playerId": "p-000005",
+      "characterId": "179685458",
+      "observedName": "WiedźmiN F5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000076",
+      "playerId": "p-000005",
+      "characterId": "178855210",
+      "observedName": "WiedźmiN F6",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000077",
+      "playerId": "p-000005",
+      "characterId": "179831192",
+      "observedName": "WiedźmiN F7",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000078",
+      "playerId": "p-000005",
+      "characterId": "188345297",
+      "observedName": "WiedźmiN F8",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000079",
+      "playerId": "p-000005",
+      "characterId": "201992165",
+      "observedName": "WiedźmiN F9",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000080",
+      "playerId": "p-000005",
+      "characterId": "205980818",
+      "observedName": "WiedźmiN F10",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: all 11 reviewed WiedźmiN characters belong to one player; main and farm roles explicitly confirmed. Ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000081",
+      "playerId": "p-000006",
+      "characterId": "191960772",
+      "observedName": "swioniu",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Original main character before taking over former Ares character. Observed name in earlier KvK exports. Exact role interval dates unknown."
+    },
+    {
+      "relationshipId": "r-000082",
+      "playerId": "p-000006",
+      "characterId": "191960772",
+      "observedName": "świoniu farm",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Converted to farm after changing main character. Observed as świoniu farm in KvK7 Total Campaign; still owned by swioniu when named farmFARM in KvK8 Passes & KL. Subsequently acquired by Andzia. Exact transfer date unknown. Exact role interval dates unknown."
+    },
+    {
+      "relationshipId": "r-000083",
+      "playerId": "p-000007",
+      "characterId": "191498020",
+      "observedName": "Aresツ",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: RamONa and Ares were the same player; this was his main character before its transfer to swioniu. Exact dates unknown."
+    },
+    {
+      "relationshipId": "r-000084",
+      "playerId": "p-000006",
+      "characterId": "191498020",
+      "observedName": "świoniu",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed swioniu took over the former Ares character and converted his original main into a farm. KvK7 Total and KvK8 both scopes record świoniu on this ID. Exact transfer and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000085",
+      "playerId": "p-000008",
+      "characterId": "129964669",
+      "observedName": "ms2",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: ms2 was the original player's main character, subsequently acquired by Ares. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000086",
+      "playerId": "p-000007",
+      "characterId": "129964669",
+      "observedName": "・Ares・",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: Ares acquired the former ms2 character and used it as his subsequent main; 乂 Ares 乂, ・Iceball・, ・Ares・ are observed names. Exact dates unknown."
+    },
+    {
+      "relationshipId": "r-000087",
+      "playerId": "p-000007",
+      "characterId": "191654620",
+      "observedName": "AresF2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: former Ares farm transferred to swioniu. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000088",
+      "playerId": "p-000006",
+      "characterId": "191654620",
+      "observedName": "świoniu v1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: acquired former Ares farm. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000089",
+      "playerId": "p-000007",
+      "characterId": "191616644",
+      "observedName": "Ares f",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: former Ares farm transferred to swioniu. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000090",
+      "playerId": "p-000006",
+      "characterId": "191616644",
+      "observedName": "świoniu v2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: acquired former Ares farm. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000091",
+      "playerId": "p-000007",
+      "characterId": "192508735",
+      "observedName": "AresFf3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: former Ares farm transferred to swioniu. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000092",
+      "playerId": "p-000006",
+      "characterId": "192508735",
+      "observedName": "świoniu v3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: acquired former Ares farm. Exact transfer date unknown."
+    },
+    {
+      "relationshipId": "r-000093",
+      "playerId": "p-000007",
+      "characterId": "116717055",
+      "observedName": "・Icefarm・",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: farm belongs to Ares. Earlier name Aresfff1; exact ownership dates unknown."
+    },
+    {
+      "relationshipId": "r-000094",
+      "playerId": "p-000007",
+      "characterId": "158227312",
+      "observedName": "Aresf41",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000095",
+      "playerId": "p-000007",
+      "characterId": "125186738",
+      "observedName": "Aresfffa3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000096",
+      "playerId": "p-000007",
+      "characterId": "154886629",
+      "observedName": "Aresfafa",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000097",
+      "playerId": "p-000007",
+      "characterId": "159490967",
+      "observedName": "Aresfar3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000098",
+      "playerId": "p-000007",
+      "characterId": "169816637",
+      "observedName": "AresfffQ",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000099",
+      "playerId": "p-000007",
+      "characterId": "176037622",
+      "observedName": "Aresafarma1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000100",
+      "playerId": "p-000007",
+      "characterId": "200471412",
+      "observedName": "Aresfffa2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000101",
+      "playerId": "p-000006",
+      "characterId": "194941291",
+      "observedName": "swioniu vs",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: swioniu vs, later FarmFarm, belonged to swioniu as a farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000102",
+      "playerId": "p-000008",
+      "characterId": null,
+      "observedName": "ms2 F1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Latest affirmative clarification interpreted as all five ms2 farms subsequently transferred to Ares. Character ID, later name and transfer dates unresolved."
+    },
+    {
+      "relationshipId": "r-000103",
+      "playerId": "p-000008",
+      "characterId": null,
+      "observedName": "ms2 F2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Latest affirmative clarification interpreted as all five ms2 farms subsequently transferred to Ares. Character ID, later name and transfer dates unresolved."
+    },
+    {
+      "relationshipId": "r-000104",
+      "playerId": "p-000008",
+      "characterId": null,
+      "observedName": "ms2 F3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Latest affirmative clarification interpreted as all five ms2 farms subsequently transferred to Ares. Character ID, later name and transfer dates unresolved."
+    },
+    {
+      "relationshipId": "r-000105",
+      "playerId": "p-000008",
+      "characterId": null,
+      "observedName": "ms2 F4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Latest affirmative clarification interpreted as all five ms2 farms subsequently transferred to Ares. Character ID, later name and transfer dates unresolved."
+    },
+    {
+      "relationshipId": "r-000106",
+      "playerId": "p-000008",
+      "characterId": null,
+      "observedName": "ms2 F5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Latest affirmative clarification interpreted as all five ms2 farms subsequently transferred to Ares. Character ID, later name and transfer dates unresolved."
+    },
+    {
+      "relationshipId": "r-000107",
+      "playerId": "p-000007",
+      "characterId": null,
+      "observedName": "ms2 F1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership affirmative clarification 2026-12-12 interpreted as acquisition of all five ms2 farms. Same unresolved historical character as r-000102; observedName is former ms2-era name, not an observed post-transfer name. Character ID, subsequent name and transfer date unknown. May correspond to already registered Ares farm; do not count as a new distinct character."
+    },
+    {
+      "relationshipId": "r-000108",
+      "playerId": "p-000007",
+      "characterId": null,
+      "observedName": "ms2 F2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership affirmative clarification 2026-12-12 interpreted as acquisition of all five ms2 farms. Same unresolved historical character as r-000103; observedName is former ms2-era name, not an observed post-transfer name. Character ID, subsequent name and transfer date unknown. May correspond to already registered Ares farm; do not count as a new distinct character."
+    },
+    {
+      "relationshipId": "r-000109",
+      "playerId": "p-000007",
+      "characterId": null,
+      "observedName": "ms2 F3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership affirmative clarification 2026-12-12 interpreted as acquisition of all five ms2 farms. Same unresolved historical character as r-000104; observedName is former ms2-era name, not an observed post-transfer name. Character ID, subsequent name and transfer date unknown. May correspond to already registered Ares farm; do not count as a new distinct character."
+    },
+    {
+      "relationshipId": "r-000110",
+      "playerId": "p-000007",
+      "characterId": null,
+      "observedName": "ms2 F4",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership affirmative clarification 2026-12-12 interpreted as acquisition of all five ms2 farms. Same unresolved historical character as r-000105; observedName is former ms2-era name, not an observed post-transfer name. Character ID, subsequent name and transfer date unknown. May correspond to already registered Ares farm; do not count as a new distinct character."
+    },
+    {
+      "relationshipId": "r-000111",
+      "playerId": "p-000007",
+      "characterId": null,
+      "observedName": "ms2 F5",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership affirmative clarification 2026-12-12 interpreted as acquisition of all five ms2 farms. Same unresolved historical character as r-000106; observedName is former ms2-era name, not an observed post-transfer name. Character ID, subsequent name and transfer date unknown. May correspond to already registered Ares farm; do not count as a new distinct character."
+    },
+    {
+      "relationshipId": "r-000112",
+      "playerId": "p-000009",
+      "characterId": "161665634",
+      "observedName": "Monkey D Bro",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: Monkey D Bro was the former main character of MonkeyDbroutch and subsequently acquired by Monkey D・Ace. Exact transfer and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000113",
+      "playerId": "p-000009",
+      "characterId": "189647067",
+      "observedName": "㋡MonkeyDbroutch",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: ㋡MonkeyDbroutch was the subsequent main character of the player formerly using Monkey D Bro. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000114",
+      "playerId": "p-000009",
+      "characterId": "190917588",
+      "observedName": "Broutch Tractor",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000115",
+      "playerId": "p-000009",
+      "characterId": "194143745",
+      "observedName": "MiniMugiBroutch",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000116",
+      "playerId": "p-000009",
+      "characterId": "194847703",
+      "observedName": "Broutchi paysan",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000117",
+      "playerId": "p-000009",
+      "characterId": "195729863",
+      "observedName": "MiniBroutch",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000118",
+      "playerId": "p-000009",
+      "characterId": "195829354",
+      "observedName": "Broutchi BN",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000119",
+      "playerId": "p-000009",
+      "characterId": "197652447",
+      "observedName": "Broutchi Mugi",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000120",
+      "playerId": "p-000009",
+      "characterId": "204191640",
+      "observedName": "Minibroutchi",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000121",
+      "playerId": "p-000009",
+      "characterId": "204399108",
+      "observedName": "MiniBroutchifrm",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to MonkeyDbroutch. Exact ownership and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000122",
+      "playerId": "p-000010",
+      "characterId": "161665634",
+      "observedName": "Monkey D・Ace",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed 2026-12-12: Monkey D・Ace acquired former Monkey D Bro character from MonkeyDbroutch; subsequently leadership approved treating Ace and Zoro as the same player under the label Zoro. AM name chain records Ace; native KvK observations record Bro and Zoro names on the same ID. Role and exact ownership dates unknown."
     }
   ]
 }

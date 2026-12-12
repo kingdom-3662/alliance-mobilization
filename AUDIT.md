@@ -1,5 +1,10 @@
 # Website audit and improvement record
 
+## 12 December 2026 — Grouped character identity reconciliation (proposed)
+
+PR #308 validated on corrected AM workbook (49022297652), merged 531f70b, production deployment 49022783384 passed. Inspected review artifact 16637341511: 814 characters, 1191 AM rows, 1025 exact candidates, 166 unmatched rows across 79 names, 326 legacy profiles, 71 profiles with no exact-name candidate, one multi-ID profile (・Ares・). Add non-binding grouped review with historical profile context, explicit Unicode comparison tiers and limited fuzzy candidates; preserve raw names, scores and existing exact-match counts. Firebаll / Symphоny contain Cyrillic a/o; both observed under 191730094. Add approved screenshot spelling reference, no speculative corrections. Validation pending.
+
+
 ## 12 December 2026 — First real Kingdom workbook import
 
 Main upload commit 505bd3cf845b73885710be904a05ec1a6b12647e. Run 49020795358 imported the real workbook successfully and passed all ten Kingdom unit tests: 7 datasets, 814 characters, 1191 AM rows, 1008 unique exact-name candidates, 183 unmatched rows, zero ambiguous exact-name AM rows, one shared name, ten register review items. Review artifact 16636606552 inspected: 84 distinct unmatched names; 76 of 328 legacy profiles have no exact-name candidate, and 83 have at least one unmatched row. One legacy profile (・Ares・) has exact-name candidates across two IDs (191498020 and 129964669); neither match is an automatic ownership assignment. Full validation failed at the parity gate because the shallow checkout could not read the recorded base validator. Explicitly fetch the exact base SHA before the unchanged analytical comparison; full revalidation required. No methodology changes.

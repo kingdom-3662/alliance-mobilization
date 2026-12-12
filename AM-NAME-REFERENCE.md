@@ -1,0 +1,130 @@
+# Alliance Mobilization screenshot name reference
+
+Use the following leadership-approved transcription corrections when the screenshot is visually consistent with the listed character. Preserve Unicode code points, capitalization, diacritics and spacing. This is a transcription reference, not a global alias map or an ownership assignment. Never automatically substitute a genuine historical rename, a similar farm, or a different character. Flag uncertain screenshot readings. The native in-game KvK exports are authoritative for exact spellings at their observed dates. AM screenshots establish the event result and visible historical name; distinguish actual renames from transcription mistakes. Compare the screenshot with the current AM workbook and historical Character ID observations.
+
+| Previously misread | Corrected transcription |
+| --- | --- |
+| ᴷˢKaramTJ | ᴷˢ KaramTJ |
+| メAnnaメ | メ Annaメ |
+| Ferdekᴾᴸ | Ferdek ᴾᴸ |
+| BÈO BANK MGT | BÉO BANK MGT |
+| ツMonkeyDbroutch | ㋡MonkeyDbroutch |
+| PHO3NIX | PH03NIX |
+| ᴵTᶻdrigo | ᴵTᶻdrigo亗 |
+| メ Gölge メ | メ Gölqe メ |
+| ツBunnyHop | ッBunnyHop |
+| DaddyNixa | DaddyNixya |
+| WALECNYpl | WALECZNYpl |
+| wizard x̧01 | wizard x҉ 01 |
+| wizard x01 | wizard x҉ 01 |
+| Fireball | Firebаll |
+| Symphony | Symphоny |
+| Symphony F1 | Symphоny F1 |
+| Symphony F2 | Symphоny F2 |
+| Andzia | 亗Andzia亗 |
+| ✗Andzia1✗ | 乂Andzia1乂 |
+| ✗Andzia2✗ | 乂Andzia2乂 |
+| ✗Andzia3✗ | 乂Andzia3乂 |
+| AndzialNF | AndziaINF |
+| AndziaINFO | AndziaINF0 |
+| Tubylec | 亗Tubylec亗 |
+| WiedźmiN | 亗WiedźmiN亗 |
+| WiedzmiN F1 | WiedźmiN F1 |
+| ✗ Ares ✗ | 乂 Ares 乂 |
+
+All listed corrections are approved by leadership. The first five are already incorporated in main's AM workbook. Additional corrections were confirmed on 12 December 2026; see the later section for the latest deployment status. Firebаll uses Cyrillic U+0430 and Symphоny uses Cyrillic U+043E. Fireball F1 and Fireball F2 are correctly spelled Latin historical names before the rename; do not rewrite them to the new names. The six Andzia corrections were confirmed on 12 December 2026. Match entire names only: Andzia is the main character 121774476, not a prefix replacement or an alias of the secondary 乂Andzia乂 (191339562). AndziaINF ends with uppercase I-N-F; AndziaINF0 ends in digit zero. Tubylec → 亗Tubylec亗 confirmed 2026-12-12: this refers to the secondary character 191338928; keep the main character ᴾᴸTubylec (120764663) and all other Tubylec names distinct. Both WiedźmiN corrections confirmed 2026-12-12. Match whole names; retain all farm suffixes. Other candidates require review before adding them here. The screenshot-processing chat must consult this file or receive its contents; repository changes alone cannot change another chat's instructions.
+
+## Additional confirmed corrections — 12 December 2026
+
+| Previously misread | Corrected transcription |
+| --- | --- |
+| `ZORO✞` | `⼄OƦO҉ ヤ` |
+| `✞ Zoro Farm5 ✞` | `ヤ  Zoro Farm5 ヤ` |
+| `✗OnlyFarms✗` | `メOnlyFarmsメ` |
+| `arczi×D` | `arcziˣᴰ` |
+| `Johnson` | `忍Johnson` |
+| `Koy659` | `Koy559` |
+| `Sheeesshh Food` | `Sheeesshh  Food` |
+| `øɞK BÉO` | `ʚɞK BÉO` |
+| `Black ROosTeR` | `BLack ROosTeR` |
+| `Drug0nBall` | `DrugOnBall` |
+| `KaRaa92` | `KaRa92` |
+| `Ks4thLegion` | `ᴷˢ4thLegion` |
+| `KsRudziak` | `ᴷˢRudziak` |
+| `ORION1` | `ORİON1` |
+| `Sáu chành` | `Sáu chảnh` |
+| `Trà Dá 5k` | `Trà Đá 5k` |
+| `itZfarm` | `itZFarm` |
+| `świoniu vs` | `swioniu vs` |
+| `メ53 MERUEM` | `〤53 MERUEM` |
+| `Meeii` | `Meeiii` |
+
+The code spans preserve the intended literal spellings; `ヤ  Zoro Farm5 ヤ` and `Sheeesshh  Food` each contain two consecutive U+0020 spaces at the indicated position. Match whole names, never substrings. `Meeii` → `Meeiii` is approved for the historical AM correction; verify any new ambiguous screenshot rather than assuming a rename. The latest AM workbook corrections have been deployed successfully according to leadership.
+
+## Protected distinctions and identity evidence
+
+- **DovyS:** `ᴷᴴDovyS` is the main; `DovyS farm` and `Dovy5 farm` are separate farms of the same player. Do not map either farm to the other. The previously proposed DovyS farm → Dovy5 farm rule is revoked. Historical AM records: November 2025 ranks 64 (`Dovy5 farm`) and 120 (`DovyS farm`); February 2026 ranks 106 (`Dovy5 farm`) and 131 (`DovyS farm`).
+- **Koy:** `ᵏᴳ Koy659` (191702277) is the main; `Koy559` (192369634), `Koyfram2` (195147969), `Koyfarm4` (195148443), and `Koy fram 3` (203767308) are separate farms of the same player. Preserve the exact unusual spellings and spaces. Historical unprefixed `Koy659` was a misreading of `Koy559` (November 2025 rank 97; January 2026 rank 75), not of the main. The KvK 5–8 workbook contains no unprefixed `Koy659`. Keep `ᵏᴳ Koy659` unchanged. Apply this correction only when the screenshot/evidence supports it; flag uncertainty.
+- Shared ownership is not a name-change relationship and must never collapse distinct characters or their AM event rows. Preserve historical names when the screenshot reflects a real rename.
+
+## Mandatory pre-export screenshot QA
+
+1. Read the current reference and compare ambiguous names with native KvK observations and historical AM records. Preserve exact Unicode, capitalization and whitespace, including lookalike scripts, digits and spaces; do not normalize them away.
+2. Before proposing or applying a correction, check whether both variants occur in the same event. If so, treat them as potentially separate characters and investigate; do not merge or delete rows or add scoring exceptions to suppress collisions.
+3. Simulate all proposed corrections against the event rows and historical workbook before export. Report duplicate resulting character names/identity collisions together, not one at a time. Flag and seek review for unresolved cases.
+4. Transcribe only fully visible rows. Never guess missing names or numerical values. Double-check visually similar digits (especially 1/7 and 5/6) and flag completed quests exceeding started quests for screenshot reinspection rather than silently correcting them.
+5. Keep the screenshot transcription reference separate from player ownership, historical aliases and scoring assignments. Do not infer identity or ownership from similar names alone.
+
+## Imported screenshot-chat teachings — 12 December 2026
+
+The following earlier screenshot-chat rules were supplied by leadership and reconciled with the newer identity review. Where an older target was itself superseded, the table uses the newer confirmed spelling directly. These are visual transcription aids, not instructions to rewrite historical in-game names or merge characters. The same screenshot/date and collision safeguards above apply.
+
+| Previously misread | Corrected transcription |
+| --- | --- |
+| `FIRTINA` | `FıRTINA` |
+| `SEMIHBZ14` | `SEMİHBZ14` |
+| `✗ Gingi ✗` | `メ Gingi メ` |
+| `✗ Gölçe ✗` | `メ Gölqe メ` |
+| `✗Dönnata` | `メDōɳɳata` |
+| `✗Natalli✗` | `メNatalliメ` |
+| `Aziel ✗ farmer` | `Aziel メ farmer` |
+| `Aziel ✗ farmer2` | `Aziel メ farmer2` |
+| `AUEndy ツ` | `ᴬᵁEndy ツ` |
+| `Ash KAMOL` | `ᴬˢʰ KAMOL` |
+| `frm Plush` | `ᶠʳᵐ Plush` |
+| `Mad Plush` | `ᴹᵃᵈ Plush` |
+| `weHaslie` | `ᵂᴱHaslie` |
+| `weMissAV` | `ᵂᴱMissAV` |
+| `wlMrChess` | `ᵂᴵMrChess` |
+| `IT¿drigo` | `ᴵTᶻdrigo亗` |
+| `ArekPL` | `Arekᴾᴸ` |
+| `KTFIGHTIER` | `ᴷᵀFIGHTIER` |
+| `NotAJITbIH` | `NøtAJITbIH` |
+| `ANSÍ` | `ANSأ` |
+| `ANS FARMÍ` | `ANS FARMأ` |
+| `PLTubylec` | `ᴾᴸTubylec` |
+| `PLTubylecG1` | `ᴾᴸTubylecG1` |
+| `PLTubylecG2` | `ᴾᴸTubylecG2` |
+| `PLTubylecG3` | `ᴾᴸTubylecG3` |
+| `PLTubylecG4` | `ᴾᴸTubylecG4` |
+| `MAndziaX` | `乂Andzia乂` |
+| `Musashi` | `乂 Musashi` |
+| `WiedzmiN` | `亗WiedźmiN亗` |
+| `XAdrianX` | `メAdrianメ` |
+| `FIGHTIER×62` | `FIGHTIERメ62` |
+| `Icefarm` | `・Icefarm・` |
+| `Boogyman15` | `忍 Boogyman15` |
+| `BunnyHop` | `ッBunnyHop` |
+| `MAndzia3X` | `乂Andzia3乂` |
+
+### Superseded screenshot-chat teachings (audit only; not active rules)
+
+| Original screenshot reading | Earlier target (superseded) | Current target |
+| --- | --- | --- |
+| `✗ Gölçe ✗` | `メ Gölge メ` | `メ Gölqe メ` |
+| `IT¿drigo` | `ᴵTᶻdrigo` | `ᴵTᶻdrigo亗` |
+| `WiedzmiN` | `WiedźmiN` | `亗WiedźmiN亗` |
+| `wizard x01` | `wizard x̧01` | `wizard x҉ 01` |
+| `BunnyHop` | `ツBunnyHop` | `ッBunnyHop` |
+
+The latest confirmed rules take precedence; preserve real historical rename evidence. `PLTubylec` and its numbered farm names refer to the prefixed characters; never apply the bare `Tubylec` correction to them. `MAndziaX` refers to `乂Andzia乂`, not the separate main `亗Andzia亗`. The spelling `・Icefarm・` does not in itself establish ownership or a name-history link. No new ownership, scoring or historical alias assignments are implied by this import.

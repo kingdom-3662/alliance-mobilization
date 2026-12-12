@@ -8,6 +8,7 @@ from datetime import date, datetime
 from pathlib import Path
 import openpyxl
 from kingdom_identity import load_register
+from kingdom_review import build_review
 
 
 def iso_date(value):
@@ -178,6 +179,7 @@ def reconcile(sources, am=None):
                                    "status":"unique_candidate" if len(matches)==1 else "ambiguous" if matches else "unmatched"})
     return {"schemaVersion":1,"kingdom":3662,"sources":sources,"characters":accounts,
             "mobilizationCandidates":candidates,
+            "identityReview":build_review(candidates,accounts),
             "nameConflicts":[{"name":name,"characterIds":sorted(matches,key=int)}
                              for name,matches in sorted(names.items()) if len(matches)>1]}
 
@@ -225,6 +227,8 @@ def main():
              f"- Shared observed names: {len(result['nameConflicts'])}",
              f"- Ambiguous AM rows: {len(review['ambiguous'])}",
              f"- Unmatched AM rows: {len(review['unmatched'])}",
+             f"- Grouped unresolved AM names: {len(result['identityReview']['groups'])}",
+             f"- Legacy profiles with multiple exact candidate IDs: {len(result['identityReview']['multiCharacterProfiles'])}",
              f"- Identity register review items: {len(result['identityRegister']['review'])}",
              "- Unique name candidates are not verified identity assignments.",
              "- No identity or score changes are applied by this import.",
