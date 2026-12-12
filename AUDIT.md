@@ -1,5 +1,20 @@
 # Website audit and improvement record
 
+## 12 December 2026 — First real Kingdom workbook import
+
+Main upload commit 505bd3cf845b73885710be904a05ec1a6b12647e. Run 49020795358 imported the real workbook successfully and passed all ten Kingdom unit tests: 7 datasets, 814 characters, 1191 AM rows, 1008 unique exact-name candidates, 183 unmatched rows, zero ambiguous exact-name AM rows, one shared name, ten register review items. Review artifact 16636606552 inspected: 84 distinct unmatched names; 76 of 328 legacy profiles have no exact-name candidate, and 83 have at least one unmatched row. One legacy profile (・Ares・) has exact-name candidates across two IDs (191498020 and 129964669); neither match is an automatic ownership assignment. Full validation failed at the parity gate because the shallow checkout could not read the recorded base validator. Explicitly fetch the exact base SHA before the unchanged analytical comparison; full revalidation required. No methodology changes.
+
+
+## 12 December 2026 — Persistent player/character relationships (proposed)
+
+PR #308 initial parser failures corrected; validation run 49019677731 succeeded before this extension. Add persistent identity register, simultaneous character ownership, temporal roles, conflict checks, review artifact and workflow triggers. Leadership-confirmed Symphony and LanweiiF/LanweiiiF relationships are recorded as unresolved ID/date assertions. No source-to-player assignment or scoring changes. New head validation pending.
+
+
+## 12 December 2026 — Kingdom evidence foundation (proposed)
+
+Re-inspected uploaded campaign workbook: seven sheets, 814 distinct Character IDs, 893 distinct observed names, 67 IDs with multiple names, one exact name shared by two IDs (LanweiiiF: 125822740 and 190158588). Each sheet has unique character IDs and a separate Average footer. Implement optional isolated campaign/monthly adapters, complete snapshot transitions and non-binding exact-name review candidates. Passes & KL remains registration evidence, not dated membership. No source workbook added to repository by this PR; actual importer execution on repository inputs and CI pending. See [KINGDOM-DATA](KINGDOM-DATA.md).
+
+
 ## 12 December 2026 — Dashboard latest attainment label (proposed)
 
 User reports the live label does not follow neutral color intent. Prior source inspection established inherited container color, not a direct computed label assertion; exact live cause unverified. Explicitly assign neutral primary to latest numerical label and secondary to historical values. Keep gold stem/marker and existing contrast and geometry checks. Add exact computed label assertions to both-theme Dashboard focal-mark validation. CI pending.

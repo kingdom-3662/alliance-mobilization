@@ -284,3 +284,9 @@ Page-title refinement: restore neutral primary typography on all routes, includi
 
 
 Compare players: the shared All-time / Last 3 events toggle scopes both Metric comparison and Recorded results. All-time uses unchanged generated player totals/averages; recent uses recorded rows matched by event ID (name fallback only without ID) to the latest three alliance events, counts every recorded row including zero, averages valid nonnegative points and recorded PPQ independently, and uses the lowest positive integer rank. No matching rows means zero recorded events and unavailable averages/rank. Missing events are not zero-point rows; no normalized score, eligibility or benchmark changes. Two-/three-player difference and visibility rules remain unchanged. The table caption and accessible region label follow the selected period. CI pending.
+
+
+Kingdom evidence foundation: [KINGDOM-DATA](KINGDOM-DATA.md). Next: add original campaign workbook to repository, run actual import, review name candidates and ownership cases, ingest monthly sources when available, then assess membership-aware scoring impact. No KvK UI yet.
+
+
+Identity register foundation added in PR #308: stable player and relationship IDs, concurrent character ownership, historical roles, review-only provenance and validation. Next: reconcile actual source Character IDs and event rows; do not aggregate farms or change existing assessments before separate methodology approval.

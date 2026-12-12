@@ -55,17 +55,30 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python build.py
+          python -m unittest discover -s tests -p 'test_kingdom_*.py'
+          python kingdom_evidence.py
           node --check data.js
           node tests/validate-data.cjs
           node tests/validate-analytics.cjs
           python generate_share.py --version "$(git rev-parse HEAD)"
+      - name: Upload Kingdom evidence for review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: kingdom-evidence-review
+          path: kingdom-evidence.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Self-test analytical parity gate
         run: node tests/validate-analytical-parity.cjs
       - name: Require same-input analytical parity
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: node tests/check-analytical-parity.cjs "$BASE_SHA"
+        run: |
+          # Explicitly fetch the PR base, including its tree, after shallow checkout.
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          node tests/check-analytical-parity.cjs "$BASE_SHA"
       - name: Cache npm downloads
         uses: actions/cache@v4
         with:

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "players": [
+    {
+      "playerId": "p-000001",
+      "label": "LanweiiF / LanweiiiF owner"
+    },
+    {
+      "playerId": "p-000002",
+      "label": "Symphony"
+    }
+  ],
+  "relationships": [
+    {
+      "relationshipId": "r-000001",
+      "playerId": "p-000001",
+      "characterId": null,
+      "observedName": "LanweiiF",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership clarification 2026-12-12: distinct farm characters ultimately played by the same player; exact Character ID and ownership dates unresolved."
+    },
+    {
+      "relationshipId": "r-000002",
+      "playerId": "p-000001",
+      "characterId": null,
+      "observedName": "LanweiiiF",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership clarification 2026-12-12: same eventual player as LanweiiF; name also transferred between characters. Which ID and ownership dates remain unresolved."
+    },
+    {
+      "relationshipId": "r-000003",
+      "playerId": "p-000002",
+      "characterId": null,
+      "observedName": "Symphony",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership clarification 2026-12-12: main character and two farms; Character ID and ownership dates unresolved."
+    },
+    {
+      "relationshipId": "r-000004",
+      "playerId": "p-000002",
+      "characterId": null,
+      "observedName": "Symphony F1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership clarification 2026-12-12: main character and two farms; Character ID and ownership dates unresolved."
+    },
+    {
+      "relationshipId": "r-000005",
+      "playerId": "p-000002",
+      "characterId": null,
+      "observedName": "Symphony F2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership clarification 2026-12-12: main character and two farms; Character ID and ownership dates unresolved."
+    }
+  ]
+}

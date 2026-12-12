@@ -6,6 +6,11 @@ on:
     paths:
       - 'alliance-mobilization.xlsx'
       - 'build.py'
+      - 'kingdom_evidence.py'
+      - 'kingdom_identity.py'
+      - 'kingdom-identity.json'
+      - 'kvk-kingdom-stats.xlsx'
+      - 'kingdom-monthly.xlsx'
       - 'generate_share.py'
       - 'app.js'
       - 'shared-ui.js'
@@ -50,8 +55,18 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Generate data.js
-        run: python build.py
+        run: |
+          python build.py
+          python kingdom_evidence.py
 
+      - name: Upload Kingdom evidence for review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: kingdom-evidence-review
+          path: kingdom-evidence.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Commit regenerated data.js to the repository
         # Commits created with GITHUB_TOKEN do not trigger another push workflow.
         # data.js is also intentionally absent from the push paths filter.
