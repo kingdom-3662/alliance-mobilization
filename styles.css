@@ -3244,7 +3244,8 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 :root{--chart-focus-mark:var(--series-gold-mark);--chart-context-mark:var(--chart-support-mark)}
 .dashboard-mini-observation .dashboard-mini-stem{color:var(--chart-context-mark)}
 .dashboard-mini-observation.latest .dashboard-mini-stem{color:var(--chart-focus-mark)}
-.dashboard-mini-observation .dashboard-mini-value{color:var(--ui-secondary)}
+.dashboard-mini-observation .dashboard-mini-value{color:var(--chart-support-text)}
+.dashboard-mini-observation.unavailable .dashboard-mini-value{color:var(--ui-secondary)}
 .dashboard-mini-observation.latest:not(.unavailable) .dashboard-mini-value{color:var(--accent-text);font-weight:650}
 .dashboard-mini-observation.latest.unavailable .dashboard-mini-value{color:var(--ui-secondary);font-weight:650}
 @media(forced-colors:active){.topbar #mainNavigation .nav-btn.active{box-shadow:none;outline:1px solid Highlight}}
@@ -3254,8 +3255,8 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 .event-trend-svg .chart-tooltip-target:last-of-type{--chart-line-color:var(--chart-focus-mark)}
 
 /* Contextual graphical roles: fixed geometry, surface-safe marks. */
-:root{--chart-support-mark:#8baed3;--chart-principal-mark:#e8c66d}
-html[data-theme="light"]{--chart-support-mark:#537da7;--chart-principal-mark:#a77a10}
+:root{--chart-support-mark:#8baed3;--chart-support-text:#8baed3;--chart-principal-mark:#e8c66d}
+html[data-theme="light"]{--chart-support-mark:#537da7;--chart-support-text:#486b8e;--chart-principal-mark:#a77a10}
 
 .event-detail-metric-bar{min-width:0;display:grid;gap:4px;position:relative}
 .event-detail-metric-bar .segmented-analytical-bar{--bar-color:var(--chart-support-mark)}
@@ -3274,3 +3275,7 @@ html[data-theme="light"] :is(.event-detail-metric-bar,.players-overall-inner) .a
 /* Match the reference caption to the bar coordinate, keeping endpoints readable. */
 .event-detail-metric-tick{position:absolute;transform:translateX(-50%);white-space:nowrap}
 @media(max-width:480px){.event-detail-metric-bar{grid-area:bar}.event-profile-metrics>div:has(.event-detail-metric-bar){grid-template-areas:"label value" "note value" "bar bar"}}
+
+/* Restrained value-adjacent outline icons; inherit outcome/neutral value color, never metric-category hues. */
+.kpi-value-icon{display:inline-block;width:18px;height:18px;margin-inline-end:var(--space-xs);vertical-align:-.10em;fill:none;stroke:currentColor;stroke-width:var(--icon-stroke);stroke-linecap:round;stroke-linejoin:round;color:inherit;pointer-events:none}
+@media(max-width:680px){.kpi-value-icon{width:16px;height:16px}}

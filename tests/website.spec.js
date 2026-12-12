@@ -2799,7 +2799,7 @@ test('contextual coverage and distribution marks remain consistent across routes
     await expectSemanticColor(latest.locator('.dashboard-mini-value'),'color',(await latest.evaluate(el=>el.classList.contains('unavailable')))?'--ui-secondary':'--accent-text');
     await expectSemanticColor(latest.locator('.dashboard-mini-stem'),'color','--chart-focus-mark');
     for(const stem of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-stem').all())await expectSemanticColor(stem,'color','--chart-support-mark');
-    for(const value of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(value,'color','--ui-secondary');
+    for(const value of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(value,'color',(await value.evaluate(el=>el.closest('.dashboard-mini-observation').classList.contains('unavailable')))?'--ui-secondary':'--chart-support-text');
     for(const period of ['all','recent','all']){
      await page.locator('[data-dashboard-period="'+period+'"]').click();
      for(const [role,token] of [['dna','--chart-focus-mark'],['reliability','--chart-support-mark'],['contribution','--chart-support-mark']]){
@@ -2847,5 +2847,44 @@ test('player comparison recorded results follow shared period for two and three 
     await expect(cells).toHaveText(expected);
    }
   }
+ }
+});
+
+
+test('restrained KPI icons preserve metric identity and outcome semantics',async({page})=>{
+ for(const theme of ['light','dark']){
+  for(const route of ['dashboard','signals']){
+   await page.goto('/#'+route);await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+   const summary=page.locator('.performance-summary-strip');
+   for(const [i,key] of ['assessedPlayers','outcomeUp','outcomeStable','outcomeDown'].entries()){
+    const value=summary.locator('.dashboard-overview-value').nth(i);
+    const icon=value.locator('.kpi-icon-'+key);
+    await expect(icon).toHaveCount(1);await expect(icon).toHaveAttribute('aria-hidden','true');
+    expect(await icon.evaluate(el=>getComputedStyle(el).color)).toBe(await value.evaluate(el=>getComputedStyle(el).color));
+   }
+   await expect(page.locator('.kpi-value-icon')).toHaveCount(4);
+  }
+  await page.goto('/#events');await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+  for(const mode of ['points','placement']){
+   await page.locator('[data-development-mode="'+mode+'"]').click();
+   const summary=page.locator('.alliance-development-summary');
+   for(const [selector,key] of [['.alliance-development-latest','latestResult'],['.alliance-development-best','bestRecord']]){
+    const value=summary.locator(selector+' strong');
+    await expect(value.locator('.kpi-icon-'+key)).toHaveCount((await value.textContent())==='—'?0:1);
+   }
+   const change=summary.locator('.alliance-development-comparison strong');
+   const expected=await change.evaluate(el=>el.textContent==='No comparison'?null:el.classList.contains('positive')?'outcomeUp':el.classList.contains('negative')?'outcomeDown':'outcomeStable');
+   await expect(change.locator('.kpi-value-icon')).toHaveCount(expected?1:0);
+   if(expected)await expect(change.locator('.kpi-icon-'+expected)).toHaveCount(1);
+  }
+  const id=await page.evaluate(()=>D.players.find(p=>p.events.length>=4).id);
+  await page.goto('/#player/'+encodeURIComponent(id));await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+  const signal=page.locator('.profile-development-signal'),value=signal.locator('.performance-score-value');
+  const expected=await signal.evaluate(el=>el.classList.contains('unavailable')?null:el.classList.contains('positive')?'outcomeUp':el.classList.contains('negative')?'outcomeDown':'outcomeStable');
+  await expect(value.locator('.kpi-value-icon')).toHaveCount(expected?1:0);
+  if(expected)await expect(value.locator('.kpi-icon-'+expected)).toHaveCount(1);
+  await expect(page.locator('.profile-score-strip .kpi-value-icon')).toHaveCount(0);
+  const distinct=await page.evaluate(()=>{const reserved=['gauge','target','bars','quests','efficiency','completion','threshold','participation','check','rank'];const newKeys=['assessedPlayers','latestResult','bestRecord','outcomeUp','outcomeStable','outcomeDown','outcomeUnavailable'];return new Set([...reserved,...newKeys].map(k=>signalMetricIcons[k])).size===reserved.length+newKeys.length;});
+  expect(distinct).toBe(true);
  }
 });

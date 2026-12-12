@@ -15,8 +15,7 @@ function signalValue(value,metric){
  return Number.isFinite(value)?value.toLocaleString('en-US',{maximumFractionDigits:1})+metric.unit:'Unavailable';
 }
 function signalIcon(direction){
- const path=direction==='up'?'M12 19V5m-6 6 6-6 6 6':direction==='down'?'M12 5v14m-6-6 6 6 6-6':direction==='stable'?'M5 9h14M5 15h14':'M5 12h14';
- return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+path+'"/></svg>';
+ return signalMetricIcon(outcomeIconKey(direction),'signal-direction-icon');
 }
 function signalPresentation(entry,metric){
  const m=entry.metrics[metric.key]||{direction:'unavailable',baseline:null,latest:null,delta:null,displayDelta:null};

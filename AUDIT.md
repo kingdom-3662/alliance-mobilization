@@ -1,5 +1,9 @@
 # Website audit and improvement record
 
+## 12 December 2026 — Restrained KPI iconography and historical lollipop value colors (proposed)
+
+User approved Option A with distinct icon identities and steel-blue historical Dashboard lollipop numbers. Add value-adjacent icons only to shared Performance pulse/Signals summary, Alliance development and individual aggregate signal. Reuse direction shapes from the signal matrix; assessed player, latest result and best record icons are distinct from reserved metric glyphs. Inherit semantic value colors and omit unavailable KPI icons. Historical lollipop numbers use adaptive supporting text (#8BAED3 dark / #486B8E light); latest gold and unavailable neutral retained. Preserve all labels, scoring, layout structure and data. Extend rendered regression coverage and keep text contrast gates. Full CI pending.
+
 ## 12 December 2026 — Unified measured distribution colors (proposed)
 
 User approved Option B: use the same surface-safe steel-blue supporting mark for all measured single-population distribution bands, including Entries and Points on Events overview and detail, aligned with Players classification and coverage. Unavailable bands retain neutral hatching; thresholds, comparison subject colors, semantics, values and geometry unchanged. Remove the measure-specific CSS exception. Update design guidance and rendered assertions for both appearances, both modes and both routes, preserving contrast and analytical parity. Full CI pending.
