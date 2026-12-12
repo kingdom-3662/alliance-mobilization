@@ -55,7 +55,7 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python build.py
-          python -m unittest discover -s tests -p test_kingdom_evidence.py
+          python -m unittest discover -s tests -p 'test_kingdom_*.py'
           python kingdom_evidence.py
           node --check data.js
           node tests/validate-data.cjs
