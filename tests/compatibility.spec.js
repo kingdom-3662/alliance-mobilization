@@ -511,6 +511,50 @@ async function checkInteractionStates(page,route){
   await expectSemanticColor(button,'color','--ui-secondary');
  }
 }
+// Axe can report overlap on rowspan header cells even when their text is
+// unobstructed. Probe the actual rendered text positions and topmost hit
+// targets at the relevant scroll endpoints, without changing the table.
+async function checkSignalHeaderVisibility(page){
+ const region=page.locator('[data-mobile-listing="signals"]');
+ if(!await region.count())return;
+ const full=page.locator('[data-mobile-toggle="signals"][data-listing-mode="full"]');
+ const compact=page.locator('[data-mobile-toggle="signals"][data-listing-mode="compact"]');
+ const previous=await region.getAttribute('data-mobile-mode');
+ const position=await region.evaluate(el=>({x:el.scrollLeft,y:window.scrollY}));
+ if(await full.isVisible()&&previous!=='full')await full.click();
+ const measure=async end=>region.evaluate(async(el,end)=>{
+  const table=el.querySelector('#signalTable'),thead=table.tHead;
+  el.scrollLeft=end?el.scrollWidth:0;
+  window.scrollTo({top:window.scrollY+thead.getBoundingClientRect().top-(window.innerHeight-thead.getBoundingClientRect().height)/2,behavior:'instant'});
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const bounds=el.getBoundingClientRect();
+  const sticky=thead.querySelector('th:first-child'),last=thead.querySelector('.signal-group-head th:last-child');
+  const headers=[sticky,last].map(th=>{
+   const range=document.createRange();range.selectNodeContents(th);
+   const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+   const left=Math.max(0,bounds.left),right=Math.min(innerWidth,bounds.right);
+   const points=rects.flatMap(r=>[.2,.5,.8].map(f=>({x:r.left+r.width*f,y:(r.top+r.bottom)/2})));
+   return {label:th.textContent,visible:points.length>0&&points.every(p=>p.x>=left&&p.x<right&&p.y>=0&&p.y<innerHeight),hits:points.map(p=>{const hit=document.elementFromPoint(p.x,p.y);return !!hit&&th.contains(hit)})};
+  });
+  return {headers,scroll:el.scrollLeft,max:el.scrollWidth-el.clientWidth};
+ },end);
+ const start=await measure(false),end=await measure(true);
+ expect(start.headers[0].label).toBe('Player');
+ expect(end.headers[1].label).toBe('Exceptions');
+ // At the configured viewports (390px and wider) each endpoint's relevant
+ // header text fits; ordinary off-screen columns are not required to hit.
+ for(const header of [start.headers[0],end.headers[1]]){
+  expect(header.visible,header.label+' endpoint visibility').toBe(true);
+  expect(header.hits.every(Boolean),header.label+' text unobstructed').toBe(true);
+ }
+ if(start.max<=2){
+  expect(start.headers[1].visible).toBe(true);
+  expect(start.headers[1].hits.every(Boolean)).toBe(true);
+ }
+ console.log('Signal rowspan header hit-test '+JSON.stringify({theme:await page.locator('html').getAttribute('data-theme'),start,end}));
+ if(previous==='compact'&&await compact.isVisible())await compact.click();
+ await region.evaluate(async(el,position)=>{el.scrollLeft=position.x;window.scrollTo({top:position.y,behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))},position);
+}
 async function checkSharedHierarchy(page,route){
  if(route==='signals'){
   const headers=page.locator('#signalTable .signal-metric-heading');
@@ -530,6 +574,7 @@ async function checkSharedHierarchy(page,route){
     if(geometry.visible){expect(geometry.stack).toBe(true);expect(geometry.fit).toBe(true);expect(geometry.center).toBeLessThanOrEqual(1);}
    }
   }
+  await checkSignalHeaderVisibility(page);
  }
  const neutral=page.locator('.dashboard-overview-value:not(.positive):not(.negative)');
  for(const value of await neutral.all())await expectSemanticColor(value,'color','--ui-primary');
