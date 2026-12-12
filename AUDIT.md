@@ -1,5 +1,10 @@
 # Website audit and improvement record
 
+## 12 December 2026 — Persistent player/character relationships (proposed)
+
+PR #308 initial parser failures corrected; validation run 49019677731 succeeded before this extension. Add persistent identity register, simultaneous character ownership, temporal roles, conflict checks, review artifact and workflow triggers. Leadership-confirmed Symphony and LanweiiF/LanweiiiF relationships are recorded as unresolved ID/date assertions. No source-to-player assignment or scoring changes. New head validation pending.
+
+
 ## 12 December 2026 — Kingdom evidence foundation (proposed)
 
 Re-inspected uploaded campaign workbook: seven sheets, 814 distinct Character IDs, 893 distinct observed names, 67 IDs with multiple names, one exact name shared by two IDs (LanweiiiF: 125822740 and 190158588). Each sheet has unique character IDs and a separate Average footer. Implement optional isolated campaign/monthly adapters, complete snapshot transitions and non-binding exact-name review candidates. Passes & KL remains registration evidence, not dated membership. No source workbook added to repository by this PR; actual importer execution on repository inputs and CI pending. See [KINGDOM-DATA](KINGDOM-DATA.md).
