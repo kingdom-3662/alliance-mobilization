@@ -16,12 +16,12 @@ Current evidence date: 12 December 2026. This is a living audit, not a release c
 | Item | Latest verified evidence |
 | --- | --- |
 | Latest scored assessment | **9.6/10 (provisional)**, 12 December 2026, main `5273de5` (fifth assessment below; merged via #286). |
-| Latest merged refinement | #295, main `c93794b`; [CI 48973463363](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48973463363) passed all eight jobs and seven same-input analytical fingerprints. Manual acceptance protocol merged; documentation-only. |
+| Latest merged refinement | #297, main `7edcced`; [CI 48997135742](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48997135742) and [deployment 48997543668](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48997543668) passed. Graphite, adaptive shield and contextual color contract established. |
 | Browser coverage | Chromium desktop/tablet/mobile; focused Firefox desktop and WebKit mobile emulation. |
 | Accessibility | 110 both-theme scans, zero confirmed violation rules, 72 scans with incomplete contrast findings (1,086 repeated node observations); [CI 48972776865](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48972776865). Includes 20 expanded-state scans. Manual review outstanding; no conformance claim. |
 | Runtime | Verified structural improvements from #274, #276 and #277 remain gated. Latest observed [production probe 48971014161](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48971014161), 12 December 2026 11:53 UTC, asset version `61525b3`: 177,847 gzip body bytes vs 933,567 identity bytes; 12/12 gzip, conditional 304 and decoded-content matches. No browser-cache, real-device or field timing claim. |
 | Modularization | Five dedicated workspaces; DOM-independent analytics; shared UI and chart lifecycle; app.js retains routing, shared caches and orchestration. Nine frontend JavaScript components plus generated data. Planned Phase 3 extractions complete; classic-script global coupling remains explicitly deferred. |
-| Current follow-up | Manual acceptance protocol merged; first supplementary artifact/production review recorded below. A01/A09/A10 have partial supporting evidence, not formal passes. Actual device, reader, Discord-client and human tasks remain outstanding. |
+| Current follow-up | Contextual color migration underway, beginning with neutral navigation and Dashboard. Manual acceptance protocol and supplementary artifact/production review remain open; physical-device, actual screen-reader, Discord-client and participant tasks outstanding. |
 
 ### Outstanding verification and priorities
 
@@ -35,7 +35,13 @@ Use the [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) for 
 
 ## Implementation log — newest first
 
-### Visual refinement 1 — graphite, Lambda identity and contextual color contract — proposed
+### Visual refinement 2 — neutral navigation and contextual Dashboard — proposed
+
+- User selected Option E: remove the curved gold underline without replacing it with another accent; neutral selected surface and foreground remain, with independent focus and aria-current. Dashboard leader labels/values and ranking columns become neutral; Overall bar and latest attainment mark use gold as deliberate focal emphasis, other bars and historical observations use neutral context. Preserve threshold, semantic outcomes, data, chart geometry and behavior. Add both-theme rendered mark/track checks and navigation appearance assertions, including mobile menu and hover. CI first execution.
+
+### Visual refinement 1 — graphite, Lambda identity and contextual color contract — merged
+
+- #297 merged at `7edcced` after [CI 48997135742](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48997135742) passed all eight jobs and seven same-input analytical fingerprints. [Deployment 48997543668](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/48997543668) succeeded. Initial raster perimeter failure fixed by independently resampling field and shield coverage; exact pixel contracts retained. Subsequent user feedback rejected curved active navigation underline; replacement is documented above.
 
 - User approved graphite, original S3-A version B transparent lambda with adaptive gold, and contextual Option G on December 12, 2026. Establish the foundation and palette tokens, fixed icons and generated previews, gold navigation indicator and regression contracts. Adopt a staged migration rather than changing every graphical encoding simultaneously. Legacy category colors remain until page-level migration. Slightly darker legacy graphical variants on raised/recessed contexts protect contrast; primary series palette is unchanged from the approved proposal. CI first execution; no analytical changes or manual conformance claim.
 
