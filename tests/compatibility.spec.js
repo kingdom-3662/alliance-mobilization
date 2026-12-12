@@ -699,7 +699,7 @@ async function checkDashboardFocalMarks(page){
  const latestLabel=page.locator('.dashboard-mini-observation.latest .dashboard-mini-value');
  await expect(latestLabel).toHaveCount(1);
  await expectSemanticColor(latestLabel,'color',(await latestLabel.evaluate(el=>el.closest('.dashboard-mini-observation').classList.contains('unavailable')))?'--ui-secondary':'--accent-text');
- for(const label of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(label,'color','--ui-secondary');
+ for(const label of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(label,'color',(await label.evaluate(el=>el.closest('.dashboard-mini-observation').classList.contains('unavailable')))?'--ui-secondary':'--chart-support-text');
  expect(evidence.bars).toHaveLength(3);
  expect(evidence.stems.filter(x=>x.role==='latest')).toHaveLength(evidence.stems.length?1:0);
  for(const item of [...evidence.bars,...evidence.stems]){
