@@ -178,10 +178,18 @@ function eventsView(){
  '<section id="eventInsights" class="event-section" aria-labelledby="eventDistributionHeading">'+eventDistributionOverview(records)+'</section>'+
  '<div id="eventHistory" class="event-profile-history">'+eventHistory(records)+'</div>');
 }
-function eventDetailMetricBar(m,key){
+function eventDetailGraphReferences(e){
+ const valid=(e.rows||[]).filter(r=>profileNonnegative(r.points));
+ const efficiency=valid.filter(r=>profileNonnegative(r.completed)&&Number(r.completed)>0);
+ return {
+  maxIndividualPoints:valid.length?valid.reduce((max,r)=>Math.max(max,Number(r.points)),0):null,
+  maxIndividualEfficiency:efficiency.length?efficiency.reduce((max,r)=>Math.max(max,Number(r.points)/Number(r.completed)),0):null
+ };
+}
+function eventDetailMetricBar(m,key,references){
  const value=m[key],percent=!['averagePoints','questEfficiency'].includes(key);
  const attainment=key==='requirementAttainment';
- const max=key==='averagePoints'?m.maxIndividualPoints:key==='questEfficiency'?m.maxIndividualEfficiency:attainment?Math.max(150,Math.ceil((Number.isFinite(value)?value:0)/50)*50):100;
+ const max=key==='averagePoints'?references.maxIndividualPoints:key==='questEfficiency'?references.maxIndividualEfficiency:attainment?Math.max(150,Math.ceil((Number.isFinite(value)?value:0)/50)*50):100;
  const valid=Number.isFinite(value)&&Number.isFinite(max)&&max>0;
  const share=valid?100*value/max:null;
  const endpoint=Number.isFinite(max)?(percent?max+'%':key==='questEfficiency'?max.toLocaleString('en-US',{maximumFractionDigits:2}):fmt(max)):'—';
@@ -190,13 +198,13 @@ function eventDetailMetricBar(m,key){
  return '<div class="event-detail-metric-bar" data-metric="'+key+'" data-value="'+(Number.isFinite(value)?value:'')+'" data-scale-max="'+(Number.isFinite(max)?max:'')+'"><div class="segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(share)+'</div>'+(attainment&&valid?'<span class="event-detail-metric-reference" aria-hidden="true" style="left:'+(10000/max)+'%"></span>':'')+'<div class="event-detail-metric-scale"><span>'+ (percent?'0%':'0')+'</span><span>'+esc(endpoint)+'</span></div>'+(reference?'<span class="event-detail-metric-reference-label">'+esc(reference)+'</span>':'')+(!valid?'<span class="event-detail-metric-reference-label">Graph unavailable</span>':'')+'<span class="sr-only">'+esc(label)+'</span></div>';
 }
 function eventIntelligencePanel(e){
- const m=eventAnalytics(e);
+ const m=eventAnalytics(e),references=eventDetailGraphReferences(e);
  const note=key=>{
   if(key==='questCompletion'&&m.invalidQuestRows>0)return 'Valid quest records · '+fmt(m.invalidQuestRows)+' excluded';
   if(['requirementRate','activeShare','averagePoints','requirementAttainment'].includes(key)&&m.invalidPointEntries>0)return eventProfileMetrics[key][2]+' · '+fmt(m.invalidPointEntries)+' invalid point records excluded';
   return eventProfileMetrics[key][2];
  };
- const groups=eventProfileGroups.map(([tone,title,keys])=>'<section class="event-profile-metric-group '+eventMetricClass(keys[0])+'"><h3 class="semantic-heading">'+signalMetricIcon(tone==='reliability'?'target':'bars')+title+'</h3><div class="event-profile-metrics">'+keys.map(key=>'<div><span class="kpi-label">'+eventProfileMetrics[key][0]+'</span><strong>'+eventProfileValue(m[key],key)+'</strong>'+eventDetailMetricBar(m,key)+'<span class="kpi-note">'+esc(note(key))+'</span></div>').join('')+'</div></section>').join('');
+ const groups=eventProfileGroups.map(([tone,title,keys])=>'<section class="event-profile-metric-group '+eventMetricClass(keys[0])+'"><h3 class="semantic-heading">'+signalMetricIcon(tone==='reliability'?'target':'bars')+title+'</h3><div class="event-profile-metrics">'+keys.map(key=>'<div><span class="kpi-label">'+eventProfileMetrics[key][0]+'</span><strong>'+eventProfileValue(m[key],key)+'</strong>'+eventDetailMetricBar(m,key,references)+'<span class="kpi-note">'+esc(note(key))+'</span></div>').join('')+'</div></section>').join('');
  return '<section class="card profile-period-overview event-profile-overview" aria-labelledby="eventDetailPerformanceHeading"><div class="profile-period-header"><div><h2 id="eventDetailPerformanceHeading" class="semantic-heading">'+signalMetricIcon('gauge')+'Performance overview</h2><span class="muted">Recorded account-level metrics · no normalized player scores</span></div></div><div class="event-profile-groups">'+groups+'</div></section>';
 }
 function eventDetailDiagnostics(e){
