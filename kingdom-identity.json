@@ -964,6 +964,86 @@
       "from": null,
       "until": null,
       "evidence": "Leadership confirmed 2026-12-12: farm belongs to Ares. Earlier name Aresfff1; exact ownership dates unknown."
+    },
+    {
+      "relationshipId": "r-000094",
+      "playerId": "p-000007",
+      "characterId": "158227312",
+      "observedName": "Aresf41",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000095",
+      "playerId": "p-000007",
+      "characterId": "125186738",
+      "observedName": "Aresfffa3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000096",
+      "playerId": "p-000007",
+      "characterId": "154886629",
+      "observedName": "Aresfafa",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000097",
+      "playerId": "p-000007",
+      "characterId": "159490967",
+      "observedName": "Aresfar3",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000098",
+      "playerId": "p-000007",
+      "characterId": "169816637",
+      "observedName": "AresfffQ",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000099",
+      "playerId": "p-000007",
+      "characterId": "176037622",
+      "observedName": "Aresafarma1",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000100",
+      "playerId": "p-000007",
+      "characterId": "200471412",
+      "observedName": "Aresfffa2",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: Historical Ares farm. Exact ownership dates unknown; no current ownership or membership inference."
+    },
+    {
+      "relationshipId": "r-000101",
+      "playerId": "p-000006",
+      "characterId": "194941291",
+      "observedName": "swioniu vs",
+      "role": "farm",
+      "from": null,
+      "until": null,
+      "evidence": "Kingdom leadership confirmation 2026-12-12: swioniu vs, later FarmFarm, belonged to swioniu as a farm. Exact ownership dates unknown; no current ownership or membership inference."
     }
   ]
 }
