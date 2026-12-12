@@ -35,7 +35,7 @@ A percentage is a ratio multiplied by 100. A percentage-point change subtracts t
 
 Let E be the eligible results in the assessment period (nonnegative points and positive event minimum). Let W be the applicable participation window. For each event i, P_i is player points, M_i is minimum requirement, A_i is the mean points of valid recorded alliance rows, and Q_i is player completed quests.
 
-All-time requires at least three eligible results and W begins at the first eligible result. Recent requires at least three historical eligible results and two within the fixed last three alliance events; W is those three events. Players with no eligible recent result are excluded from the recent list.
+All-time requires at least three eligible results and W begins at the first eligible result. Recent requires at least three historical eligible results and two within the fixed last three recorded alliance events; W is those three events, not the player's last three participations. The recent event window is shared by all players in Compare, even when their eligible results differ. Missing events within the applicable window reduce recorded participation; actual membership dates are unknown. Players with no eligible recent result are excluded from the recent list.
 
 Quest completion requires at least 15 valid started quests; quest efficiency requires at least 15 comparable completed quests. All six metrics must be comparable for Overall. No missing result is imputed as a zero score.
 
@@ -106,7 +106,7 @@ Both periods rank all players with comparable Overall scores by unrounded Overal
 
 ## Performance signals and attention
 
-Baseline = previous three recorded alliance events, all three eligible for the player. Latest = the latest recorded alliance event. Compare each raw metric on its normalized scale before capping Contribution; baseline quest thresholds are 15, latest thresholds five. Missing latest result can generate an exception, not an aggregate score.
+Baseline = previous three recorded alliance events, all three eligible for the player; missed events are not skipped to find an older eligible result. Latest = the latest recorded alliance event. Compare each raw metric on its normalized scale before capping Contribution; baseline quest thresholds are 15, latest thresholds five. Missing latest result can generate an exception, not an aggregate score.
 
 For each metric, delta = latest normalized value − baseline normalized value. Continuous changes ≥10 pp in magnitude are significant, 5 to <10 minor; any binary requirement/participation status change is significant.
 
