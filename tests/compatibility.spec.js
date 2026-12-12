@@ -779,6 +779,24 @@ async function checkRadarOutlineParity(page,count){
  }
 }
 async function checkComparisonHierarchy(page,mode,count){
+ // Each slot has the same subject-colored heading and tinted border contract.
+ for(const side of ['a','b',...(count===3?['c']:[])]){
+  const selector=page.locator('.compare-selector.'+side);
+  await expect(selector).toHaveCount(1);
+  await expectSemanticColor(selector.locator('label'),'color','--compare-subject-'+side);
+  await expectSemanticColor(selector.locator('input'),'color','--ui-primary');
+  const border=await selector.evaluate((el,slot)=>{
+   const probe=document.createElement('span');
+   probe.style.border='1px solid';
+   probe.style.borderColor='color-mix(in srgb,var(--compare-subject-'+slot+') 40%,var(--line))';
+   el.append(probe);
+   const expected=getComputedStyle(probe).borderTopColor;
+   const actual=getComputedStyle(el).borderTopColor;
+   probe.remove();
+   return {expected,actual};
+  },side);
+  expect(border.actual,side+' selector border color').toBe(border.expected);
+ }
  if(mode==='players')await checkRadarOutlineParity(page,count);
  if(mode==='events')await checkScoreCardContrast(page,'compare-events-'+count+'-subjects');
  const rows=page.locator(mode==='players'?'.compare-player-summary':'.compare-event-subject');
