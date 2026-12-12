@@ -304,3 +304,7 @@ Preserve collapsed native details by default. Verify expanded Event detail analy
 ### Event outcome card contrast verification
 
 Include exact placement values, placement differences, names, date ranges, reference labels, points, point differences and subject/metric labels in the existing computed text-contrast checks. Verify at least 4.5:1 against each resolved opaque surface. Check both reference orders of the two-event fixture and the three-subject fixture in both appearances; require a placement value for each subject and a placement difference for each non-reference subject. Preserve existing subject-color and outcome semantics; keep independent axe results rather than suppressing inconclusive findings.
+
+### Signals matrix header visibility
+
+Verify the actual rendered Player and Exceptions rowspan header text at full-table scroll endpoints using text-range sample points and topmost hit targets. At configured viewports, the relevant endpoint label must be visible and unobstructed; when the table fits, both labels must be visible simultaneously. Preserve sticky identity, compact/full state and original scroll position. This complements computed text contrast and cell geometry; it does not replace rendered-pixel, intermediate-scroll or real-device review.
