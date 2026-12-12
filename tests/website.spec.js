@@ -236,13 +236,25 @@ test('event results search, sorting, pagination and route state', async ({page},
   expect(actual).toEqual(all.slice(0,25));
   await points.click();
   expect(await rows.evaluateAll(rr=>rr.map(r=>Number(r.cells[2].dataset.value)))).toEqual(all.slice().reverse().slice(0,25));
+  // The compact mobile presentation intentionally hides Rank and quest columns.
+  // Exercise all six real header buttons in Full table mode, then restore the
+  // original presentation for the remaining filter and empty-state checks.
+  const compactToggle=page.locator('[data-mobile-toggle="results"][data-listing-mode="compact"]');
+  const restoreCompact=await compactToggle.isVisible()&&await compactToggle.getAttribute('aria-pressed')==='true';
+  await enableFullMobileTable(page,'results');
+  if(restoreCompact)await expect(page.locator('[data-mobile-listing="results"]')).toHaveAttribute('data-mobile-mode','full');
   // Compare all six columns in both directions against an independent stable sort of source rows.
   const key=(value,col)=>col===1?String(value).trim().toLocaleLowerCase():(Number.isNaN(parseFloat(String(value).trim().replace(/[^0-9.\-]/g,'')))?-Infinity:parseFloat(String(value).trim().replace(/[^0-9.\-]/g,'')));
   const expected=data.source.slice();
   const order=(col,dir)=>expected.sort((a,b)=>{const x=key(a[col],col),y=key(b[col],col);return (x<y?-1:x>y?1:0)*(dir==='asc'?1:-1);});
   order(2,'asc');order(2,'desc');
   for(const col of [0,1,3,4,5,2])for(const dir of ['asc','desc']){
-   await table.locator('th[data-col="'+col+'"] button').click();
+   // Reset the horizontal scroll before each click so the sticky player column
+   // cannot cover the Rank header left behind by a previous wide-column sort.
+   await page.locator('.event-results-scroll').evaluate(el=>{el.scrollLeft=0;});
+   const headerButton=table.locator('th[data-col="'+col+'"] button');
+   await expect(headerButton).toBeVisible();
+   await headerButton.click({timeout:10000});
    await expect(table.locator('th[data-col="'+col+'"]')).toHaveAttribute('aria-sort',dir==='asc'?'ascending':'descending');
    order(col,dir);
    expect(await table.locator('tbody tr').evaluateAll(rr=>rr.map(r=>Array.from(r.cells,c=>c.dataset.value)))).toEqual(expected.slice(0,25));
@@ -250,6 +262,10 @@ test('event results search, sorting, pagination and route state', async ({page},
     await page.locator('#eventResultsPagination').getByRole('button',{name:'Next page',exact:true}).click();
     expect(await table.locator('tbody tr').evaluateAll(rr=>rr.map(r=>Array.from(r.cells,c=>c.dataset.value)))).toEqual(expected.slice(25,50));
    }
+  }
+  if(restoreCompact){
+   await compactToggle.click();
+   await expect(page.locator('[data-mobile-listing="results"]')).toHaveAttribute('data-mobile-mode','compact');
   }
   await search.fill('no-such-player-000000');
   await expect(table.locator('tbody tr')).toHaveCount(0);
