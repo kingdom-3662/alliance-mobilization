@@ -2736,6 +2736,18 @@ test('event detail bars retain native scales and player table numeric values',as
  await page.goto('/#event/'+encodeURIComponent(id));
  const bars=page.locator('.event-detail-metric-bar');
  await expect(bars).toHaveCount(6);
+ const ref=bars.filter({has:page.locator('.event-detail-metric-reference')});
+ if(await ref.count()){
+  await expect(ref.locator('.event-detail-metric-tick')).toHaveText('100%');
+  expect(await ref.evaluate(el=>Math.abs(el.querySelector('.event-detail-metric-reference').getBoundingClientRect().left-(el.querySelector('.event-detail-metric-tick').getBoundingClientRect().left+el.querySelector('.event-detail-metric-tick').getBoundingClientRect().width/2)))).toBeLessThanOrEqual(2);
+ }
+ for(const theme of ['light','dark']){
+  await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+  await expectSemanticColor(page.locator('.compare-detail-title h1'),'color','--focal-heading');
+  for(const bar of await bars.all())await expect(bar.locator('.segmented-analytical-bar')).toHaveCSS('height','4px');
+  const marks=await bars.evaluateAll(nodes=>nodes.map(el=>({actual:getComputedStyle(el.querySelector('.analytical-bar-segment'),':before').backgroundColor,expected:getComputedStyle(el).getPropertyValue('--chart-support-mark').trim()})));
+  for(const mark of marks){const expected=mark.expected.slice(1).match(/../g).map(x=>parseInt(x,16));expect(mark.actual).toBe('rgb('+expected.join(', ')+')');}
+ }
  for(const bar of await bars.all()){
   await expect(bar.locator('.analytical-bar-segment')).toHaveCount(10);
   const evidence=await bar.evaluate(el=>({value:el.dataset.value,max:el.dataset.scaleMax,fill:[...el.querySelectorAll('.analytical-bar-segment')].reduce((s,n)=>s+parseFloat(n.style.getPropertyValue('--bar-fill')),0)/10}));
