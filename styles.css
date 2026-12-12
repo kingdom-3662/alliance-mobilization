@@ -2828,11 +2828,11 @@ button.trend-metric-badge{font-family:inherit}
 .compare-key-metric-heading h4{font-size:var(--type-subheading);margin:0}
 .compare-key-metric-heading>.muted{font-size:var(--type-support);white-space:nowrap}
 .compare-key-metric-row{display:grid;grid-template-columns:30px minmax(0,1fr) 76px;align-items:center;gap:var(--space-sm);min-width:0}
-.compare-key-metric-row.a{--bar-color:var(--compare-a-mark)}
-.compare-key-metric-row.b{--bar-color:var(--compare-subject-b)}
-.compare-key-metric-row.c{--bar-color:var(--compare-subject-c)}
-.compare-key-slot{display:flex;align-items:center;gap:6px;color:var(--bar-color);font-size:12px}
-.compare-key-value{border:0;background:transparent;color:var(--bar-color);font:inherit;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;padding:0;min-height:24px;cursor:help}
+.compare-key-metric-row.a{--bar-color:var(--compare-a-mark);--compare-key-text:var(--compare-subject-a)}
+.compare-key-metric-row.b{--bar-color:var(--compare-b-mark);--compare-key-text:var(--compare-subject-b)}
+.compare-key-metric-row.c{--bar-color:var(--compare-c-mark);--compare-key-text:var(--compare-subject-c)}
+.compare-key-slot{display:flex;align-items:center;gap:6px;color:var(--compare-key-text);font-size:12px}
+.compare-key-value{border:0;background:transparent;color:var(--compare-key-text);font:inherit;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;padding:0;min-height:24px;cursor:help}
 .compare-key-unavailable{visibility:hidden}
 .compare-quality-content>.compare-section{margin:var(--space-lg) 0}
 .compare-quality-content>.compare-section>.card{background:transparent;border:0;padding:0}
