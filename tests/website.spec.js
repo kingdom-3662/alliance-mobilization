@@ -1508,7 +1508,7 @@ test('final QA: extended viewport reflow, semantics and reduced-motion contrast'
  // Check the principal text palette on its intended opaque surfaces;
  // not a substitute for complete rendered WCAG contrast testing.
  const palette=await page.evaluate(()=>{const style=getComputedStyle(document.documentElement);return Object.fromEntries(['--chart-reference','--compare-subject-a','--compare-subject-b','--compare-subject-c','--performance-reliability'].map(token=>[token,style.getPropertyValue(token).trim().toLowerCase()]));});
- expect(palette).toEqual({'--chart-reference':'#adb4bc','--compare-subject-a':'#f1f3f4','--compare-subject-b':'#b79ad8','--compare-subject-c':'#64cce3','--performance-reliability':'#8baed3'});
+ expect(palette).toEqual({'--chart-reference':'#adb4bc','--compare-subject-a':'#8baed3','--compare-subject-b':'#b79ad8','--compare-subject-c':'#64cce3','--performance-reliability':'#8baed3'});
  const ratios=await page.evaluate(()=>{
   const style=getComputedStyle(document.documentElement);
   const channel=s=>{const v=parseInt(s,16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
@@ -2310,7 +2310,7 @@ test('Optional third event: grouped distribution, native values, reference diffe
     await expect(marker).toHaveCSS('height','10px');
     await expect(marker).toHaveCSS('flex-basis','10px');
     await expect(marker).toHaveCSS('border-radius',side==='a'?'50%':side==='b'?'1px':'0px');
-    if(side==='a')await expectSemanticColor(marker,'background-color','--compare-subject-a');
+    if(side==='a')await expectSemanticColor(marker,'background-color','--compare-a-mark');
     else{
      await expect(marker).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
      await expect(marker).toHaveCSS('border-top-width','2px');
