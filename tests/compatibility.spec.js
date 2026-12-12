@@ -89,6 +89,45 @@ async function checkSvgMarkContrast(page,route){
  }
  console.log('SVG mark computed contrast '+route+': '+JSON.stringify(pairs));
 }
+// Collapsed route scans cannot exercise content hidden by native details.
+// Keep the original route observations and add separately labelled expanded states.
+async function scanExpandedDisclosures(page,name,theme,testInfo,summarize,findings,persist){
+ const selectors=name==='event-detail'?[
+  ['.event-detail-diagnostics','#eventDetailDistribution'],
+  ['.event-intelligence-quality','.event-intelligence-metrics']
+ ]:name==='compare-events'?[['.compare-quality-details','.compare-quality-content']]:[];
+ if(!selectors.length)return;
+ const opened=[];
+ for(const [selector,content] of selectors){
+  const details=page.locator(selector),summary=details.locator('summary');
+  await expect(details).not.toHaveAttribute('open','');
+  await expect(details.locator(content)).toBeHidden();
+  await summary.press('Enter');
+  await expect(details).toHaveAttribute('open','');
+  await expect(details.locator(content)).toBeVisible();
+  opened.push({details,summary,content});
+ }
+ const route=name+'-expanded';
+ const screenshots=path.join('screenshots',testInfo.project.name,theme==='light'?'light':'dark');
+ await fs.mkdir(screenshots,{recursive:true});
+ // Neutralize keyboard focus and scroll before collecting the resting expanded state.
+ await captureLightOverview(page,path.join(screenshots,route+'-accessibility.png'));
+ expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),route+' document reflow').toBeLessThanOrEqual(2);
+ const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
+ logAxeEvidence(result,testInfo.project.name,theme,route);
+ findings.push({route,passes:result.passes.length,violations:summarize(result.violations),incomplete:summarize(result.incomplete)});
+ await persist();
+ expect(result.passes.length,route+' applicable axe checks').toBeGreaterThan(0);
+ expect.soft(result.violations.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)})),route+' '+theme+' confirmed axe violations').toEqual([]);
+ expect.soft(result.incomplete.filter(r=>r.id==='aria-prohibited-attr').map(r=>r.nodes.map(n=>n.target)),route+' '+theme+' unresolved prohibited ARIA').toEqual([]);
+ for(const {details,summary,content} of opened.reverse()){
+  await summary.press('Enter');
+  await expect(details).not.toHaveAttribute('open','');
+  await expect(details.locator(content)).toBeHidden();
+  await expect(summary).toBeFocused();
+ }
+ await page.evaluate(async()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+}
 async function checkExpandedDistributionContrast(page){
  const details=page.locator('.compare-quality-details');
  await expect(details).toBeVisible();
@@ -772,6 +811,7 @@ test('accessibility baseline: WCAG A/AA findings by route',async({page},testInfo
    expect.soft(result.violations.map(rule=>({id:rule.id,impact:rule.impact,nodes:rule.nodes.map(n=>n.target)})),name+' confirmed axe violations').toEqual([]);
    expect.soft(result.incomplete.filter(rule=>rule.id==='aria-prohibited-attr').map(rule=>rule.nodes.map(n=>n.target)),name+' unresolved prohibited ARIA attribute checks').toEqual([]);
    if(name==='compare-events')await checkExpandedDistributionContrast(page);
+   await scanExpandedDisclosures(page,name,'dark',testInfo,summarize,findings,persist);
   });
  }
  await testInfo.attach('axe-baseline',{path:file,contentType:'application/json'});
@@ -914,6 +954,7 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
    expect.soft(result.violations.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)})),name+' light confirmed violations').toEqual([]);
    expect.soft(result.incomplete.filter(r=>r.id==='aria-prohibited-attr').map(r=>r.nodes.map(n=>n.target)),name+' light prohibited ARIA').toEqual([]);
    if(name==='compare-events')await checkExpandedDistributionContrast(page);
+   await scanExpandedDisclosures(page,name,'light',testInfo,summarize,findings,()=>fs.writeFile(path.join(dir,'axe-light.json'),JSON.stringify({engine:axe.version,project:testInfo.project.name,findings},null,2)));
   });
  }
  for(const mode of ['players','events']){
