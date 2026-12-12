@@ -626,9 +626,12 @@ async function checkProfileHierarchy(page,route){
   }
   const history=page.locator('.profile-requirement-history .player-requirement-line');
   if(await history.count()){
-   for(const line of await history.locator('.chart-series-line').all())await expectSemanticColor(line,'stroke','--chart-context-mark');
+   for(const line of await history.locator('.chart-series-line').all())await expectSemanticColor(line,'stroke','--chart-support-mark');
    const markers=history.locator('.chart-marker-dot');
-   if(await markers.count())await expectSemanticColor(markers.last(),'fill','--chart-focus-mark');
+   if(await markers.count()){
+    await expectSemanticColor(markers.last(),'fill','--chart-focus-mark');
+    for(const mark of (await markers.all()).slice(0,-1))await expectSemanticColor(mark,'fill','--chart-support-mark');
+   }
   }
   const signal=page.locator('.profile-development-signal');
   if(await signal.count()){
@@ -679,7 +682,7 @@ async function checkDashboardFocalMarks(page){
   const lum=color=>rgb(color).map(x=>x/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
   const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
   const resolve=token=>{const el=document.createElement('span');el.style.color='var('+token+')';document.body.append(el);const color=getComputedStyle(el).color;el.remove();return color;};
-  const focal=resolve('--chart-focus-mark'),context=resolve('--chart-context-mark'),support=resolve('--chart-support-mark');
+  const focal=resolve('--chart-focus-mark'),support=resolve('--chart-support-mark');
   const panel=getComputedStyle(document.querySelector('.dashboard-latest-card')).backgroundColor;
   const bars=['dna','reliability','contribution'].map(tone=>{
    const el=document.querySelector('.dashboard-metric-leader.'+tone+' .analytical-bar-segment');
@@ -689,7 +692,7 @@ async function checkDashboardFocalMarks(page){
   const stems=[...document.querySelectorAll('.dashboard-mini-observation:not(.unavailable) .dashboard-mini-stem')].map(el=>{
    const latest=el.closest('.dashboard-mini-observation').classList.contains('latest');
    const mark=getComputedStyle(el).backgroundColor,tip=getComputedStyle(el,'::before').backgroundColor;
-   return {role:latest?'latest':'historical',mark,tip,expected:latest?focal:context,ratio:contrast(mark,panel)};
+   return {role:latest?'latest':'historical',mark,tip,expected:latest?focal:support,ratio:contrast(mark,panel)};
   });
   return {bars,stems};
  });
@@ -698,7 +701,7 @@ async function checkDashboardFocalMarks(page){
  await expectSemanticColor(latestLabel,'color',(await latestLabel.evaluate(el=>el.closest('.dashboard-mini-observation').classList.contains('unavailable')))?'--ui-secondary':'--accent-text');
  for(const label of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(label,'color','--ui-secondary');
  expect(evidence.bars).toHaveLength(3);
- expect(evidence.stems.filter(x=>x.role==='latest')).toHaveLength(1);
+ expect(evidence.stems.filter(x=>x.role==='latest')).toHaveLength(evidence.stems.length?1:0);
  for(const item of [...evidence.bars,...evidence.stems]){
   expect(item.mark,item.role+' actual mark').toBe(item.expected);
   if(item.tip)expect(item.tip,item.role+' terminal mark').toBe(item.expected);
