@@ -24,6 +24,14 @@
     {
       "playerId": "p-000006",
       "label": "swioniu"
+    },
+    {
+      "playerId": "p-000007",
+      "label": "Ares"
+    },
+    {
+      "playerId": "p-000008",
+      "label": "ms2"
     }
   ],
   "relationships": [
@@ -846,6 +854,46 @@
       "from": null,
       "until": null,
       "evidence": "Kingdom leadership confirmation 2026-12-12: Converted to farm after changing main character. Observed as świoniu farm in KvK7 Total Campaign; still owned by swioniu when named farmFARM in KvK8 Passes & KL. Subsequently acquired by Andzia. Exact transfer date unknown. Exact role interval dates unknown."
+    },
+    {
+      "relationshipId": "r-000083",
+      "playerId": "p-000007",
+      "characterId": "191498020",
+      "observedName": "Aresツ",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership previously confirmed swioniu took over the former Ares character. Native KvK exports record RamONa, then Aresツ, then świoniu on this ID. Ares ownership is confirmed for the Ares character period; precise dates, role and RamONa ownership remain to be qualified."
+    },
+    {
+      "relationshipId": "r-000084",
+      "playerId": "p-000006",
+      "characterId": "191498020",
+      "observedName": "świoniu",
+      "role": "main",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership confirmed swioniu took over the former Ares character and converted his original main into a farm. KvK7 Total and KvK8 both scopes record świoniu on this ID. Exact transfer and role dates unknown."
+    },
+    {
+      "relationshipId": "r-000085",
+      "playerId": "p-000008",
+      "characterId": "129964669",
+      "observedName": "ms2",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership previously confirmed Ares took over the account of ms2. KvK5 Total records ms2 on this ID; exact ownership dates and role unknown."
+    },
+    {
+      "relationshipId": "r-000086",
+      "playerId": "p-000007",
+      "characterId": "129964669",
+      "observedName": "・Ares・",
+      "role": "unknown",
+      "from": null,
+      "until": null,
+      "evidence": "Leadership previously confirmed Ares took over the account of ms2. KvK7 Passes & KL records 乂 Ares 乂, KvK7 Total and KvK8 Passes & KL record ・Iceball・, KvK8 Total records ・Ares・. Exact ownership dates and role unknown."
     }
   ]
 }
