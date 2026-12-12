@@ -1995,6 +1995,10 @@ main{padding-top:var(--space-major)}
 .signal-period-item strong{color:var(--ui-primary);font-weight:600}
 @media(max-width:680px){.signal-review-scope{flex-direction:column;align-items:flex-start}}
 .attention-centre{margin:0 0 var(--section-gap)}
+.attention-centre .attention-centre-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.attention-centre-heading h2{grid-column:1/-1;margin:0}
+.attention-centre-heading>.muted{min-width:0}
+.attention-centre-heading>.profile-signals-info{min-width:24px;min-height:24px;align-items:center;justify-content:center}
 .attention-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .attention-group{min-height:88px;min-width:0}
 .attention-group-text .attention-action{color:var(--ui-primary);font-weight:600}
