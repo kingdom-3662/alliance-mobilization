@@ -1534,9 +1534,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 }
 
 /* Event analytical identity: independent from interaction and outcome colors. */
-.event-metric-overall{--event-metric-color:var(--performance-overall)}
-.event-metric-reliability{--event-metric-color:var(--performance-reliability)}
-.event-metric-contribution{--event-metric-color:var(--performance-contribution)}
+.event-metric-overall,.event-metric-reliability,.event-metric-contribution{--event-metric-color:var(--ui-primary)}
 .event-snapshot .kpi-label,.event-snapshot>strong,.event-trend-head h3,.event-trend-value strong{color:var(--event-metric-color,var(--performance-overall))}
 .event-history :is(th,td)[class*="event-metric-"]{color:var(--event-metric-color)}
 .event-history th.sortable:hover{color:var(--event-metric-color,var(--ui-primary))}
@@ -1544,7 +1542,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .event-trend-svg.tone-reliability{--chart-line-color:var(--performance-reliability)}
 .event-intelligence-grid:not(.event-intelligence-secondary){grid-template-columns:repeat(2,minmax(0,1fr))}
 .event-intelligence-group[class*="event-metric-"] h3,.event-intelligence-group[class*="event-metric-"] .event-intelligence-metric :is(.kpi-label,strong){color:var(--event-metric-color)}
-.event-intelligence-group[class*="event-metric-"]{border-color:color-mix(in srgb,var(--event-metric-color) 45%,var(--line))}
+.event-intelligence-group[class*="event-metric-"]{border-color:var(--line)}
 @media(max-width:680px){
  .event-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
  .event-workspace .event-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3242,3 +3240,7 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 .dashboard-mini-observation .dashboard-mini-stem{color:var(--chart-context-mark)}
 .dashboard-mini-observation.latest .dashboard-mini-stem{color:var(--chart-focus-mark)}
 @media(forced-colors:active){.topbar #mainNavigation .nav-btn.active{box-shadow:none;outline:1px solid Highlight}}
+
+/* Events: independent single-metric charts, neutral context and focal latest observation. */
+.event-trend-svg:is(.tone-overall,.tone-reliability,.tone-contribution){--chart-line-color:var(--chart-context-mark);--trend-chart-color:var(--chart-context-mark)}
+.event-trend-svg .chart-tooltip-target:last-of-type{--chart-line-color:var(--chart-focus-mark)}

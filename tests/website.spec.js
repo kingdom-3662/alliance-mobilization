@@ -2702,3 +2702,30 @@ test('Dashboard section navigation and inset analytical divider geometry',async(
  await expect(page.locator('#app h1')).toHaveText('Compare players');
  await expect(page).toHaveTitle('Compare players · Alliance Mobilization · Kingdom 3662');
  });
+
+
+test('Events contextual color roles in both appearances', async ({page})=>{
+ await page.goto('/#events');
+ const id=await page.evaluate(()=>window.ALLIANCE_DATA.events.at(-1).id);
+ for(const theme of ['dark','light']){
+  await page.goto('/#events');
+  await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+  const groups=page.locator('.event-integrated-group');
+  await expect(groups).toHaveCount(2);
+  const colors=await page.evaluate(()=>{
+   const probe=document.createElement('span');document.body.append(probe);
+   const resolve=token=>{probe.style.color='var('+token+')';return getComputedStyle(probe).color};
+   const expected={primary:resolve('--ui-primary'),context:resolve('--chart-context-mark'),focus:resolve('--chart-focus-mark')};probe.remove();
+   return {expected,headings:[...document.querySelectorAll('.event-integrated-group h3,.event-integrated-metric strong')].map(e=>getComputedStyle(e).color),charts:[...document.querySelectorAll('.event-trend-svg')].map(e=>({lines:[...e.querySelectorAll('.chart-series-line')].map(n=>getComputedStyle(n).stroke),dots:[...e.querySelectorAll('.chart-marker-dot')].map(n=>getComputedStyle(n).fill)}))};
+  });
+  expect(colors.headings.length).toBeGreaterThan(2);
+  for(const color of colors.headings)expect(color).toBe(colors.expected.primary);
+  expect(colors.charts.length).toBeGreaterThanOrEqual(3);
+  for(const chart of colors.charts){for(const line of chart.lines)expect(line).toBe(colors.expected.context);expect(chart.dots.length).toBeGreaterThan(0);expect(chart.dots.at(-1)).toBe(colors.expected.focus);for(const dot of chart.dots.slice(0,-1))expect(dot).toBe(colors.expected.context);}
+  await page.goto('/#event/'+encodeURIComponent(id));
+  await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+  const detail=page.locator('.event-profile-metric-group h3,.event-profile-metrics strong');
+  expect(await detail.count()).toBeGreaterThan(2);
+  for(const color of await detail.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).color)))expect(color).toBe(colors.expected.primary);
+ }
+});

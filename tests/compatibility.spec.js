@@ -632,14 +632,14 @@ async function checkProfileHierarchy(page,route){
   for(const dimension of ['reliability','contribution']){
    const group=page.locator('.event-profile-metric-group.event-metric-'+dimension);
    await expect(group).toHaveCount(1);
-   await expectSemanticColor(group.locator('h3'),'color','--performance-'+dimension);
+   await expectSemanticColor(group.locator('h3'),'color','--ui-primary');
    const values=group.locator('.event-profile-metrics strong');
    await expect(values).toHaveCount(3);
-   for(const value of await values.all())await expectSemanticColor(value,'color','--performance-'+dimension);
+   for(const value of await values.all())await expectSemanticColor(value,'color','--ui-primary');
    if(route==='events'){
     const selected=group.locator('.event-integrated-metric[aria-pressed="true"]');
     await expect(selected).toHaveCount(1);
-    await expectSemanticColor(selected.locator('strong'),'color','--performance-'+dimension);
+    await expectSemanticColor(selected.locator('strong'),'color','--ui-primary');
    }
   }
  }

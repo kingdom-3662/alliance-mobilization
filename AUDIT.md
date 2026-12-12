@@ -35,7 +35,13 @@ Use the [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) for 
 
 ## Implementation log — newest first
 
-### Visual refinement 2 — neutral navigation and contextual Dashboard — proposed
+### Visual refinement 3 — contextual Events — proposed
+
+- Neutral event metric identity, borders and historical traces; gold latest available chart marker. Existing neutral distributions and outcome colors retained. CI first execution; no manual visual acceptance claim.
+
+### Visual refinement 2 — neutral navigation and contextual Dashboard — merged
+
+- #298 merged at `097cefad`; validation 48998725104 and deployment 48999245754 succeeded.
 
 - User selected Option E: remove the curved gold underline without replacing it with another accent; neutral selected surface and foreground remain, with independent focus and aria-current. Dashboard leader labels/values and ranking columns become neutral; Overall bar and latest attainment mark use gold as deliberate focal emphasis, other bars and historical observations use neutral context. Preserve threshold, semantic outcomes, data, chart geometry and behavior. Add both-theme rendered mark/track checks and navigation appearance assertions, including mobile menu and hover. CI first execution.
 
