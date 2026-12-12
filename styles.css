@@ -2220,6 +2220,8 @@ main{padding-top:var(--space-major)}
 .event-requirement-indicator svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chart-hover-tooltip{pointer-events:auto;max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
 .chart-hover-tooltip .chart-tip-detail{overflow-wrap:anywhere}
+.chart-hover-tooltip .chart-tip-scroll-hint{display:block;color:var(--ui-secondary);font-size:var(--type-support);margin-block:4px}
+.chart-hover-tooltip .chart-tip-scroll-hint[hidden]{display:none}
 @media(max-width:900px){.global-search-popup{position:fixed;top:72px;right:12px;width:min(360px,calc(100vw - 24px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
