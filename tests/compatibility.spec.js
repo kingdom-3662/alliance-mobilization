@@ -330,7 +330,7 @@ function logAxeEvidence(result,project,theme,route){
 }
 // Score-card text can be inconclusive in axe because of decorative dividers.
 async function checkScoreCardContrast(page,route){
- const selector='.profile-score-strip .performance-score-value small,.compare-player-summary .compare-player-overall small,.compare-series-toggle span:not([aria-hidden]),.compare-event-subject .compare-subject-label,.compare-event-subject .kpi-label,.compare-event-subject .compare-summary-value,.compare-event-point-delta';
+ const selector='.profile-score-strip .performance-score-value small,.compare-player-summary .compare-player-overall small,.compare-series-toggle span:not([aria-hidden]),.compare-event-subject .compare-subject-label,.compare-event-subject .kpi-label,.compare-event-subject .compare-summary-value,.compare-event-point-delta,.compare-event-identity h3 a,.compare-event-identity>.muted,.compare-event-subject [data-compare-placement],.compare-event-subject [data-compare-rank-delta],.compare-event-subject .compare-reference-label';
  const evidence=await page.locator(selector).evaluateAll(nodes=>{
   const {rgba,luminance:lum}=window.__qaContrastTools();
   return nodes.filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility==='visible'&&el.textContent.trim()).map(el=>{
@@ -343,10 +343,16 @@ async function checkScoreCardContrast(page,route){
     if(bg[3]!==0)break;
    }
    const a=lum(fg),b=background?lum(rgba(background)):null;
-   return {role:el.className||el.tagName.toLowerCase(),text:el.textContent.trim(),foreground:style.color,background,opaque:fg[3]===255&&Number(style.opacity)===1,ratio:b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+   return {role:el.hasAttribute('data-compare-placement')?'event placement':el.hasAttribute('data-compare-rank-delta')?'event placement difference '+el.className:el.className||el.tagName.toLowerCase(),text:el.textContent.trim(),foreground:style.color,background,opaque:fg[3]===255&&Number(style.opacity)===1,ratio:b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
   });
  });
  if(['player-profile','compare-events','compare-players'].includes(route))expect(evidence.length,route+' score-card coverage').toBeGreaterThan(0);
+ if(route.startsWith('compare-events')){
+  const subjects=await page.locator('.compare-event-subject').count();
+  expect(subjects).toBeGreaterThanOrEqual(2);
+  expect(evidence.filter(e=>e.role==='event placement')).toHaveLength(subjects);
+  expect(evidence.filter(e=>e.role.startsWith('event placement difference '))).toHaveLength(subjects-1);
+ }
  for(const entry of evidence){
   expect(entry.background,route+' '+entry.role+' '+entry.text+' surface').not.toBeNull();
   expect(entry.opaque,route+' '+entry.role+' opaque foreground').toBe(true);
@@ -670,6 +676,7 @@ async function checkRadarOutlineParity(page,count){
 }
 async function checkComparisonHierarchy(page,mode,count){
  if(mode==='players')await checkRadarOutlineParity(page,count);
+ if(mode==='events')await checkScoreCardContrast(page,'compare-events-'+count+'-subjects');
  const rows=page.locator(mode==='players'?'.compare-player-summary':'.compare-event-subject');
  await expect(rows).toHaveCount(count);
  for(const row of await rows.all()){
@@ -739,6 +746,12 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
  if(data.players.length>=2){
   await ready(page,comparison('players',data.players.slice(0,2)),'Compare players');
   await checkRadarOutlineParity(page,2);
+ }
+ // Check both reference orders on a two-event comparison; the populated
+ // three-subject route above also verifies the C placement and delta.
+ for(const subjects of [data.events.slice(0,2),data.events.slice(0,2).reverse()]){
+  await ready(page,comparison('events',subjects),'Compare events');
+  await checkComparisonHierarchy(page,'events',2);
  }
  // 320 CSS pixels approximates the layout viewport at 400% zoom on a 1280px display.
  // This is a reflow check, not a physical-device or actual browser-zoom simulation.
@@ -970,6 +983,11 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
     await checkComparisonHierarchy(page,mode,count);
     await checkVisualizationStates(page,'compare-'+mode);
     if(count===2)await capture('compare-two-'+mode);
+    if(mode==='events'&&count===2){
+     await ready(page,comparison('events',data.events.slice(0,2).reverse()),'Compare events');
+     await checkComparisonHierarchy(page,'events',2);
+     await ready(page,comparison('events',data.events.slice(0,2)),'Compare events');
+    }
     if(mode==='events'){
      const details=page.locator('.compare-quality-details');
      await details.locator('summary').click();

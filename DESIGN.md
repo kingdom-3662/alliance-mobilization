@@ -300,3 +300,7 @@ Keep shared tooltip content within the layout viewport and allow detail text to 
 ### Expanded analytical disclosure validation
 
 Preserve collapsed native details by default. Verify expanded Event detail analysis and data-quality content together, and populated Compare events additional analysis, in both appearances across all five browser projects. Native Enter activation reveals content and returns to a focused summary on close. Capture neutral full-page expanded screenshots and separately labelled axe observations, preserving the original collapsed route evidence and document reflow. Confirmed violations remain blocking; incomplete findings require review. Do not equate this evidence with full manual accessibility verification.
+
+### Event outcome card contrast verification
+
+Include exact placement values, placement differences, names, date ranges, reference labels, points, point differences and subject/metric labels in the existing computed text-contrast checks. Verify at least 4.5:1 against each resolved opaque surface. Check both reference orders of the two-event fixture and the three-subject fixture in both appearances; require a placement value for each subject and a placement difference for each non-reference subject. Preserve existing subject-color and outcome semantics; keep independent axe results rather than suppressing inconclusive findings.
