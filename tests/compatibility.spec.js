@@ -693,6 +693,10 @@ async function checkDashboardFocalMarks(page){
   });
   return {bars,stems};
  });
+ const latestLabel=page.locator('.dashboard-mini-observation.latest .dashboard-mini-value');
+ await expect(latestLabel).toHaveCount(1);
+ await expectSemanticColor(latestLabel,'color','--ui-primary');
+ for(const label of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(label,'color','--ui-secondary');
  expect(evidence.bars).toHaveLength(3);
  expect(evidence.stems.filter(x=>x.role==='latest')).toHaveLength(1);
  for(const item of [...evidence.bars,...evidence.stems]){
