@@ -35,7 +35,13 @@ Use the [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) for 
 
 ## Implementation log — newest first
 
-### Visual refinement 4 — contextual Players, profiles and Signals — proposed
+### Visual refinement 5 — contextual Compare and consistency — proposed
+
+- Equal-weight comparison subjects use steel blue, purple and teal; category headings and matrix axes neutral. Preserve circle/square/diamond, line patterns and semantic outcomes. Light A graphical variant #5E87B1 and text #486B8E retain contrast on comparison surfaces. Existing B/C contrast variants retained. Updated affected palette and marker tests; CI first execution. Manual acceptance remains open.
+
+### Visual refinement 4 — contextual Players, profiles and Signals — merged
+
+- #300 validated on first execution (49001032399), merged at `b091dbd`, deployed (49001546180).
 
 - Bundle shared neutral category typography and icons, individual gold radar and focal latest attainment marker; update legacy hierarchy assertions in the same PR. No analytical or layout changes. CI first execution; manual visual acceptance remains open.
 
