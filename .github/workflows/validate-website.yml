@@ -61,6 +61,14 @@ jobs:
           node tests/validate-data.cjs
           node tests/validate-analytics.cjs
           python generate_share.py --version "$(git rev-parse HEAD)"
+      - name: Upload Kingdom evidence for review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: kingdom-evidence-review
+          path: kingdom-evidence.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Self-test analytical parity gate
         run: node tests/validate-analytical-parity.cjs
       - name: Require same-input analytical parity
