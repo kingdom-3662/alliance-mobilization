@@ -118,7 +118,7 @@ Two subjects remain the default and sufficient for analysis, even when an empty 
 
 ## Navigation and listings
 
-Name history uses a compact content-width disclosure, while analytical disclosures retain full-width chevrons. Keyboard traversal reveals focused controls within the usable viewport.
+The full player directory at tablet and mobile widths preserves equal metric columns, complete headings and sort icons in an independently scrollable table; compact mode remains unchanged. Name history uses a compact content-width disclosure, while analytical disclosures retain full-width chevrons. Keyboard traversal reveals focused controls within the usable viewport.
 
 Shared filter rows and metric/attention selectors distinguish hover, selection and keyboard focus with neutral surfaces and borders. Segmented controls retain their selected elevation; disabled listing controls remain readable without hover feedback. See DESIGN for the interaction-state contract.
 
