@@ -582,6 +582,35 @@ async function checkDashboardHierarchy(page){
 async function checkRadarOutlineParity(page,count){
  const rows=page.locator('.compare-radar-value-row');
  await expect(rows).toHaveCount(count*6);
+ // Value-row markers are outside the plotted polygon. Measure their actual
+ // resolved paint and the accompanying text against the opaque chart surface.
+ const contrast=await rows.evaluateAll(nodes=>{
+  const {rgba,luminance}=window.__qaContrastTools();
+  return nodes.map(row=>{
+   const marker=row.querySelector('.compare-radar-value-symbol > *'),value=row.querySelector('.compare-radar-value');
+   const side=value.dataset.compareValueSide,ms=getComputedStyle(marker),vs=getComputedStyle(value),stroke=side!=='a';
+   const paint=stroke?ms.stroke:ms.fill,fill=vs.fill;
+   let background=null;
+   for(let p=row.closest('svg');p;p=p.parentElement){
+    const s=getComputedStyle(p),bg=rgba(s.backgroundColor);
+    if(s.backgroundImage!=='none'||Number(s.opacity)!==1)break;
+    if(bg[3]===255){background=s.backgroundColor;break;}
+    if(bg[3]!==0)break;
+   }
+   const ratio=color=>{if(!background)return null;const a=luminance(rgba(color)),b=luminance(rgba(background));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+   const opaque=(color,opacity,style)=>color!=='none'&&rgba(color)[3]===255&&Number(opacity)===1&&Number(style.opacity)===1;
+   return {side,paint,fill,background,markerOpaque:opaque(paint,stroke?ms.strokeOpacity:ms.fillOpacity,ms),textOpaque:opaque(fill,vs.fillOpacity,vs),markerRatio:ratio(paint),textRatio:ratio(fill)};
+  });
+ });
+ for(const entry of contrast){
+  expect(entry.background,'radar '+entry.side+' opaque surface').not.toBeNull();
+  expect(entry.markerOpaque,'radar '+entry.side+' opaque symbol').toBe(true);
+  expect(entry.textOpaque,'radar '+entry.side+' opaque value').toBe(true);
+  expect(entry.paint,'radar '+entry.side+' symbol/value color parity').toBe(entry.fill);
+  expect(entry.markerRatio,'radar '+entry.side+' symbol contrast').toBeGreaterThanOrEqual(3);
+  expect(entry.textRatio,'radar '+entry.side+' value contrast').toBeGreaterThanOrEqual(4.5);
+ }
+ console.log('Radar value-row computed contrast '+count+': '+JSON.stringify([...new Map(contrast.map(e=>[JSON.stringify(e),e])).values()]));
  for(const side of ['b',...(count===3?['c']:[])]){
   const marks=page.locator('.compare-radar-value-symbol.'+side+' > '+(side==='b'?'rect':'path'));
   await expect(marks).toHaveCount(6);
@@ -665,6 +694,12 @@ test('compatibility: routes, native controls, keyboard and reflow',async({page},
    if(['events','event-detail','player-profile'].includes(name))await checkProfileHierarchy(page,name);
    if(name==='compare-players'||name==='compare-events')await checkComparisonHierarchy(page,name==='compare-players'?'players':'events',name==='compare-players'?data.players.length:data.events.length);
   });
+ }
+ // The canonical populated route covers three players where available; also
+ // measure the two-player value-row symbols in dark mode.
+ if(data.players.length>=2){
+  await ready(page,comparison('players',data.players.slice(0,2)),'Compare players');
+  await checkRadarOutlineParity(page,2);
  }
  // 320 CSS pixels approximates the layout viewport at 400% zoom on a 1280px display.
  // This is a reflow check, not a physical-device or actual browser-zoom simulation.
