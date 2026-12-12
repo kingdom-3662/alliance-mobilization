@@ -549,7 +549,7 @@ test('shared performance report is built once per document and remains equivalen
  expect(await page.evaluate(()=>({calls:window.__signalBuildCalls,fresh:window.__initialSignalReport===undefined,equal:JSON.stringify(performanceSignalReport())===JSON.stringify(window.__uncachedSignalBuilder(D))}))).toEqual({calls:1,fresh:true,equal:true});
 });
 
-test('Signals prioritizes leadership attention without changing assessments', async ({page})=>{
+test('Signals prioritizes leadership attention without changing assessments', async ({page},testInfo)=>{
  await page.goto('/#signals');
  const data=await page.evaluate(()=>{
   const report=buildPerformanceSignals(D),a=attentionAssessment(report),c=signalOverviewCounts(report);
@@ -610,6 +610,10 @@ test('Signals prioritizes leadership attention without changing assessments', as
  expect(tipBounds.bottom).toBeLessThanOrEqual(393);
  expect(tipBounds.overflow).toBeGreaterThan(0);
  expect(tipBounds.scroll).toBe(0);
+ await expect(longTip.locator('.chart-tip-scroll-hint')).toBeVisible();
+ const helpOutput=path.join('screenshots',testInfo.project.name);
+ await fs.mkdir(helpOutput,{recursive:true});
+ await page.screenshot({path:path.join(helpOutput,'methodology-help-320-start.png'),animations:'disabled'});
  const pageScroll=await page.evaluate(()=>scrollY);
  await page.keyboard.press('PageDown');
  await expect.poll(()=>longTip.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
@@ -617,6 +621,7 @@ test('Signals prioritizes leadership attention without changing assessments', as
  await expect.poll(()=>longTip.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBeLessThanOrEqual(1);
  await expect(attentionHelp).toBeFocused();
  expect(await page.evaluate(()=>scrollY)).toBe(pageScroll);
+ await page.screenshot({path:path.join(helpOutput,'methodology-help-320-end.png'),animations:'disabled'});
  await page.keyboard.press('PageUp');
  await expect.poll(()=>longTip.evaluate(el=>el.scrollTop)).toBeLessThan(tipBounds.overflow);
  await page.keyboard.press('Home');
