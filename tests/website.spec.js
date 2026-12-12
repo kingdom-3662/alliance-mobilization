@@ -532,6 +532,24 @@ test('Signals prioritizes leadership attention without changing assessments', as
  }
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
  expect(overflow).toBeLessThanOrEqual(2);
+ // Attention selection and matrix filters are independent and survive route revisits.
+ const selectedKey=await selectedGroup.getAttribute('data-attention-group');
+ await matrix.locator('#signalScope').selectOption('assessed');
+ await matrix.locator('#signalQuery').fill('no-such-player-000000');
+ await expect(matrix.locator('#signalPageInfo')).toHaveText('No results');
+ await expect(selectedGroup).toHaveAttribute('data-attention-group',selectedKey);
+ await page.goto('/#dashboard');
+ await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
+ await page.goto('/#signals');
+ await expect(selectedGroup).toHaveAttribute('data-attention-group',selectedKey);
+ await expect(matrix.locator('#signalScope')).toHaveValue('assessed');
+ await expect(matrix.locator('#signalQuery')).toHaveValue('no-such-player-000000');
+ await expect(matrix.locator('#signalPageInfo')).toHaveText('No results');
+ await matrix.locator('#signalListingReset').click();
+ await expect(matrix.locator('#signalScope')).toHaveValue('signals');
+ await expect(matrix.locator('#signalQuery')).toHaveValue('');
+ await expect(selectedGroup).toHaveAttribute('data-attention-group',selectedKey);
+ await expect(overview.locator('.dashboard-overview-value')).toHaveText(data.overview);
 });
 
 test('player profile prioritizes assessment and preserves independent development and history', async ({page},testInfo)=>{
