@@ -35,7 +35,13 @@ Use the [manual acceptance protocol](ROADMAP.md#manual-acceptance-protocol) for 
 
 ## Implementation log — newest first
 
-### Visual refinement 3 — contextual Events — proposed
+### Visual refinement 4 — contextual Players, profiles and Signals — proposed
+
+- Bundle shared neutral category typography and icons, individual gold radar and focal latest attainment marker; update legacy hierarchy assertions in the same PR. No analytical or layout changes. CI first execution; manual visual acceptance remains open.
+
+### Visual refinement 3 — contextual Events — merged
+
+- #299 merged at `d09b902` after validation 49000268216 passed; deployment 49000717041 passed.
 
 - Neutral event metric identity, borders and historical traces; gold latest available chart marker. Existing neutral distributions and outcome colors retained. CI first execution; no manual visual acceptance claim.
 

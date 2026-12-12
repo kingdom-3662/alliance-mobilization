@@ -1041,21 +1041,21 @@ details[open]>.disclosure-row .disclosure-chevron{transform:rotate(180deg)}
 .profile-dna-target:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--ui-interaction)}
 
 /* Reliability and Contribution categories share the semantic Reliability/Contribution palette. */
-.profile-dna-label.reliability{fill:var(--performance-reliability)}
-.profile-dna-label.contribution{fill:var(--performance-contribution)}
-.profile-dna-icon.reliability{stroke:var(--performance-reliability)}
-.profile-dna-icon.contribution{stroke:var(--performance-contribution)}
+.profile-dna-label.reliability{fill:var(--ui-primary)}
+.profile-dna-label.contribution{fill:var(--ui-primary)}
+.profile-dna-icon.reliability{stroke:var(--ui-primary)}
+.profile-dna-icon.contribution{stroke:var(--ui-primary)}
 .profile-dna-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 10px}
 .profile-dna-category{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;border-top:1px solid var(--line);padding-top:8px;color:var(--muted)}
 .profile-dna-category strong{font-variant-numeric:tabular-nums;font-weight:700}
-.profile-dna-category.reliability strong{color:var(--performance-reliability)}
-.profile-dna-category.contribution strong{color:var(--performance-contribution)}
+.profile-dna-category.reliability strong{color:var(--ui-primary)}
+.profile-dna-category.contribution strong{color:var(--ui-primary)}
 
 /* Signals use the same category identity as Performance DNA. */
-.signal-group-head th.reliability,.signal-metric-heading.reliability,.profile-signal-metric.reliability{color:var(--performance-reliability)}
-.signal-group-head th.contribution,.signal-metric-heading.contribution,.profile-signal-metric.contribution{color:var(--performance-contribution)}
-.signal-metric-heading.reliability .signal-metric-icon,.profile-signal-metric.reliability .signal-metric-icon{color:var(--performance-reliability)}
-.signal-metric-heading.contribution .signal-metric-icon,.profile-signal-metric.contribution .signal-metric-icon{color:var(--performance-contribution)}
+.signal-group-head th.reliability,.signal-metric-heading.reliability,.profile-signal-metric.reliability{color:var(--ui-primary)}
+.signal-group-head th.contribution,.signal-metric-heading.contribution,.profile-signal-metric.contribution{color:var(--ui-primary)}
+.signal-metric-heading.reliability .signal-metric-icon,.profile-signal-metric.reliability .signal-metric-icon{color:var(--ui-primary)}
+.signal-metric-heading.contribution .signal-metric-icon,.profile-signal-metric.contribution .signal-metric-icon{color:var(--ui-primary)}
 .signal-matrix #signalTable .signal-group-head th[colspan]{width:auto;text-align:center;border-bottom:1px solid var(--line)}
 .signal-matrix #signalTable thead tr:nth-child(2) th{width:9.5%}
 
@@ -1068,8 +1068,8 @@ details[open]>.disclosure-row .disclosure-chevron{transform:rotate(180deg)}
 .performance-score-value{font-size:clamp(1.45rem,3vw,2rem);font-variant-numeric:tabular-nums;line-height:1.15}
 .performance-score-value small{font-size:.75rem;font-weight:400;color:var(--muted)}
 .performance-score-card.dna .performance-score-value{color:var(--text)}
-.performance-score-card.reliability .performance-score-label,.performance-score-card.reliability .performance-score-value{color:var(--performance-reliability)}
-.performance-score-card.contribution .performance-score-label,.performance-score-card.contribution .performance-score-value{color:var(--performance-contribution)}
+.performance-score-card.reliability .performance-score-label,.performance-score-card.reliability .performance-score-value{color:var(--ui-primary)}
+.performance-score-card.contribution .performance-score-label,.performance-score-card.contribution .performance-score-value{color:var(--ui-primary)}
 .performance-score-card.positive .performance-score-value{color:var(--positive)}
 .performance-score-card.negative .performance-score-value{color:var(--danger)}
 .performance-matrix{margin-top:16px;min-width:0}
@@ -1103,15 +1103,15 @@ details[open]>.disclosure-row .disclosure-chevron{transform:rotate(180deg)}
 .performance-score-card.unavailable .performance-score-value{color:var(--muted)}
 .performance-score-card.positive .performance-score-value{color:var(--performance-positive)}
 .performance-score-card.negative .performance-score-value{color:var(--performance-negative)}
-.profile-dna-chart{--performance-series:var(--performance-series-primary)}
+.profile-dna-chart{--performance-series:var(--chart-focus-mark);--performance-series-primary:var(--chart-focus-mark)}
 .profile-dna-shape{fill:var(--performance-series);stroke:var(--performance-series);fill-opacity:.09}
 .profile-dna-segment{stroke:var(--performance-series)}
 .profile-dna-target.reliability{--chart-hover-accent:var(--performance-series-primary)}
 .profile-dna-target.contribution{--chart-hover-accent:var(--performance-series-primary)}
-.profile-dna-target.reliability .profile-dna-label,.profile-dna-target.reliability .profile-dna-value,.profile-dna-target.reliability:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--performance-reliability)}
-.profile-dna-target.contribution .profile-dna-label,.profile-dna-target.contribution .profile-dna-value,.profile-dna-target.contribution:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--performance-contribution)}
-.profile-dna-target.reliability:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--performance-reliability)}
-.profile-dna-target.contribution:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--performance-contribution)}
+.profile-dna-target.reliability .profile-dna-label,.profile-dna-target.reliability .profile-dna-value,.profile-dna-target.reliability:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--ui-primary)}
+.profile-dna-target.contribution .profile-dna-label,.profile-dna-target.contribution .profile-dna-value,.profile-dna-target.contribution:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-value{fill:var(--ui-primary)}
+.profile-dna-target.reliability:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--ui-primary)}
+.profile-dna-target.contribution:is(:hover,:focus-visible,.is-chart-hovered) .profile-dna-icon{stroke:var(--ui-primary)}
 .profile-requirement-history .player-axis-chart .chart-tooltip-target{--chart-hover-accent:var(--performance-series-primary)}
 .profile-requirement-history .player-lollipop-stem{stroke:var(--performance-series-primary)}
 .profile-requirement-history .player-lollipop-dot{fill:var(--performance-series-primary)}
@@ -1413,8 +1413,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 
 /* Players scores use the same semantic colors as Dashboard and profiles. */
 #playersTable .players-overall{color:var(--text);font-weight:750}
-#playersTable .players-reliability,#playersTable th:nth-child(4){color:var(--performance-reliability)}
-#playersTable .players-contribution,#playersTable th:nth-child(5){color:var(--performance-contribution)}
+#playersTable .players-reliability,#playersTable th:nth-child(4){color:var(--ui-primary)}
+#playersTable .players-contribution,#playersTable th:nth-child(5){color:var(--ui-primary)}
 
 /* Semantic states: selection must not recolor the underlying metric. */
 .topbar{border-bottom-color:var(--line)}
@@ -1701,8 +1701,8 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 /* Signals matrix: dimension identity at group level; outcome color at data level. */
 .signal-matrix .signal-dimension-heading{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .signal-matrix .signal-dimension-heading .signal-metric-icon{width:17px;height:17px;color:inherit;stroke-width:1.75}
-.signal-matrix .signal-metric-heading.reliability{color:var(--performance-reliability)}
-.signal-matrix .signal-metric-heading.contribution{color:var(--performance-contribution)}
+.signal-matrix .signal-metric-heading.reliability{color:var(--ui-primary)}
+.signal-matrix .signal-metric-heading.contribution{color:var(--ui-primary)}
 .signal-matrix .signal-metric-heading .signal-metric-icon{color:inherit}
 .signal-matrix .signal-metric-heading:hover .signal-metric-name,.signal-matrix .signal-metric-heading:focus-visible .signal-metric-name{text-decoration:underline}
 .signal-matrix .signal-marker.trend-metric-badge{background:transparent;border-color:transparent;border-radius:var(--indicator-radius);width:28px;height:28px}
@@ -2021,7 +2021,8 @@ main{padding-top:var(--space-major)}
 
 /* Player profile consolidation: assessment first, independent development, recorded history. */
 .profile-metric-detail{min-width:0}
-.profile-requirement-history .player-requirement-line{display:block;width:100%;height:auto;margin-top:12px;--chart-line-color:var(--performance-overall-mark)}
+.profile-requirement-history .player-requirement-line{display:block;width:100%;height:auto;margin-top:12px;--chart-line-color:var(--chart-context-mark)}
+.profile-requirement-history .player-requirement-line .chart-tooltip-target:last-of-type{--chart-line-color:var(--chart-focus-mark)}
 .profile-development-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);align-items:stretch}
 .profile-development-signal{min-width:0;gap:8px}
 .profile-signal-dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line);margin-top:8px}
@@ -2029,8 +2030,8 @@ main{padding-top:var(--space-major)}
 .profile-signal-dimension>span{display:flex;align-items:flex-start;gap:5px;font-size:12px;line-height:1.35;min-height:2.7em}
 .profile-signal-dimension .signal-metric-icon{flex-shrink:0;width:16px;height:16px}
 .profile-signal-dimension strong{font-size:clamp(16px,2vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
-.profile-signal-dimension.reliability{color:var(--performance-reliability)}
-.profile-signal-dimension.contribution{color:var(--performance-contribution)}
+.profile-signal-dimension.reliability{color:var(--ui-primary)}
+.profile-signal-dimension.contribution{color:var(--ui-primary)}
 .profile-signal-explanation{font-size:12px;line-height:1.5;margin:8px 0}
 .profile-signal-scope{display:grid;gap:4px;padding-top:12px;margin:0;border-top:1px solid var(--line);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .profile-signal-scope .muted:not(:first-child){margin-top:6px}
@@ -2071,8 +2072,8 @@ main{padding-top:var(--space-major)}
 .profile-signal-dimension:last-child{padding-right:0;border-left:1px solid var(--line)}
 .profile-signal-dimension>.profile-signal-dimension-label{display:flex;align-items:center;gap:7px;min-height:2.7em;font-weight:600;line-height:1.35}
 .profile-signal-dimension .signal-metric-icon{width:18px;height:18px;color:inherit}
-.profile-signal-dimension.reliability .signal-metric-icon{color:var(--performance-reliability)}
-.profile-signal-dimension.contribution .signal-metric-icon{color:var(--performance-contribution)}
+.profile-signal-dimension.reliability .signal-metric-icon{color:var(--ui-primary)}
+.profile-signal-dimension.contribution .signal-metric-icon{color:var(--ui-primary)}
 .profile-signal-dimension strong{font-size:clamp(16px,2vw,24px);color:inherit}
 /* Navigation icons are present on desktop and in the compact menu. */
 @media(min-width:901px) and (max-width:1100px){

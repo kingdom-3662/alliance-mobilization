@@ -562,7 +562,7 @@ async function checkSharedHierarchy(page,route){
    await expect(headers).toHaveCount(6);
    const names=['Requirement met','Event participation','Quest completion','Points contribution','Quest efficiency','Requirement attainment'];
    for(const [i,heading] of (await headers.all()).entries()){
-    const token=i<3?'--performance-reliability':'--performance-contribution';
+    const token='--ui-primary';
     await expect(heading.locator('.signal-metric-name')).toHaveText(names[i]);
     await expect(heading.locator('.signal-metric-name>span')).toHaveCount(2);
     await expectSemanticColor(heading,'color',token);
@@ -603,7 +603,7 @@ async function checkSharedHierarchy(page,route){
    await expectSemanticColor(row.locator(':scope > .muted'),'color','--ui-secondary');
   }
   for(const dimension of ['reliability','contribution']){
-   for(const cell of await page.locator('#playersTable .players-'+dimension).all())await expectSemanticColor(cell,'color','--performance-'+dimension);
+   for(const cell of await page.locator('#playersTable .players-'+dimension).all())await expectSemanticColor(cell,'color','--ui-primary');
   }
  }
 }
@@ -612,12 +612,23 @@ async function checkProfileHierarchy(page,route){
  if(route==='events'||route==='player-profile')await expect(recorded).toHaveCount(4);
  for(const value of await recorded.all())await expectSemanticColor(value,'color','--ui-primary');
  if(route==='player-profile'){
-  for(const [tone,token] of [['dna','--ui-primary'],['reliability','--performance-reliability'],['contribution','--performance-contribution']]){
+  for(const [tone,token] of [['dna','--ui-primary'],['reliability','--ui-primary'],['contribution','--ui-primary']]){
    const card=page.locator('.profile-score-strip .performance-score-card.'+tone);
    await expect(card).toHaveCount(1);
    await expectSemanticColor(card.locator('.performance-score-label'),'color',token);
    const unavailable=await card.evaluate(el=>el.classList.contains('unavailable'));
    await expectSemanticColor(card.locator('.performance-score-value'),'color',unavailable?'--ui-secondary':token);
+  }
+  const radar=page.locator('.profile-dna-chart');
+  if(await radar.count()){
+   for(const mark of await radar.locator('.profile-dna-shape,.profile-dna-segment').all())await expectSemanticColor(mark,'stroke','--chart-focus-mark');
+   for(const label of await radar.locator('.profile-dna-target .profile-dna-label,.profile-dna-target .profile-dna-value').all())await expectSemanticColor(label,'fill','--ui-primary');
+  }
+  const history=page.locator('.profile-requirement-history .player-requirement-line');
+  if(await history.count()){
+   for(const line of await history.locator('.chart-series-line').all())await expectSemanticColor(line,'stroke','--chart-context-mark');
+   const markers=history.locator('.chart-marker-dot');
+   if(await markers.count())await expectSemanticColor(markers.last(),'fill','--chart-focus-mark');
   }
   const signal=page.locator('.profile-development-signal');
   if(await signal.count()){
@@ -625,7 +636,7 @@ async function checkProfileHierarchy(page,route){
    await expectSemanticColor(signal.locator(':scope > .performance-score-value'),'color',{'positive':'--outcome-positive','negative':'--outcome-negative','stable':'--ui-primary','unavailable':'--ui-secondary'}[tone]);
    for(const dimension of ['reliability','contribution']){
     const component=signal.locator('.profile-signal-dimension.'+dimension);
-    await expectSemanticColor(component.locator('strong'),'color','--performance-'+dimension);
+    await expectSemanticColor(component.locator('strong'),'color','--ui-primary');
    }
   }
  }else{
