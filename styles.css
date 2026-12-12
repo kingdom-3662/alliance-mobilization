@@ -2218,7 +2218,8 @@ main{padding-top:var(--space-major)}
 .attention-group[aria-pressed="true"] .attention-chevron{color:var(--ui-interaction)}
 .event-requirement-indicator{width:13px;height:13px;flex:0 0 13px;background:transparent;border-radius:0}
 .event-requirement-indicator svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.chart-hover-tooltip{pointer-events:auto;max-height:calc(100dvh - 16px);overflow:auto}
+.chart-hover-tooltip{pointer-events:auto;max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
+.chart-hover-tooltip .chart-tip-detail{overflow-wrap:anywhere}
 @media(max-width:900px){.global-search-popup{position:fixed;top:72px;right:12px;width:min(360px,calc(100vw - 24px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
