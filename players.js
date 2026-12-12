@@ -320,7 +320,7 @@ function playerView(id){
  displayedProfilePlayer=p;
  const period=profilePeriodByPlayer.get(String(p.id))||'all';
  const requirementHistory=playerRequirementHistory(p);
- const signalReport=buildPerformanceSignals(D);
+ const signalReport=performanceSignalReport();
  app.innerHTML=`<section class="detail-head back-first">${detailBackButton('players')}<div><div class="eyebrow">Player profile</div><div class="compare-detail-title"><h1>${esc(p.currentName)}</h1><div class="detail-title-actions">${compareEntryLink('players',p.id,period)}${pageShareAction()}</div></div>
  ${profileNameHistory(p)}</div></section>
  ${inPageNavigation([['profilePeriodHeading','Performance overview'],['profileDevelopmentHeading','Performance development'],['profileRecordedHeading','Recorded results'],['profileEventHistoryHeading','Event history']])}

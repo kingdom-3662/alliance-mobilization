@@ -2,14 +2,14 @@
    Loaded before app.js. Shared data and helpers resolve when functions are called;
    routing, shared summaries, delegated events and initialization remain in app.js. */
 function dashboardPerformancePulse(){
- const report=buildPerformanceSignals(D);
+ const report=performanceSignalReport();
  if(report.events.length<4)return '<section class="dashboard-section" aria-labelledby="dashboardPulseHeading"><div class="section-heading dashboard-section-heading"><h2 id="dashboardPulseHeading" class="semantic-heading">'+signalMetricIcon('signal')+'Performance pulse</h2><a class="section-action" href="#signals">Signals<svg class="section-action-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div><div class="card empty">At least four recorded events are required for comparable performance signals.</div></section>';
  return '<section class="dashboard-section dashboard-pulse" aria-labelledby="dashboardPulseHeading"><div class="section-heading dashboard-section-heading"><h2 id="dashboardPulseHeading" class="semantic-heading">'+signalMetricIcon('signal')+'Performance pulse</h2><a class="section-action" href="#signals">Signals<svg class="section-action-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div>'+performanceSignalSummary(report,'dashboard','Independent of the selected player assessment period.')+'</section>';
 }
 
 
 let dashboardPeriod='all',dashboardSort={col:2,dir:'desc'};
-function dashboardPerformancePool(period,report=buildPerformanceSignals(D)){
+function dashboardPerformancePool(period,report=performanceSignalReport()){
  const rows=D.players.map(p=>({p,historical:historicalProfileFor(p),recent:recentPlayerPerformance(p),transition:classificationTransition(p)}));
  return buildDashboardPerformancePool(rows,period,report);
 }

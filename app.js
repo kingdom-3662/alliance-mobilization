@@ -319,6 +319,13 @@ function signalSigned(value,suffix){
 /* Historical profile: independent metrics, no composite rating. Use the same
    eligible scoring records as the other player views and explicit sample limits. */
 
+// Workbook data is a static document snapshot, replaced only on a full load.
+// Share the read-only derived report across workspaces; never cache inside the pure builder.
+let performanceSignalReportCache=null;
+function performanceSignalReport(){
+ if(performanceSignalReportCache===null)performanceSignalReportCache=buildPerformanceSignals(D);
+ return performanceSignalReportCache;
+}
 let historicalProfileCache=null;
 function historicalProfileFor(player){
  if(!historicalProfileCache)historicalProfileCache=buildHistoricalProfiles(D);

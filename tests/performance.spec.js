@@ -237,6 +237,11 @@ test('analytical call diagnostics @performance',async({browser,browserName},test
  expect(samples).toHaveLength(3);
  const names=samples[0].actions.map(a=>a.name);
  for(const sample of samples)expect(sample.actions.map(a=>a.name)).toEqual(names);
+ // After the initial dashboard load the immutable document snapshot already has its report.
+ // Guard the eliminated calculation, not timing variability on shared CI hardware.
+ for(const sample of samples)for(const action of sample.actions){
+  expect(action.calls.buildPerformanceSignals.calls,action.name+': no repeated signal report construction').toBe(0);
+ }
  const medians=Object.fromEntries(names.map(name=>[name,Object.fromEntries(functions.map(key=>{
   const values=samples.map(s=>s.actions.find(a=>a.name===name).calls[key]);
   return [key,{calls:median(values.map(v=>v.calls)),inclusiveMs:median(values.map(v=>v.inclusiveMs)),minCalls:Math.min(...values.map(v=>v.calls)),maxCalls:Math.max(...values.map(v=>v.calls))}];

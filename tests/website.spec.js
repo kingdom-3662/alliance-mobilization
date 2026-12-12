@@ -449,6 +449,48 @@ test('Dashboard latest-event brief, Events development and performance pulse', a
  await expect(page.locator('#eventPlayersTable')).toBeVisible();
 });
 
+test('shared performance report is built once per document and remains equivalent to fresh analysis',async({page})=>{
+ // Test-only interception before app.js initializes, including on a full reload.
+ await page.route(/\/analytics\.js(?:\?|$)/,async route=>{
+  const response=await route.fetch();
+  const body=await response.text();
+  await route.fulfill({response,body:body+'\n;window.__signalBuildCalls=0;window.__uncachedSignalBuilder=buildPerformanceSignals;window.buildPerformanceSignals=function(...args){window.__signalBuildCalls++;return window.__uncachedSignalBuilder(...args);};'});
+ });
+ await page.goto('/#dashboard');
+ await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
+ const snapshot=await page.evaluate(()=>{
+  const report=performanceSignalReport();
+  window.__initialSignalReport=report;
+  return {calls:window.__signalBuildCalls,equal:JSON.stringify(report)===JSON.stringify(window.__uncachedSignalBuilder(D)),serialized:JSON.stringify(report),eventCount:D.events.length};
+ });
+ expect(snapshot.calls).toBe(1);
+ expect(snapshot.equal).toBe(true);
+ await page.goto('/#signals');
+ await expect(page.locator('#app h1')).toHaveText('Signals');
+ if(snapshot.eventCount>=4){
+  await page.locator('#signalScope').selectOption('assessed');
+  await page.locator('#signalQuery').fill('xyz');
+  await page.locator('#signalListingReset').click();
+  await page.locator('[data-attention-group="warning"]').click();
+ }
+ const id=await page.evaluate(()=>D.players[0]?.id??null);
+ if(id!==null){
+  await page.goto('/#player/'+encodeURIComponent(id));
+  await expect(page.locator('#profilePeriodOverview')).toBeVisible();
+ }
+ await page.goto('/#dashboard');
+ await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
+ await page.locator('[data-dashboard-period="recent"]').click();
+ await expect(page.locator('[data-dashboard-period="recent"]')).toHaveAttribute('aria-pressed','true');
+ const after=await page.evaluate(()=>({calls:window.__signalBuildCalls,same:performanceSignalReport()===window.__initialSignalReport,serialized:JSON.stringify(performanceSignalReport())}));
+ expect(after.calls).toBe(1);
+ expect(after.same).toBe(true);
+ expect(after.serialized).toBe(snapshot.serialized);
+ await page.reload();
+ await expect(page.locator('#app h1')).toHaveText('Alliance Mobilization');
+ expect(await page.evaluate(()=>({calls:window.__signalBuildCalls,fresh:window.__initialSignalReport===undefined,equal:JSON.stringify(performanceSignalReport())===JSON.stringify(window.__uncachedSignalBuilder(D))}))).toEqual({calls:1,fresh:true,equal:true});
+});
+
 test('Signals prioritizes leadership attention without changing assessments', async ({page})=>{
  await page.goto('/#signals');
  const data=await page.evaluate(()=>{
