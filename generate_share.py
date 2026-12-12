@@ -115,8 +115,15 @@ def brand_icon(size, rounded=False):
     md = ImageDraw.Draw(mask)
     for index, polygon in enumerate(shield_polygons()):
         md.polygon([((3+x*.94)*n/100,(3+y*.94)*n/100) for x,y in polygon], fill=255 if index == 0 else 0)
-    im.paste(BRAND_PRIMARY, (0, 0, n, n), mask)
-    return im.resize((size, size), Image.Resampling.LANCZOS)
+    # Resample the field and the shield coverage independently. Lanczos
+    # ringing must not discolor the outer tile pixels: the shield is inset
+    # and never intersects the perimeter, even at 32px.
+    im = im.resize((size, size), Image.Resampling.LANCZOS)
+    mask = mask.resize((size, size), Image.Resampling.LANCZOS)
+    edges = ImageDraw.Draw(mask)
+    edges.rectangle((0, 0, size-1, size-1), outline=0)
+    im.paste(BRAND_PRIMARY, (0, 0, size, size), mask)
+    return im
 
 
 def generate_icons(output):
