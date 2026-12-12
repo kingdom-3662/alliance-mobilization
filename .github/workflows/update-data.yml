@@ -7,6 +7,8 @@ on:
       - 'alliance-mobilization.xlsx'
       - 'build.py'
       - 'kingdom_evidence.py'
+      - 'kingdom_identity.py'
+      - 'kingdom-identity.json'
       - 'kvk-kingdom-stats.xlsx'
       - 'kingdom-monthly.xlsx'
       - 'generate_share.py'
