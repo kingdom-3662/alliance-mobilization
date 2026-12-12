@@ -18,7 +18,7 @@ def iso_date(value):
     try:
         return date.fromisoformat(value).isoformat()
     except ValueError:
-        cleaned = re.sub(r"(\\d+)(st|nd|rd|th)\\b", r"\\1", value)
+        cleaned = re.sub(r"(\d+)(st|nd|rd|th)\b", r"\1", value)
         return datetime.strptime(cleaned, "%d of %B %Y").date().isoformat()
 
 
@@ -75,7 +75,7 @@ def import_campaigns(path):
     records = []
     try:
         for ws in wb.worksheets:
-            match = re.fullmatch(r"KVK(\\d+) 3662 \\((Total Campaign|Passes & KL)\\)", ws.title)
+            match = re.fullmatch(r"KVK(\d+) 3662 \((Total Campaign|Passes & KL)\)", ws.title)
             if not match:
                 raise ValueError(f"Unexpected campaign sheet: {ws.title}")
             scope = "total_campaign" if match[2] == "Total Campaign" else "passes_kl"
@@ -206,7 +206,32 @@ def main():
             raise ValueError("Unexpected Alliance Mobilization data format")
         am=json.loads(value[len(prefix):-1])
     result=reconcile(sources,am)
-    args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+"\\n",encoding="utf-8")
+    # Atomic replacement: retain any previous local review file on invalid input.
+    payload=json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+"\n"
+    temporary=args.output.with_suffix(args.output.suffix+".tmp")
+    temporary.write_text(payload,encoding="utf-8")
+    temporary.replace(args.output)
+    review=defaultdict(list)
+    for row in result["mobilizationCandidates"]:
+        if row["status"]!="unique_candidate":
+            review[row["status"]].append(row)
+    summary=["## Kingdom evidence rebuild",
+             f"- Source datasets: {len(sources)}",
+             f"- Distinct characters: {len(result['characters'])}",
+             f"- Shared observed names: {len(result['nameConflicts'])}",
+             f"- Ambiguous AM rows: {len(review['ambiguous'])}",
+             f"- Unmatched AM rows: {len(review['unmatched'])}",
+             "- Unique name candidates are not verified identity assignments.",
+             "- No identity or score changes are applied by this import.",
+             "- Download kingdom-evidence-review from this run to review the detailed evidence."]
+    import os
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as handle:
+            handle.write("\n".join(summary)+"\n")
+    for line in summary:
+        print(line)
+    if os.environ.get("GITHUB_ACTIONS") and (result["nameConflicts"] or review["ambiguous"] or review["unmatched"]):
+        print("::warning title=Kingdom evidence needs review::Unresolved name candidates or shared names; see run summary and review artifact.")
     print("Kingdom evidence:",len(sources),"sources,",len(result["characters"]),"characters,",
           len(result["mobilizationCandidates"]),"AM candidate rows")
 
