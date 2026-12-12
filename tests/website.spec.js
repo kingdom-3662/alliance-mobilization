@@ -213,7 +213,7 @@ test('event results search, sorting, pagination and route state', async ({page},
  await page.goto('/');
  const data=await page.evaluate(()=>{
   const d=window.ALLIANCE_DATA,e=d.events.at(-1),p=d.players.find(p=>(p.names||[]).length>1&&e.rows.some(r=>r.playerId===p.id));
-  return {id:e.id,total:e.rows.length,below:e.rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length,former:p?.names[0],name:p?.currentName};
+  return {id:e.id,total:e.rows.length,below:e.rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length,former:p?.names[0],name:p?.currentName,points:e.rows.map(r=>Number(r.points)).sort((a,b)=>a-b),source:e.rows.slice().sort((a,b)=>a.rank-b.rank).map(r=>[r.rank,r.name,r.points,r.started,r.completed,r.ppq].map(String))};
  });
  for(const route of ['event']){
   await page.goto('/#'+route+'/'+encodeURIComponent(data.id));
@@ -232,11 +232,27 @@ test('event results search, sorting, pagination and route state', async ({page},
   await points.click();
   await expect(table.locator('th[data-col="2"]')).toHaveAttribute('aria-sort','ascending');
   const actual=await rows.evaluateAll(rr=>rr.map(r=>Number(r.cells[2].dataset.value)));
-  const all=await table.locator('tbody tr').evaluateAll(rr=>rr.map(r=>Number(r.cells[2].dataset.value)).sort((a,b)=>a-b));
+  const all=data.points;
   expect(actual).toEqual(all.slice(0,25));
   await points.click();
   expect(await rows.evaluateAll(rr=>rr.map(r=>Number(r.cells[2].dataset.value)))).toEqual(all.slice().reverse().slice(0,25));
+  // Compare all six columns in both directions against an independent stable sort of source rows.
+  const key=(value,col)=>col===1?String(value).trim().toLocaleLowerCase():(Number.isNaN(parseFloat(String(value).trim().replace(/[^0-9.\-]/g,'')))?-Infinity:parseFloat(String(value).trim().replace(/[^0-9.\-]/g,'')));
+  const expected=data.source.slice();
+  const order=(col,dir)=>expected.sort((a,b)=>{const x=key(a[col],col),y=key(b[col],col);return (x<y?-1:x>y?1:0)*(dir==='asc'?1:-1);});
+  order(2,'asc');order(2,'desc');
+  for(const col of [0,1,3,4,5,2])for(const dir of ['asc','desc']){
+   await table.locator('th[data-col="'+col+'"] button').click();
+   await expect(table.locator('th[data-col="'+col+'"]')).toHaveAttribute('aria-sort',dir==='asc'?'ascending':'descending');
+   order(col,dir);
+   expect(await table.locator('tbody tr').evaluateAll(rr=>rr.map(r=>Array.from(r.cells,c=>c.dataset.value)))).toEqual(expected.slice(0,25));
+   if(data.total>25){
+    await page.locator('#eventResultsPagination').getByRole('button',{name:'Next page',exact:true}).click();
+    expect(await table.locator('tbody tr').evaluateAll(rr=>rr.map(r=>Array.from(r.cells,c=>c.dataset.value)))).toEqual(expected.slice(25,50));
+   }
+  }
   await search.fill('no-such-player-000000');
+  await expect(table.locator('tbody tr')).toHaveCount(0);
   await expect(rows).toHaveCount(0);
   await expect(page.locator('#eventResultsEmpty')).toBeVisible();
   await page.getByRole('button',{name:'Clear filters',exact:true}).click();
@@ -1170,6 +1186,7 @@ test('analytical tables: separated signal cards, explicit view choices and clean
 });
 
 test('consolidated Events preserves all recorded results and redirects legacy bookmarks',async ({page})=>{
+ test.setTimeout(120000);
  await page.goto('/#events');
  const source=await page.evaluate(()=>D.events.map(e=>({id:e.id,name:e.name,range:formatEventDateRange(e.start,e.end),total:e.rows.length,below:e.rows.filter(r=>Number(r.points)<Number(e.minimumPoints)).length,rows:e.rows.slice().sort((a,b)=>a.rank-b.rank).map(r=>[String(r.rank),String(r.name),String(r.points),String(r.started),String(r.completed),String(r.ppq)])})));
  test.skip(!source.length,'No recorded events');
@@ -1184,7 +1201,13 @@ test('consolidated Events preserves all recorded results and redirects legacy bo
   await expect(page.locator('#app h1')).toHaveText(event.name);
   await expect(page.locator('.detail-head .sub')).toContainText(event.range);
   await expect(page.locator('#eventResultsCount')).toHaveText(event.total+' of '+event.total+' matching results');
-  const actual=await page.locator('#eventPlayersTable tbody tr').evaluateAll(rows=>rows.map(r=>Array.from(r.cells,c=>c.dataset.value??c.textContent)));
+  const actual=[],rows=page.locator('#eventPlayersTable tbody tr');
+  for(let offset=0;offset<event.total;offset+=25){
+   await expect(rows).toHaveCount(Math.min(25,event.total-offset));
+   await expect(page.locator('#eventPlayersTable tbody tr[hidden]')).toHaveCount(0);
+   actual.push(...await rows.evaluateAll(rr=>rr.map(r=>Array.from(r.cells,c=>c.dataset.value??c.textContent))));
+   if(offset+25<event.total)await page.locator('#eventResultsPagination').getByRole('button',{name:'Next page',exact:true}).click();
+  }
   expect(actual).toEqual(event.rows);
  }
  const latest=source.at(-1),href='#event/'+encodeURIComponent(latest.id);
