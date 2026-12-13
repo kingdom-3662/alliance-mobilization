@@ -52,6 +52,7 @@ assert.throws(()=>apply(data,release,'stale',af),/Stale/);
 assert.throws(()=>apply(data,release,fingerprint,'stale'),/Stale/);
 const partial=copy(release);partial.periods[0].rows.pop();assert.throws(()=>apply(data,partial,fingerprint,af),/Partial/);
 const extra=copy(release);extra.periods[0].ownerRef='PRIVATE';assert.throws(()=>apply(data,extra,fingerprint,af),/Invalid public period/);
+const familyGate=copy(release);familyGate.familyPublicationApproved=false;assert.throws(()=>apply(data,familyGate,fingerprint,af),/unapproved family/);
 const unapprovedFamily=copy(release);unapprovedFamily.families[target].history=[{kind:'transferred',name:'Name',from:'2026-02-31'}];assert.throws(()=>apply(data,unapprovedFamily,fingerprint,af),/Invalid family history/);
 const noFamily=copy(approval);noFamily.familyPublicationApproved=false;noFamily.families={};assert.equal(apply(data,prepare(data,manifest,noFamily,analytics,fingerprint),fingerprint,af).characterFamilies,undefined);
 console.log('Ownership release construction, approvals, privacy allowlist, row parity and old-link policy passed.');
