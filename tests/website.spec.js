@@ -3126,3 +3126,28 @@ test('adaptive annual participation history and reviewed scoring share eligibili
  expect(await host.locator('.participation-event').count()).toBe(32);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
+
+test('localization audit: translated metric tooltips and dynamic findings on all four non-English locales',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const data=await page.evaluate(()=>({player:window.ALLIANCE_DATA.players.find(p=>p.events.length>=3)?.id||window.ALLIANCE_DATA.players[0].id,events:window.ALLIANCE_DATA.events.length}));
+ for(const lang of ['de','es','fr','pl']){
+  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(data.player));
+  await expect(page.locator('#app h1')).toBeVisible();
+  expect(await page.evaluate(()=>uiMetricLines(profileAxes[0]).join(' ').trim())).toBe(await page.evaluate(()=>uiText(profileAxes[0].label)));
+  const evidence=await page.evaluate(()=>uiMetricEvidence('2 of 3 eligible requirements met'));
+  expect(evidence).not.toContain('eligible requirements met');
+  const help=await page.evaluate(()=>assessmentInterpretationHelp());
+  expect(help).not.toContain('Overall is a normalized score');
+  expect(await page.evaluate(()=>uiText('Scroll for more · Page Up / Down'))).not.toBe('Scroll for more · Page Up / Down');
+  const findings=await page.evaluate(()=>historicalProfileFindings(historicalProfileFor(playerById(encodeURIComponent(window.ALLIANCE_DATA.players.find(p=>p.events.length>=3)?.id||window.ALLIANCE_DATA.players[0].id)))));
+  expect(findings.strengths).not.toMatch(/^The player /);
+  expect(findings.weaknesses).not.toMatch(/^The player /);
+  await page.goto('/?lang='+lang+'#compare');
+  await expect(page.locator('#compare-a')).toHaveAttribute('placeholder',await page.evaluate(()=>uiText('Search or select player…')));
+  if(data.events>=4){
+   await page.goto('/?lang='+lang+'#signals');
+   await expect(page.locator('.signal-metric-heading').first()).toHaveAttribute('data-tip-title',await page.evaluate(()=>uiText(profileAxes[0].label)));
+   expect(await page.locator('#signalMetric option').first().textContent()).toBe(await page.evaluate(()=>uiText('All metrics')));
+  }
+ }
+});

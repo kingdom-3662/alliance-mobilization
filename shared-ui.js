@@ -32,20 +32,20 @@ function sortValue(text,type){
 // Presentation-only assessment language. Keep calculation rules in analytics.js.
 function assessmentWindowHelp(period){
  return period==='recent'
-  ?'Last 3 events means the alliance’s latest three recorded events, not a player’s last three participations. A rating requires at least two eligible results in that fixed window and at least three eligible results historically.'
-  :'All-time requires at least three eligible results. Participation is measured from the first eligible result through the latest alliance event.';
+  ?uiText('Last 3 events means the alliance’s latest three recorded events, not a player’s last three participations. A rating requires at least two eligible results in that fixed window and at least three eligible results historically.')
+  :uiText('All-time requires at least three eligible results. Participation is measured from the first eligible result through the latest alliance event.');
 }
 function assessmentInterpretationHelp(){
- return 'Overall is a normalized score from 0 to 100. Average requirement attainment is the mean of actual event attainment percentages and can exceed 100%. Classification is not determined by Overall alone; absolute expectations come first. Not rated means insufficient comparable evidence, not zero or poor performance.';
+ return uiText('Overall is a normalized score from 0 to 100. Average requirement attainment is the mean of actual event attainment percentages and can exceed 100%. Classification is not determined by Overall alone; absolute expectations come first. Not rated means insufficient comparable evidence, not zero or poor performance.');
 }
 function signalInterpretationHelp(){
- return 'The signal is not a difference between two displayed Overall scores. Contribution changes are uncapped; points and attainment share one weight. Both dimensions have equal weight.';
+ return uiText('The signal is not a difference between two displayed Overall scores. Contribution changes are uncapped; points and attainment share one weight. Both dimensions have equal weight.');
 }
 function assessmentMetricDescription(axis,scope){
- if(axis.key!=='participation')return axis.description;
- if(scope==='signals')return 'Eligible results divided by recorded alliance events in each comparison window: the previous three alliance events and the latest event. Actual membership dates are unknown.';
- if(scope==='recent')return 'Eligible results divided by the alliance’s latest three recorded events, including missed events in that fixed window. Actual membership dates are unknown.';
- return axis.description;
+ if(axis.key!=='participation')return uiText(axis.description);
+ if(scope==='signals')return uiText('Eligible results divided by recorded alliance events in each comparison window: the previous three alliance events and the latest event. Actual membership dates are unknown.');
+ if(scope==='recent')return uiText('Eligible results divided by the alliance’s latest three recorded events, including missed events in that fixed window. Actual membership dates are unknown.');
+ return uiText(axis.description);
 }
 
 // Shared outline icon vocabulary for navigation, headings and analytical metrics.
@@ -103,4 +103,32 @@ function progressionOutcome(values,index,decimals=1,lowerIsBetter=false){
  const delta=(Number(values[index].toFixed(decimals))-Number(values[index-1].toFixed(decimals)))*(lowerIsBetter?-1:1);
  return delta>0?'up':delta<0?'down':'stable';
 }
-function progressionOutcomeLabel(outcome){return ({up:'Improved',down:'Declined',stable:'Unchanged at displayed precision','not-comparable':'No comparable preceding observation'})[outcome]||'Unavailable';}
+function progressionOutcomeLabel(outcome){return uiText(({up:'Improved',down:'Declined',stable:'Unchanged at displayed precision','not-comparable':'No comparable preceding observation'})[outcome]||'Unavailable');}
+
+// Use explicit authored metric labels, never infer language from a player name.
+function uiMetricLines(metric){
+ if(typeof uiLanguage!=='function'||uiLanguage()==='en')return metric.lines;
+ const words=uiText(metric.label).split(/\s+/),split=Math.ceil(words.length/2);
+ return words.length<2?[words[0],'']:[words.slice(0,split).join(' '),words.slice(split).join(' ')];
+}
+
+// Localize the existing analytical evidence contract at presentation time.
+// This keeps the pure analytics digests and raw numerical records unchanged.
+function uiMetricEvidence(evidence){
+ if(uiLanguage()==='en')return evidence;
+ const patterns=[
+ [/^(\d+) of (\d+) eligible requirements met$/,'{met} of {total} eligible requirements met',['met','total']],
+ [/^(\d+) of (\d+) events in selected window$/,'{played} of {total} events in selected window',['played','total']],
+ [/^(\d+) of (\d+) events since first eligible result$/,'{played} of {total} events since first eligible result',['played','total']],
+ [/^(\d+) of (\d+) assessed events$/,'{played} of {total} assessed events',['played','total']],
+ [/^(\d+) of (\d+) valid started quests completed$/,'{completed} of {started} valid started quests completed',['completed','started']],
+ [/^(\d+) inconsistent or incomplete records excluded$/,'{count} inconsistent or incomplete records excluded',['count']],
+ [/^([\d,.]+) points \/ ([\d.]+|—) expected points$/,'{points} points / {expected} expected points',['points','expected']],
+ [/^([\d.]+|—) pts\/quest \/ ([\d.]+|—) matched alliance pts\/quest$/,'{value} pts/quest / {expected} matched alliance pts/quest',['value','expected']],
+ [/^([\d.]+|—)% mean attainment \/ ([\d.]+|—)% matched alliance mean$/,'{value}% mean attainment / {expected}% matched alliance mean',['value','expected']]
+ ];
+ return String(evidence||'').split(' · ').map(part=>{
+  for(const [regex,key,fields] of patterns){const m=part.match(regex);if(m)return uiMessage(key,Object.fromEntries(fields.map((f,i)=>[f,m[i+1]==='—'?'—':uiNumber(Number(m[i+1].replace(/,/g,'')),{maximumFractionDigits:1})])));}
+  return uiText(part);
+ }).join(' · ');
+}

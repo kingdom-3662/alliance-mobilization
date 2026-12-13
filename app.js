@@ -64,10 +64,10 @@ const mobileListingModes=new Map();
 function mobileListingScope(key){
  return key.startsWith('compare-')?'#compare|'+key:(location.hash||'#dashboard')+'|'+key;
 }
-function mobileListingDescription(key,mode){return mode==='full'?'All columns shown.':key.startsWith('compare-')?'All subjects shown in a stacked layout.':'Essential columns only.';}
+function mobileListingDescription(key,mode){return uiText(mode==='full'?'All columns shown.':key.startsWith('compare-')?'All subjects shown in a stacked layout.':'Essential columns only.');}
 function mobileListingStart(key,classes,label){
  const mode=mobileListingModes.get(mobileListingScope(key))||(matchMedia('(max-width:680px)').matches?'compact':'full');
- return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><div class="mobile-listing-choice"><span class="muted mobile-listing-caption" id="listingModeLabel-'+key+'" data-ui-text="Table view">Table view</span><div class="watchlist-filters mobile-listing-options" role="group" aria-labelledby="listingModeLabel-'+key+'">'+[['compact','Compact'],['full','Full table']].map(([value,name])=>'<button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" data-listing-mode="'+value+'" aria-controls="mobileListing-'+key+'" aria-pressed="'+(mode===value)+'" onclick="setMobileListing(\''+key+'\',\''+value+'\')">'+name+'</button>').join('')+'</div></div><p class="muted mobile-listing-description" aria-live="polite">'+(mobileListingDescription(key,mode))+'</p></div><p class="listing-scroll-hint muted" data-ui-text="Scroll horizontally to see more columns.">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(label)+'">';
+ return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><div class="mobile-listing-choice"><span class="muted mobile-listing-caption" id="listingModeLabel-'+key+'" data-ui-text="Table view">Table view</span><div class="watchlist-filters mobile-listing-options" role="group" aria-labelledby="listingModeLabel-'+key+'">'+[['compact','Compact'],['full','Full table']].map(([value,name])=>'<button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" data-listing-mode="'+value+'" aria-controls="mobileListing-'+key+'" aria-pressed="'+(mode===value)+'" onclick="setMobileListing(\''+key+'\',\''+value+'\')">'+name+'</button>').join('')+'</div></div><p class="muted mobile-listing-description" aria-live="polite">'+(mobileListingDescription(key,mode))+'</p></div><p class="listing-scroll-hint muted" data-ui-text="Scroll horizontally to see more columns.">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(uiText(label))+'">';
 }
 function setMobileListing(key,mode){
  const scroll=document.getElementById('mobileListing-'+key),toolbar=document.querySelector('[data-mobile-toolbar="'+key+'"]');
@@ -210,10 +210,10 @@ function jumpToSection(id){
  scheduleSectionNavigation();
 }
 function listingSearch(id,query,handler,label){
- return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(label)+'" placeholder="Search players…" data-ui-placeholder="Search players…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
+ return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(uiText(label))+'" placeholder="Search players…" data-ui-placeholder="Search players…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
 }
 function listingFooter(infoId,paginationId,label,info,buttons){
- return '<div class="listing-footer"><span class="muted" id="'+infoId+'">'+esc(info)+'</span><div class="pagination" id="'+paginationId+'" role="navigation" aria-label="'+esc(label)+'">'+buttons+'</div></div>';
+ return '<div class="listing-footer"><span class="muted" id="'+infoId+'">'+esc(info)+'</span><div class="pagination" id="'+paginationId+'" role="navigation" aria-label="'+esc(uiText(label))+'">'+buttons+'</div></div>';
 }
 function nav(view){
  document.querySelectorAll(".nav-btn").forEach(b=>{
@@ -236,11 +236,11 @@ function chartSummary(value,caption,extraClass='',icon=''){
 }
 function trendMetricBadge(change,unit='%',decimals=1,showPrefix=true,reference=''){
  const prefix=showPrefix?'<span class="trend-metric-prefix" data-ui-text="Change:">Change:</span> ':'';
- if(change===null||change===undefined||!Number.isFinite(change))return `<span class="trend-metric-badge neutral">${prefix}No comparison</span>`;
+ if(change===null||change===undefined||!Number.isFinite(change))return `<span class="trend-metric-badge neutral">${prefix}${esc(uiText('No comparison'))}</span>`;
  const rounded=Number(change.toFixed(decimals)),sign=rounded>0?'+':'',status=rounded>0?'positive':rounded<0?'negative':'neutral';
- const detail=[reference?'Compared with '+reference+'.':'',unit.trim()==='pp'?percentagePointHelp:'Relative percentage change.'].filter(Boolean).join(' ');
+ const detail=[reference?uiMessage('Compared with {event}.',{event:uiEventName(reference)}):'',unit.trim()==='pp'?percentagePointHelp:uiText('Relative percentage change.')].filter(Boolean).join(' ');
  const hasHelp=unit.trim()==='pp'||reference;
- const help=hasHelp?' type="button" '+chartTooltipAttributes('Change',sign+rounded.toFixed(decimals)+unit,detail):'';
+ const help=hasHelp?' type="button" '+chartTooltipAttributes(uiText('Change'),sign+rounded.toFixed(decimals)+unit,detail):'';
  const tag=hasHelp?'button':'span';
  return `<${tag} class="trend-metric-badge ${status}"${help}>${prefix}${sign}${rounded.toFixed(decimals)}${unit}</${tag}>`;
 }
@@ -329,7 +329,7 @@ function historicalProfileFor(player){
 // Shared two-word radar labels: icon, first word, second word, optional value.
 function radarAxisLabel(axis,x,y,value=null){
  const icon='<g class="profile-dna-icon '+axis.group+'" aria-hidden="true" transform="translate('+(x-7)+' '+(y-30)+') scale('+(14/24)+')">'+signalMetricIcons[axis.icon]+'</g>';
- return icon+'<text class="profile-dna-label '+axis.group+'" x="'+x+'" y="'+y+'" data-label-y="'+y+'" text-anchor="middle">'+axis.lines.map((line,j)=>'<tspan x="'+x+'" dy="'+(j?13:0)+'">'+esc(line)+'</tspan>').join('')+(value===null?'':'<tspan class="profile-dna-value" x="'+x+'" dy="16">'+esc(value)+'</tspan>')+'</text>';
+ return icon+'<text class="profile-dna-label '+axis.group+'" x="'+x+'" y="'+y+'" data-label-y="'+y+'" text-anchor="middle">'+uiMetricLines(axis).map((line,j)=>'<tspan x="'+x+'" dy="'+(j?13:0)+'">'+esc(line)+'</tspan>').join('')+(value===null?'':'<tspan class="profile-dna-value" x="'+x+'" dy="16">'+esc(value)+'</tspan>')+'</text>';
 }
 /* Momentum is a change measure, not another historical rating. All six
    comparable metrics are required; correlated volume axes share one weight. */
@@ -344,11 +344,11 @@ function profileSelectedPeriod(player,period){
 }
 function listingPagination(page,pages,handler){
  if(pages<=1)return '';
- const button=(target,label,disabled=false,current=false,ariaLabel='')=>'<button type="button" data-list-page="'+target+'"'+(current?' class="active" aria-current="page"':'')+(disabled?' disabled':'')+(ariaLabel?' aria-label="'+ariaLabel+'"':'')+' onclick="'+handler+'('+target+')">'+label+'</button>';
+ const button=(target,label,disabled=false,current=false,ariaLabel='')=>'<button type="button" data-list-page="'+target+'"'+(current?' class="active" aria-current="page"':'')+(disabled?' disabled':'')+(ariaLabel?' aria-label="'+esc(ariaLabel)+'"':'')+' onclick="'+handler+'('+target+')">'+label+'</button>';
  const indices=Array.from({length:pages},(_,i)=>i).filter(i=>pages<=7||i===0||i===pages-1||Math.abs(i-page)<=1);
  let previous=-1;
- const numbers=indices.map(i=>{const gap=i-previous>1?'<span class="pagination-gap" aria-hidden="true">…</span>':'';previous=i;return gap+button(i,String(i+1),false,i===page,'Page '+(i+1));}).join('');
- return button(page-1,'‹',page===0,false,'Previous page')+numbers+button(page+1,'›',page>=pages-1,false,'Next page');
+ const numbers=indices.map(i=>{const gap=i-previous>1?'<span class="pagination-gap" aria-hidden="true">…</span>':'';previous=i;return gap+button(i,String(i+1),false,i===page,uiMessage('Page {number}',{number:uiNumber(i+1)}));}).join('');
+ return button(page-1,'‹',page===0,false,uiText('Previous page'))+numbers+button(page+1,'›',page>=pages-1,false,uiText('Next page'));
 }
 // Preserve per-route view state for in-app Back navigation.
 // Legacy Watchlist bookmarks now open the consolidated Players recent view.
