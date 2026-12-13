@@ -35,3 +35,37 @@ Next gates:
 - Only after parity and publication review, switch sources and implement the
   Option H relationship view. Existing Name changes sheet remains in use until
   then.
+
+## Consolidated phase 2: private shadow pipeline
+
+Run from the checkout with existing requirements (all paths are examples;
+the output directory must be new and outside the checkout):
+
+    python kingdom_identity_migration.py /private/identity.xlsx --am-data data.js --reference AM-NAME-REFERENCE.md --output-dir /private/identity-review --language en
+
+Outputs: full private review JSON, exact candidate matching by AM event row,
+a screenshot-reference **candidate** appendix, an offline responsive family
+preview and a parity report. No AM row is reassigned, even if a candidate is
+unique. The current workbook contains undated assertions: the preview shows
+their status and unknown dates, not inferred dates or ownership intervals.
+The offline preview implements the featured-main/secondary and farm-table
+layout, stacks on mobile, groups additional farm rows in expandable batches,
+links character detail anchors, retains historical roles and dissolved teams,
+and translates interface labels into en/de/es/fr/pl. Source data/evidence is
+not translated. It does not expose a live public profile link before stable
+mapping is approved. It has no network dependencies and is not included in
+Pages. Do not upload the generated HTML or JSON to GitHub or CI artifacts.
+
+Optionally pass --candidate-am-data /private/candidate-data.js to require
+strict equality of the complete JSON payload (including row order, existing
+profile IDs, scoring flags and aggregate values). Without that flag the
+parity report explicitly says not_run. This is intentionally a shadow-phase
+gate, not approval of future ID-changing mappings. Existing same-input
+analytical CI remains active. Removing the AM Name changes sheet or
+activating identity-aware production links is prohibited until an approved
+mapping and historical parity review exist. Only screenshot-specific
+corrections may be considered for future separate publication; never turn
+ownership or name histories into global transcription aliases.
+
+The new module preserves all 18 source workbook tables and checks bounded
+confirmed ownership/role intervals. Unknown dates remain unknown.
