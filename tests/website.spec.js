@@ -3192,24 +3192,34 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(section.locator('.participation-controls .participation-legend')).toBeVisible();
  expect(await section.locator('.participation-chevron').count()).toBe(0);
  await expect(section.locator('.participation-event .participation-state-icon').first()).toBeVisible();
- await expect(page.locator('.profile-character-family')).toHaveCount(0);
- const results=await page.evaluate(()=>{
-  const player={id:'synthetic-a'},characters=[{governorId:'101',name:'Fictional main',role:'main',profileId:'synthetic-a'},{governorId:'102',name:'Fictional secondary',role:'secondary',profileId:'synthetic-b'},...Array.from({length:12},(_,i)=>({governorId:String(200+i),name:'Fictional farm '+(i+1),role:'farm'}))];
+ // Exercise the real profile renderer, not a manually appended test card.
+ const results=await page.evaluate(id=>{
+  const player=playerForPublicId(id),other=D.players.find(p=>String(p.id)!==String(id));
+  const characters=[{governorId:'101',name:'Fictional main',role:'main',profileId:String(player.id)},{governorId:'102',name:'Fictional secondary',role:'secondary',profileId:String(other.id)},...Array.from({length:12},(_,i)=>({governorId:String(200+i),name:'Fictional farm '+(i+1),role:'farm'}))];
   const family={characters,currentGovernorId:'101',history:[{kind:'role_changed',name:'Fictional former role',governorId:'101',from:'2026-01-01'}],teams:[{name:'Fictional team',status:'former',operation:'joint',dissolved:true}]};
-  const source={players:[player,{id:'synthetic-b'}],characterFamilies:{schemaVersion:1,publicationApproved:true,profiles:{'synthetic-a':family}}};
-  const blocked=profileCharacterFamily(player,{...source,characterFamilies:{...source.characterFamilies,publicationApproved:false}});
-  const malformed=structuredClone(source);malformed.characterFamilies.profiles['synthetic-a'].characters.push(characters[0]);
-  const invalid=profileCharacterFamily(player,malformed);
-  const host=document.createElement('div');host.id='fiction-family';host.innerHTML=profileCharacterFamily(player,source);document.getElementById('app').append(host);
-  return {blocked,invalid};
- });
- expect(results).toEqual({blocked:'',invalid:''});
- const card=page.locator('#fiction-family .profile-character-family');
+  const source={players:D.players,characterFamilies:{schemaVersion:1,publicationApproved:true,profiles:{[String(player.id)]:family}}};
+  D.characterFamilies={...source.characterFamilies,publicationApproved:false};
+  route();
+  const blocked=document.querySelectorAll('#app .profile-character-family').length;
+  const malformed=structuredClone(source);malformed.characterFamilies.profiles[String(player.id)].characters.push(characters[0]);
+  D.characterFamilies=malformed.characterFamilies;
+  route();
+  const invalid=document.querySelectorAll('#app .profile-character-family').length;
+  D.characterFamilies=source.characterFamilies;
+  route();
+  const card=document.querySelector('#app .profile-character-family');
+  return {blocked,invalid,last:card===document.getElementById('app').lastElementChild,afterHistory:card?.previousElementSibling?.classList.contains('profile-event-history'),other:String(other.id)};
+ },data.id);
+ expect(results.blocked).toBe(0);
+ expect(results.invalid).toBe(0);
+ expect(results.last).toBe(true);
+ expect(results.afterHistory).toBe(true);
+ const card=page.locator('#app > .profile-character-family');
  await expect(card).toBeVisible();
  await expect(card).not.toHaveAttribute('open','');
  await card.locator('summary').first().click();
  await expect(card.locator('.character-family-row').filter({hasText:'Fictional main'})).toBeVisible();
- await expect(card.locator('a[href="#player/synthetic-b"]')).toBeVisible();
+ await expect(card.locator('a[href="#player/'+encodeURIComponent(results.other)+'"]')).toBeVisible();
  await expect(card.locator('.character-family-disclosure').filter({hasText:'More characters'}).locator('summary').first()).toBeVisible();
  await expect(card.getByText('Former team',{exact:true})).toBeVisible();
  await card.locator('.character-family-disclosure').filter({hasText:'Former team'}).locator('summary').first().click();
@@ -3217,6 +3227,9 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  expect(await page.evaluate(()=>familyDate('2026-01-01'))).not.toBe('');
  expect(await page.evaluate(()=>familyDate('2026-02-31'))).toBe('');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ await card.locator('summary').first().click();
+ await expect(card).not.toHaveAttribute('open','');
+ await expect(card.locator('.character-family-row').filter({hasText:'Fictional main'})).not.toBeVisible();
 });
 
 
