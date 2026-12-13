@@ -128,3 +128,29 @@ The following earlier screenshot-chat rules were supplied by leadership and reco
 | `BunnyHop` | `ツBunnyHop` | `ッBunnyHop` |
 
 The latest confirmed rules take precedence; preserve real historical rename evidence. `PLTubylec` and its numbered farm names refer to the prefixed characters; never apply the bare `Tubylec` correction to them. `MAndziaX` refers to `乂Andzia乂`, not the separate main `亗Andzia亗`. The spelling `・Icefarm・` does not in itself establish ownership or a name-history link. No new ownership, scoring or historical alias assignments are implied by this import.
+
+
+## Native spelling verification — 13 December 2026
+
+The following spellings were checked against the native Kingdom evidence export (observations through 13 November 2026). These are **literal observed names**, not global alias replacements. Use the spelling applicable to the screenshot's event date. The exact strings in code spans include significant spaces.
+
+| Exact observed spelling | Screenshot QA |
+| --- | --- |
+| `・Aziel・` | Preserve both middle dots. |
+| `Aziel メ farmer`, `Aziel メ farmer2`, `Aziel メ farmer3`, `Aziel メ farmer4` | Preserve spaces, glyph and suffix. |
+| `ᴹᵃᵈ Plush`, `ᶠʳᵐ Plush` | Preserve superscript prefixes; do not interchange. |
+| `Plush Farm1`, `Plush Farm2`, `Plush Farm3`, `Plush Farm4`, `Plush Farm5`, `Plush Farm8`, `Plush Farm 9` | Space before 9 is significant. Do not invent missing sequence numbers. |
+| `⼄OƦO҉ ヤ` | Preserve exact Unicode. |
+| `ヤ  Zoro Farm ヤ`, `ヤ  Zoro Farm1 ヤ`, `ヤ  Zoro  Farm4ヤ`, `ヤ  Zoro Farm5 ヤ` | Two spaces after initial ヤ; Farm4 also has two spaces after Zoro and no space before final ヤ. |
+| `Sheeesshh  Food`, `Sheeesshh V1`, `ᴾᴴSheeeshhh` | Preserve doubled space in Food and distinct repeated letters. |
+| `ᴷᵀFIGHTIER`, `FIGHTIERS`, `FIGHTIERメF1` through `FIGHTIERメF7` | Historical numbered names differ from later names; do not map by suffix alone. |
+| `亗Mr Chess亗`, `MrCHESS`, `MrCHESS2`, `MrChess5`, `MrCHESS6`, `Chess Farma` | Preserve casing and spaces. |
+| `メOnlyFarmsメ`, `OnlyFarmsF1`, `OnlyfarmsF2`, `OnlyfarmsF3` | Case distinction is significant. |
+| `Lanweiii`, `LanweiiF`, `LanweiiiF`, `LanweiiiiF`, `LanweiiiiiF`, `Lanweiiiif`, `Lanweiiiiif` | Preserve number of i characters and F/f. Identical historical name can occur on different IDs. |
+| `PrZeMeKᴾᴸ`, `PrZeMeKF1`, `YeLLoW` | Preserve superscript and unusual capitalization. |
+| `ᴷᴴDovyS`, `Dovy5 farm` | Distinct from historical AM spelling `DovyS farm`; never merge the two farm names. |
+| `冷血tadziu89`, `tadziu89F` | Preserve prefix and suffix. |
+| `メDōɳɳata`, `DonnataFarm`, `Donna2`, `Donna3`, `BabydonnaFarm` | Exact observed spellings; do not replace with anticipated future names. |
+| `Firebаll`, `Symphоny`, `Symphоny F1`, `Symphоny F2` | Cyrillic а / о as already documented; retain event-date spelling. |
+
+No new ownership, team, scoring or alias assignments are established by this section. It contains observed public character spellings only.
