@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceFingerprint": "f9ece2def31c07fa06b14b4a4f7da3e91ffc911fa440579cca1e01d2711e3ac1",
+  "sourceFingerprint": "241f0d1342c535c4ba0d26f637ca5601e5f5e656b86b0b1ed9f8035fa223feba",
   "analyticsFingerprint": "88822de4c7684657ee30b1680e495903f8ba745c3cceeb791b3e01f9954b53b7",
   "publicationApproved": true,
   "scoringApproved": true,
@@ -5864,7 +5864,7 @@
           "name": "Aresツ",
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
           "direction": "to",
-          "counterparty": "swionio",
+          "counterparty": "świoniu",
           "from": "2026-08-08"
         },
         {
@@ -5879,21 +5879,21 @@
           "name": "AresF2",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
           "name": "Ares f",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
@@ -7810,7 +7810,7 @@
       ],
       "currentCharacterKey": "character-a6f5690b2277510d7b61dae0bddd5681"
     },
-    "swionio": {
+    "świoniu": {
       "characters": [
         {
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79",
@@ -7821,10 +7821,11 @@
         },
         {
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
-          "name": "swionio",
+          "name": "świoniu",
           "role": "main",
           "relationshipStatus": "current",
-          "from": "2026-08-08"
+          "from": "2026-08-08",
+          "profileId": "świoniu"
         },
         {
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
@@ -7867,7 +7868,7 @@
         },
         {
           "kind": "transferred",
-          "name": "swionio",
+          "name": "świoniu",
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
           "direction": "from",
           "counterparty": "Ares",
@@ -7894,7 +7895,8 @@
           "direction": "from",
           "counterparty": "Ares"
         }
-      ]
+      ],
+      "currentCharacterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a"
     },
     "亗WiedźmiN亗": {
       "characters": [
@@ -8382,7 +8384,7 @@
           "name": "Aresツ",
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
           "direction": "to",
-          "counterparty": "swionio",
+          "counterparty": "świoniu",
           "from": "2026-08-08"
         },
         {
@@ -8397,21 +8399,21 @@
           "name": "AresF2",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
           "name": "Ares f",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
@@ -9448,10 +9450,11 @@
         },
         {
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
-          "name": "swionio",
+          "name": "świoniu",
           "role": "main",
           "relationshipStatus": "current",
-          "from": "2026-08-08"
+          "from": "2026-08-08",
+          "profileId": "świoniu"
         },
         {
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
@@ -9494,7 +9497,7 @@
         },
         {
           "kind": "transferred",
-          "name": "swionio",
+          "name": "świoniu",
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
           "direction": "from",
           "counterparty": "Ares",
@@ -12904,10 +12907,11 @@
         },
         {
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
-          "name": "swionio",
+          "name": "świoniu",
           "role": "main",
           "relationshipStatus": "current",
-          "from": "2026-08-08"
+          "from": "2026-08-08",
+          "profileId": "świoniu"
         },
         {
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
@@ -12950,7 +12954,7 @@
         },
         {
           "kind": "transferred",
-          "name": "swionio",
+          "name": "świoniu",
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
           "direction": "from",
           "counterparty": "Ares",
@@ -21035,7 +21039,7 @@
           "name": "Aresツ",
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
           "direction": "to",
-          "counterparty": "swionio",
+          "counterparty": "świoniu",
           "from": "2026-08-08"
         },
         {
@@ -21050,21 +21054,21 @@
           "name": "AresF2",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
           "name": "Ares f",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
@@ -21537,7 +21541,7 @@
           "name": "Aresツ",
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
           "direction": "to",
-          "counterparty": "swionio",
+          "counterparty": "świoniu",
           "from": "2026-08-08"
         },
         {
@@ -21552,21 +21556,21 @@
           "name": "AresF2",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
           "name": "Ares f",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
@@ -21693,7 +21697,7 @@
           "name": "Aresツ",
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
           "direction": "to",
-          "counterparty": "swionio",
+          "counterparty": "świoniu",
           "from": "2026-08-08"
         },
         {
@@ -21708,21 +21712,21 @@
           "name": "AresF2",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
           "name": "Ares f",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "to",
-          "counterparty": "swionio"
+          "counterparty": "świoniu"
         },
         {
           "kind": "transferred",
@@ -22004,10 +22008,11 @@
         },
         {
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
-          "name": "swionio",
+          "name": "świoniu",
           "role": "main",
           "relationshipStatus": "current",
-          "from": "2026-08-08"
+          "from": "2026-08-08",
+          "profileId": "świoniu"
         },
         {
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
@@ -22050,7 +22055,7 @@
         },
         {
           "kind": "transferred",
-          "name": "swionio",
+          "name": "świoniu",
           "characterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a",
           "direction": "from",
           "counterparty": "Ares",
