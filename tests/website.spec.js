@@ -3196,7 +3196,9 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  const results=await page.evaluate(id=>{
   const player=playerForPublicId(id),other=D.players.find(p=>String(p.id)!==String(id));
   const characters=[{governorId:'101',name:'Fictional main',role:'main',profileId:String(player.id)},{governorId:'102',name:'Fictional secondary',role:'secondary',profileId:String(other.id)},...Array.from({length:12},(_,i)=>({governorId:String(200+i),name:'Fictional farm '+(i+1),role:'farm'}))];
-  const family={characters,currentGovernorId:'101',history:[{kind:'role_changed',name:'Fictional former role',governorId:'101',from:'2026-01-01'}],teams:[{name:'Fictional team',status:'former',operation:'joint',dissolved:true}]};
+  const k='character-'+'a'.repeat(32);
+  characters.push({characterKey:k,name:'Fictional jointly operated farm',role:'farm'});
+  const family={characters,currentGovernorId:'101',history:[{kind:'role_changed',name:'Fictional former role',governorId:'101',from:'2026-01-01'},{kind:'operation_changed',name:'Fictional jointly operated farm',characterKey:k,operation:'joint',from:'2026-12-12'}],teams:[{name:'Fictional active team',status:'current',operation:'joint',members:['Fictional member A','Fictional member B'],jointCharacters:[k],established:'2026-10-28'},{name:'Fictional team',status:'former',operation:'joint',dissolved:true}]};
   const source={players:D.players,characterFamilies:{schemaVersion:1,publicationApproved:true,profiles:{[String(player.id)]:family}}};
   D.characterFamilies={...source.characterFamilies,publicationApproved:false};
   route();
@@ -3221,6 +3223,21 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(card.locator('.character-family-row').filter({hasText:'Fictional main'})).toBeVisible();
  await expect(card.locator('a[href="#player/'+encodeURIComponent(results.other)+'"]')).toBeVisible();
  await expect(card.locator('.character-family-disclosure').filter({hasText:'More characters'}).locator('summary').first()).toBeVisible();
+ await expect(card.getByText('Current team',{exact:true})).toBeVisible();
+ const activeTeam=card.locator('.character-family-disclosure').filter({has:page.getByText('Current team',{exact:true})});
+ await activeTeam.locator('summary').first().click();
+ await expect(activeTeam.getByText('Team members',{exact:true})).toBeVisible();
+ await expect(activeTeam.getByText('Fictional member A',{exact:true})).toBeVisible();
+ await expect(activeTeam.getByText('Fictional member B',{exact:true})).toBeVisible();
+ await expect(activeTeam.getByText('Jointly operated characters',{exact:true})).toBeVisible();
+ const jointRow=activeTeam.locator('.character-family-row').filter({hasText:'Fictional jointly operated farm'});
+ await expect(jointRow).toBeVisible();
+ await expect(jointRow.getByText('Governor ID',{exact:false})).toHaveCount(0);
+ await expect(card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Farms',exact:true})}).getByText('Fictional jointly operated farm',{exact:true})).toHaveCount(0);
+ const history=card.locator('.character-family-disclosure').filter({has:page.getByText('Character history',{exact:true})});
+ await history.locator('summary').first().click();
+ await expect(history.getByText('Operation changed',{exact:true})).toBeVisible();
+ await expect(history.getByText('Joint operation',{exact:true})).toBeVisible();
  await expect(card.getByText('Former team',{exact:true})).toBeVisible();
  await card.locator('.character-family-disclosure').filter({hasText:'Former team'}).locator('summary').first().click();
  await expect(card.getByText('Team dissolved',{exact:true})).toBeVisible();

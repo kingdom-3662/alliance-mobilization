@@ -55,4 +55,28 @@ const extra=copy(release);extra.periods[0].ownerRef='PRIVATE';assert.throws(()=>
 const familyGate=copy(release);familyGate.familyPublicationApproved=false;assert.throws(()=>apply(data,familyGate,fingerprint,af),/unapproved family/);
 const unapprovedFamily=copy(release);unapprovedFamily.families[target].history=[{kind:'transferred',name:'Name',from:'2026-02-31'}];assert.throws(()=>apply(data,unapprovedFamily,fingerprint,af),/Invalid family history/);
 const noFamily=copy(approval);noFamily.familyPublicationApproved=false;noFamily.families={};assert.equal(apply(data,prepare(data,manifest,noFamily,analytics,fingerprint),fingerprint,af).characterFamilies,undefined);
+// Explicitly selected team fields, with opaque keys for a reduced ID scope.
+const joint=copy(approval),k='character-'+'a'.repeat(32),j='character-'+'b'.repeat(32);
+joint.families[target]={characters:[{characterKey:k,name:'Renamed',role:'main',profileId:target},{characterKey:j,name:'Other farm',role:'farm'}],currentCharacterKey:k,history:[{kind:'operation_changed',characterKey:j,name:'Other farm',operation:'joint',from:'2026-12-12'}],teams:[{name:'Joint team',status:'current',members:['Member A','Member B'],jointCharacters:[j],established:'2026-10-28'},{name:'Former team',status:'former',dissolved:true,dissolvedOn:'2026-10-01',jointCharacters:[k]}]};
+const jointRelease=prepare(data,manifest,joint,analytics,fingerprint),jointOut=apply(data,jointRelease,fingerprint,af);
+assert.deepEqual(jointOut.characterFamilies.profiles[target],joint.families[target]);
+assert.equal(Object.hasOwn(jointOut.characterFamilies.profiles[target].characters[0],'governorId'),false);
+for(const mutate of [
+ f=>{f.characters[0].characterKey='p-000024'},
+ f=>{f.characters[1].characterKey=k},
+ f=>{delete f.characters[0].characterKey},
+ f=>{f.currentCharacterKey='unknown'},
+ f=>{f.history[0].characterKey='unknown'},
+ f=>{delete f.history[0].operation},
+ f=>{f.history[0].operation='ownership'},
+ f=>{f.teams[0].members.push('Member A')},
+ f=>{f.teams[0].jointCharacters.push('unknown')},
+ f=>{f.teams[0].jointCharacters.push(j)},
+ f=>{f.teams[0].operation='individual'},
+ f=>{f.teams[0].dissolved=true},
+ f=>{f.teams[0].established='2026-02-31'},
+ f=>{f.teams[0].ownerRef='PRIVATE'}
+]){
+ const bad=copy(jointRelease);mutate(bad.families[target]);assert.throws(()=>apply(data,bad,fingerprint,af));
+}
 console.log('Ownership release construction, approvals, privacy allowlist, row parity and old-link policy passed.');
