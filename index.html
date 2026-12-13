@@ -43,7 +43,7 @@
         const sync = () => {
           radios.forEach(radio => { radio.checked = radio.value === choice; });
           const tr = window.uiText || (s => s);
-          const label = choice === 'system' ? tr('Automatic') + ' — ' + tr('Follows device settings') : tr(choice === 'light' ? 'Light' : 'Dark');
+          const label = choice === 'system' ? tr('Automatic') + ' — ' + (window.uiLanguage?.()==='en'?'follows device settings':tr('Follows device settings')) : tr(choice === 'light' ? 'Light' : 'Dark');
           summary.setAttribute('aria-label', tr('Appearance settings') + ': ' + label);
           summary.title = tr('Appearance') + ': ' + label;
         };
