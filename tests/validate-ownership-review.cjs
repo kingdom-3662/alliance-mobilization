@@ -28,7 +28,9 @@ assert.equal(report.candidate.profiles.find(p=>p.id==='period-old').allTime.play
 assert.equal(report.candidate.profiles.find(p=>p.id==='period-old').allTime.assessed,2);
 assert.equal(report.candidate.profiles.find(p=>p.id==='period-new').allTime.played,3);
 assert.equal(report.candidate.profiles.find(p=>p.id==='period-new').allTime.assessed,3);
-assert.deepEqual(report.candidate.profiles.find(p=>p.id==='fallback'),report.baseline.profiles.find(p=>p.id==='fallback'));
+// Each evaluation has a distinct VM realm; compare the JSON report values, not realm-specific prototypes.
+const serialized=value=>JSON.parse(JSON.stringify(value));
+assert.deepEqual(serialized(report.candidate.profiles.find(p=>p.id==='fallback')),serialized(report.baseline.profiles.find(p=>p.id==='fallback')));
 assert.equal(JSON.stringify(data),source);
 assert.equal(report.publicationApproved,false);
 assert.throws(()=>review(data,manifest,analytics,'stale'),/Stale/);
