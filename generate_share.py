@@ -300,7 +300,7 @@ def main():
     # Old share pages survive approved same-owner redirects; retired/split
     # profiles receive neutral recovery metadata, never another owner's name.
     membership = data.get("eventMembership", {})
-    if membership.get("publicationApproved") is True and membership.get("scoringApproved") is True:
+    if membership.get("schemaVersion") == 2 and membership.get("publicationApproved") is True and membership.get("scoringApproved") is True:
         current_ids = {str(p["id"]) for p in data["players"]}
         aliases = data.get("profileRedirects", {})
         retired = data.get("retiredProfileIds", [])
