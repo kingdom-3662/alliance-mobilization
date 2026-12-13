@@ -43,6 +43,7 @@ jobs:
           node --check analytics.js
           node --check scripts/review-participation.cjs
           node --check scripts/review-ownership.cjs
+          node --check scripts/ownership-release.cjs
           node --check scripts/probe-production-privacy.cjs
           node --check app.js
           node --check compare.js
@@ -68,6 +69,7 @@ jobs:
           node tests/validate-data.cjs
           node tests/validate-analytics.cjs
           node tests/validate-ownership-review.cjs
+          node tests/validate-ownership-release.cjs
           python generate_share.py --version "$(git rev-parse HEAD)"
       - name: Upload Kingdom evidence for review
         if: always()
@@ -87,6 +89,14 @@ jobs:
           # Explicitly fetch the PR base, including its tree, after shallow checkout.
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           node tests/check-analytical-parity.cjs "$BASE_SHA"
+      - name: Stage explicitly approved ownership release for browser tests
+        run: |
+          if test -f ownership-release.json; then
+            node scripts/ownership-release.cjs apply data.js ownership-release.json reviewed-data.js
+            mv reviewed-data.js data.js
+            rm -rf share/
+            python generate_share.py --version "$(git rev-parse HEAD)"
+          fi
       - name: Cache npm downloads
         uses: actions/cache@v4
         with:
