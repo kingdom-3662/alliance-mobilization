@@ -3003,3 +3003,28 @@ test('five locale choices preserve player routes and remember only on request',a
  expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBeNull();
  expect(errors).toEqual([]);
 });
+
+
+test('legal pages automatically follow the interface locale',async({page})=>{
+ await page.goto('/#dashboard');
+ const control=page.locator('#languageControl');await control.locator('summary').click();await control.locator('input[value="es"]').check();
+ expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBeNull();
+ await page.locator('.site-footer-links a[data-locale-link="privacy.html"]').click();
+ await expect(page.locator('html')).toHaveAttribute('lang','es');
+ await expect(page.locator('h1')).toHaveText('Política de privacidad');
+ await expect(page.locator('[data-legal-language="es"]')).toBeVisible();
+ await expect(page.locator('[data-legal-language="en"]')).toBeHidden();
+ await page.locator('#languageControl summary').click();await page.locator('#languageControl input[value="pl"]').check();
+ await expect(page.locator('h1')).toHaveText('Polityka prywatności');
+ await page.locator('.site-footer-links a[data-locale-link="legal.html"]').click();
+ await expect(page.locator('html')).toHaveAttribute('lang','pl');
+ await expect(page.locator('h1')).toHaveText('Informacje prawne');
+ for(const locale of ['en','de','es','fr','pl']){
+  await page.goto('/legal.html?lang='+locale);await expect(page.locator('[data-legal-language="'+locale+'"]')).toBeVisible();
+  expect(await page.locator('[data-legal-language]:visible').count()).toBe(1);
+  await page.goto('/privacy.html?lang='+locale);await expect(page.locator('[data-legal-language="'+locale+'"]')).toBeVisible();
+  expect(await page.locator('[data-legal-language]:visible').count()).toBe(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
+ await page.locator('.legal-back').click();await expect(page.locator('html')).toHaveAttribute('lang','pl');
+});

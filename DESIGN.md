@@ -6,6 +6,8 @@ This document owns current visual, interaction, responsive and accessibility sta
 
 ## Global footer
 
+Approved legal extension (pending release): a quiet second row separated by one neutral divider, with “Built for our community.” and direct Legal notice / Privacy policy links on every route. Stack at mobile width, preserve matching main gutters, minimum 44px link targets, focus outlines and both appearances. Standalone legal pages retain shared branding, readable typography, five locale sections selected automatically by the shared locale engine and navigation back to Dashboard. No banner or external consent platform by default; only use consent management where actually required following privacy review.
+
 Use the approved compact brand-and-data footer: the existing adaptive gold shield, neutral Kingdom 3662 identity and Alliance Mobilization subtitle; a neutral database icon and Latest recorded event label/value sourced from the workbook's latest-event metadata. Do not describe the event period as a deployment timestamp or expose a technical filename in the primary footer. Align the inner content to the main page's 24px desktop / 14px mobile gutters; stack left-aligned groups at 600px and below. Retain the neutral page background, single top divider and existing spacing/icon tokens. No additional navigation, status colors or card background. Dashboard introductory metadata describes the number of recorded events and the first-to-last recorded event names, using the existing calendar glyph and neutral support text; a single event is listed once. Latest event retains its detailed analytical module. All values are dynamically derived from the recorded data, and the range does not imply uninterrupted monthly coverage.
 
 ## Internationalization
