@@ -2,7 +2,7 @@
 (()=>{
  'use strict';
  const catalog=window.AM_LOCALES, names={en:'English',de:'Deutsch',es:'Español',fr:'Français',pl:'Polski'};
- const key='am-language', supported=Object.keys(names);
+ const key='am-language', supported=Object.keys(names).sort((a,b)=>names[a].localeCompare(names[b],'en'));
  const normalize=value=>{const code=String(value||'').toLowerCase().split('-')[0];return supported.includes(code)?code:null};
  const system=()=>Array.from(navigator.languages||[navigator.language]).map(normalize).find(Boolean)||'en';
  let saved=null;try{saved=normalize(localStorage.getItem(key))}catch{}
