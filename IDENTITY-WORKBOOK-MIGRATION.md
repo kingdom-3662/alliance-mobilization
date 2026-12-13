@@ -321,3 +321,23 @@ mechanism. The release builder validates shape, completeness and exact
 source binding, but approval flags alone are not proof of actual legal
 approval or authenticity. Keep approval evidence private. Production
 legal publication remains independently gated.
+
+### Character-family operation detail
+
+The optional family schema retains version 1 compatibility. Each character
+requires a name, role and either an explicitly approved governorId or an
+independently allocated opaque characterKey (character- plus 32 lowercase
+hexadecimal characters); both may be supplied. The key is not displayed.
+Use currentCharacterKey, or the legacy currentGovernorId, to mark the
+selected character. Do not derive a public key from a private owner ID.
+History may reference a characterKey and explicitly record operation_changed
+with operation joint or individual; this does not assert ownership transfer.
+Teams may include explicitly approved member labels, jointCharacters (unique
+references to the listed characters), established and dissolvedOn dates.
+Former/dissolved teams remain historical; no missing date is invented.
+Current joint characters are shown under their team rather than duplicated
+under individual roles. A team never aggregates scores. Team membership
+does not establish which characters are jointly operated: only explicit
+references do. Governor IDs, member labels, dates, non-AM characters and
+historical relationships remain independent publication-review fields.
+No real family data is included in this implementation.
