@@ -1,0 +1,98 @@
+/* Shared locale selection and presentation-only translations. No network service. */
+(()=>{
+ 'use strict';
+ const catalog=window.AM_LOCALES, names={en:'English',de:'Deutsch',es:'Español',fr:'Français',pl:'Polski'};
+ const key='am-language', supported=Object.keys(names);
+ const normalize=value=>{const code=String(value||'').toLowerCase().split('-')[0];return supported.includes(code)?code:null};
+ const system=()=>Array.from(navigator.languages||[navigator.language]).map(normalize).find(Boolean)||'en';
+ let saved=null;try{saved=normalize(localStorage.getItem(key))}catch{}
+ const carried=normalize(new URLSearchParams(location.search).get('lang'));
+ let language=carried||saved||system(), remembered=Boolean(saved);
+ const translate=(source)=>catalog[language]?.[source]??catalog.en[source]??source;
+ window.uiText=translate;
+ window.uiLanguage=()=>language;
+ const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ window.uiEventName=(name,short=false)=>{
+  const match=String(name??'').match(/^([A-Za-z]+) (\d{4})$/);
+  const month=match?monthNames.indexOf(match[1]):-1;
+  if(month<0)return String(name??'');
+  if(language==='en'&&!short)return String(name);
+  if(language==='en'&&short)return match[1].slice(0,3)+' ’'+match[2].slice(2);
+  return new Intl.DateTimeFormat(language,{month:short?'short':'long',year:short?'2-digit':'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(Number(match[2]),month,1)));
+ };
+ window.uiRecordedScope=(events)=>{
+  const n=events.length, count=new Intl.NumberFormat(language).format(n);
+  const form=new Intl.PluralRules(language).select(n);
+  const labels={en:{one:'recorded event',other:'recorded events'},de:{one:'erfasstes Event',other:'erfasste Events'},es:{one:'evento registrado',other:'eventos registrados'},fr:{one:'événement enregistré',other:'événements enregistrés'},pl:{one:'zarejestrowane wydarzenie',few:'zarejestrowane wydarzenia',many:'zarejestrowanych wydarzeń',other:'zarejestrowanego wydarzenia'}};
+  const text=count+' '+(labels[language][form]||labels[language].other);
+  if(!n)return text;
+  const first=events[0].name,last=events.at(-1).name;
+  return text+' · '+uiEventName(first)+(first===last?'':' – '+uiEventName(last));
+ };
+ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function crossDocumentLinks(){
+  document.querySelectorAll('a[data-locale-link]').forEach(a=>{
+   const url=new URL(a.dataset.localeLink||a.getAttribute('href'),location.href);
+   if(url.origin!==location.origin)return;
+   if(!remembered&&language!==system())url.searchParams.set('lang',language);
+   else url.searchParams.delete('lang');
+   a.setAttribute('href',url.pathname+url.search+url.hash);
+  });
+ }
+ function apply(){
+  document.documentElement.lang=language;
+  document.documentElement.dataset.locale=language;
+  document.querySelectorAll('[data-ui-text]').forEach(el=>{el.textContent=translate(el.dataset.uiText)});
+  for(const [data,attr] of [['uiLabel','aria-label'],['uiPlaceholder','placeholder'],['uiTitle','title']]){
+   const selector='[data-'+data.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+']';
+   document.querySelectorAll(selector).forEach(el=>el.setAttribute(attr,translate(el.dataset[data])));
+  }
+  const control=document.getElementById('languageControl');
+  if(control){
+   control.querySelector('.language-code').textContent=language.toUpperCase();
+   control.querySelector('summary').setAttribute('aria-label',translate('Language')+': '+names[language]);
+   control.querySelectorAll('[name="site-language"]').forEach(r=>r.checked=r.value===language);
+   control.querySelector('[name="remember-language"]').checked=remembered;
+  }
+  const notice=document.getElementById('localizationNotice');
+  if(notice)notice.hidden=language==='en';
+  // Static legal documents declare their available language versions explicitly.
+  // Never claim an untranslated legal document is available in the selected language.
+  const sections=[...document.querySelectorAll('[data-legal-language]')];
+  if(sections.length){
+   const selected=sections.find(el=>el.dataset.legalLanguage===language)||sections.find(el=>el.dataset.legalLanguage==='en')||sections[0];
+   sections.forEach(el=>el.hidden=el!==selected);
+   const fallback=document.getElementById('legalLanguageFallback');
+   if(fallback)fallback.hidden=selected.dataset.legalLanguage===language;
+   const pageTitle=document.querySelector('[data-legal-title]');
+   if(pageTitle)document.title=translate(pageTitle.dataset.legalTitle)+' · Kingdom 3662';
+  }
+  crossDocumentLinks();
+ }
+ function choose(next,remember=remembered){
+  language=normalize(next)||'en';remembered=Boolean(remember);
+  try{if(remembered)localStorage.setItem(key,language);else localStorage.removeItem(key)}catch{remembered=false}
+  // The fragment and identity routes never depend on language. Remove a carried
+  // preference when the visitor changes it explicitly.
+  const url=new URL(location.href);
+  if(url.searchParams.has('lang')){
+   url.searchParams.delete('lang');history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+  }
+  apply();document.dispatchEvent(new CustomEvent('am:languagechange',{detail:{language}}));
+ }
+ function init(){
+  const target=document.querySelector('[data-language-mount]');
+  if(target){
+   target.outerHTML='<details class="language-control" id="languageControl"><summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="language-code"></span></summary><div class="language-menu" role="group" data-ui-label="Language preference"><span class="language-heading" data-ui-text="Language">Language</span>'+supported.map(code=>'<label class="language-option"><input type="radio" name="site-language" value="'+code+'"><span lang="'+code+'">'+escape(names[code])+'</span></label>').join('')+'<label class="language-remember"><input type="checkbox" name="remember-language"><span data-ui-text="Remember language on this device">Remember language on this device</span></label></div></details>';
+   const control=document.getElementById('languageControl');
+   control.addEventListener('change',e=>{
+    if(e.target.name==='site-language'){choose(e.target.value);control.open=false;control.querySelector('summary').focus({preventScroll:true})}
+    else if(e.target.name==='remember-language')choose(language,e.target.checked);
+   });
+   control.addEventListener('keydown',e=>{if(e.key==='Escape'&&control.open){e.preventDefault();e.stopPropagation();control.open=false;control.querySelector('summary').focus()}});
+   document.addEventListener('pointerdown',e=>{if(control.open&&!control.contains(e.target))control.open=false});
+  }
+  apply();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
