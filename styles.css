@@ -3368,3 +3368,8 @@ html[data-theme="light"]{--progression-positive-mark:var(--positive-mark);--prog
 .participation-legend-mark{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 3px;border:1px solid var(--line);border-radius:4px;font-weight:650;background:var(--surface-recessed,var(--panel))}
 .participation-note{font-size:var(--type-support,12px);margin:8px 0 0}
 @media(max-width:480px){.profile-participation-history{padding:12px}.participation-timeline{gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,58px),1fr))}}
+
+/* Membership is contextual evidence, not a scored performance signal. */
+.participation-event:is([data-participation-status="confirmed_member"],[data-participation-status="observed_member"]) .participation-mark,.participation-legend-mark:is([data-participation-status="confirmed_member"],[data-participation-status="observed_member"]){border-color:var(--ui-secondary);color:var(--ui-primary)}
+.participation-event:is([data-participation-status="likely_member"],[data-participation-status="likely_outside"]) .participation-mark,.participation-legend-mark:is([data-participation-status="likely_member"],[data-participation-status="likely_outside"]){border-style:dashed}
+.participation-event[data-participation-status="confirmed_outside"] .participation-mark,.participation-legend-mark[data-participation-status="confirmed_outside"]{background:transparent}

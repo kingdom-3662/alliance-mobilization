@@ -316,5 +316,12 @@
   "{count} events with recorded results": "Événements avec résultats enregistrés : {count}",
   "No recorded result does not establish kingdom membership or absence from an event.": "L’absence de résultat ne prouve ni l’appartenance au royaume ni la non-participation à un événement.",
   "Excluded results remain outside the character's performance evaluation.": "Les résultats exclus ne font pas partie de l’évaluation du personnage.",
-  "Scrollable player event history": "Historique des événements du joueur défilable"
+  "Scrollable player event history": "Historique des événements du joueur défilable",
+  "No result · in kingdom": "Aucun résultat · dans le royaume",
+  "Outside the kingdom": "Hors du royaume",
+  "No result · likely in kingdom": "Aucun résultat · probablement dans le royaume",
+  "Likely outside the kingdom": "Probablement hors du royaume",
+  "No result · presence observed during event": "Aucun résultat · présence observée pendant l’événement",
+  "No result · membership uncertain": "Aucun résultat · appartenance incertaine",
+  "Likely membership states are estimates from dated evidence, not confirmed migration dates.": "Les états probables d’appartenance sont estimés à partir de preuves datées, et non de dates de migration confirmées."
 }

@@ -110,3 +110,25 @@ Pass --decisions /private/am-row-decisions.json to validate an existing
 private manifest against exactly the same AM and identity inputs. Keep all
 outputs outside the checkout. This review process never modifies AM scores,
 profile IDs, inclusion flags, or the Name changes worksheet.
+
+## Participation timeline: kingdom membership evidence
+
+Pass --kingdom-evidence /private/kingdom-evidence.json to the private
+migration review command to generate event-membership-review.json for every
+native governor and AM event. Complete-population snapshots support presence
+or absence only on their actual observation dates. Consistent observations
+bracketing an event support likely membership or likely absence, not confirmed
+continuous membership. Qualified AM appearances (validated event-row decisions)
+provide presence within the event range, not an invented observation date.
+Mixed, missing or unbounded evidence remains uncertain. The private output
+contains no public profile mapping and is explicitly not approved for release.
+
+The timeline consumes the optional public eventMembership contract only when
+schemaVersion is 1 and publicationApproved is true: profiles maps the exact
+existing public profile ID to event IDs and reviewed statuses. No producer of
+this public contract is included; its future production requires separately
+approved event-specific identity mapping and publication review. Allowed
+statuses: confirmed_member, confirmed_outside (only with documented membership
+or absence covering the event), observed_member, likely_member, likely_outside,
+uncertain. Existing recorded/excluded rows take precedence. No membership
+inference changes score inclusion or analytical eligibility.

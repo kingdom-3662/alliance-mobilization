@@ -3068,7 +3068,7 @@ test('player event history participation timeline preserves public row evidence 
   const expected=await page.evaluate(id=>window.ALLIANCE_DATA.events.map(e=>{
    const rows=e.rows.filter(r=>String(r.playerId)===String(id));
    const included=rows.some(r=>r.includeInPlayerStats!==false),excluded=rows.some(r=>r.includeInPlayerStats===false);
-   return [String(e.id),included?(excluded?'mixed':'recorded'):(excluded?'excluded':'missing')];
+   return [String(e.id),included?(excluded?'mixed':'recorded'):(excluded?'excluded':'uncertain')];
   }),id);
   expect(await timeline.locator('a').evaluateAll(nodes=>nodes.map(el=>[el.dataset.eventId,el.dataset.participationStatus]))).toEqual(expected);
   await expect(timeline.locator('a')).toHaveCount(data.events);
@@ -3090,4 +3090,22 @@ test('player event history participation timeline preserves public row evidence 
   await timeline.locator('a').last().click();
   await expect(page).toHaveURL(new RegExp('#event/'+expected.at(-1)[0]+'$'));
  }
+});
+
+test('participation membership distinguishes reviewed presence absence and uncertainty',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const checks=await page.evaluate(()=>{
+  const profile='fictional',event={id:'event-one',rows:[]};
+  const source=status=>({eventMembership:{schemaVersion:1,publicationApproved:true,profiles:{fictional:{'event-one':status}}}});
+  const supported=['confirmed_member','confirmed_outside','likely_member','likely_outside','observed_member','uncertain'];
+  return {
+   supported:supported.map(status=>participationEventStatus(event,profile,source(status))),
+   missing:participationEventStatus(event,profile,{}),
+   unapproved:participationEventStatus(event,profile,{eventMembership:{schemaVersion:1,publicationApproved:false,profiles:{fictional:{'event-one':'confirmed_outside'}}}}),
+   invalid:participationEventStatus(event,profile,source('invented')),
+   result:participationEventStatus({...event,rows:[{playerId:profile,points:10}]},profile,source('confirmed_outside')),
+   excluded:participationEventStatus({...event,rows:[{playerId:profile,points:0,includeInPlayerStats:false}]},profile,source('confirmed_member'))
+  };
+ });
+ expect(checks).toEqual({supported:['confirmed_member','confirmed_outside','likely_member','likely_outside','observed_member','uncertain'],missing:'uncertain',unapproved:'uncertain',invalid:'uncertain',result:'recorded',excluded:'excluded'});
 });

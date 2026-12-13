@@ -44,24 +44,40 @@ function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===co
 // Read-only participation evidence from the existing public AM profile.
 // Neither a missing row nor an excluded row establishes kingdom membership.
 // Keep event identities, row inclusion and scoring completely unchanged.
+// Optional membership presentation data must be explicitly released after
+// event-scoped identity and privacy review. The private evidence compiler
+// never creates this public contract. Missing or invalid entries stay uncertain.
+function participationMembershipStatus(data,profileId,eventId){
+ const source=data.eventMembership;
+ if(!source||source.schemaVersion!==1||source.publicationApproved!==true)return 'uncertain';
+ const profiles=source.profiles;
+ if(!profiles||!Object.hasOwn(profiles,profileId))return 'uncertain';
+ const events=profiles[profileId];
+ if(!events||!Object.hasOwn(events,eventId))return 'uncertain';
+ const status=events[eventId];
+ return ['confirmed_member','confirmed_outside','likely_member','likely_outside','observed_member','uncertain'].includes(status)?status:'uncertain';
+}
+function participationEventStatus(event,profileId,data){
+ const rows=event.rows.filter(row=>String(row.playerId)===String(profileId));
+ const included=rows.some(row=>row.includeInPlayerStats!==false);
+ const excluded=rows.some(row=>row.includeInPlayerStats===false);
+ return included?(excluded?'mixed':'recorded'):(excluded?'excluded':participationMembershipStatus(data,String(profileId),String(event.id)));
+}
 function profileParticipationHistory(player){
  const events=D.events;
  if(!events.length)return '';
- const counts={recorded:0,excluded:0,mixed:0,missing:0};
- const labels={recorded:'Recorded result',excluded:'Excluded result',mixed:'Recorded and excluded results',missing:'No recorded result'};
- const marks={recorded:'✓',excluded:'×',mixed:'✓ / ×',missing:'—'};
+ const counts={recorded:0,excluded:0,mixed:0,confirmed_member:0,confirmed_outside:0,likely_member:0,likely_outside:0,observed_member:0,uncertain:0};
+ const labels={recorded:'Recorded result',excluded:'Excluded result',mixed:'Recorded and excluded results',confirmed_member:'No result · in kingdom',confirmed_outside:'Outside the kingdom',likely_member:'No result · likely in kingdom',likely_outside:'Likely outside the kingdom',observed_member:'No result · presence observed during event',uncertain:'No result · membership uncertain'};
+ const marks={recorded:'✓',excluded:'×',mixed:'✓ / ×',confirmed_member:'○',confirmed_outside:'—',likely_member:'~○',likely_outside:'~—',observed_member:'◉',uncertain:'?'};
  const tiles=events.map(event=>{
-  const rows=event.rows.filter(row=>String(row.playerId)===String(player.id));
-  const included=rows.some(row=>row.includeInPlayerStats!==false);
-  const excluded=rows.some(row=>row.includeInPlayerStats===false);
-  const status=included?(excluded?'mixed':'recorded'):(excluded?'excluded':'missing');
+  const status=participationEventStatus(event,player.id,D);
   counts[status]++;
   const label=uiEventName(event.name)+' · '+uiText(labels[status]);
   return '<li><a class="participation-event" data-participation-status="'+status+'" data-event-id="'+esc(String(event.id))+'" href="#event/'+encodeURIComponent(event.id)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><span class="participation-mark" aria-hidden="true">'+marks[status]+'</span><span class="participation-date" aria-hidden="true">'+esc(uiEventName(event.name,true))+'</span></a></li>';
  }).join('');
- const legend=['recorded','missing',...(counts.excluded?['excluded']:[]),...(counts.mixed?['mixed']:[])].map(status=>'<span class="participation-legend-item"><span class="participation-legend-mark" data-participation-status="'+status+'" aria-hidden="true">'+marks[status]+'</span>'+esc(uiText(labels[status]))+'</span>').join('');
+ const legend=Object.keys(counts).filter(status=>counts[status]>0).map(status=>'<span class="participation-legend-item"><span class="participation-legend-mark" data-participation-status="'+status+'" aria-hidden="true">'+marks[status]+'</span>'+esc(uiText(labels[status]))+'</span>').join('');
  const count=counts.recorded+counts.mixed;
- return '<section class="profile-participation-history" aria-labelledby="profileParticipationHeading"><div class="participation-heading"><h3 id="profileParticipationHeading">'+esc(uiText('Participation history'))+'</h3><span class="muted">'+esc(uiMessage('{count} events with recorded results',{count:uiNumber(count)}))+'</span></div><ul class="participation-timeline" aria-label="'+esc(uiText('Participation history'))+'">'+tiles+'</ul><div class="participation-legend">'+legend+'</div><p class="muted participation-note">'+esc(uiText('No recorded result does not establish kingdom membership or absence from an event.'))+(counts.excluded||counts.mixed?' '+esc(uiText("Excluded results remain outside the character\'s performance evaluation.")):'')+'</p></section>';
+ return '<section class="profile-participation-history" aria-labelledby="profileParticipationHeading"><div class="participation-heading"><h3 id="profileParticipationHeading">'+esc(uiText('Participation history'))+'</h3><span class="muted">'+esc(uiMessage('{count} events with recorded results',{count:uiNumber(count)}))+'</span></div><ul class="participation-timeline" aria-label="'+esc(uiText('Participation history'))+'">'+tiles+'</ul><div class="participation-legend">'+legend+'</div><p class="muted participation-note">'+esc(uiText('No recorded result does not establish kingdom membership or absence from an event.'))+(counts.likely_member||counts.likely_outside?' '+esc(uiText('Likely membership states are estimates from dated evidence, not confirmed migration dates.')):'')+(counts.excluded||counts.mixed?' '+esc(uiText("Excluded results remain outside the character's performance evaluation.")):'')+'</p></section>';
 }
 
 function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));return p.events.slice().sort((a,b)=>(order.get(b.event)??-1)-(order.get(a.event)??-1)).map(x=>`<tr><td data-value="${order.get(x.event)??-1}">${esc(uiEventName(x.event))}</td><td class="num" data-value="${x.rank}">${rankValue(x.rank)}</td><td class="num">${fmt(x.points)}</td><td class="num">${x.started}</td><td class="num">${x.completed}</td><td class="num">${avg(x.ppq)}</td></tr>`).join("")}
