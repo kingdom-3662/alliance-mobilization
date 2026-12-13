@@ -2734,13 +2734,13 @@ test('Events contextual color roles in both appearances', async ({page})=>{
   const colors=await page.evaluate(()=>{
    const probe=document.createElement('span');document.body.append(probe);
    const resolve=token=>{probe.style.color='var('+token+')';return getComputedStyle(probe).color};
-   const expected={primary:resolve('--ui-primary'),context:resolve('--chart-support-mark'),focus:resolve('--chart-focus-mark')};probe.remove();
-   return {expected,headings:[...document.querySelectorAll('.event-integrated-group h3,.event-integrated-metric strong')].map(e=>getComputedStyle(e).color),charts:[...document.querySelectorAll('.event-trend-svg')].map(e=>({lines:[...e.querySelectorAll('.chart-series-line')].map(n=>getComputedStyle(n).stroke),dots:[...e.querySelectorAll('.chart-marker-dot')].map(n=>getComputedStyle(n).fill)}))};
+   const expected={primary:resolve('--ui-primary'),context:resolve('--chart-support-mark'),up:resolve('--progression-positive-mark'),down:resolve('--progression-negative-mark'),stable:resolve('--neutral-chart'),'not-comparable':resolve('--chart-support-mark')};probe.remove();
+   return {expected,headings:[...document.querySelectorAll('.event-integrated-group h3,.event-integrated-metric strong')].map(e=>getComputedStyle(e).color),charts:[...document.querySelectorAll('.event-trend-svg')].map(e=>({lines:[...e.querySelectorAll('.chart-series-line')].map(n=>getComputedStyle(n).stroke),dots:[...e.querySelectorAll('.chart-marker-dot')].map(n=>getComputedStyle(n).fill),outcome:e.querySelector('[data-progression-outcome]')?.dataset.progressionOutcome,icons:e.querySelectorAll('.chart-progression-icon').length}))};
   });
   expect(colors.headings.length).toBeGreaterThan(2);
   for(const color of colors.headings)expect(color).toBe(colors.expected.primary);
   expect(colors.charts.length).toBeGreaterThanOrEqual(3);
-  for(const chart of colors.charts){for(const line of chart.lines)expect(line).toBe(colors.expected.context);expect(chart.dots.length).toBeGreaterThan(0);expect(chart.dots.at(-1)).toBe(colors.expected.focus);for(const dot of chart.dots.slice(0,-1))expect(dot).toBe(colors.expected.context);}
+  for(const chart of colors.charts){for(const line of chart.lines)expect(line).toBe(colors.expected.context);expect(chart.dots.length).toBeGreaterThan(0);expect(chart.dots.at(-1)).toBe(colors.expected[chart.outcome]);expect(chart.icons).toBe(chart.outcome==='not-comparable'?0:1);for(const dot of chart.dots.slice(0,-1))expect(dot).toBe(colors.expected.context);}
   await page.goto('/#event/'+encodeURIComponent(id));
   await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
   const detail=page.locator('.event-profile-metric-group h3,.event-profile-metrics strong');
@@ -2796,8 +2796,17 @@ test('contextual coverage and distribution marks remain consistent across routes
    if(route==='dashboard'){
     const latest=page.locator('.dashboard-mini-observation.latest');
     await expect(latest).toHaveCount(1);
-    await expectSemanticColor(latest.locator('.dashboard-mini-value'),'color',(await latest.evaluate(el=>el.classList.contains('unavailable')))?'--ui-secondary':'--accent-text');
-    await expectSemanticColor(latest.locator('.dashboard-mini-stem'),'color','--chart-focus-mark');
+    const state=await latest.evaluate(el=>({outcome:el.dataset.progressionOutcome,unavailable:el.classList.contains('unavailable')}));
+    const textToken=state.unavailable?'--ui-secondary':({up:'--outcome-positive',down:'--outcome-negative',stable:'--ui-secondary','not-comparable':'--chart-support-text'})[state.outcome];
+    const markToken=({up:'--progression-positive-mark',down:'--progression-negative-mark',stable:'--neutral-chart','not-comparable':'--chart-support-mark'})[state.outcome];
+    await expectSemanticColor(latest.locator('.dashboard-mini-value'),'color',textToken);
+    await expectSemanticColor(latest.locator('.dashboard-mini-stem'),'color',markToken);
+    const icon=latest.locator('.dashboard-mini-direction');
+    await expect(icon).toHaveCount(state.unavailable||state.outcome==='not-comparable'?0:1);
+    if(await icon.count()){
+     const geometry=await icon.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return {center:Math.abs(a.x+a.width/2-b.x-b.width/2),gap:b.top-a.bottom}});
+     expect(geometry.center).toBeLessThanOrEqual(1);expect(geometry.gap).toBeGreaterThanOrEqual(1);
+    }
     for(const stem of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-stem').all())await expectSemanticColor(stem,'color','--chart-support-mark');
     for(const value of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(value,'color',(await value.evaluate(el=>el.closest('.dashboard-mini-observation').classList.contains('unavailable')))?'--ui-secondary':'--chart-support-text');
     for(const period of ['all','recent','all']){
@@ -2886,5 +2895,36 @@ test('restrained KPI icons preserve metric identity and outcome semantics',async
   await expect(page.locator('.profile-score-strip .kpi-value-icon')).toHaveCount(0);
   const distinct=await page.evaluate(()=>{const reserved=['gauge','target','bars','quests','efficiency','completion','threshold','participation','check','rank'];const newKeys=['assessedPlayers','latestResult','bestRecord','outcomeUp','outcomeStable','outcomeDown','outcomeUnavailable'];return new Set([...reserved,...newKeys].map(k=>signalMetricIcons[k])).size===reserved.length+newKeys.length;});
   expect(distinct).toBe(true);
+ }
+});
+
+
+test('progression outcome uses adjacent displayed observations and reverses placement',async({page})=>{
+ await page.goto('/#events');
+ const cases=await page.evaluate(()=>[
+ progressionOutcome([10,12],1),progressionOutcome([12,10],1),
+ progressionOutcome([10.01,10.02],1),progressionOutcome([1,null,2],2),
+ progressionOutcome([1],0),progressionOutcome([3,2],1,0,true),
+ progressionOutcome([2,3],1,0,true),progressionOutcome([2,2],1,0,true)]);
+ expect(cases).toEqual(['up','down','stable','not-comparable','not-comparable','up','down','stable']);
+ for(const theme of ['dark','light']){
+  await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+  for(const mode of ['points','placement']){
+   await page.locator('[data-development-mode="'+mode+'"]').click();
+   const chart=page.locator('.alliance-development-chart'),last=chart.locator('[data-progression-outcome]');
+   await expect(last).toHaveCount(1);
+   const outcome=await last.getAttribute('data-progression-outcome');
+   const token=({up:'--progression-positive-mark',down:'--progression-negative-mark',stable:'--neutral-chart','not-comparable':'--chart-support-mark'})[outcome];
+   await expectSemanticColor(last.locator('.chart-marker-dot'),'fill',token);
+   const icon=last.locator('.chart-progression-icon');await expect(icon).toHaveCount(outcome==='not-comparable'?0:1);
+   if(await icon.count())await expectSemanticColor(icon,'stroke',token);
+  }
+  for(const metric of ['requirementRate','activeShare','questCompletion','averagePoints','questEfficiency','requirementAttainment']){
+   await page.locator('[data-integrated-metric="'+metric+'"]').click();
+   const last=page.locator('.event-integrated-metric[data-integrated-metric="'+metric+'"]').locator('xpath=ancestor::section[1]').locator('[data-progression-outcome]');
+   await expect(last).toHaveCount(1);
+   const outcome=await last.getAttribute('data-progression-outcome');
+   await expectSemanticColor(last.locator('.chart-marker-dot'),'fill',({up:'--progression-positive-mark',down:'--progression-negative-mark',stable:'--neutral-chart','not-comparable':'--chart-support-mark'})[outcome]);
+  }
  }
 });
