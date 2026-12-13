@@ -132,7 +132,7 @@ function profileParticipationHistory(player,data=D){
   else contexts.push({label,entries:[item]});
  }
  const contextHtml=contexts.map(({label,entries})=>'<details class="participation-context"><summary class="disclosure-row"><span><strong>'+esc(uiText(label))+'</strong><small class="muted">'+esc(uiMessage('{count} events not assessed',{count:uiNumber(entries.length)}))+'</small></span>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</summary><p class="muted">'+esc(uiEventName(entries[0].event.name))+(entries.length>1?' – '+esc(uiEventName(entries.at(-1).event.name)):'')+'</p><ul class="participation-context-events">'+entries.map(item=>'<li><a href="#event/'+encodeURIComponent(item.event.id)+'">'+esc(uiEventName(item.event.name))+'</a><span class="muted">'+esc(participationHistoryLabel(item))+'</span></li>').join('')+'</ul></details>').join('');
- const legend='<div class="participation-legend"><span class="participation-legend-item"><span class="participation-legend-mark" data-played="true" aria-hidden="true">'+participationMarker({played:true})+'</span>'+esc(uiText('Participated'))+'</span><span class="participation-legend-item"><span class="participation-legend-mark" data-assessed="true" aria-hidden="true">'+participationMarker({assessed:true})+'</span>'+esc(uiText('Missed'))+'</span>'+(items.some(x=>!x.assessed)?'<span class="participation-legend-item"><span class="participation-legend-mark" aria-hidden="true">'+participationMarker({})+'</span>'+esc(uiText('Not assessed'))+'</span>':'')+'</div>';
+ const legend='<div class="participation-legend"><span class="participation-legend-item"><span class="participation-legend-mark" data-played="true" aria-hidden="true">'+participationMarker({played:true})+'</span>'+esc(uiText('Participated'))+'</span><span class="participation-legend-item"><span class="participation-legend-mark" data-assessed="true" aria-hidden="true">'+participationMarker({assessed:true})+'</span>'+esc(uiText('Missed'))+'</span>'+(items.some(x=>!x.assessed)?'<span class="participation-legend-item"><span class="participation-legend-mark" data-assessed="false" aria-hidden="true">'+participationMarker({})+'</span>'+esc(uiText('Not assessed'))+'</span>':'')+'</div>';
  const note=reviewed?uiText('Estimates are based on dated observations; exact arrival and departure dates are not inferred.'):uiText('Current scoring uses the recorded event window until the reviewed kingdom and ownership data are approved.');
  return '<section class="profile-participation-history" aria-labelledby="profileParticipationHeading"><div class="participation-overall"><div class="participation-heading"><div><h3 id="profileParticipationHeading">'+esc(uiText('Event participation'))+'</h3><span class="muted">'+esc(uiMessage('{played} participated · {missed} missed',{played:uiNumber(played),missed:uiNumber(missed)}))+'</span></div><strong class="participation-overall-percent">'+(percent===null?'—':esc(uiPercent(percent,1)))+'</strong></div>'+participationBar(percent)+'<p class="muted participation-count">'+participationHistoryCount(played,window)+'</p></div><div class="participation-years">'+annual+'</div><div class="participation-controls">'+legend+(years.length>1?'<button type="button" class="profile-signals-toggle participation-expand-all" aria-expanded="'+expandAll+'" aria-label="'+esc(uiText(expandAll?'Collapse all years':'Expand all years'))+'" onclick="toggleParticipationYears(this)"><span>'+esc(uiText(expandAll?'Collapse all years':'Expand all years'))+'</span>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</button>':'')+'</div>'+contextHtml+'<p class="muted participation-note">'+esc(note)+'</p></section>';
 }
@@ -414,11 +414,12 @@ function profileNameHistory(player){
 function approvedCharacterFamily(player,data=D){
  const source=data.characterFamilies,profileId=String(player.id);
  if(!source||source.schemaVersion!==1||source.publicationApproved!==true||!source.profiles||!Object.hasOwn(source.profiles,profileId))return null;
+ if(!Array.isArray(data.players))return null;
  const family=source.profiles[profileId];
  if(!family||!Array.isArray(family.characters)||!family.characters.length)return null;
  const roles=['main','secondary','farm','unknown'],ids=new Set();
  for(const c of family.characters){
-  if(!c||typeof c.governorId!=='string'||!/^\\d+$/.test(c.governorId)||ids.has(c.governorId)||typeof c.name!=='string'||!c.name.trim()||!roles.includes(c.role))return null;
+  if(!c||typeof c.governorId!=='string'||!/^\d+$/.test(c.governorId)||ids.has(c.governorId)||typeof c.name!=='string'||!c.name.trim()||!roles.includes(c.role))return null;
   if(c.profileId!=null&&!data.players.some(p=>String(p.id)===String(c.profileId)))return null;
   ids.add(c.governorId);
  }
@@ -430,12 +431,12 @@ function approvedCharacterFamily(player,data=D){
  if(teams.some(t=>!t||typeof t.name!=='string'||!t.name.trim()||!['current','former'].includes(t.status)||t.dissolved!=null&&typeof t.dissolved!=='boolean'||t.operation!=null&&!['joint','individual'].includes(t.operation)))return null;
  return family;
 }
-function familyDisclosure(title,meta,body,icon='history',extra=''){
- return '<details class="character-family-disclosure '+extra+'"><summary class="disclosure-row">'+signalMetricIcon(icon,'disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">'+esc(uiText(title))+'</span>'+(meta?'<span class="disclosure-meta">'+esc(meta)+'</span>':'')+'</span>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</summary><div class="character-family-content">'+body+'</div></details>';
+function familyDisclosure(title,meta,body,icon='history',extra='',values=null){
+ return '<details class="character-family-disclosure '+extra+'"><summary class="disclosure-row">'+signalMetricIcon(icon,'disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">'+esc(values?uiMessage(title,values):uiText(title))+'</span>'+(meta?'<span class="disclosure-meta">'+esc(meta)+'</span>':'')+'</span>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</summary><div class="character-family-content">'+body+'</div></details>';
 }
 function familyDate(value){
  if(!value)return '';
- const m=String(value).match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+ const m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
  if(!m)return '';
  const date=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
  return date.toISOString().slice(0,10)===value?new Intl.DateTimeFormat(uiLanguage(),{dateStyle:'medium',timeZone:'UTC'}).format(date):'';
@@ -448,7 +449,7 @@ function profileCharacterFamily(player,data=D){
  const name=c=>c.profileId!=null&&String(c.profileId)!==String(player.id)?'<a class="player-link" href="#player/'+encodeURIComponent(c.profileId)+'"><bdi>'+esc(c.name)+'</bdi></a>':'<bdi>'+esc(c.name)+'</bdi>';
  const row=c=>'<div class="character-family-row"><div class="character-family-identity"><strong>'+name(c)+'</strong><span class="muted">'+esc(uiText('Governor ID'))+' · '+esc(c.governorId)+'</span></div><div class="character-family-role"><span>'+role(c)+'</span>'+(c.governorId===family.currentGovernorId?'<span class="badge current-name-badge">'+esc(uiText('Current character'))+'</span>':'')+'</div></div>';
  const featured=family.characters.filter(c=>c.role==='main'||c.role==='secondary'),farms=family.characters.filter(c=>c.role==='farm'),unknown=family.characters.filter(c=>c.role==='unknown');
- const list=(items)=>items.slice(0,10).map(row).join('')+Array.from({length:Math.max(0,Math.ceil(items.length/10)-1)},(_,i)=>{const a=(i+1)*10,b=Math.min(a+10,items.length);return familyDisclosure('More characters ({first}–{last})','',items.slice(a,b).map(row).join(''),'users').replace(esc(uiText('More characters ({first}–{last})')),esc(uiMessage('More characters ({first}–{last})',{first:uiNumber(a+1),last:uiNumber(b)})))}).join('');
+ const list=(items)=>items.slice(0,10).map(row).join('')+Array.from({length:Math.max(0,Math.ceil(items.length/10)-1)},(_,i)=>{const a=(i+1)*10,b=Math.min(a+10,items.length);return familyDisclosure('More characters ({first}–{last})','',items.slice(a,b).map(row).join(''),'users','',{first:uiNumber(a+1),last:uiNumber(b)})}).join('');
  const group=(title,body)=>body?'<section class="character-family-group"><h3>'+esc(uiText(title))+'</h3>'+body+'</section>':'';
  const historyLabels={previous_name:'Previous name',previous_owner:'Previous owner',role_changed:'Role changed',transferred:'Character transferred',joined:'Joined kingdom',left:'Left kingdom',rejoined:'Rejoined kingdom'};
  const history=(family.history||[]).map(h=>'<div class="character-family-row"><div class="character-family-identity"><strong>'+esc(uiText(historyLabels[h.kind]))+'</strong><span><bdi>'+esc(h.name)+'</bdi></span></div><span class="muted">'+esc([familyDate(h.from),familyDate(h.until)].filter(Boolean).join(' – ')||uiText('Dates not established'))+'</span></div>').join('');

@@ -3185,5 +3185,9 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(card.locator('a[href="#player/synthetic-b"]')).toBeVisible();
  await expect(card.locator('.character-family-disclosure').filter({hasText:'More characters'}).locator('summary').first()).toBeVisible();
  await expect(card.getByText('Former team',{exact:true})).toBeVisible();
+ await card.locator('.character-family-disclosure').filter({hasText:'Former team'}).locator('summary').first().click();
+ await expect(card.getByText('Team dissolved',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>familyDate('2026-01-01'))).not.toBe('');
+ expect(await page.evaluate(()=>familyDate('2026-02-31'))).toBe('');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });

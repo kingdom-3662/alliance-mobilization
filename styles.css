@@ -3443,3 +3443,5 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .character-family-disclosure>.disclosure-row{padding:var(--space-xs) 0}
 .character-family-note{margin:0;font-size:var(--type-support)}
 @media(max-width:480px){.character-family-row{gap:var(--space-sm);align-items:flex-start}.character-family-role{flex-basis:38%}.profile-character-family{margin-block:var(--space-md)}}
+
+.participation-legend-mark[data-assessed="false"]{background:var(--panel);border-style:dashed;color:var(--ui-secondary)}
