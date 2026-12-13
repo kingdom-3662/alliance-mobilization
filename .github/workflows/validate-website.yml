@@ -94,6 +94,7 @@ jobs:
           if test -f ownership-release.json; then
             node scripts/ownership-release.cjs apply data.js ownership-release.json reviewed-data.js
             mv reviewed-data.js data.js
+            node tests/validate-data.cjs
             rm -rf share/
             python generate_share.py --version "$(git rev-parse HEAD)"
           fi
