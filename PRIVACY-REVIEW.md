@@ -2,6 +2,17 @@
 
 Status: draft, 13 December 2026. Not legal advice, not a completed compliance assessment. Do not put personal contact details, private qualification evidence, or individual requests in this public checklist. The operator/controller must approve the actual notices and procedures before release.
 
+## Confirmed working requirements (13 December 2026)
+
+- Individually operated, non-commercial German project; public informational kingdom analytics, without login, advertising or visitor tracking.
+- Joint determination of player-data processing by two controllers based in Germany; designate the operator as primary rights contact. Formal Article 26 arrangement and public essence remain required.
+- Existing individual player notifications are reported, but their contents and coverage have not been verified. Identity information has mixed sources; do not describe all data as publicly available in-game information.
+- No current automated consequential decisions. Age of players is unknown; known minors' identifiable evaluations excluded by default pending assessment.
+- Public sharing and historical analytics are requirements, subject to necessity, balancing, periodic identifiable retention review and individual rights.
+- Private-source migration is deferred, not cancelled. Current notices must describe the actual public repository, data history and publication architecture. No new identity linkage publication is approved by this deferral.
+- Assess existing exposure and any breach notification duties promptly, independently of the deferred migration.
+- Keep the legal draft deployment gate until actual details, procedures and legal review are complete. No new infrastructure costs.
+
 ## Open release requirements
 
 - Identify operator and controller, serviceable address, contact email, legal form/representative where applicable, country and competent supervisory authority. Assess §18 MStV and §5 DDG applicability. Verify independence statement.
