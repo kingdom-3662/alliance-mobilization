@@ -1,6 +1,6 @@
 import copy
 import unittest
-from kingdom_identity_migration import review_am, screenshot_candidate, strict_parity, private_directory, ROOT
+from kingdom_identity_migration import review_am, review_manifest, validate_decisions, screenshot_candidate, strict_parity, private_directory, ROOT
 from kingdom_identity_preview import render_preview, LABELS, confirmed_role
 
 def fixture():
@@ -18,13 +18,58 @@ def fixture():
         "Character operation":[{"Character ref":"1","Team ID":"t-000001","Player ID":"p-000001","Operation":"Joint","Status":"Confirmed","From":None,"Until":None}],
         "Name changes":[]}}
 def am():
-    return {"events":[{"name":"Example event","rows":[{"displayName":"Example","playerId":"Example","points":10},{"displayName":"Future","playerId":"Future","points":2,"includeInPlayerStats":False}]}],"players":[]}
+    return {"events":[{"id":"example-event","name":"Example event","rows":[{"displayName":"Example","playerId":"Example","points":10},{"displayName":"Future","playerId":"Future","points":2,"includeInPlayerStats":False}]}],"players":[]}
 class MigrationTests(unittest.TestCase):
     def test_exact_candidates_and_planned_names(self):
         r=review_am(am(),fixture())
         self.assertEqual([x["status"] for x in r],["ambiguous","unmatched"])
         self.assertFalse(r[1]["included"])
         self.assertEqual(am()["events"][0]["rows"][0]["points"],10)
+    def test_name_reuse_and_event_scoped_review(self):
+        f=fixture()
+        f["tables"]["Name observations"]=[
+            {"Character ref":"1","Observed or planned name":"Reused","Status":"Observed"}]
+        f["tables"]["Name changes"]=[
+            {"Character ref":"2","Earlier observed name":"Reused","Later observed name":"Other",
+             "Status":"User-confirmed historical rename; exact date unknown","Observed later":"2026-05-01"},
+            {"Character ref":"3","Earlier observed name":"Future","Later observed name":"Reused","Status":"Planned; unobserved"}]
+        a=am()
+        a["events"][0]["rows"][0]["displayName"]="Reused"
+        a["events"][0]["rows"][1]["displayName"]="Other"
+        rows=review_am(a,f)
+        self.assertEqual(rows[0]["status"],"ambiguous")
+        self.assertEqual(rows[0]["nativeCandidates"],["1"])
+        self.assertEqual(rows[0]["historicalNameCandidates"],["2"])
+        self.assertEqual(rows[1]["historicalNameCandidates"],["2"])
+        self.assertEqual(rows[0]["eventId"],"example-event")
+        self.assertEqual(rows[0]["historicalNameEvidence"][0]["laterObservation"],"2026-05-01")
+        original=copy.deepcopy(a)
+        manifest=review_manifest(a,f,rows)
+        self.assertEqual(validate_decisions(a,f,rows,manifest)["counts"]["pending"],2)
+        d=manifest["decisions"]
+        d[0].update(decision="qualified",characterId="1",evidence="Fictional qualification")
+        d[1].update(decision="qualified",characterId="2",evidence="Fictional qualification")
+        result=validate_decisions(a,f,rows,manifest)
+        self.assertTrue(result["allReviewed"])
+        self.assertFalse(result["productionMigrationAuthorized"])
+        self.assertEqual(a,original)
+        d[0]["characterId"]="2"
+        with self.assertRaisesRegex(ValueError,"Multiple rows"):
+            validate_decisions(a,f,rows,manifest)
+        d[0]["characterId"]="3"
+        with self.assertRaisesRegex(ValueError,"not an evidenced candidate"):
+            validate_decisions(a,f,rows,manifest)
+        d[0].update(decision="retain_unresolved",characterId=None,evidence="Unknown exact date")
+        self.assertTrue(validate_decisions(a,f,rows,manifest)["allReviewed"])
+        changed=copy.deepcopy(a)
+        changed["events"][0]["rows"][0]["points"]+=1
+        with self.assertRaisesRegex(ValueError,"Stale"):
+            validate_decisions(changed,f,review_am(changed,f),manifest)
+        changed_identity=copy.deepcopy(f)
+        changed_identity["tables"]["Name changes"][0]["Observed later"]="2026-06-01"
+        with self.assertRaisesRegex(ValueError,"Stale"):
+            validate_decisions(a,changed_identity,review_am(a,changed_identity),manifest)
+
     def test_strict_parity_protects_rows_and_flags(self):
         a=am()
         self.assertEqual(strict_parity(a,copy.deepcopy(a))["status"],"identical")
