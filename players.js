@@ -162,7 +162,7 @@ function playerRequirementChart(events){
  const latestIndex=events.length-1,outcome=progressionOutcome(values,latestIndex,1);
  const marks=events.map((event,i)=>{
   const value=values[i];
-  return '<g class="chart-tooltip-target'+(i===latestIndex?' progression-latest progression-'+outcome:'')+'" tabindex="0" focusable="true" role="img" '+chartTooltipAttributes(event.event,performancePercent(value),fmt(event.points)+' of '+fmt(event.minimum)+' required points · '+(i?'vs previous eligible event: '+signalSigned(value-values[i-1],' pp'):'First eligible recorded event'))+(i===latestIndex?' data-progression-outcome="'+outcome+'"':'')+'>'+chartMarkerSvg(x(i),y(value),i===latestIndex,'line',outcome)+'</g>';
+  return '<g class="chart-tooltip-target'+(i===latestIndex?' progression-latest progression-'+outcome:'')+'" tabindex="0" focusable="true" role="img" '+chartTooltipAttributes(event.event,performancePercent(value),fmt(event.points)+' of '+fmt(event.minimum)+' required points · '+(i?'vs previous eligible event: '+signalSigned(value-values[i-1],' pp'):'First eligible recorded event')+(i===latestIndex?' · '+progressionOutcomeLabel(outcome):''))+(i===latestIndex?' data-progression-outcome="'+outcome+'"':'')+'>'+chartMarkerSvg(x(i),y(value),i===latestIndex,'line',outcome)+'</g>';
  }).join('');
  const labelPositions=[0,Math.floor((events.length-1)/2),events.length-1].filter((v,i,a)=>a.indexOf(v)===i);
  const labels=labelPositions.map(i=>'<text class="unified-chart-x" x="'+x(i)+'" y="'+(h-10)+'" text-anchor="'+(events.length===1?'middle':i===0?'start':i===events.length-1?'end':'middle')+'">'+esc(shortEventLabel(events[i].event))+'</text>').join('');
