@@ -195,14 +195,14 @@ function compareEventPointDifference(value,reference,side){
  if(side==='a')return '<span class="muted compare-reference-label" data-ui-text="Reference">Reference</span>';
  const {delta,relative,round}=eventPointComparisonDifference(value,reference);
  const tone=delta===null||delta===0?'muted':delta>0?'positive':'negative',absolute=delta===null?'—':(delta>0?'+':'')+fmt(delta),label=round===null?(delta===null?'—':absolute+' pts'):(round>0?'+':'')+round.toFixed(1)+'%';
- const detail=delta===null?uiText('Reported points unavailable'):absolute+' points · Event '+side.toUpperCase()+' minus Event A'+(relative===null?' · '+uiText('Relative difference unavailable (reference is zero)'):' · '+uiText('Relative to Event A reported points'));
+ const detail=delta===null?uiText('Reported points unavailable'):uiMessage('{count} points',{count:absolute})+' · '+uiMessage('Event {side} minus Event A:',{side:side.toUpperCase()}).replace(/:$/,'')+(relative===null?' · '+uiText('Relative difference unavailable (reference is zero)'):' · '+uiText('Relative to Event A reported points'));
  return '<button type="button" class="compare-event-point-delta '+tone+'" data-compare-point-delta="'+side+'" '+chartTooltipAttributes(uiText('Points difference vs. Event A'),label,detail)+'>'+label+'</button>';
 }
 function compareEventRankDifference(value,reference,side){
  if(side==='a')return '<span class="muted compare-reference-label" data-ui-text="Reference">Reference</span>';
  const d=comparisonDifference(reference,value);
  if(d===null)return '<span class="muted" data-compare-rank-delta="'+side+'">—</span>';
- const n=Math.abs(d),label=d===0?'Unchanged':n+' '+(n===1?'place':'places')+(d>0?' higher':' lower');
+ const n=Math.abs(d),label=d===0?uiText('Unchanged'):uiMessage(d>0?(n===1?'{count} place higher':'{count} places higher'):(n===1?'{count} place lower':'{count} places lower'),{count:fmt(n)});
  return '<span class="'+(d===0?'muted':d>0?'positive':'negative')+'" data-compare-rank-delta="'+side+'">'+label+'</span>';
 }
 // Event evidence uses one consistent native-unit table, regardless of subject count.
