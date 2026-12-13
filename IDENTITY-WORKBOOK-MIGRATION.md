@@ -152,7 +152,9 @@ and obtain explicit publication/scoring approval before activation.
 
 ## Option H website presentation contract
 
-The player profile now contains a renderer for an optional
+The player profile contains a collapsed-by-default Character family card as its
+final module, immediately after Event history. Profiles without approved family
+information show no empty card. The renderer accepts an optional
 `characterFamilies` object (schemaVersion 1, publicationApproved true,
 profiles keyed by existing public profile ID). Each family has characters
 with numeric governorId, exact name, role main/secondary/farm/unknown,
