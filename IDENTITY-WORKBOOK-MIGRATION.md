@@ -260,3 +260,59 @@ still bound to exact source bytes. This does not authorize public IDs,
 redirects, family publication or production scoring activation; those
 require reviewed field-level release data and impact approval. The AM
 workbook build remains unchanged.
+
+## Approved public construction and release (opt-in)
+
+The default workbook build still writes the unmodified legacy data.js.
+No actual release file exists in the repository. This is a technical path,
+not approval to publish any private data.
+
+1. Run the existing private ownership report on the current baseline.
+2. Review exact assignments, ownership/membership, scoring impact, privacy
+   fields, notification/suppression, and public names. Prepare a private
+   approval JSON outside the checkout: schemaVersion 1, sourceFingerprint
+   (exact data.js SHA-256), manifestFingerprint (canonical JSON SHA-256),
+   impactFingerprint (canonical JSON SHA-256 of freshly generated report),
+   analyticsFingerprint (exact analytics.js SHA-256), publicationApproved
+   and scoringApproved (both true only after actual approval),
+   familyPublicationApproved (explicit boolean), periodIds (every private
+   period ID mapped to a distinct stable profile- plus 32 lowercase hex
+   characters, independently allocated and retained privately), redirects
+   (only explicitly approved same-owner old-profile-ID to new-profile-ID
+   mappings), families (explicit approved minimal Option H fields or {}).
+   Use the exported hashObject/digest helpers to calculate fingerprints.
+   Never reuse a public ID for a different ownership period. An unreviewed
+   or split old profile gets no automatic redirect.
+3. Run node scripts/ownership-release.cjs prepare /private/manifest.json
+   /private/approval.json /private/new-release.json. It replays the full
+   review, validates approvals, reconstructs all touched profiles, and
+   checks every resulting assessment and Signals entry against the reviewed
+   impact. It writes only the allowlisted release fields to a new file
+   outside the checkout, without owner refs, evidence notes or private
+   period IDs. Family fields must be explicitly selected; no automatic
+   expansion or inference from private source. Inspect the output for
+   field necessity and release authorization before any publication.
+4. Only following actual approval, place the reviewed minimal JSON at
+   ownership-release.json through a PR. The workflow applies it to a
+   separate site/data.js and generates matching share pages. Preflight
+   stages the same reviewed data after baseline analytical parity for
+   browser tests. Existing public raw rows remain intact apart from
+   their explicitly reviewed profile link; excluded rows remain excluded.
+   Profile names, summaries and top-player navigation are rebuilt.
+   Retired URLs get neutral recovery; explicitly approved single-target
+   redirects also resolve in comparison URLs, without duplicate selections.
+
+The optional release is tied to exact source AND analytics fingerprints.
+If a later workbook upload or analytics change invalidates them, the
+release build fails rather than reverting identities, scoring stale
+membership, or silently changing old links. Until first activation, the
+ordinary AM Excel automation is unaffected. After activation, every
+changed source requires a refreshed reviewed release; this is a deliberate
+safety gate and not automatic identity inference. A removed release
+file would revert to baseline; do not remove an activated release without
+a reviewed rollback plan. The currently committed baseline remains
+available for private review; no raw private source is published by this
+mechanism. The release builder validates shape, completeness and exact
+source binding, but approval flags alone are not proof of actual legal
+approval or authenticity. Keep approval evidence private. Production
+legal publication remains independently gated.
