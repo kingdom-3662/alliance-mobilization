@@ -98,3 +98,7 @@ individual cases in this file.
 ### Storage implementation update
 
 The candidate now uses page memory for pagination and appearance by default. A new am-appearance-remembered key is written only on explicit remembrance and removed on withdrawal; the old am-appearance key is ignored, not migrated. Language remembrance remains explicitly selectable. Legacy values are not automatically accessed or removed. Local regression checks cover choice, storage opt-in/withdrawal and reload. Deployed network/storage verification and assessment of initial preference reads remain required; source changes alone are not a consent-compliance certification.
+
+## Final release technical checks
+
+The main-only **Check legal contact configuration** workflow validates five nonblank secrets and basic email syntax independently of the legal draft gate. It writes no files, artifacts or secret values and does not verify identities, actual serviceable addresses, or delivery of email. PR tests use fictional data. A separate **Verify deployed browser privacy** workflow exercises fresh browsing and preference opt-in, persistence and withdrawal against public Pages in an isolated Chromium session, checking storage keys, cookies and third-party requests. It publishes only pass/fail, not screenshots, URLs or player information. This is bounded technical evidence, not proof of legal necessity, server-side retention or universal behavior. The draft gate remains until substantive review and final publication approval.

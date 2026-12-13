@@ -42,6 +42,7 @@ jobs:
           node --check chart-ui.js
           node --check analytics.js
           node --check scripts/review-participation.cjs
+          node --check scripts/probe-production-privacy.cjs
           node --check app.js
           node --check compare.js
           node --check dashboard.js
