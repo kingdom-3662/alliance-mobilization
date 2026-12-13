@@ -2962,3 +2962,44 @@ test('Dashboard introduction describes the recorded event scope',async({page})=>
  await expect(page.locator('#footerUpdated')).toHaveText(await page.evaluate(()=>D.updatedFromWorkbook||'No recorded event'));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
+
+
+test('five locale choices preserve player routes and remember only on request',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/#dashboard');
+ const control=page.locator('#languageControl'),summary=control.locator('summary');
+ await expect(summary).toBeVisible();
+ await expect(page.locator('html')).toHaveAttribute('lang','en');
+ expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBeNull();
+ const names={en:'Alliance Mobilization',de:'Allianzmobilisierung',es:'Movilización de la alianza',fr:'Mobilisation de l’alliance',pl:'Mobilizacja sojuszu'};
+ const original=await page.evaluate(()=>JSON.stringify(window.ALLIANCE_DATA));
+ for(const locale of ['de','es','fr','pl','en']){
+  await summary.click();
+  await control.locator('input[name="site-language"][value="'+locale+'"]').check();
+  await expect(page.locator('html')).toHaveAttribute('lang',locale);
+  await expect(page.locator('#app h1')).toHaveText(names[locale]);
+  await expect(control.locator('.language-code')).toHaveText(locale.toUpperCase());
+  expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBeNull();
+  expect(await page.evaluate(()=>JSON.stringify(window.ALLIANCE_DATA))).toBe(original);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(()=>{const header=document.querySelector('.topbar').getBoundingClientRect();return [...document.querySelectorAll('.topbar .brand,.topbar .search-wrap,.topbar .appearance-control,.topbar .language-control,.topbar .mobile-menu-button')].filter(el=>el.getClientRects().length).every(el=>{const r=el.getBoundingClientRect();return r.left>=header.left-1&&r.right<=header.right+1})})).toBe(true);
+ }
+ await summary.click();
+ await control.locator('input[name="remember-language"]').check();
+ await control.locator('input[name="site-language"][value="es"]').check();
+ await expect(page.locator('html')).toHaveAttribute('lang','es');
+ expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBe('es');
+ const player=await page.evaluate(()=>({id:window.ALLIANCE_DATA.players[0].id,name:window.ALLIANCE_DATA.players[0].currentName}));
+ await page.goto('/#player/'+encodeURIComponent(player.id));
+ await expect(page.locator('#app h1')).toHaveText(player.name);
+ await expect(page.locator('html')).toHaveAttribute('lang','es');
+ const hash=new URL(page.url()).hash;
+ await summary.click();await control.locator('input[name="site-language"][value="pl"]').check();
+ await expect(page.locator('#app h1')).toHaveText(player.name);
+ expect(new URL(page.url()).hash).toBe(hash);
+ await page.reload();await expect(page.locator('html')).toHaveAttribute('lang','pl');
+ await summary.click();await control.locator('[data-system-language]').click();
+ await expect(page.locator('html')).toHaveAttribute('lang','en');
+ expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBeNull();
+ expect(errors).toEqual([]);
+});
