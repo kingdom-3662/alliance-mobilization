@@ -16,7 +16,7 @@ function dashboardPerformancePool(period,report=performanceSignalReport()){
 function dashboardTopRows(pool){
  return sortDashboardTopRows(pool,dashboardPeriod,dashboardSort).map(({p,profile,transition,rank})=>{
   const category=dashboardPeriod==='recent'?transition.to:transition.from;
-  return '<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(p.id)+'\'"><td data-value="'+rank+'">'+rankValue(rank)+'</td><td><button class="player-link">'+esc(p.currentName)+'</button><span class="mobile-listing-meta">'+classificationLabel(category)+'</span></td><td class="num dashboard-dna">'+profile.dnaScore.toFixed(1)+'</td><td class="num dashboard-reliability">'+profile.reliabilityScore.toFixed(1)+'</td><td class="num dashboard-contribution">'+profile.contributionScore.toFixed(1)+'</td><td class="dashboard-classification-cell">'+transitionBadge(category)+'</td></tr>';
+  return '<tr class="clickable" onclick="location.hash=\'player/'+encodeURIComponent(p.id)+'\'"><td data-value="'+rank+'">'+rankValue(rank)+'</td><td><button class="player-link">'+esc(p.currentName)+'</button><span class="mobile-listing-meta">'+classificationLabel(category)+'</span></td><td class="num dashboard-dna">'+uiNumber(profile.dnaScore,{minimumFractionDigits:1,maximumFractionDigits:1})+'</td><td class="num dashboard-reliability">'+uiNumber(profile.reliabilityScore,{minimumFractionDigits:1,maximumFractionDigits:1})+'</td><td class="num dashboard-contribution">'+uiNumber(profile.contributionScore,{minimumFractionDigits:1,maximumFractionDigits:1})+'</td><td class="dashboard-classification-cell">'+transitionBadge(category)+'</td></tr>';
  }).join('')||'<tr><td colspan="6" class="muted">No players meet the selected period’s eligibility criteria.</td></tr>';
 }
 function setDashboardPeriod(period){
@@ -43,10 +43,10 @@ function dashboardRecentAttainment(records){
  const recent=records.slice(-5),values=recent.map(r=>r.metrics.requirementAttainment),max=Math.max(125,...values.filter(Number.isFinite));
  const latestAvailable=values.findLastIndex(Number.isFinite),focalIndex=latestAvailable<0?recent.length-1:latestAvailable;
  const outcome=progressionOutcome(values,latestAvailable,1);
- const labels=recent.map((r,i)=>r.event.name+': '+(Number.isFinite(values[i])?performancePercent(values[i]):'Unavailable'));
+ const labels=recent.map((r,i)=>r.event.name+': '+(Number.isFinite(values[i])?uiPercent(values[i]):'Unavailable'));
  return '<figure class="dashboard-recent-attainment"><figcaption class="dashboard-recent-heading"><span class="dashboard-recent-title"><span>'+esc(uiText('Recent requirement attainment'))+'</span><button type="button" class="profile-signals-info dashboard-attainment-info" '+chartTooltipAttributes('Recent requirement attainment','Average relative to each event minimum','Average points per valid recorded account entry divided by the event minimum × 100. Includes zero-point entries; invalid point records are excluded. 100% equals the minimum; 125% means the average is 25% above it. This is not the share of players meeting the requirement. Missing or nonpositive minimums and events without valid point entries are unavailable.')+'>'+signalMetricIcon('info')+'</button></span><span class="muted">Last '+recent.length+' recorded events</span></figcaption><div class="dashboard-mini-series" role="img" aria-label="'+esc('Average requirement attainment of valid point entries relative to each event minimum; '+labels.join('; ')+'; latest available observation: '+progressionOutcomeLabel(outcome)+'; zero baseline; 100% = minimum requirement')+'" style="--mini-reference-top:'+(44+88*(1-100/max))+'px"><span class="dashboard-mini-reference" aria-hidden="true"></span>'+recent.map((r,i)=>{
   const v=values[i],available=Number.isFinite(v),latest=i===focalIndex,short=uiEventName(r.event.name,true);
-  return '<div class="dashboard-mini-observation'+(latest?' latest progression-'+outcome:'')+(available?'':' unavailable')+'" aria-hidden="true"'+(latest?' data-progression-outcome="'+outcome+'"':'')+' title="'+esc(labels[i]+(latest?' · '+progressionOutcomeLabel(outcome):''))+'"><span class="dashboard-mini-track" style="--mini-height:'+(available?100*v/max:0)+'%"><span class="dashboard-mini-value">'+(latest&&available&&outcome!=='not-comparable'?signalMetricIcon(outcomeIconKey(outcome),'dashboard-mini-direction'):'')+(available?performancePercent(v):'—')+'</span><span class="dashboard-mini-stem"></span></span><span class="dashboard-mini-label">'+esc(short)+'</span></div>';
+  return '<div class="dashboard-mini-observation'+(latest?' latest progression-'+outcome:'')+(available?'':' unavailable')+'" aria-hidden="true"'+(latest?' data-progression-outcome="'+outcome+'"':'')+' title="'+esc(labels[i]+(latest?' · '+progressionOutcomeLabel(outcome):''))+'"><span class="dashboard-mini-track" style="--mini-height:'+(available?100*v/max:0)+'%"><span class="dashboard-mini-value">'+(latest&&available&&outcome!=='not-comparable'?signalMetricIcon(outcomeIconKey(outcome),'dashboard-mini-direction'):'')+(available?uiPercent(v):'—')+'</span><span class="dashboard-mini-stem"></span></span><span class="dashboard-mini-label">'+esc(short)+'</span></div>';
  }).join('')+'</div><div class="dashboard-mini-reference-caption"><span class="attainment-reference-key" aria-hidden="true"></span>100% = minimum requirement</div></figure>';
 }
 function dashboardLatestEvent(records){
@@ -57,7 +57,7 @@ function dashboardLatestEvent(records){
  const rankDelta=placement!==null&&priorPlacement!==null?priorPlacement-placement:null;
  const changeTone=delta=>delta===null||delta===0?'':delta>0?'positive':'negative';
  const scope=previous?' vs. '+previous.event.name:'';
- const num=v=>Number.isFinite(v)?fmt(v):'—',pct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
+ const num=v=>Number.isFinite(v)?uiNumber(Math.round(v)):'—',pct=v=>Number.isFinite(v)?uiPercent(v):'—';
  const items=[
   ['Alliance points',num(points),pointDelta===null?'No comparison':(pointDelta>0?'+':'')+pointDelta.toFixed(1)+'%'+scope,changeTone(pointDelta)],
   ['Alliance placement',num(placement),rankDelta===null?'No comparison':alliancePlacementChange(placement,priorPlacement)+scope,changeTone(rankDelta)],
@@ -72,7 +72,7 @@ function dashboardPlayerPerformanceContent(){
  const dnaLeader=dashboardMetricLeader(pool,'dnaScore'),reliabilityLeader=dashboardMetricLeader(pool,'reliabilityScore'),contributionLeader=dashboardMetricLeader(pool,'contributionScore');
  // Decorative, consistent outline symbols: no platform-specific emoji rendering.
  const leaderCard=(label,entry,key,note,icon,tone)=>{
-  const p=entry?.p,score=entry?.profile[key],valid=Number.isFinite(score),value=valid?score.toFixed(1):'—';
+  const p=entry?.p,score=entry?.profile[key],valid=Number.isFinite(score),value=valid?uiNumber(score,{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
   return `<${p?'a':'div'} ${p?`href="#player/${encodeURIComponent(p.id)}"`:''} class="card leader-card dashboard-metric-leader ${tone} ${p?'interactive-card':''}"><div class="leader-label">${signalMetricIcon(icon)}<span>${esc(uiText(label))}</span></div><div class="leader-identity"><strong class="leader-name">${p?esc(p.currentName):'—'}</strong></div><div class="leader-achievement-score"><div class="leader-score-row"><strong class="leader-value">${value}</strong>${valid?'<span class="muted leader-score-max">/ 100</span>':''}</div><div class="leader-progress segmented-analytical-bar" aria-hidden="true">${analyticalBarSegments(score)}</div><span class="kpi-note">${esc(uiText(note))}${entry?.ties>1?` · ${entry.ties} tied; highest Overall shown`:''}</span></div></${p?'a':'div'}>`;
  };
  return `<div class="section-heading dashboard-section-heading"><h2 id="dashboardPlayerHeading" class="semantic-heading">${signalMetricIcon("users")}${esc(uiText('Player performance'))}</h2><a class="section-action" href="#players">${esc(uiText('Players'))}<svg class="section-action-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div><div class="dashboard-period-heading dashboard-assessment-scope"><span class="muted" id="dashboardAssessmentLabel">${esc(uiText('Assessment period'))}</span><div class="watchlist-filters" role="group" aria-labelledby="dashboardAssessmentLabel" aria-controls="dashboardLeadersHeading dashboardTopHeading">${[['all','All-time'],['recent','Last 3 events']].map(([key,label])=>`<button class="watchlist-filter${dashboardPeriod===key?' active':''}" type="button" data-dashboard-period="${key}" aria-pressed="${dashboardPeriod===key}" onclick="setDashboardPeriod('${key}')">${esc(uiText(label))}</button>`).join('')}</div></div>
@@ -91,7 +91,6 @@ function dashboardPlayerPerformanceContent(){
 }
 function dashboard(){
  nav("dashboard");
- const first=D.events[0],latest=D.events.at(-1),count=D.events.length;
  const scope=uiRecordedScope(D.events);
  app.innerHTML=`
  <section class="hero"><div><div class="eyebrow">Rise of Kingdoms · Kingdom 3662</div><h1>${esc(uiText('Alliance Mobilization'))}</h1><p class="sub dashboard-data-scope">${signalMetricIcon("calendar")}<span>${esc(scope)}</span></p></div>
