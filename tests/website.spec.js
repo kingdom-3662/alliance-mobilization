@@ -2928,3 +2928,24 @@ test('progression outcome uses adjacent displayed observations and reverses plac
   }
  }
 });
+
+
+test('global footer uses adaptive branding and aligned event provenance',async({page})=>{
+ for(const theme of ['dark','light']){
+  for(const route of ['dashboard','events','players','signals','compare']){
+   await page.goto('/#'+route);await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+   const footer=page.locator('.site-footer');
+   await expect(footer).toHaveCount(1);
+   await expect(footer.locator('.site-footer-brand')).toContainText('Kingdom 3662');
+   await expect(footer.locator('.site-footer-brand')).toContainText('Alliance Mobilization');
+   await expect(footer.locator('.site-footer-data')).toContainText('Latest recorded event');
+   await expect(footer.locator('#footerUpdated')).toHaveText(await page.evaluate(()=>D.updatedFromWorkbook||'No recorded event'));
+   await expect(footer).not.toContainText('alliance-mobilization.xlsx');
+   const geometry=await footer.evaluate(el=>{const inner=el.querySelector('.site-footer-inner'),main=document.querySelector('main'),brand=el.querySelector('.site-footer-brand'),data=el.querySelector('.site-footer-data'),s=getComputedStyle(main),m=main.getBoundingClientRect(),b=brand.getBoundingClientRect(),d=data.getBoundingClientRect(),i=getComputedStyle(inner),r=inner.getBoundingClientRect();return {left:Math.abs(b.left-m.left-parseFloat(s.paddingLeft)),right:Math.abs(r.right-parseFloat(i.paddingRight)-m.right+parseFloat(s.paddingRight)),stacked:d.top>=b.bottom,small:innerWidth<=600,mark:getComputedStyle(el.querySelector('.site-footer-mark'),'::before').backgroundColor,headerMark:getComputedStyle(document.querySelector('.topbar .brand-mark'),'::before').backgroundColor}});
+   expect(geometry.left).toBeLessThanOrEqual(2);expect(geometry.right).toBeLessThanOrEqual(2);
+   expect(geometry.stacked).toBe(geometry.small);
+   expect(geometry.mark).toBe(geometry.headerMark);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  }
+ }
+});
