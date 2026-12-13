@@ -361,3 +361,27 @@ announcements and legal equivalence. Passing the targeted regression checks is
 not proof that no English text remains.
 
 The 13 December 2026 follow-up extends the catalog to 685 authored keys per language, including event history headings, reward names, rank changes, comparison quality labels, Signals navigation, page titles and invalid-route messages. The catalog build checks literal authored UI keys and static localization markers in source files as well as key/placeholder parity. Dynamic keys and interaction states continue to require browser regressions. The existing five-language control test includes reward labels, history headings, navigation, comparison quality rows and missing routes. The notice remains a truthful limitation, not a claim of exhaustive linguistic verification. Scoring, original data and legal publication gates are unchanged.
+
+
+### R06 character family coverage and exact name correction
+
+The operator approved confirmed character relationships, including non-AM
+characters and confirmed historical relationships, across the full private
+register. The collapsed family card now separates current, confirmed with
+current ownership not established, and historical relationships. Only exact
+confirmed dates are shown; known transfers can identify direction and the
+other approved game-name label. Characters without recorded AM results do
+not create new scored profiles. The 92-owner review covers 420 qualified
+owner/character pairs; 376 pairs are linked to 75 owners with qualified AM
+profile anchors. The other 17 owners remain without a safe AM profile anchor.
+The resulting 219 profile cards retain separate scores; no private governor
+IDs, evidence or master workbook are part of the public export.
+
+The actual Excel correction changes June and July 2026 from świoniu to
+swioniu, moving exactly two results between these existing legacy profiles.
+The commit description said swionio, but the workbook cells are authoritative.
+All 1,191 event rows and numerical source values are preserved. Replaying all
+300 assessments and 113 signals confirms that only these two profiles and
+the signal for świoniu change. R06 binds to the exact regenerated source;
+any additional source changes still fail closed pending a reviewed refresh. The legal notice and private
+repository architecture gates remain independent.

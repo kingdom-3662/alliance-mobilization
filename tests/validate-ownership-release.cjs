@@ -79,4 +79,42 @@ for(const mutate of [
 ]){
  const bad=copy(jointRelease);mutate(bad.families[target]);assert.throws(()=>apply(data,bad,fingerprint,af));
 }
+// R06: confirmed non-AM and historical relationships are orthogonal to scoring.
+const expanded=copy(jointRelease);
+expanded.families[target].characters.push({characterKey:'character-'+'c'.repeat(32),name:'Historical fictional farm',role:'farm',relationshipStatus:'historical',until:'2026-08-08'},{characterKey:'character-'+'d'.repeat(32),name:'Confirmed fictional non-AM farm',role:'farm',relationshipStatus:'confirmed'});
+expanded.families[target].history.push({kind:'transferred',name:'Historical fictional farm',characterKey:'character-'+'c'.repeat(32),direction:'to',counterparty:'Fictional recipient',from:'2026-08-08'});
+const expandedOut=apply(data,expanded,fingerprint,af);
+assert.deepEqual(expandedOut.players,jointOut.players);
+assert.deepEqual(expandedOut.events,jointOut.events);
+assert.deepEqual(expandedOut.eventMembership,jointOut.eventMembership);
+assert.deepEqual(expandedOut.characterFamilies.profiles[target],expanded.families[target]);
+for(const change of [c=>{c.relationshipStatus='unqualified'},c=>{c.until='2026-02-31'},c=>{c.relationshipStatus='current'},c=>{c.from='2026-09-01'}]){
+ const bad=copy(expanded);change(bad.families[target].characters[2]);assert.throws(()=>apply(data,bad,fingerprint,af),/relationship status or dates/);
+}
+for(const change of [h=>{h.direction='unknown'},h=>{delete h.counterparty},h=>{h.counterparty=''},h=>{h.kind='role_changed'}]){
+ const bad=copy(expanded);change(bad.families[target].history.at(-1));assert.throws(()=>apply(data,bad,fingerprint,af),/transfer direction or counterparty/);
+}
+// Exact release-specific regression: once the reviewed R06 data is regenerated
+// from Excel, verify the live projection, not just synthetic fixtures.
+const root=path.join(__dirname,'..'),releasePath=path.join(root,'ownership-release.json');
+if(fs.existsSync(releasePath)){
+ const publicRelease=JSON.parse(fs.readFileSync(releasePath,'utf8'));
+ if(publicRelease.sourceFingerprint==='241f0d1342c535c4ba0d26f637ca5601e5f5e656b86b0b1ed9f8035fa223feba'){
+  const source=fs.readFileSync(path.join(root,'data.js')),actual=apply(require('../scripts/ownership-release.cjs').readSource(source),publicRelease,digest(source),af);
+  const ares=actual.characterFamilies.profiles['・Ares・'],świoniu=actual.characterFamilies.profiles.świoniu;
+  assert.ok(ares&&świoniu&&actual.characterFamilies.profiles.swioniu);
+  assert.equal(actual.players.length,300);
+  assert.equal(actual.players.find(p=>p.id==='swioniu').events.length,6);
+  assert.equal(actual.players.find(p=>p.id==='świoniu').events.length,3);
+  assert.equal(actual.events.reduce((s,e)=>s+e.rows.length,0),1191);
+  assert.equal(Object.keys(actual.characterFamilies.profiles).length,219);
+  const formerMain=ares.characters.find(c=>c.name==='Aresツ'),newMain=świoniu.characters.find(c=>c.name==='świoniu');
+  assert.equal(formerMain.relationshipStatus,'historical');assert.equal(formerMain.until,'2026-08-08');
+  assert.equal(newMain.relationshipStatus,'current');assert.equal(newMain.from,'2026-08-08');
+  assert.equal(formerMain.characterKey,newMain.characterKey);
+  assert.ok(świoniu.history.some(h=>h.kind==='transferred'&&h.direction==='from'&&h.counterparty==='Ares'&&h.from==='2026-08-08'));
+  assert.ok(Object.values(actual.characterFamilies.profiles).some(f=>f.characters.some(c=>!c.profileId&&c.relationshipStatus==='confirmed')));
+  assert.doesNotMatch(JSON.stringify(actual.characterFamilies),/"governorId"|"ownerRef"|"characterId"|"evidence"/);
+ }
+}
 console.log('Ownership release construction, approvals, privacy allowlist, row parity and old-link policy passed.');

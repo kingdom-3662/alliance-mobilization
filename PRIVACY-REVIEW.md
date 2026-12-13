@@ -109,3 +109,18 @@ The main-only **Check legal contact configuration** workflow validates five nonb
 - **Identity/scoring:** Option H and membership-aware presentation are implemented behind approval contracts. No public activation or scoring change until the current private workbook, event-scoped review matrix, approved field-level export and actual full scoring-impact report have been reviewed. See IDENTITY-WORKBOOK-MIGRATION.md for the private commands and inputs. Synthetic CI is not a substitute for private evidence.
 - **Deferred work:** private-repository migration (draft #318) is not part of this release; the current public exposure remains a distinct assessment item. No visibility, history rewrite, deletion or new publication authorization is implied.
 - **Release boundary:** keep both legal draft markers and the deployment gate until the substantive gates are satisfied and the final text is approved. No new questionnaire repeats the operating-policy answers already recorded above.
+
+
+### R06 expanded relationship field scope — 13 December 2026
+
+The operator approved all confirmed character names, including non-AM
+characters, confirmed historical relationships and exact established dates,
+with full coverage review. Confirmed transfer direction and other game-name
+label are used only for documented transfers. Separate current ownership,
+confirmed relationships with unknown current ownership, and historical
+relationships. The public projection excludes private governor IDs, internal
+owner references, source evidence, unqualified relationships and ambiguous
+AM profile links. The operator previously confirmed notification/suppression
+checks; operational evidence remains private. This is not a determination of
+legal compliance. Legal notice publication and private-source migration remain
+separate gates.

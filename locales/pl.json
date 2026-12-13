@@ -686,5 +686,13 @@
   "Boots": "Buty",
   "Jointly operated characters": "Postacie obsługiwane wspólnie",
   "Operation changed": "Zmiana sposobu obsługi",
-  "Team established": "Zespół utworzony"
+  "Team established": "Zespół utworzony",
+  "Confirmed relationships": "Potwierdzone powiązania",
+  "Historical relationships": "Powiązania historyczne",
+  "Current ownership not established": "Obecny właściciel nieustalony",
+  "Profile character": "Postać profilu",
+  "From {date}": "Od {date}",
+  "Until {date}": "Do {date}",
+  "Transferred to {name}": "Przekazano graczowi {name}",
+  "Acquired from {name}": "Przejęto od gracza {name}"
 }

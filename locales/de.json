@@ -686,5 +686,13 @@
   "Boots": "Stiefel",
   "Jointly operated characters": "Gemeinsam betriebene Charaktere",
   "Operation changed": "Nutzung geändert",
-  "Team established": "Team gegründet"
+  "Team established": "Team gegründet",
+  "Confirmed relationships": "Bestätigte Beziehungen",
+  "Historical relationships": "Historische Beziehungen",
+  "Current ownership not established": "Aktueller Besitz nicht geklärt",
+  "Profile character": "Profilcharakter",
+  "From {date}": "Seit {date}",
+  "Until {date}": "Bis {date}",
+  "Transferred to {name}": "Übertragen an {name}",
+  "Acquired from {name}": "Übernommen von {name}"
 }
