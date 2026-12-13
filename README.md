@@ -377,8 +377,11 @@ profile anchors. The other 17 owners remain without a safe AM profile anchor.
 The resulting 219 profile cards retain separate scores; no private governor
 IDs, evidence or master workbook are part of the public export.
 
-The Excel correction from świoniu to swionio changes the source fingerprint
-without changing event assignments or numerical scoring. R06 binds the
-release to the exact corrected generated data; any additional source changes
-still fail closed pending a reviewed refresh. The legal notice and private
+The actual Excel correction changes June and July 2026 from świoniu to
+swioniu, moving exactly two results between these existing legacy profiles.
+The commit description said swionio, but the workbook cells are authoritative.
+All 1,191 event rows and numerical source values are preserved. Replaying all
+300 assessments and 113 signals confirms that only these two profiles and
+the signal for świoniu change. R06 binds to the exact regenerated source;
+any additional source changes still fail closed pending a reviewed refresh. The legal notice and private
 repository architecture gates remain independent.
