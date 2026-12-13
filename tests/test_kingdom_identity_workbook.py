@@ -47,6 +47,29 @@ class WorkbookIdentityTests(unittest.TestCase):
             self.assertEqual(data["tables"]["Name corrections"][0]["Correct transcription"],"Example А")
             self.assertEqual(data["purpose"],"private_review_only")
 
+    def test_mixed_relationship_ids_and_missing_governor_id_counts(self):
+        from openpyxl import load_workbook
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"fictional.xlsx"
+            self.fixture(p)
+            b=load_workbook(p)
+            b["Characters"].append(["u-000001","Example Farm","ID unresolved"])
+            b["Ownership history"].append(["q-000003","p-000001","u-000001","Example Farm",None,None,"ID unresolved"])
+            b["Ownership history"].append(["q-000004","p-000001",None,"Old Farm",None,None,"Historical"])
+            b["Ownership history"].append(["q-000005","p-000002",None,"Old Farm",None,None,"Subsequent"])
+            b["Character roles"].append(["q-000003","p-000001","u-000001","Example Farm","Farm",None,None,"ID unresolved"])
+            b.save(p)
+            b.close()
+            data=compile_identity(p)
+            self.assertEqual(data["summary"]["blankCharacterRefRecords"],2)
+            self.assertEqual(data["summary"]["temporaryCharacterRefRecords"],1)
+            self.assertEqual(data["summary"]["ownershipRecordsWithoutGovernorId"],3)
+            self.assertEqual(data["summary"]["numericCharacterReferences"],2)
+            self.assertEqual(data["summary"]["ownershipRecordsWithBoundedInterval"],0)
+            self.assertEqual([x["relationshipRef"] for x in data["missingGovernorIds"]],
+                             ["q-000003","q-000004","q-000005"])
+            self.assertEqual(data["tables"]["Character roles"][-1]["Relationship ref"],"q-000003")
+
     def test_mismatched_role_reference_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/"fictional.xlsx"

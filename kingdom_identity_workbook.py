@@ -106,16 +106,23 @@ def compile_identity(path):
     t = read_tables(path)
     players = index(t["Players"],"Player ID",r"p-[0-9]{6}")
     chars = index(t["Characters"],"Character ref",r"(?:[1-9][0-9]*|u-[0-9]+)")
-    owners = index(t["Ownership history"],"Relationship ref",r"r-[0-9]{6}")
+    owners = index(t["Ownership history"],"Relationship ref",r"[rq]-[0-9]{6}")
     teams = index(t["Teams"],"Team ID",r"t-[0-9]{6}")
     review = []
+    missing_ids = []
     for rid,r in owners.items():
         require(r["Player ID"] in players,f"{rid}: missing player")
         c = r["Character ref"]
         require(c is None or c in chars,f"{rid}: missing character")
         a,b = date_interval(r)
-        if c is None or not c.isdecimal() or not (a and b):
-            review.append({"relationshipRef":rid,"reason":"unresolved_id_or_interval"})
+        if c is None or not c.isdecimal():
+            reason = "missing_character_ref" if c is None else "temporary_character_ref"
+            missing_ids.append({"relationshipRef":rid,"playerId":r["Player ID"],
+                                "recordedName":r["Recorded name"],"characterRef":c,
+                                "reason":reason})
+            review.append({"relationshipRef":rid,"reason":reason})
+        if not (a and b):
+            review.append({"relationshipRef":rid,"reason":"unresolved_interval"})
     for r in t["Character roles"]:
         rid = r["Relationship ref"]
         require(rid in owners,f"{rid}: missing ownership relationship")
@@ -158,7 +165,18 @@ def compile_identity(path):
     # Do not translate names or use Unicode normalization, role-based score
     # aggregation, auto-aliasing, or inferred date endpoints.
     return {"schemaVersion":2,"purpose":"private_review_only","tables":t,
-            "legacyReview":classify_legacy(t),"review":review}
+            "legacyReview":classify_legacy(t),"review":review,
+            "missingGovernorIds":missing_ids,
+            "summary":{
+                "players":len(players),"characterReferences":len(chars),
+                "numericCharacterReferences":sum(c.isdecimal() for c in chars),
+                "temporaryCharacterReferences":sum(not c.isdecimal() for c in chars),
+                "ownershipRecords":len(owners),
+                "blankCharacterRefRecords":sum(r["characterRef"] is None for r in missing_ids),
+                "temporaryCharacterRefRecords":sum(r["characterRef"] is not None for r in missing_ids),
+                "ownershipRecordsWithoutGovernorId":len(missing_ids),
+                "ownershipRecordsWithBoundedInterval":sum(bool(r["From"] and r["Until"]) for r in owners.values()),
+            }}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

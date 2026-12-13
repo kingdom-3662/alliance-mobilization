@@ -69,3 +69,20 @@ ownership or name histories into global transcription aliases.
 
 The new module preserves all 18 source workbook tables and checks bounded
 confirmed ownership/role intervals. Unknown dates remain unknown.
+
+## Private workbook compatibility and qualification audit
+
+Existing relationship references can use either r- or q- followed by six
+digits. Both are stable references; do not renumber or infer their semantics
+from the prefix. The private qualification summary distinguishes missing
+character references, temporary character references, and numeric governor
+references. Counts are ownership records, not distinct physical characters:
+separate historical owners can refer to the same unresolved character.
+Resolved temporary character references are retained for audit only.
+
+All identity intervals with missing endpoints remain unresolved. The preview
+keeps temporary and missing references out of featured current roles and
+displays the recorded status and period for farm rows. The new
+qualification-summary.json output is private and is not included in the
+production build or CI artifacts. The AM source switch remains blocked until
+the full private compiler, row mappings and parity checks have been reviewed.
