@@ -359,7 +359,9 @@ outside the export. Keep the opaque character keys stable across the owner
 history of a physical character. The 17 owners without safe existing AM
 profile anchors are not invented as additional scored profiles.
 
-R06 also incorporates the explicit AM workbook correction świoniu → swionio.
-All periods, row selectors, membership statuses, raw record values, analytics
-and redirects are otherwise identical to R05. Build regeneration must match
+R06 incorporates the actual AM workbook correction: June C46 and July C25
+change świoniu to swioniu. Only these two legacy assignments change; all
+approved ownership periods, row selectors, membership statuses, numerical
+raw results, analytics and redirects remain identical to R05. The two
+legacy profiles are recalculated using the existing methodology. Build regeneration must match
 the updated SHA-256 exactly; do not make fingerprint mismatches nonfatal.
