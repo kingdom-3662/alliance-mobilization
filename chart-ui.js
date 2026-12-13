@@ -109,6 +109,7 @@ function initializeChartUI(root){
  },{passive:true});
  window.addEventListener('resize',()=>hideChartTooltip());
  function shortEventLabel(name){
+  if(typeof uiLanguage==='function'&&uiLanguage()!=='en')return uiEventName(name,true);
   return String(name||'').replace(/^([A-Za-z]{3})[A-Za-z]* (\d{4})$/,(_match,month,year)=>month+" '"+year.slice(2));
  }
  /* Tooltips preserve exact values and explain relative change, rather than
@@ -123,6 +124,10 @@ function initializeChartUI(root){
  const percentagePointHelp='pp means percentage points: the absolute difference between two percentage values. For example, 60% to 75% is +15 pp, not +15% (relative change is +25%).';
  function chartTooltipAttributes(title,value,detail=''){
   if(/\bpp\b/.test([title,value,detail].join(' '))&&!detail.includes(percentagePointHelp))detail=[detail,percentagePointHelp].filter(Boolean).join(' · ');
+  if(typeof uiText==='function'){
+   title=uiText(title); value=uiText(value);
+   detail=detail.split(' · ').map(part=>uiText(part)).join(' · ');
+  }
   const label=[title,value,detail].filter(Boolean).join(' · ');
   return `data-chart-tip data-tip-title="${esc(title)}" data-tip-value="${esc(value)}" data-tip-detail="${esc(detail)}" aria-label="${esc(label)}"`;
  }

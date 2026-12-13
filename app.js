@@ -67,7 +67,7 @@ function mobileListingScope(key){
 function mobileListingDescription(key,mode){return mode==='full'?'All columns shown.':key.startsWith('compare-')?'All subjects shown in a stacked layout.':'Essential columns only.';}
 function mobileListingStart(key,classes,label){
  const mode=mobileListingModes.get(mobileListingScope(key))||(matchMedia('(max-width:680px)').matches?'compact':'full');
- return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><div class="mobile-listing-choice"><span class="muted mobile-listing-caption" id="listingModeLabel-'+key+'">Table view</span><div class="watchlist-filters mobile-listing-options" role="group" aria-labelledby="listingModeLabel-'+key+'">'+[['compact','Compact'],['full','Full table']].map(([value,name])=>'<button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" data-listing-mode="'+value+'" aria-controls="mobileListing-'+key+'" aria-pressed="'+(mode===value)+'" onclick="setMobileListing(\''+key+'\',\''+value+'\')">'+name+'</button>').join('')+'</div></div><p class="muted mobile-listing-description" aria-live="polite">'+(mobileListingDescription(key,mode))+'</p></div><p class="listing-scroll-hint muted">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(label)+'">';
+ return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><div class="mobile-listing-choice"><span class="muted mobile-listing-caption" id="listingModeLabel-'+key+'" data-ui-text="Table view">Table view</span><div class="watchlist-filters mobile-listing-options" role="group" aria-labelledby="listingModeLabel-'+key+'">'+[['compact','Compact'],['full','Full table']].map(([value,name])=>'<button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" data-listing-mode="'+value+'" aria-controls="mobileListing-'+key+'" aria-pressed="'+(mode===value)+'" onclick="setMobileListing(\''+key+'\',\''+value+'\')">'+name+'</button>').join('')+'</div></div><p class="muted mobile-listing-description" aria-live="polite">'+(mobileListingDescription(key,mode))+'</p></div><p class="listing-scroll-hint muted" data-ui-text="Scroll horizontally to see more columns.">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(label)+'">';
 }
 function setMobileListing(key,mode){
  const scroll=document.getElementById('mobileListing-'+key),toolbar=document.querySelector('[data-mobile-toolbar="'+key+'"]');
@@ -210,7 +210,7 @@ function jumpToSection(id){
  scheduleSectionNavigation();
 }
 function listingSearch(id,query,handler,label){
- return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(label)+'" placeholder="Search players…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
+ return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(label)+'" placeholder="Search players…" data-ui-placeholder="Search players…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
 }
 function listingFooter(infoId,paginationId,label,info,buttons){
  return '<div class="listing-footer"><span class="muted" id="'+infoId+'">'+esc(info)+'</span><div class="pagination" id="'+paginationId+'" role="navigation" aria-label="'+esc(label)+'">'+buttons+'</div></div>';
@@ -235,7 +235,7 @@ function chartSummary(value,caption,extraClass='',icon=''){
  return '<div class="chart-summary analytical-chart-summary '+esc(extraClass)+'"><strong>'+kpiValueIcon(icon)+esc(value)+'</strong><span class="muted">'+esc(uiText(caption))+'</span></div>';
 }
 function trendMetricBadge(change,unit='%',decimals=1,showPrefix=true,reference=''){
- const prefix=showPrefix?'<span class="trend-metric-prefix">Change:</span> ':'';
+ const prefix=showPrefix?'<span class="trend-metric-prefix" data-ui-text="Change:">Change:</span> ':'';
  if(change===null||change===undefined||!Number.isFinite(change))return `<span class="trend-metric-badge neutral">${prefix}No comparison</span>`;
  const rounded=Number(change.toFixed(decimals)),sign=rounded>0?'+':'',status=rounded>0?'positive':rounded<0?'negative':'neutral';
  const detail=[reference?'Compared with '+reference+'.':'',unit.trim()==='pp'?percentagePointHelp:'Relative percentage change.'].filter(Boolean).join(' ');
@@ -297,7 +297,7 @@ function assessmentCoverage(rated,total,denominator,missingLabel,context=''){
 function performanceSignalSummary(report,variant,coverageContext){
  const counts=signalOverviewCounts(report),dashboard=variant==='dashboard';
  const items=[['Players assessed',counts.assessed,'Comparable aggregate signal','neutral','assessedPlayers'],['Improving',counts.up,'At least +5 pp','positive','outcomeUp'],['Stable',counts.stable,'Between −5 and +5 pp','neutral','outcomeStable'],['Declining',counts.down,'At most −5 pp','negative','outcomeDown']];
- return '<section class="card performance-summary-card '+(dashboard?'dashboard-pulse-card':'signal-summary-card')+'" aria-labelledby="'+(dashboard?'dashboardPulseHeading':'signalSummaryHeading')+'"><div class="performance-summary-context"><span class="muted">'+(dashboard?'Latest event vs. previous 3 · '+esc(report.events.at(-1).name):'Comparable aggregate signals · six metrics')+'</span>'+percentagePointInfo()+'</div><div class="dashboard-overview-strip performance-summary-strip '+(dashboard?'dashboard-pulse-strip':'signal-overview-strip')+'">'+items.map(([l,v,n,t,icon])=>recordedKpi(l,fmt(v),n,t,'',icon)).join('')+'</div>'+assessmentCoverage(counts.assessed,report.entries.length,'baseline-qualified players','unavailable',coverageContext)+'</section>';
+ return '<section class="card performance-summary-card '+(dashboard?'dashboard-pulse-card':'signal-summary-card')+'" aria-labelledby="'+(dashboard?'dashboardPulseHeading':'signalSummaryHeading')+'"><div class="performance-summary-context"><span class="muted">'+(dashboard?esc(uiText('Latest event vs. previous 3'))+' · '+esc(uiEventName(report.events.at(-1).name)):esc(uiText('Comparable aggregate signals · six metrics')))+'</span>'+percentagePointInfo()+'</div><div class="dashboard-overview-strip performance-summary-strip '+(dashboard?'dashboard-pulse-strip':'signal-overview-strip')+'">'+items.map(([l,v,n,t,icon])=>recordedKpi(l,fmt(v),n,t,'',icon)).join('')+'</div>'+assessmentCoverage(counts.assessed,report.entries.length,'baseline-qualified players','unavailable',coverageContext)+'</section>';
 }
 // Dashboard-specific state and rendering are defined in dashboard.js.
 
@@ -421,7 +421,7 @@ function setPageTitle(label){document.title=uiText(label)+' · '+uiText('Allianc
 function missingRoute(kind,destination){
  nav(destination);
  const label=destination==='players'?'Players':destination==='events'?'Events':'Dashboard';
- app.innerHTML='<section class="hero"><div><div class="eyebrow">Navigation</div><h1>'+esc(kind)+' not found</h1><p class="sub">This link may be outdated, incomplete or no longer available.</p></div></section><section class="card route-recovery"><h2>Find your way back</h2><p class="muted">Use player search or return to '+esc(label)+' to continue.</p><a class="watchlist-filter" href="#'+destination+'">Go to '+esc(label)+'</a></section>';
+ app.innerHTML='<section class="hero"><div><div class="eyebrow" data-ui-text="Navigation">Navigation</div><h1>'+esc(kind)+' not found</h1><p class="sub" data-ui-text="This link may be outdated, incomplete or no longer available.">This link may be outdated, incomplete or no longer available.</p></div></section><section class="card route-recovery"><h2 data-ui-text="Find your way back">Find your way back</h2><p class="muted">Use player search or return to '+esc(label)+' to continue.</p><a class="watchlist-filter" href="#'+destination+'">Go to '+esc(label)+'</a></section>';
  setPageTitle(kind+' not found');
 }
 // Preserve actual focus for assistive technology; distinguish pointer-driven
@@ -639,7 +639,7 @@ function setGlobalSearchActive(index){
 function renderGlobalSearch(){
  const query=globalSearch.value.trim();if(!query){closeGlobalSearch();return}
  const matches=governorSearchMatches(query);globalSearchMatches=matches.slice(0,6);
- globalSearchStatus.textContent=matches.length?fmt(matches.length)+' matching player'+(matches.length===1?'':'s'):uiText('No matching players');
+ globalSearchStatus.textContent=matches.length?uiMessage('{count} matching players',{count:uiNumber(matches.length)}):uiText('No matching players');
  globalSearchResults.innerHTML=globalSearchMatches.map(({player,former},i)=>'<div id="globalSearchOption-'+i+'" role="option" aria-selected="false" class="global-search-option" data-global-option="'+i+'"><span class="global-search-identity"><strong>'+esc(player.currentName)+'</strong>'+(former?'<small>'+esc(uiText('Former name:'))+' '+esc(former)+'</small>':'')+'</span><span aria-hidden="true">›</span></div>').join('')+'<div id="globalSearchOption-'+globalSearchMatches.length+'" role="option" aria-selected="false" class="global-search-option global-search-all" data-global-option="'+globalSearchMatches.length+'">'+esc(uiText('View all matching players'))+' <span aria-hidden="true">→</span></div>';
  globalSearchPopup.hidden=false;globalSearch.setAttribute('aria-expanded','true');setGlobalSearchActive(-1);
 }
