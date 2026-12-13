@@ -42,6 +42,7 @@ jobs:
           node --check chart-ui.js
           node --check analytics.js
           node --check scripts/review-participation.cjs
+          node --check scripts/review-ownership.cjs
           node --check scripts/probe-production-privacy.cjs
           node --check app.js
           node --check compare.js
@@ -66,6 +67,7 @@ jobs:
           node --check data.js
           node tests/validate-data.cjs
           node tests/validate-analytics.cjs
+          node tests/validate-ownership-review.cjs
           python generate_share.py --version "$(git rev-parse HEAD)"
       - name: Upload Kingdom evidence for review
         if: always()
