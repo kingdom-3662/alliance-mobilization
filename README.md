@@ -8,6 +8,10 @@ The website helps players understand results and leadership recognize strong per
 
 **Documentation:** [README](README.md) · [Design system](DESIGN.md) · [Calculation methodology](METHODOLOGY.md) · [Audit and improvement record](AUDIT.md) · [Development roadmap](ROADMAP.md)
 
+## Localization development
+
+Maintain translation catalogs in `locales/en.json`, `de.json`, `es.json`, `fr.json` and `pl.json`. The English source label is the reference key during this incremental migration; prefer shared terminology, use `uiText()` only at presentation boundaries, and do not translate identity identifiers, analytical keys or source names. Regenerate with `node scripts/build-locales.cjs`; CI checks catalog key parity, nonempty translations and the committed bundle. The first implementation covers the shared shell, principal headings and selected Dashboard content; other explanatory text can remain English with a visible localized notice. No runtime translation service. Use `uiEventName`, `uiNumber`, `uiPercent` only for display and retain raw values for sorting and calculations. The optional `am-language` local-storage preference must be documented and reviewed before rollout. The legal drafts use the same locale preference and must be approved separately.
+
 ## Contents
 
 - [Website overview](#website-overview)
