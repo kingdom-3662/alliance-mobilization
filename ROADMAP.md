@@ -2,6 +2,10 @@
 
 Approved direction: 11 December 2026. Baseline: main `ca0fc2e` (merged #233), fourth provisional audit 9.6/10. This roadmap owns future work; AUDIT owns dated findings and verified evidence, DESIGN owns visual standards, METHODOLOGY owns calculation rules, README owns current functionality and operations.
 
+## Internationalization rollout — approved 13 December 2026
+
+Foundation: local en/de/es/fr/pl catalogs, shared locale selector, optional remembering, browser fallback, shared shell, primary route/section headings, Dashboard labels and display formatting. Legal pages consume the same selection; pending legal PR #316 must be reconciled with this foundation and reviewed before publication. Next: translate all route content, tooltips, dynamic classifications, filter choices, chart/ARIA labels, methodology and error messages; migrate numeric display independently of canonical sorting; review native terminology, full locale coverage and long-string layouts. Localize approved Option H character-family component from the outset. Do not remove the partial-translation notice until the release criteria are met. Review new browser storage and legal disclosures before release.
+
 ## Development cycle
 
 | Phase | Status | Exit criteria |
