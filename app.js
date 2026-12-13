@@ -305,7 +305,7 @@ function performanceSignalSummary(report,variant,coverageContext){
    Every metric has its own meaningful-change threshold; absence is not zero. */
 /* Shared outline iconography for metric identity and additional signals. */
 function percentagePointInfo(){
- return '<button type="button" class="profile-signals-info pp-info" '+chartTooltipAttributes('Percentage points','pp',percentagePointHelp)+'>'+signalMetricIcon('info')+'</button>';
+ return '<button type="button" class="profile-signals-info pp-info" '+chartTooltipAttributes(uiText('Percentage points'),'pp',percentagePointHelp)+'>'+signalMetricIcon('info')+'</button>';
 }
 function signalSigned(value,suffix){
  if(!Number.isFinite(value))return '—';

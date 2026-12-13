@@ -125,7 +125,7 @@ function initializeChartUI(root){
  function chartTooltipAttributes(title,value,detail=''){
   if(/\bpp\b/.test([title,value,detail].join(' '))&&!detail.includes(percentagePointHelp))detail=[detail,percentagePointHelp].filter(Boolean).join(' · ');
   if(typeof uiText==='function'){
-   title=uiText(title); value=uiText(value);
+   // Title and value may contain literal governor names; preserve them.
    detail=detail.split(' · ').map(part=>uiText(part)).join(' · ');
   }
   const label=[title,value,detail].filter(Boolean).join(' · ');
