@@ -718,5 +718,10 @@
   "{count} historical": "{count} historical",
   "{count} active teams": "{count} active teams",
   "{count} changes": "{count} changes",
-  "Confirmed relationships with unestablished current ownership are not counted as current characters.": "Confirmed relationships with unestablished current ownership are not counted as current characters."
+  "Confirmed relationships with unestablished current ownership are not counted as current characters.": "Confirmed relationships with unestablished current ownership are not counted as current characters.",
+  "Characters: {count}": "Characters: {count}",
+  "Unconfirmed current ownership: {count}": "Unconfirmed current ownership: {count}",
+  "Historical: {count}": "Historical: {count}",
+  "Active teams: {count}": "Active teams: {count}",
+  "Changes: {count}": "Changes: {count}"
 }
