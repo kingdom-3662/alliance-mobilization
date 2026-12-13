@@ -86,3 +86,27 @@ displays the recorded status and period for farm rows. The new
 qualification-summary.json output is private and is not included in the
 production build or CI artifacts. The AM source switch remains blocked until
 the full private compiler, row mappings and parity checks have been reviewed.
+
+## Event-scoped identity decisions
+
+Exact native names, explicitly qualified AM name links, and the two sides of
+observed or user-confirmed rename histories are separate evidence channels.
+Planned/unobserved name changes do not enter candidate matching. Historical
+names may be reused by different governors, so a unique candidate is still
+not an approved identity. Dated observations are exposed as evidence, never
+converted into inferred ownership periods.
+
+Each AM row has a stable event ID, zero-based row index and a SHA-256 digest
+of the complete row. The generated private am-row-decisions.json is bound
+to both the full AM input and the complete compiled private identity register.
+All rows begin pending. A reviewer may mark a row qualified with an evidenced
+numeric governor ID and a written reason, or retain_unresolved with a reason
+and no ID. No automatic qualification is performed. Duplicate row decisions,
+duplicate governor assignments within one event, stale inputs, invalid
+candidates, and missing evidence fail validation. Even fully reviewed
+manifests do not authorize a production source switch.
+
+Pass --decisions /private/am-row-decisions.json to validate an existing
+private manifest against exactly the same AM and identity inputs. Keep all
+outputs outside the checkout. This review process never modifies AM scores,
+profile IDs, inclusion flags, or the Name changes worksheet.
