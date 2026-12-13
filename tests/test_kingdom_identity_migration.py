@@ -1,0 +1,54 @@
+import copy
+import unittest
+from kingdom_identity_migration import review_am, screenshot_candidate, strict_parity, private_directory, ROOT
+from kingdom_identity_preview import render_preview, LABELS
+
+def fixture():
+    return {"tables":{
+        "Players":[{"Player ID":"p-000001","Player label":"<Example>","Status":"Qualified"}],
+        "Characters":[{"Character ref":"1","Latest observed name":"Example"}],
+        "Name observations":[
+            {"Character ref":"1","Observed or planned name":"Example","Status":"Observed"},
+            {"Character ref":"2","Observed or planned name":"Example","Status":"Confirmed AM variant"},
+            {"Character ref":"1","Observed or planned name":"Future","Status":"Planned"}],
+        "Name corrections":[{"Previously misread":"Example  A","Correct transcription":"Example А","Status":"Active visual aid","Application rule":"Exact screenshot/date match; never global alias"}],
+        "Character roles":[{"Relationship ref":"r-000001","Player ID":"p-000001","Character ref":"1","Recorded name":"Example","Role":"main","Status":"Confirmed","From":None,"Until":None}],
+        "Teams":[{"Team ID":"t-000001","Team name":"Example Team","Status":"Dissolved","Dissolved":"2026-09-01"}],
+        "Team members":[{"Team ID":"t-000001","Player ID":"p-000001","From":"2026-01-01","Until":None}],
+        "Character operation":[{"Character ref":"1","Team ID":"t-000001","Player ID":"p-000001","Operation":"Joint","Status":"Confirmed","From":None,"Until":None}],
+        "Name changes":[]}}
+def am():
+    return {"events":[{"name":"Example event","rows":[{"displayName":"Example","playerId":"Example","points":10},{"displayName":"Future","playerId":"Future","points":2,"includeInPlayerStats":False}]}],"players":[]}
+class MigrationTests(unittest.TestCase):
+    def test_exact_candidates_and_planned_names(self):
+        r=review_am(am(),fixture())
+        self.assertEqual([x["status"] for x in r],["ambiguous","unmatched"])
+        self.assertFalse(r[1]["included"])
+        self.assertEqual(am()["events"][0]["rows"][0]["points"],10)
+    def test_strict_parity_protects_rows_and_flags(self):
+        a=am()
+        self.assertEqual(strict_parity(a,copy.deepcopy(a))["status"],"identical")
+        b=copy.deepcopy(a)
+        b["events"][0]["rows"][1]["includeInPlayerStats"]=True
+        with self.assertRaisesRegex(ValueError,"parity failed"):strict_parity(a,b)
+    def test_candidate_not_alias(self):
+        text=screenshot_candidate(fixture(),"Existing rules\n")
+        self.assertTrue(text.startswith("Existing rules"))
+        self.assertIn("Example  A",text)
+        self.assertIn("Example А",text)
+        self.assertIn("approval required",text)
+    def test_private_output_not_repo(self):
+        with self.assertRaises(ValueError):private_directory(ROOT/"private")
+    def test_preview_localized_and_escaped(self):
+        for language in LABELS:
+            page=render_preview(fixture(),language)
+            self.assertIn('<html lang="'+language+'"',page)
+            self.assertIn("&lt;Example&gt;",page)
+            self.assertIn(LABELS[language][11],page)
+            self.assertNotIn("<Example>",page)
+            self.assertIn("default-src",page)
+            self.assertIn('href="#char-1"',page)
+            self.assertNotIn("https://",page)
+            self.assertIn("2026-01-01",page)
+if __name__=="__main__":
+    unittest.main()

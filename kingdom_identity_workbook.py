@@ -25,6 +25,10 @@ SCHEMA = {
     "Name observations": ("Character ref", "Observed or planned name", "Observation date", "Status"),
     "Legacy AM chains": ("Chain ID", "Current AM name", "Order newest first", "Former AM name", "Status"),
     "Screenshot QA": ("Topic", "Instruction"),
+    "Read me": ("Topic", "Instruction"),
+    "Legacy relationships": ("Relationship ref", "Player ID", "Character ref", "Observed name", "Role", "From", "Until", "Evidence"),
+    "Round 1 review": ("Family", "Character count", "Main", "Farm", "Unresolved roles", "Notes"),
+    "Round 2 review": ("Family", "Player ID", "Characters", "Main", "Secondary", "Farm", "Unresolved roles", "Notes"),
 }
 
 def require(condition, message):
@@ -134,6 +138,23 @@ def compile_identity(path):
     for name in ("Name changes","Name observations","Membership history"):
         for r in t[name]:
             require(r["Character ref"] in chars,f"{name}: unknown character reference")
+    # Only bounded, confirmed claims can establish intervals. Missing
+    # endpoints are review evidence, not implicit infinity.
+    bounded = defaultdict(list)
+    for r in t["Ownership history"]:
+        a,b = date_interval(r)
+        if a and b and r["Character ref"] and "confirmed" in r["Status"].lower() and "ownership unresolved" not in r["Status"].lower():
+            bounded[r["Character ref"]].append((a,b,r["Player ID"],r["Relationship ref"]))
+    roles = defaultdict(list)
+    for r in t["Character roles"]:
+        a,b = date_interval(r)
+        if a and b and r["Character ref"] and "confirmed" in r["Status"].lower() and "unresolved" not in r["Status"].lower() and r["Role"].lower()!="unknown":
+            roles[(r["Character ref"],r["Player ID"])].append((a,b,r["Role"].lower(),r["Relationship ref"]))
+    for groups in (bounded,roles):
+        for entries in groups.values():
+            for i,a in enumerate(entries):
+                for b in entries[i+1:]:
+                    require(not (a[0]<b[1] and b[0]<a[1] and a[2]!=b[2]),"Conflicting bounded confirmed identity intervals")
     # Do not translate names or use Unicode normalization, role-based score
     # aggregation, auto-aliasing, or inferred date endpoints.
     return {"schemaVersion":2,"purpose":"private_review_only","tables":t,
