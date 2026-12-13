@@ -29,7 +29,9 @@ def e(value):
 def confirmed_role(r):
     s=r["Status"].lower()
     return ("confirmed" in s and "historical" not in s and "ownership unresolved" not in s
-            and "transfer scope unresolved" not in s and not r.get("Until"))
+            and "transfer scope unresolved" not in s and "current unknown" not in s
+            and r["Character ref"] is not None and r["Character ref"].isdecimal()
+            and not r.get("Until"))
 
 def render_preview(compiled, language="en"):
     l=LABELS[language]
@@ -58,7 +60,7 @@ def render_preview(compiled, language="en"):
     def table(rows):
         if not rows:return "<p>"+e(l[16])+"</p>"
         def one(r):
-            return "<tr><td>"+name(r)+"</td><td>"+e(r["Character ref"] or "—")+"</td><td>"+e(role(r))+"</td></tr>"
+            return "<tr><td>"+name(r)+"<div class=\"meta\">"+e(r["Status"])+" · "+period(r)+"</div></td><td>"+e(r["Character ref"] or "—")+"</td><td>"+e(role(r))+"</td></tr>"
         def block(batch):
             return "<table><thead><tr>"+''.join("<th scope=\"col\">"+e(l[i])+"</th>" for i in (8,6,7))+"</tr></thead><tbody>"+''.join(one(r) for r in batch)+"</tbody></table>"
         result=block(rows[:10])

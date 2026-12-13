@@ -1,7 +1,7 @@
 import copy
 import unittest
 from kingdom_identity_migration import review_am, screenshot_candidate, strict_parity, private_directory, ROOT
-from kingdom_identity_preview import render_preview, LABELS
+from kingdom_identity_preview import render_preview, LABELS, confirmed_role
 
 def fixture():
     return {"tables":{
@@ -39,6 +39,14 @@ class MigrationTests(unittest.TestCase):
         self.assertIn("approval required",text)
     def test_private_output_not_repo(self):
         with self.assertRaises(ValueError):private_directory(ROOT/"private")
+    def test_unresolved_role_never_featured_as_current(self):
+        row=fixture()["tables"]["Character roles"][0]
+        self.assertTrue(confirmed_role(row))
+        for change in ({"Character ref":None},{"Character ref":"u-000001"},
+                       {"Status":"Historical confirmed; current unknown"},
+                       {"Status":"Confirmed; ownership unresolved"}):
+            self.assertFalse(confirmed_role(dict(row,**change)))
+
     def test_preview_localized_and_escaped(self):
         for language in LABELS:
             page=render_preview(fixture(),language)

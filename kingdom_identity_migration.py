@@ -92,6 +92,7 @@ def main():
     files={
         "identity-review.json":json.dumps(compiled,ensure_ascii=False,indent=2),
         "am-row-review.json":json.dumps(review_am(before,compiled),ensure_ascii=False,indent=2),
+        "qualification-summary.json":json.dumps({"summary":compiled["summary"],"missingGovernorIds":compiled["missingGovernorIds"]},ensure_ascii=False,indent=2),
         "AM-NAME-REFERENCE.candidate.md":screenshot_candidate(compiled,args.reference.read_text(encoding="utf-8")),
         "character-families.private.html":render_preview(compiled,args.language),
         "parity.json":json.dumps(parity,indent=2),
