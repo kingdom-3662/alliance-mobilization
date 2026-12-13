@@ -298,3 +298,19 @@ Kingdom evidence foundation: [KINGDOM-DATA](KINGDOM-DATA.md). Next: add original
 
 
 Identity register foundation added in PR #308: stable player and relationship IDs, concurrent character ownership, historical roles, review-only provenance and validation. Next: reconcile actual source Character IDs and event rows; do not aggregate farms or change existing assessments before separate methodology approval.
+
+## Consolidated release work — 13 December 2026
+
+Annual participation and localization foundations merged (#327, #328).
+Follow-up: use the existing disclosure icon, compact expand/collapse control
+and design tokens for Event history; place the explanatory legend beside
+the control and separate the overall bar from the annual bars. Add the
+actual Option H collapsed player-profile renderer, including main/secondary
+characters, farm batches, contextual history, and current/former teams.
+Its public input must be an explicitly approved minimal export. No new
+identity data is present in the implementation; it remains absent on
+production profiles until a reviewed public mapping is approved. Character
+scores remain separate. Complete all five interface languages and synthetic
+responsive tests. Private ownership/AM reconciliation, scoring impact, legal
+publication and remaining localization audit are independent release gates,
+not reasons to repeat the visual implementation in later PRs.

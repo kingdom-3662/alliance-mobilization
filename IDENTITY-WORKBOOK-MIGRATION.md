@@ -149,3 +149,20 @@ signal participation and row-level eligibility for every profile, and reports
 conflicts. It simulates the revised policy in memory, does not create an
 approved production mapping, and never modifies data.js. Review all impacts
 and obtain explicit publication/scoring approval before activation.
+
+## Option H website presentation contract
+
+The player profile now contains a renderer for an optional
+`characterFamilies` object (schemaVersion 1, publicationApproved true,
+profiles keyed by existing public profile ID). Each family has characters
+with numeric governorId, exact name, role main/secondary/farm/unknown,
+and optional existing public profileId for navigation; currentGovernorId is
+optional. Optional history contains enumerated kinds previous_name,
+previous_owner, role_changed, transferred, joined, left, rejoined, display
+name, optional governorId and reviewed ISO dates. Optional teams contain
+name, status current/former, optional operation joint/individual and
+dissolved boolean. Only approved minimal display fields may be exported;
+unqualified information, evidence, raw workbook and private identifiers
+must never be included. The renderer rejects missing approval, duplicate
+characters or invalid shapes and shows no empty placeholder. There is no
+producer or production mapping in this PR. No grouping or scoring changes.

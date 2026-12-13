@@ -3151,3 +3151,43 @@ test('localization audit: translated metric tooltips and dynamic findings on all
   }
  }
 });
+
+test('participation disclosure uses standard icons and compact legend; Option H stays publication gated',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const data=await page.evaluate(()=>{
+  const p=window.ALLIANCE_DATA.players.find(p=>p.events.length>=3)||window.ALLIANCE_DATA.players[0];
+  return {id:p.id};
+ });
+ await page.goto('/?lang=en#player/'+encodeURIComponent(data.id));
+ const section=page.locator('.profile-participation-history');
+ await expect(section.locator('.participation-year-summary .disclosure-chevron').first()).toBeVisible();
+ await expect(section.locator('.participation-overall')).toBeVisible();
+ await expect(section.locator('.participation-controls .participation-legend')).toBeVisible();
+ expect(await section.locator('.participation-chevron').count()).toBe(0);
+ await expect(section.locator('.participation-event .participation-state-icon').first()).toBeVisible();
+ await expect(page.locator('.profile-character-family')).toHaveCount(0);
+ const results=await page.evaluate(()=>{
+  const player={id:'synthetic-a'},characters=[{governorId:'101',name:'Fictional main',role:'main',profileId:'synthetic-a'},{governorId:'102',name:'Fictional secondary',role:'secondary',profileId:'synthetic-b'},...Array.from({length:12},(_,i)=>({governorId:String(200+i),name:'Fictional farm '+(i+1),role:'farm'}))];
+  const family={characters,currentGovernorId:'101',history:[{kind:'role_changed',name:'Fictional former role',governorId:'101',from:'2026-01-01'}],teams:[{name:'Fictional team',status:'former',operation:'joint',dissolved:true}]};
+  const source={players:[player,{id:'synthetic-b'}],characterFamilies:{schemaVersion:1,publicationApproved:true,profiles:{'synthetic-a':family}}};
+  const blocked=profileCharacterFamily(player,{...source,characterFamilies:{...source.characterFamilies,publicationApproved:false}});
+  const malformed=structuredClone(source);malformed.characterFamilies.profiles['synthetic-a'].characters.push(characters[0]);
+  const invalid=profileCharacterFamily(player,malformed);
+  const host=document.createElement('div');host.id='fiction-family';host.innerHTML=profileCharacterFamily(player,source);document.getElementById('app').append(host);
+  return {blocked,invalid};
+ });
+ expect(results).toEqual({blocked:'',invalid:''});
+ const card=page.locator('#fiction-family .profile-character-family');
+ await expect(card).toBeVisible();
+ await expect(card).not.toHaveAttribute('open','');
+ await card.locator('summary').first().click();
+ await expect(card.locator('.character-family-row').filter({hasText:'Fictional main'})).toBeVisible();
+ await expect(card.locator('a[href="#player/synthetic-b"]')).toBeVisible();
+ await expect(card.locator('.character-family-disclosure').filter({hasText:'More characters'}).locator('summary').first()).toBeVisible();
+ await expect(card.getByText('Former team',{exact:true})).toBeVisible();
+ await card.locator('.character-family-disclosure').filter({hasText:'Former team'}).locator('summary').first().click();
+ await expect(card.getByText('Team dissolved',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>familyDate('2026-01-01'))).not.toBe('');
+ expect(await page.evaluate(()=>familyDate('2026-02-31'))).toBe('');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+});
