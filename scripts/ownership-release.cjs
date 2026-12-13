@@ -1,0 +1,138 @@
+// Approved public release construction. Private inputs are read only by prepare.
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm');
+const {review,evaluate}=require('./review-ownership.cjs');
+const root=path.resolve(__dirname,'..');
+const requireThat=(ok,message)=>{if(!ok)throw Error(message)};
+const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x!==null&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
+const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
+const hashObject=x=>digest(canonical(x));
+const same=(a,b)=>canonical(a)===canonical(b);
+const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+const fields=(x,required,optional=[])=>object(x)&&required.every(k=>Object.hasOwn(x,k))&&Object.keys(x).every(k=>required.includes(k)||optional.includes(k));
+const nonempty=x=>typeof x==='string'&&x.trim().length>0;
+const publicId=x=>typeof x==='string'&&/^profile-[a-f0-9]{32}$/.test(x);
+const statuses=new Set(['confirmed_member','confirmed_outside','likely_member','likely_outside','observed_member','uncertain','before_joining','after_leaving','outside_ownership']);
+const outsideStatuses=new Set(['confirmed_outside','likely_outside','before_joining','after_leaving','outside_ownership']);
+const rowKey=(eventId,i)=>JSON.stringify([eventId,i]);
+const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+function readSource(raw){
+ const text=raw.toString('utf8'),match=/^window\.ALLIANCE_DATA\s*=\s*([\s\S]*);\s*$/.exec(text);
+ requireThat(match,'Expected generated JSON data.js');
+ return JSON.parse(match[1]);
+}
+function familyContract(families,ids){
+ requireThat(object(families),'Invalid character-family selection');
+ for(const [id,f] of Object.entries(families)){
+  requireThat(ids.has(id)&&fields(f,['characters'],['currentGovernorId','history','teams'])&&Array.isArray(f.characters)&&f.characters.length,'Invalid family profile');
+  const governors=new Set();
+  for(const c of f.characters){
+   requireThat(fields(c,['governorId','name','role'],['profileId'])&&typeof c.governorId==='string'&&/^[1-9]\d*$/.test(c.governorId)&&!governors.has(c.governorId)&&nonempty(c.name)&&['main','secondary','farm','unknown'].includes(c.role)&&(!Object.hasOwn(c,'profileId')||ids.has(c.profileId)),'Invalid family character or unapproved field');
+   governors.add(c.governorId);
+  }
+  requireThat(!Object.hasOwn(f,'currentGovernorId')||governors.has(f.currentGovernorId),'Invalid current governor');
+  if(Object.hasOwn(f,'history')){
+   requireThat(Array.isArray(f.history),'Invalid family history');
+   for(const h of f.history)requireThat(fields(h,['kind','name'],['governorId','from','until'])&&['previous_name','previous_owner','role_changed','transferred','joined','left','rejoined'].includes(h.kind)&&nonempty(h.name)&&(!Object.hasOwn(h,'governorId')||governors.has(h.governorId))&&(!Object.hasOwn(h,'from')||date(h.from))&&(!Object.hasOwn(h,'until')||date(h.until))&&(!h.from||!h.until||h.from<=h.until),'Invalid family history entry or unapproved field');
+  }
+  if(Object.hasOwn(f,'teams')){
+   requireThat(Array.isArray(f.teams),'Invalid family teams');
+   for(const t of f.teams)requireThat(fields(t,['name','status'],['operation','dissolved'])&&nonempty(t.name)&&['current','former'].includes(t.status)&&(!Object.hasOwn(t,'operation')||['joint','individual'].includes(t.operation))&&(!Object.hasOwn(t,'dissolved')||typeof t.dissolved==='boolean'),'Invalid team or unapproved field');
+  }
+ }
+}
+function makeProfile(id,label,results){
+ const names=[...new Set(results.map(r=>r.displayName))].filter(n=>n!==label);names.push(label);
+ const n=results.length,points=results.reduce((s,r)=>s+r.points,0),ranks=results.map(r=>r.rank).filter(Number.isFinite);
+ const avg=xs=>xs.length?Number((xs.reduce((s,x)=>s+x,0)/xs.length).toFixed(1)):0;
+ return {id,currentName:label,names,nameHistory:names,events:results,totalPoints:points,averagePoints:avg(results.map(r=>r.points)),eventsParticipated:n,questsCompleted:results.reduce((s,r)=>s+r.completed,0),bestPoints:n?Math.max(...results.map(r=>r.points)):0,bestRank:ranks.length?Math.min(...ranks):null,averageRank:avg(ranks),averagePPQ:avg(results.map(r=>r.ppq))};
+}
+function apply(data,release,fingerprint){
+ requireThat(exact(release,['schemaVersion','sourceFingerprint','publicationApproved','scoringApproved','periods','redirects','families'])&&release.schemaVersion===1&&release.sourceFingerprint===fingerprint&&release.publicationApproved===true&&release.scoringApproved===true,'Stale, unapproved or invalid release');
+ requireThat(Array.isArray(release.periods)&&object(release.redirects)&&object(release.families),'Invalid public release structure');
+ requireThat(!data.eventMembership&&!data.characterFamilies&&!data.profileRedirects&&!data.retiredProfileIds,'Expected baseline data');
+ const players=new Map(data.players.map(p=>[String(p.id),p])),events=new Map(data.events.map(e=>[String(e.id),e])),original=canonical(data);
+ const rows=new Map(),bySource=new Map(),records=new Map(),assigned=new Map(),groups=new Map(),touched=new Set(),newPlayers=[],membership=Object.create(null);
+ for(const p of data.players)for(const r of p.events)records.set(rowKey(String(p.id),String(r.eventId)),r);
+ for(const [eid,e] of events)e.rows.forEach((r,i)=>{
+  const k=rowKey(eid,i),pid=String(r.playerId);rows.set(k,r);
+  if(!bySource.has(pid))bySource.set(pid,[]);bySource.get(pid).push(k);
+ });
+ for(const g of release.periods){
+  requireThat(exact(g,['id','label','rows','events'])&&publicId(g.id)&&!players.has(g.id)&&!groups.has(g.id)&&nonempty(g.label)&&Array.isArray(g.rows)&&g.rows.length&&object(g.events)&&Object.keys(g.events).length===events.size&&[...events.keys()].every(id=>Object.hasOwn(g.events,id)&&statuses.has(g.events[id])),'Invalid public period');
+  groups.set(g.id,g);const result=[],seen=new Set();
+  for(const ref of g.rows){
+   requireThat(exact(ref,['eventId','rowIndex'])&&typeof ref.eventId==='string'&&Number.isInteger(ref.rowIndex),'Invalid release row selector');
+   const k=rowKey(ref.eventId,ref.rowIndex),r=rows.get(k);requireThat(r&&!assigned.has(k)&&!seen.has(ref.eventId)&&!outsideStatuses.has(g.events[ref.eventId]),'Duplicate, missing or ineligible release row');
+   assigned.set(k,g.id);seen.add(ref.eventId);const pid=String(r.playerId);touched.add(pid);
+   if(r.includeInPlayerStats!==false){
+    const old=records.get(rowKey(pid,ref.eventId));
+    requireThat(old&&['rank','points','started','completed','ppq','displayName'].every(f=>same(old[f],r[f])),'Raw row and profile result differ');
+    result.push(old);
+   }
+  }
+  result.sort((a,b)=>[...events.keys()].indexOf(String(a.eventId))-[...events.keys()].indexOf(String(b.eventId)));
+  newPlayers.push(makeProfile(g.id,g.label,result));membership[g.id]=g.events;
+ }
+ for(const pid of touched)requireThat(bySource.get(pid).every(k=>assigned.has(k)),'Partial legacy partition');
+ const retained=data.players.filter(p=>!touched.has(String(p.id)));
+ for(const p of retained)membership[String(p.id)]='legacy';
+ const outputPlayers=[...retained,...newPlayers],ids=new Set(outputPlayers.map(p=>String(p.id)));
+ const redirects=Object.create(null);
+ for(const [old,id] of Object.entries(release.redirects)){
+  requireThat(touched.has(old)&&players.has(old)&&groups.has(id)&&bySource.get(old).every(k=>assigned.get(k)===id),'Redirect would cross a split history or unknown profile');
+  redirects[old]=id;
+ }
+ const retired=[...touched].filter(id=>players.has(id)&&!Object.hasOwn(redirects,id));
+ const outputEvents=data.events.map(e=>{
+  const mapped=e.rows.map((r,i)=>assigned.has(rowKey(String(e.id),i))?{...r,playerId:assigned.get(rowKey(String(e.id),i))}:r);
+  const best=mapped.reduce((b,r)=>!b||r.points>b.points?r:b,null);
+  return {...e,rows:mapped,topPlayer:best?best.playerId:'',topPlayerId:best?best.playerId:''};
+ });
+ familyContract(release.families,ids);
+ // Do not preserve old alias chains which cross ownership boundaries.
+ const touchedNames=new Set([...touched].flatMap(id=>[id,...(players.get(id)?.names||[])]));
+ const nameChains=(data.nameChains||[]).filter(c=>![c.currentName,...c.formerNames].some(n=>touchedNames.has(n)));
+ const nameChanges=(data.nameChanges||[]).filter(c=>![c.oldName,c.newName,c.canonical].some(n=>touchedNames.has(n)));
+ requireThat(outputPlayers.reduce((s,p)=>s+p.events.length,0)===data.players.reduce((s,p)=>s+p.events.length,0),'Included result count changed');
+ requireThat(canonical(data)===original,'Source was modified');
+ return {...data,events:outputEvents,players:outputPlayers.sort((a,b)=>b.totalPoints-a.totalPoints||a.currentName.localeCompare(b.currentName)),nameChains,nameChanges,eventMembership:{schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:membership},profileRedirects:redirects,retiredProfileIds:retired,...(Object.keys(release.families).length?{characterFamilies:{schemaVersion:1,publicationApproved:true,profiles:release.families}}:{})};
+}
+function prepare(data,manifest,approval,analytics,fingerprint){
+ const report=review(data,manifest,analytics,fingerprint);
+ requireThat(exact(approval,['schemaVersion','sourceFingerprint','manifestFingerprint','impactFingerprint','analyticsFingerprint','publicationApproved','scoringApproved','familyPublicationApproved','periodIds','redirects','families'])&&approval.schemaVersion===1&&approval.sourceFingerprint===fingerprint&&approval.manifestFingerprint===hashObject(manifest)&&approval.impactFingerprint===hashObject(report)&&approval.analyticsFingerprint===digest(analytics)&&approval.publicationApproved===true&&approval.scoringApproved===true&&typeof approval.familyPublicationApproved==='boolean','Explicit approval must match current source, private manifest, impact and analytics');
+ requireThat(object(approval.periodIds)&&Object.keys(approval.periodIds).length===manifest.groups.length&&manifest.groups.every(g=>Object.hasOwn(approval.periodIds,g.id)&&publicId(approval.periodIds[g.id])),'Missing explicit stable public IDs');
+ requireThat(object(approval.redirects)&&object(approval.families)&&(approval.familyPublicationApproved||!Object.keys(approval.families).length),'Family publication not approved');
+ const release={schemaVersion:1,sourceFingerprint:fingerprint,publicationApproved:true,scoringApproved:true,periods:manifest.groups.map(g=>({id:approval.periodIds[g.id],label:g.label,rows:g.rows.map(r=>({eventId:r.eventId,rowIndex:r.rowIndex})),events:Object.fromEntries(Object.entries(g.events).map(([id,e])=>[id,e.status]))})),redirects:approval.redirects,families:approval.families};
+ const output=apply(data,release,fingerprint),actual=evaluate(output,analytics);
+ for(const kind of ['profiles','signals']){
+  const byId=new Map(actual[kind].map(p=>[p.id,p]));
+  requireThat(byId.size===report.candidate[kind].length,'Public cohort differs from reviewed impact');
+  for(const p of report.candidate[kind]){
+   const id=Object.hasOwn(approval.periodIds,p.id)?approval.periodIds[p.id]:p.id;
+   requireThat(same({...p,id},byId.get(id)),'Public assessment differs from approved impact');
+  }
+ }
+ return release;
+}
+function privatePath(file){
+ const p=path.resolve(file),parent=fs.realpathSync(path.dirname(p)),resolved=path.join(parent,path.basename(p)),rel=path.relative(fs.realpathSync(root),resolved);
+ requireThat(rel&&(rel==='..'||rel.startsWith('..'+path.sep)||path.isAbsolute(rel)),'Private input and output must be outside checkout');
+ requireThat(!fs.existsSync(p)||!fs.lstatSync(p).isSymbolicLink(),'Private symlink paths not allowed');
+ return resolved;
+}
+if(require.main===module){
+ const [mode,...args]=process.argv.slice(2);
+ if(mode==='prepare'){
+  requireThat(args.length===3,'Usage: node scripts/ownership-release.cjs prepare /private/manifest.json /private/approval.json /private/new-release.json');
+  const raw=fs.readFileSync(path.join(root,'data.js')),analytics=fs.readFileSync(path.join(root,'analytics.js'),'utf8');
+  const release=prepare(readSource(raw),JSON.parse(fs.readFileSync(privatePath(args[0]),'utf8')),JSON.parse(fs.readFileSync(privatePath(args[1]),'utf8')),analytics,digest(raw));
+  fs.writeFileSync(privatePath(args[2]),JSON.stringify(release,null,2)+'\n',{flag:'wx',mode:0o600});console.log('Approved minimal release prepared outside checkout; nothing published.');
+ }else if(mode==='apply'){
+  requireThat(args.length===3&&path.resolve(args[0])!==path.resolve(args[2]),'Usage: node scripts/ownership-release.cjs apply baseline-data.js ownership-release.json new-data.js');
+  const raw=fs.readFileSync(args[0]),out=apply(readSource(raw),JSON.parse(fs.readFileSync(args[1],'utf8')),digest(raw));
+  fs.writeFileSync(args[2],'window.ALLIANCE_DATA = '+JSON.stringify(out)+';',{flag:'wx'});console.log('Approved release applied to separate deployment data.');
+ }else throw Error('Expected prepare or apply');
+}
+module.exports={prepare,apply,readSource,hashObject,digest};
