@@ -375,3 +375,8 @@ Compare players: the shared All-time / Last 3 events toggle scopes both Metric c
 
 
 Dashboard mini-chart (superseded by PR #310 and the steel-blue historical series refinement): latest available numeric label, stem and terminal marker use adaptive outcome colors; historical stems and markers use steel blue, historical numeric labels use the adaptive supporting text token; unavailable values and event labels remain neutral. Verify actual computed label colors in both appearances separately from graphical mark and contrast checks.
+
+
+### Character family — exception-only context
+
+Use the shared native full-width disclosure, collapsed below Event history. Display main/secondary identity blocks and six initially visible farm rows in paired desktop/tablet columns (from 768px), stacked on mobile. Show present ownership only when it is unconfirmed, as a quiet explicit text exception under the name; avoid a redundant ownership column or positive status label. Joint sections reuse the same layout with team context established once. Historical entries have a distinct former-role table and separately collapsible dated changes. Show count labels with localized numbers, wrap names without horizontal document overflow, use only existing neutral surfaces and text tokens. Native summary minimum 44px, visible focus, and no new analytical or outcome colors. Test actual expanded families in light and dark across browser projects and at 320px.
