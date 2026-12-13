@@ -3227,7 +3227,8 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(card.getByText('Current ownership not established',{exact:true})).toBeVisible();
  await expect(card.getByText('Fictional non-AM farm',{exact:true})).toBeVisible();
  await expect(card.getByText('Historical relationships',{exact:true})).toBeVisible();
- await expect(card.getByText('Fictional historical farm',{exact:true})).toBeVisible();
+ const historicalGroup=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Historical relationships',exact:true})});
+ await expect(historicalGroup.getByText('Fictional historical farm',{exact:true})).toBeVisible();
  await expect(card.getByText('Current team',{exact:true})).toBeVisible();
  const activeTeam=card.locator('.character-family-disclosure').filter({has:page.getByText('Current team',{exact:true})});
  await activeTeam.locator('summary').first().click();
