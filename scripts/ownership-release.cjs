@@ -29,7 +29,8 @@ function familyContract(families,ids){
   requireThat(ids.has(id)&&fields(f,['characters'],['currentGovernorId','currentCharacterKey','history','teams'])&&Array.isArray(f.characters)&&f.characters.length,'Invalid family profile');
   const governors=new Set(),keys=new Set();
   for(const c of f.characters){
-   requireThat(fields(c,['name','role'],['governorId','characterKey','profileId'])&&nonempty(c.name)&&['main','secondary','farm','unknown'].includes(c.role)&&(!Object.hasOwn(c,'profileId')||ids.has(c.profileId)),'Invalid family character or unapproved field');
+   requireThat(fields(c,['name','role'],['governorId','characterKey','profileId','relationshipStatus','from','until'])&&nonempty(c.name)&&['main','secondary','farm','unknown'].includes(c.role)&&(!Object.hasOwn(c,'profileId')||ids.has(c.profileId)),'Invalid family character or unapproved field');
+   requireThat((!Object.hasOwn(c,'relationshipStatus')||['current','confirmed','historical'].includes(c.relationshipStatus))&&(!Object.hasOwn(c,'from')||date(c.from))&&(!Object.hasOwn(c,'until')||date(c.until))&&(!c.from||!c.until||c.from<=c.until)&&(!c.until||c.relationshipStatus==='historical'),'Invalid relationship status or dates');
    requireThat(!Object.hasOwn(c,'governorId')||typeof c.governorId==='string'&&/^[1-9]\d*$/.test(c.governorId)&&!governors.has(c.governorId),'Invalid or duplicate governor ID');
    requireThat(!Object.hasOwn(c,'characterKey')||opaque(c.characterKey),'Invalid public character key');
    const key=c.characterKey||c.governorId;
@@ -42,8 +43,9 @@ function familyContract(families,ids){
   if(Object.hasOwn(f,'history')){
    requireThat(Array.isArray(f.history),'Invalid family history');
    for(const h of f.history){
-    requireThat(fields(h,['kind','name'],['governorId','characterKey','from','until','operation'])&&['previous_name','previous_owner','role_changed','transferred','joined','left','rejoined','operation_changed'].includes(h.kind)&&nonempty(h.name)&&(!Object.hasOwn(h,'governorId')||governors.has(h.governorId))&&(!Object.hasOwn(h,'characterKey')||keys.has(h.characterKey))&&(!Object.hasOwn(h,'from')||date(h.from))&&(!Object.hasOwn(h,'until')||date(h.until))&&(!h.from||!h.until||h.from<=h.until),'Invalid family history entry or unapproved field');
+    requireThat(fields(h,['kind','name'],['governorId','characterKey','from','until','operation','direction','counterparty'])&&['previous_name','previous_owner','role_changed','transferred','joined','left','rejoined','operation_changed'].includes(h.kind)&&nonempty(h.name)&&(!Object.hasOwn(h,'governorId')||governors.has(h.governorId))&&(!Object.hasOwn(h,'characterKey')||keys.has(h.characterKey))&&(!Object.hasOwn(h,'from')||date(h.from))&&(!Object.hasOwn(h,'until')||date(h.until))&&(!h.from||!h.until||h.from<=h.until),'Invalid family history entry or unapproved field');
     requireThat(!Object.hasOwn(h,'characterKey')||!Object.hasOwn(h,'governorId')||f.characters.some(c=>(c.characterKey||c.governorId)===h.characterKey&&c.governorId===h.governorId),'Conflicting history references');
+    requireThat((!Object.hasOwn(h,'direction')&&!Object.hasOwn(h,'counterparty'))||(h.kind==='transferred'&&['from','to'].includes(h.direction)&&nonempty(h.counterparty)),'Invalid transfer direction or counterparty');
     requireThat(h.kind==='operation_changed'?['joint','individual'].includes(h.operation)&&(Object.hasOwn(h,'characterKey')||Object.hasOwn(h,'governorId')):!Object.hasOwn(h,'operation'),'Invalid operation history');
    }
   }
