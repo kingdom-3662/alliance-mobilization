@@ -57,7 +57,7 @@ function playerRequirementScore(p){
  return {percent,count,category,label:performanceLabels[category],dna};
 }
 function listingPageInfo(page,size,total){
- return total?'Showing '+(page*size+1)+'–'+Math.min((page+1)*size,total)+' of '+total:'No results';
+ return total?uiText('Showing {first}–{last} of {total}').replace('{first}',page*size+1).replace('{last}',Math.min((page+1)*size,total)).replace('{total}',total):uiText('No results');
 }
 // Compact and full views share the same actual table, sorting and pagination.
 const mobileListingModes=new Map();
@@ -232,7 +232,7 @@ function recordedKpi(label,value,note,valueTone='',noteTone='',icon=''){
  return '<div class="dashboard-overview-item analytical-kpi"><span class="kpi-label">'+esc(uiText(label))+'</span><strong class="dashboard-overview-value '+esc(valueTone)+'">'+kpiValueIcon(icon)+esc(value)+'</strong><span class="kpi-note '+esc(noteTone)+'">'+esc(uiText(note))+'</span></div>';
 }
 function chartSummary(value,caption,extraClass='',icon=''){
- return '<div class="chart-summary analytical-chart-summary '+esc(extraClass)+'"><strong>'+kpiValueIcon(icon)+esc(value)+'</strong><span class="muted">'+esc(caption)+'</span></div>';
+ return '<div class="chart-summary analytical-chart-summary '+esc(extraClass)+'"><strong>'+kpiValueIcon(icon)+esc(value)+'</strong><span class="muted">'+esc(uiText(caption))+'</span></div>';
 }
 function trendMetricBadge(change,unit='%',decimals=1,showPrefix=true,reference=''){
  const prefix=showPrefix?'<span class="trend-metric-prefix">Change:</span> ':'';
@@ -260,7 +260,7 @@ function classificationIcon(category){
  return '<svg class="classification-icon" viewBox="0 0 42 46" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+shield+marks+'</svg>';
 }
 function classificationLabel(category,short=false){
- return '<span class="classification-label">'+classificationIcon(category)+'<span>'+esc((short?performanceShortLabels:performanceLabels)[category])+'</span></span>';
+ return '<span class="classification-label">'+classificationIcon(category)+'<span>'+esc(uiText((short?performanceShortLabels:performanceLabels)[category]))+'</span></span>';
 }
 
 let recentClassificationCache=null;
@@ -291,7 +291,7 @@ function analyticalBarSegments(value){
 }
 function assessmentCoverage(rated,total,denominator,missingLabel,context=''){
  const unavailable=total-rated,share=total?100*rated/total:null;
- return '<div class="assessment-coverage"><div class="assessment-coverage-heading"><span class="kpi-label">Assessment coverage</span><strong>'+(share===null?'—':performancePercent(share))+'</strong></div><div class="assessment-coverage-track segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(share)+'</div><p class="muted assessment-coverage-note">'+fmt(rated)+' of '+fmt(total)+' '+esc(denominator)+' assessed · '+fmt(unavailable)+' '+esc(missingLabel)+'</p>'+(context?'<p class="muted assessment-coverage-note">'+esc(context)+'</p>':'')+'</div>';
+ return '<div class="assessment-coverage"><div class="assessment-coverage-heading"><span class="kpi-label">'+esc(uiText('Assessment coverage'))+'</span><strong>'+(share===null?'—':performancePercent(share))+'</strong></div><div class="assessment-coverage-track segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(share)+'</div><p class="muted assessment-coverage-note">'+fmt(rated)+' of '+fmt(total)+' '+esc(denominator)+' assessed · '+fmt(unavailable)+' '+esc(missingLabel)+'</p>'+(context?'<p class="muted assessment-coverage-note">'+esc(context)+'</p>':'')+'</div>';
 }
 // Dashboard and Signals present the same assessment population and thresholds.
 function performanceSignalSummary(report,variant,coverageContext){
