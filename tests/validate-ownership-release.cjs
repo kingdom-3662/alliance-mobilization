@@ -99,18 +99,20 @@ for(const change of [h=>{h.direction='unknown'},h=>{delete h.counterparty},h=>{h
 const root=path.join(__dirname,'..'),releasePath=path.join(root,'ownership-release.json');
 if(fs.existsSync(releasePath)){
  const publicRelease=JSON.parse(fs.readFileSync(releasePath,'utf8'));
- if(publicRelease.sourceFingerprint==='f9ece2def31c07fa06b14b4a4f7da3e91ffc911fa440579cca1e01d2711e3ac1'){
+ if(publicRelease.sourceFingerprint==='241f0d1342c535c4ba0d26f637ca5601e5f5e656b86b0b1ed9f8035fa223feba'){
   const source=fs.readFileSync(path.join(root,'data.js')),actual=apply(require('../scripts/ownership-release.cjs').readSource(source),publicRelease,digest(source),af);
-  const ares=actual.characterFamilies.profiles['・Ares・'],swionio=actual.characterFamilies.profiles.swionio;
-  assert.ok(ares&&swionio&&actual.characterFamilies.profiles.swioniu);
+  const ares=actual.characterFamilies.profiles['・Ares・'],świoniu=actual.characterFamilies.profiles.świoniu;
+  assert.ok(ares&&świoniu&&actual.characterFamilies.profiles.swioniu);
   assert.equal(actual.players.length,300);
+  assert.equal(actual.players.find(p=>p.id==='swioniu').events.length,6);
+  assert.equal(actual.players.find(p=>p.id==='świoniu').events.length,3);
   assert.equal(actual.events.reduce((s,e)=>s+e.rows.length,0),1191);
   assert.equal(Object.keys(actual.characterFamilies.profiles).length,219);
-  const formerMain=ares.characters.find(c=>c.name==='Aresツ'),newMain=swionio.characters.find(c=>c.name==='swionio');
+  const formerMain=ares.characters.find(c=>c.name==='Aresツ'),newMain=świoniu.characters.find(c=>c.name==='świoniu');
   assert.equal(formerMain.relationshipStatus,'historical');assert.equal(formerMain.until,'2026-08-08');
   assert.equal(newMain.relationshipStatus,'current');assert.equal(newMain.from,'2026-08-08');
   assert.equal(formerMain.characterKey,newMain.characterKey);
-  assert.ok(swionio.history.some(h=>h.kind==='transferred'&&h.direction==='from'&&h.counterparty==='Ares'&&h.from==='2026-08-08'));
+  assert.ok(świoniu.history.some(h=>h.kind==='transferred'&&h.direction==='from'&&h.counterparty==='Ares'&&h.from==='2026-08-08'));
   assert.ok(Object.values(actual.characterFamilies.profiles).some(f=>f.characters.some(c=>!c.profileId&&c.relationshipStatus==='confirmed')));
   assert.doesNotMatch(JSON.stringify(actual.characterFamilies),/"governorId"|"ownerRef"|"characterId"|"evidence"/);
  }
