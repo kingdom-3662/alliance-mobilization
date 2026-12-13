@@ -1,8 +1,12 @@
 # Website audit and improvement record
 
+## 13 December 2026 — Multilingual foundation (proposed)
+
+User approved English, German, Spanish, French and Polish with a shared language choice for the future legal pages. Local generated catalogs, key parity validation, optional explicit am-language remembrance, browser fallback, translated shell and route headings and Dashboard labels/date/numeric display. No external translation provider, canonical data or score changes. Partial translation notice remains visible in non-English. Full analytical prose, classifications, accessibility labels and localization-safe sorting beyond the Dashboard remain follow-up work. Legal drafts and storage review remain release gates. CI pending.
+
 ## 13 December 2026 — Legal and privacy foundation (draft)
 
-User approved a privacy-by-design approach with legal notice and privacy policy, German/English wording and no unnecessary consent platform. Selected community signature: “Built for our community.” Source inspection identified am-appearance localStorage and playerPage sessionStorage; no identified app-set cookies, tracking or external fonts. Public source repository includes original workbooks and identity register; publication and hosting/legal grounds remain open. Prepare standalone draft pages and footer links with deployment safeguard, release checklist and regression test. Do not merge until legal drafts and release gate are resolved. No legal compliance claim or new player data publication.
+User approved a privacy-by-design approach with legal notice and privacy policy, English/German/Spanish/French/Polish draft wording and no unnecessary consent platform. Selected community signature: “Built for our community.” Source inspection identified am-appearance localStorage and playerPage sessionStorage; no identified app-set cookies, tracking or external fonts. Public source repository includes original workbooks and identity register; publication and hosting/legal grounds remain open. Prepare standalone draft pages and footer links with deployment safeguard, release checklist and regression test. Do not merge until legal drafts and release gate are resolved. No legal compliance claim or new player data publication.
 
 ## 13 December 2026 — Brand and data footer (proposed)
 
