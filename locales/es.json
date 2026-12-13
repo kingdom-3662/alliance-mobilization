@@ -703,5 +703,20 @@
   "{count} farms": "{count} granjas",
   "{count} unknown role": "{count} con rol desconocido",
   "{count} confirmed relationships": "{count} relaciones confirmadas",
-  "{count} historical relationships": "{count} relaciones históricas"
+  "{count} historical relationships": "{count} relaciones históricas",
+  "Not established": "No establecido",
+  "Current ownership": "Titularidad actual",
+  "Ownership": "Titularidad",
+  "Operation": "Operación",
+  "Joint": "Conjunta",
+  "Former role": "Rol anterior",
+  "Other characters": "Otros personajes",
+  "Joint main and secondary characters": "Personajes principales y secundarios conjuntos",
+  "Joint farm characters": "Granjas conjuntas",
+  "{count} current": "{count} actuales",
+  "{count} current status unknown": "{count} de estado actual desconocido",
+  "{count} historical": "{count} históricos",
+  "{count} active teams": "{count} equipos activos",
+  "{count} changes": "{count} cambios",
+  "Confirmed relationships with unestablished current ownership are not counted as current characters.": "Las relaciones confirmadas cuya titularidad actual no está establecida no cuentan como personajes actuales."
 }
