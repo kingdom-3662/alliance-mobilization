@@ -57,7 +57,7 @@ function buildPerformanceSignals(data){
   if(prior.count!==3)continue;
   const last=historicalProfileMetrics(player,{...data,events:[latestEvent],participationEvents:data.events},benchmarks,{fixedWindow:true,minimumQuests:5});
   const record=records(player,latestEvent);
-  const missing=!record&&!recordedLatest.has(String(player.id))&&(!approvedParticipationPolicy(data)||last.window>0);
+  const missing=!record&&!recordedLatest.has(String(player.id))&&(!reviewedParticipationProfile(data,player.id)||last.window>0);
   if(!last.count&&!missing)continue;
   const metrics=Object.fromEntries(signalMetrics.map(m=>[m.key,signalCompare(m,prior.comparable[m.key],missing&&m.key!=='participation'?null:last.comparable[m.key])]));
   const alerts=[];
@@ -119,16 +119,28 @@ function profileEventBenchmarks(data){
 const participationReviewStatuses=new Set(['confirmed_member','confirmed_outside','likely_member','likely_outside','observed_member','uncertain','before_joining','after_leaving','outside_ownership']);
 function approvedParticipationPolicy(data){
  const source=data.eventMembership;
- if(!source||source.schemaVersion!==1||source.publicationApproved!==true||source.scoringApproved!==true||!source.profiles||!Array.isArray(data.players))return false;
- // Never switch only a subset of profiles or silently use an incomplete review.
+ if(!source||![1,2].includes(source.schemaVersion)||source.publicationApproved!==true||source.scoringApproved!==true||!source.profiles||!Array.isArray(data.players))return false;
+ // Version 1 is the existing complete review. Version 2 explicitly declares
+ // every profile reviewed or legacy. No missing entry is an implicit opt-in.
  const events=data.participationEvents||data.events;
- return data.players.every(p=>Object.hasOwn(source.profiles,String(p.id))&&events.every(e=>{
-  const profile=source.profiles[String(p.id)];
-  return profile&&Object.hasOwn(profile,String(e.id))&&participationReviewStatuses.has(profile[String(e.id)]);
- }));
+ if(!Array.isArray(events))return false;
+ const ids=data.players.map(p=>String(p.id));
+ if(source.schemaVersion===2&&(new Set(ids).size!==ids.length||Object.keys(source.profiles).length!==ids.length))return false;
+ return ids.every(id=>{
+  if(!Object.hasOwn(source.profiles,id))return false;
+  const profile=source.profiles[id];
+  if(source.schemaVersion===2&&profile==='legacy')return true;
+  return profile&&typeof profile==='object'&&!Array.isArray(profile)&&
+   (source.schemaVersion!==2||Object.keys(profile).length===events.length)&&events.every(e=>
+    Object.hasOwn(profile,String(e.id))&&participationReviewStatuses.has(profile[String(e.id)]));
+ });
+}
+function reviewedParticipationProfile(data,id){
+ if(!approvedParticipationPolicy(data)||!Object.hasOwn(data.eventMembership.profiles,String(id)))return false;
+ return data.eventMembership.profiles[String(id)]!=='legacy';
 }
 function assessParticipation(player,data,options={}){
- const reviewed=approvedParticipationPolicy(data);
+ const reviewed=reviewedParticipationProfile(data,player.id);
  const records=player.events||[];
  const rows=data.events.map(event=>{
   const result=records.find(r=>String(r.eventId)===String(event.id)||(!r.eventId&&String(r.event)===String(event.name)));
