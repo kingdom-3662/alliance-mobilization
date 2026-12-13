@@ -381,7 +381,7 @@ The actual Excel correction changes June and July 2026 from świoniu to
 swioniu, moving exactly two results between these existing legacy profiles.
 The commit description said swionio, but the workbook cells are authoritative.
 All 1,191 event rows and numerical source values are preserved. Replaying all
-300 assessments and 113 signals confirms that only these two profiles and
+300 assessments and 112 signal entries at the current release checkpoint confirms that only these two profiles and
 the signal for świoniu change. R06 binds to the exact regenerated source;
 any additional source changes still fail closed pending a reviewed refresh. The legal notice and private
 repository architecture gates remain independent.
@@ -400,3 +400,8 @@ The operator confirmed that previously qualified current families must not be ma
 ### Final qualification and exception-only presentation
 
 The original leadership confirmation on 12 December explicitly establishes all 45 Andzia characters as belonging to one player: one main, one secondary, 43 farms. The working register's broader 'belong or have belonged' wording was an over-conservative paraphrase. Corrected 38 distinct relationship statuses consistently in 36 existing cards (1,368 repeated entries); preserve exact names, roles, dates and prior-owner history. Ten distinct character keys remain genuinely unresolved for present ownership: eight formerly confirmed Broutch farms (the operator confirmed they were his farms; departure is not proof of transfer) and two LanweiiF-family farms with explicitly unresolved present ownership. No acquisition date or score inference. Normal confirmed ownership is the default and is not labeled; only uncertain present ownership is displayed in neutral text beneath the character name, including in joint contexts if applicable. Keep historical roles separate, six-row progressive disclosure, paired responsive layout, neutral colors and standard keyboard disclosure controls. Counts use label-first localized text to avoid incorrect singular/plural forms.
+
+
+### Native name-transition reconciliation (post-release audit)
+
+Full review of 444 ownership rows, 446 role records, 818 character references, 2,145 name observations and 67 observed name changes identified seven duplicate public opaque character keys representing already-qualified physical characters. Consolidate only family context: ANS has three physical characters (original main renamed ANS FARMأ), Mr Chess has six (ᵂᴵMrChess renamed 亗Mr Chess亗), Sheeeshhh has three (Angela D Pinili renamed ᴾᴴSheeeshhh), and FIGHTIER has nine. The old FIGHTIER F2, F3, F4 and F5 correspond respectively to FIGHTIERメF6, F7, F1 and F2, not like-numbered farms. Preserve old labels in Character history with unknown exact dates; older AM profile routes and selected-character context remain available. No scoring-profile merge or redistribution. Exact replay proves public producer output outside characterFamilies is unchanged. The two ambiguous name labels KaRa92 and LanweiiiF are not guessed or globally merged; existing separately qualified ownership-period mappings remain in force.
