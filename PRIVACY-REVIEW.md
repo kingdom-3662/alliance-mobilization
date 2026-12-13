@@ -40,3 +40,17 @@ Require review of any new third-party resource, browser storage, data linkage, t
 ## Website-only contact publication
 
 Operator approved website-only publication and asked to assume supplied identities legally viable for drafting; legal validity and publication assessment remain unverified. Configure five Actions secrets: LEGAL_OPERATOR_NAME, LEGAL_OPERATOR_ADDRESS, LEGAL_JOINT_NAME, LEGAL_JOINT_ADDRESS, LEGAL_CONTACT_EMAIL. Enter actual values in GitHub settings, not source or PR comments. Renderer escapes HTML and writes only staged site files, rejects draft markers and incomplete configuration. Public deployment artifacts contain the rendered contacts by design; Git history does not. No secrets in PR validation. Never echo values. The remaining substantive legal review and draft gate still apply. Verify production artifact retention and deployed output before closing release.
+
+## Release decision checkpoint
+
+The footer and both legal documents are intentionally omitted by
+scripts/stage-legal-pages.py while either draft marker remains. The contact
+template mechanism is implemented; the previously supplied configuration
+does not by itself approve the notices. The English privacy draft describes
+controllers in Germany and Argentina, while this checklist's working
+requirements say both are based in Germany. Reconcile this factual
+inconsistency before release; do not guess the competent authority or
+international-transfer arrangement. Confirm the actual processing basis,
+controller arrangement, notices/rights process, retention criteria and
+hosting/storage assessment together, then review the five corresponding
+final texts. Do not remove the deployment gate simply to meet a deadline.
