@@ -49,7 +49,8 @@ function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===co
 // never creates this public contract. Missing or invalid entries stay uncertain.
 function participationMembershipStatus(data,profileId,eventId){
  const source=data.eventMembership;
- if(!source||source.schemaVersion!==1||source.publicationApproved!==true)return 'uncertain';
+ if(!source||![1,2].includes(source.schemaVersion)||source.publicationApproved!==true)return 'uncertain';
+ if(source.schemaVersion===2&&!reviewedParticipationProfile(data,profileId))return 'uncertain';
  const profiles=source.profiles;
  if(!profiles||!Object.hasOwn(profiles,profileId))return 'uncertain';
  const events=profiles[profileId];
