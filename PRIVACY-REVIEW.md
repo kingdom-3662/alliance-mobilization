@@ -94,3 +94,7 @@ individual cases in this file.
    until approved. Complete the scoring impact review before activation.
 5. Approve the completed notices, validate contact placeholders and deployment,
    remove the draft gate only after the actual facts and procedures match the text.
+
+### Storage implementation update
+
+The candidate now uses page memory for pagination and appearance by default. A new am-appearance-remembered key is written only on explicit remembrance and removed on withdrawal; the old am-appearance key is ignored, not migrated. Language remembrance remains explicitly selectable. Legacy values are not automatically accessed or removed. Local regression checks cover choice, storage opt-in/withdrawal and reload. Deployed network/storage verification and assessment of initial preference reads remain required; source changes alone are not a consent-compliance certification.
