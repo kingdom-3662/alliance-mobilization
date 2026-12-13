@@ -471,12 +471,12 @@ function profileCharacterFamily(player,data=D){
  const count=n=>uiNumber(n);
  const dateDetails=c=>(c.governorId?'<span class="muted">'+esc(uiText('Governor ID'))+' · '+esc(c.governorId)+'</span>':'')+(c.from?'<span class="muted">'+esc(uiMessage('From {date}',{date:familyDate(c.from)}))+'</span>':'')+(c.until?'<span class="muted">'+esc(uiMessage('Until {date}',{date:familyDate(c.until)}))+'</span>':'');
  const identity=c=>'<div class="character-family-identity"><strong>'+name(c)+'</strong>'+dateDetails(c)+(selected(c)?'<span class="character-family-profile-label muted">'+esc(uiText('Profile character'))+'</span>':'')+'</div>';
- const ownership=c=>esc(uiText(status(c)==='current'?'Current':'Not established'));
- const featuredRow=(c,joint)=>'<div class="character-family-row character-family-featured"><span class="character-family-featured-label">'+(joint?esc(uiText('Joint operation'))+' · ':'')+role(c)+'</span>'+identity(c)+(joint?'':'<span class="character-family-status" data-relationship-status="'+status(c)+'">'+esc(uiText(status(c)==='current'?'Current ownership':'Current ownership not established'))+'</span>')+'</div>';
+ const exception=c=>status(c)==='confirmed'?'<span class="character-family-status character-family-exception" data-relationship-status="confirmed">'+esc(uiText('Current ownership not established'))+'</span>':'';
+ const featuredRow=(c,joint)=>'<div class="character-family-row character-family-featured"><span class="character-family-featured-label">'+(joint?esc(uiText('Joint operation'))+' · ':'')+role(c)+'</span>'+identity(c) +exception(c)+'</div>';
  const featuredList=(items,joint)=>items.length?'<div class="character-family-featured-list">'+items.map(c=>featuredRow(c,joint)).join('')+'</div>':'';
  const sortRoles=items=>items.slice().sort((a,b)=>(status(a)==='current'?0:1)-(status(b)==='current'?0:1)||a.name.localeCompare(b.name,undefined,{numeric:true}));
- const row=(c,kind)=>'<tr class="character-family-row" data-relationship-status="'+status(c)+'"><td>'+identity(c)+'</td><td class="character-family-status">'+(kind==='role'?role(c):kind==='joint'?esc(uiText('Joint')):ownership(c))+'</td></tr>';
- const table=(items,kind)=>items.length?'<table class="character-family-table"><thead><tr><th scope="col">'+esc(uiText('Character'))+'</th><th scope="col">'+esc(uiText(kind==='role'?'Former role':kind==='joint'?'Operation':'Ownership'))+'</th></tr></thead><tbody>'+items.map(c=>row(c,kind)).join('')+'</tbody></table>':'';
+ const row=(c,kind)=>'<tr class="character-family-row" data-relationship-status="'+status(c)+'"><td>'+identity(c)+(kind==='role'?'':exception(c))+'</td>'+(kind==='role'?'<td class="character-family-status">'+role(c)+'</td>':'')+'</tr>';
+ const table=(items,kind)=>items.length?'<table class="character-family-table'+(kind==='role'?'':' character-family-name-table')+'"><thead><tr><th scope="col">'+esc(uiText('Character'))+'</th>'+(kind==='role'?'<th scope="col">'+esc(uiText('Former role'))+'</th>':'')+'</tr></thead><tbody>'+items.map(c=>row(c,kind)).join('')+'</tbody></table>':'';
  const list=(items,kind='ownership')=>{
   const ordered=sortRoles(items),initial=6;
   return table(ordered.slice(0,initial),kind)+(ordered.length>initial?familyDisclosure('More characters ({first}–{last})',uiMessage('Showing {first}–{last} of {total}',{first:count(1),last:count(initial),total:count(ordered.length)}),table(ordered.slice(initial),kind),'users','character-family-more',{first:count(initial+1),last:count(ordered.length)}):'');
@@ -485,7 +485,7 @@ function profileCharacterFamily(player,data=D){
  const paired=(left,right)=>left&&right?'<div class="character-family-pair">'+left+right+'</div>':left||right||'';
  const roleLayout=(items,joint=false)=>{
   const main=sortRoles(items.filter(c=>c.role==='main'||c.role==='secondary')).sort((a,b)=>(a.role==='main'?0:1)-(b.role==='main'?0:1)),farms=items.filter(c=>c.role==='farm'),other=items.filter(c=>c.role==='unknown');
-  return paired(group(joint?'Joint main and secondary characters':'Main and secondary characters',featuredList(main,joint),main.length),group(joint?'Joint farm characters':'Farm characters',list(farms,joint?'joint':'ownership'),farms.length))+group('Other characters',list(other,joint?'joint':'ownership'),other.length);
+  return paired(group(joint?'Joint main and secondary characters':'Main and secondary characters',featuredList(main,joint),main.length),group(joint?'Joint farm characters':'Farm characters',list(farms,joint?'joint':'ownership'),farms.length))+group('Unknown role',list(other,joint?'joint':'ownership'),other.length);
  };
  const activeTeams=(family.teams||[]).filter(t=>t.status==='current'&&!t.dissolved);
  const activeJoint=new Set(activeTeams.flatMap(t=>t.jointCharacters||[]));
@@ -503,14 +503,13 @@ function profileCharacterFamily(player,data=D){
   const joint=joined.length?(former?group('Jointly operated characters',list(joined,'role'),joined.length):roleLayout(joined,true)):'';
   return familyDisclosure(former?'Former team':'Current team',t.name,'<div class="character-family-team"><strong><bdi>'+esc(t.name)+'</bdi></strong>'+(dates?'<span class="muted">'+esc(dates)+'</span>':'')+'</div>'+members+joint,'users',former?'character-family-former-team':'character-family-active-team');
  };
- const summaryParts=[uiMessage('{count} characters',{count:count(family.characters.length)})];
- for(const [state,label] of [['current','{count} current'],['confirmed','{count} current status unknown'],['historical','{count} historical']]){
+ const summaryParts=[uiMessage('Characters: {count}',{count:count(family.characters.length)})];
+ for(const [state,label] of [['confirmed','Unconfirmed current ownership: {count}'],['historical','Historical: {count}']]){
   const n=family.characters.filter(c=>status(c)===state).length;if(n)summaryParts.push(uiMessage(label,{count:count(n)}));
  }
- if(activeTeams.length)summaryParts.push(uiMessage('{count} active teams',{count:count(activeTeams.length)}));
- const note=individual.some(c=>status(c)==='confirmed')?'<p class="muted character-family-section-note">'+esc(uiText('Confirmed relationships with unestablished current ownership are not counted as current characters.'))+'</p>':'';
+ if(activeTeams.length)summaryParts.push(uiMessage('Active teams: {count}',{count:count(activeTeams.length)}));
  const formerTeams=(family.teams||[]).filter(t=>t.status==='former'||t.dissolved);
- const content=roleLayout(individual)+note+activeTeams.map(teamContent).join('')+group('Historical relationships',list(historical,'role'),historical.length)+formerTeams.map(teamContent).join('')+(history?familyDisclosure('Character history',uiMessage('{count} changes',{count:count(orderedHistory.length)}),history,'history','character-family-history'):'')+'<p class="muted character-family-note">'+esc(uiText('Character scores remain separate.'))+'</p>';
+ const content=roleLayout(individual)+activeTeams.map(teamContent).join('')+group('Historical relationships',list(historical,'role'),historical.length)+formerTeams.map(teamContent).join('')+(history?familyDisclosure('Character history',uiMessage('Changes: {count}',{count:count(orderedHistory.length)}),history,'history','character-family-history'):'')+'<p class="muted character-family-note">'+esc(uiText('Character scores remain separate.'))+'</p>';
  return '<details class="card profile-character-family" aria-labelledby="profileCharacterFamilyHeading"><summary class="disclosure-row"><h2 class="disclosure-heading" id="profileCharacterFamilyHeading">'+signalMetricIcon('users','disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">'+esc(uiText('Character family'))+'</span><span class="disclosure-meta">'+esc(summaryParts.join(' · '))+'</span></span>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</h2></summary><div class="character-family-content">'+content+'</div></details>';
 }
 
