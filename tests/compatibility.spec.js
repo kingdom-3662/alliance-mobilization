@@ -1192,7 +1192,7 @@ test('expanded real character families: both appearances, keyboard, 320px and ac
    const card=page.locator('.profile-character-family'),summary=card.locator(':scope > summary');
    await expect(card).not.toHaveAttribute('open','');
    await summary.press('Enter');await expect(card).toHaveAttribute('open','');
-   for(const disclosure of await card.locator('details > summary').all()){if(await disclosure.isVisible())await disclosure.press('Enter')}
+   for(const disclosure of await card.locator('.character-family-disclosure > summary').all()){if(await disclosure.isVisible())await disclosure.press('Enter')}
    const checkGeometry=async()=>{
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     const geometry=await card.evaluate(el=>({width:innerWidth,pairs:[...el.querySelectorAll('.character-family-pair')].filter(n=>n.getClientRects().length).map(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),overflow:[...el.querySelectorAll('.character-family-table')].filter(n=>n.getClientRects().length).some(n=>n.scrollWidth-n.clientWidth>2),minSummary:Math.min(...[...el.querySelectorAll('summary')].filter(n=>n.getClientRects().length).map(n=>n.getBoundingClientRect().height))}));
