@@ -1,5 +1,9 @@
 # Website audit and improvement record
 
+## 13 December 2026 — Legal and privacy foundation (draft)
+
+User approved a privacy-by-design approach with legal notice and privacy policy, German/English wording and no unnecessary consent platform. Selected community signature: “Built for our community.” Source inspection identified am-appearance localStorage and playerPage sessionStorage; no identified app-set cookies, tracking or external fonts. Public source repository includes original workbooks and identity register; publication and hosting/legal grounds remain open. Prepare standalone draft pages and footer links with deployment safeguard, release checklist and regression test. Do not merge until legal drafts and release gate are resolved. No legal compliance claim or new player data publication.
+
 ## 13 December 2026 — Brand and data footer (proposed)
 
 User selected Option B. Replace the legacy two-text footer with adaptive shield branding and clear latest recorded event context. Preserve workbook-driven metadata, neutral background and matching main gutters, with stacked mobile layout. User subsequently approved the Dashboard scope/date-range treatment: replace the duplicate latest-event reference with a dynamic first-to-last recorded event range, correct singular/plural count, and existing neutral calendar glyph. Add both-theme responsive alignment and content tests. CI pending.
