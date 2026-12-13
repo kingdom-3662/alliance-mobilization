@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-legal-draft="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#252c34">
+  <title>Legal notice / Impressum · Kingdom 3662</title>
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=__ASSET_VERSION__">
+  <script>
+    (() => {
+      const key = 'am-appearance', media = matchMedia('(prefers-color-scheme: dark)');
+      let choice = 'system';
+      try { const saved = localStorage.getItem(key); if (['system','light','dark'].includes(saved)) choice = saved; } catch {}
+      const apply = () => {
+        const theme = choice === 'system' ? (media.matches ? 'dark' : 'light') : choice;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.appearance = choice;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#252c34' : '#ffffff';
+      };
+      apply();
+      const change = () => { if (choice === 'system') apply(); };
+      if (media.addEventListener) media.addEventListener('change', change);
+      else if (media.addListener) media.addListener(change);
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=__ASSET_VERSION__">
+</head>
+<body class="legal-page">
+  <a class="legal-skip" href="#legalContent">Skip to content</a>
+  <header class="topbar"><a class="brand" href="index.html#dashboard" aria-label="Last of 300 Spartan – Dashboard"><span class="brand-mark" aria-hidden="true"></span><div class="brand-name"><strong>Last of 300 Spartan</strong></div></a></header>
+  <main id="legalContent" class="legal-content" tabindex="-1">
+    <a class="legal-back" href="index.html#dashboard">← Dashboard</a>
+    <div class="eyebrow">Kingdom 3662 · Alliance Mobilization</div>
+    <h1>Legal notice / Impressum</h1>
+    <p class="legal-draft-note">Draft for review only. Not a completed legal notice or privacy policy. Do not publish until the open items are resolved.</p>
+    <div class="legal-language" aria-label="Language"><a href="#english" lang="en">English</a><a href="#deutsch" lang="de">Deutsch</a></div>
+    <section id="english" lang="en" aria-labelledby="legal-en"><h2 id="legal-en">English</h2>
+      <h3>Website operator</h3>
+      <p>To be completed: legal name, full serviceable postal address, country, contact email and, if applicable, legal form, representative and additional statutory particulars.</p>
+      <h3>About this website</h3>
+      <p>Alliance Mobilization is an independently maintained community statistics website for Kingdom 3662. It presents recorded event results and performance information for the game Rise of Kingdoms.</p>
+      <h3>Independence and rights</h3>
+      <p>This website is not operated by or endorsed by the game's publisher. Game names, marks and other third-party materials belong to their respective rights holders.</p>
+      <h3>Contact and corrections</h3>
+      <p>To be completed: responsible contact for legal questions and requests to correct published information. See also the <a href="privacy.html">Privacy policy</a>.</p>
+    </section>
+    <section id="deutsch" lang="de" aria-labelledby="legal-de"><h2 id="legal-de">Deutsch</h2>
+      <h3>Anbieter</h3>
+      <p>Noch zu ergänzen: vollständiger Name, ladungsfähige Anschrift, Land, E-Mail-Adresse sowie gegebenenfalls Rechtsform, Vertretungsberechtigte und weitere gesetzlich vorgeschriebene Angaben.</p>
+      <h3>Über diese Website</h3>
+      <p>Alliance Mobilization ist eine unabhängig betriebene Statistik-Website für die Community des Königreichs 3662. Sie stellt erfasste Ereignisergebnisse und Leistungsinformationen zum Spiel Rise of Kingdoms dar.</p>
+      <h3>Unabhängigkeit und Rechte</h3>
+      <p>Diese Website wird nicht vom Herausgeber des Spiels betrieben und ist nicht von ihm autorisiert. Spielnamen, Marken und sonstige Inhalte Dritter gehören den jeweiligen Rechteinhabern.</p>
+      <h3>Kontakt und Korrekturen</h3>
+      <p>Noch zu ergänzen: zuständige Kontaktstelle für rechtliche Fragen und Korrekturanfragen. Siehe auch die <a href="privacy.html#deutsch">Datenschutzerklärung</a>.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-legal">
+      <span>Built for our community.</span>
+      <nav class="site-footer-links" aria-label="Legal information">
+        <a href="legal.html">Legal notice</a>
+        <a href="privacy.html">Privacy policy</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
