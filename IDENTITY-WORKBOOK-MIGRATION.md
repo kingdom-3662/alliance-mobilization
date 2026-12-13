@@ -238,3 +238,25 @@ Exact-date user-confirmed completed renames now contribute date-scoped
 historical candidates. They remain review evidence, not native membership
 observations or global substitutions. Earlier native observations are
 preserved independently.
+
+## Mixed ownership and legacy scoring integration
+
+The analytics engine supports an optional schemaVersion 2 eventMembership
+contract. Both publicationApproved and scoringApproved must be true. Its
+profiles object must enumerate every actual profile exactly once. A value
+is either the literal string "legacy" (retain the pre-existing rules) or
+a complete event-ID/status map for the entire recorded alliance history.
+Unknown or extra profile/event keys, invalid statuses, and missing approval
+invalidate the whole contract. Recent and Signals views validate against
+the full event list, not just their visible period. Existing schemaVersion 1
+remains supported. No contract is supplied in the current production data.
+
+The private ownership review runner now evaluates the combined population
+in one run and checks every profile assessment and signal against the two
+independent legacy/reviewed runs, including cohort counts. This tests the
+actual mixed analytical path without exporting the private mapping. The
+report remains private with both approval flags false. The manifest is
+still bound to exact source bytes. This does not authorize public IDs,
+redirects, family publication or production scoring activation; those
+require reviewed field-level release data and impact approval. The AM
+workbook build remains unchanged.
