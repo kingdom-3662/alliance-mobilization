@@ -694,5 +694,14 @@
   "From {date}": "Seit {date}",
   "Until {date}": "Bis {date}",
   "Transferred to {name}": "Übertragen an {name}",
-  "Acquired from {name}": "Übernommen von {name}"
+  "Acquired from {name}": "Übernommen von {name}",
+  "Character": "Charakter",
+  "Date": "Datum",
+  "Relationship change": "Beziehungsänderung",
+  "{count} main": "{count} Hauptcharakter(e)",
+  "{count} secondary": "{count} Nebencharakter(e)",
+  "{count} farms": "{count} Farmen",
+  "{count} unknown role": "{count} unbekannte Rolle",
+  "{count} confirmed relationships": "{count} bestätigte Beziehungen",
+  "{count} historical relationships": "{count} historische Beziehungen"
 }
