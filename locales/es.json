@@ -683,5 +683,8 @@
   "Weapon": "Arma",
   "Chest": "Peto",
   "Pants": "Pantalones",
-  "Boots": "Botas"
+  "Boots": "Botas",
+  "Jointly operated characters": "Personajes gestionados conjuntamente",
+  "Operation changed": "Cambio de gestión",
+  "Team established": "Equipo constituido"
 }
