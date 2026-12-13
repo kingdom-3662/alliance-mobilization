@@ -53,11 +53,11 @@ function buildPerformanceSignals(data){
  const records=(p,e)=>(p.events||[]).find(r=>String(r.eventId)===String(e.id)||(!r.eventId&&String(r.event)===String(e.name)));
  const entries=[];
  for(const player of data.players){
-  const prior=historicalProfileMetrics(player,{events:priorEvents},benchmarks,{fixedWindow:true,minimumQuests:15});
+  const prior=historicalProfileMetrics(player,{...data,events:priorEvents,participationEvents:data.events},benchmarks,{fixedWindow:true,minimumQuests:15});
   if(prior.count!==3)continue;
-  const last=historicalProfileMetrics(player,{events:[latestEvent]},benchmarks,{fixedWindow:true,minimumQuests:5});
+  const last=historicalProfileMetrics(player,{...data,events:[latestEvent],participationEvents:data.events},benchmarks,{fixedWindow:true,minimumQuests:5});
   const record=records(player,latestEvent);
-  const missing=!record&&!recordedLatest.has(String(player.id));
+  const missing=!record&&!recordedLatest.has(String(player.id))&&(!approvedParticipationPolicy(data)||last.window>0);
   if(!last.count&&!missing)continue;
   const metrics=Object.fromEntries(signalMetrics.map(m=>[m.key,signalCompare(m,prior.comparable[m.key],missing&&m.key!=='participation'?null:last.comparable[m.key])]));
   const alerts=[];
@@ -115,13 +115,52 @@ function profileEventBenchmarks(data){
   return [String(event.id),{points:mean,attainment:signalRatio(mean,minimum,100),ppq}];
  }));
 }
+// One read-only participation assessment for every scoring and presentation path.
+const participationReviewStatuses=new Set(['confirmed_member','confirmed_outside','likely_member','likely_outside','observed_member','uncertain','before_joining','after_leaving','outside_ownership']);
+function approvedParticipationPolicy(data){
+ const source=data.eventMembership;
+ if(!source||source.schemaVersion!==1||source.publicationApproved!==true||source.scoringApproved!==true||!source.profiles||!Array.isArray(data.players))return false;
+ // Never switch only a subset of profiles or silently use an incomplete review.
+ const events=data.participationEvents||data.events;
+ return data.players.every(p=>Object.hasOwn(source.profiles,String(p.id))&&events.every(e=>{
+  const profile=source.profiles[String(p.id)];
+  return profile&&Object.hasOwn(profile,String(e.id))&&participationReviewStatuses.has(profile[String(e.id)]);
+ }));
+}
+function assessParticipation(player,data,options={}){
+ const reviewed=approvedParticipationPolicy(data);
+ const records=player.events||[];
+ const rows=data.events.map(event=>{
+  const result=records.find(r=>String(r.eventId)===String(event.id)||(!r.eventId&&String(r.event)===String(event.name)));
+  const eligible=Boolean(result&&profileNonnegative(result.points)&&signalNumber(event.minimumPoints)>0);
+  const excluded=(event.rows||[]).some(r=>String(r.playerId)===String(player.id)&&r.includeInPlayerStats===false);
+  return {event,result,eligible,excluded};
+ });
+ const first=rows.findIndex(x=>x.eligible);
+ const items=rows.map((row,index)=>{
+  const {event,result,eligible,excluded}=row;
+  const evidence=reviewed?data.eventMembership.profiles[String(player.id)][String(event.id)]:null;
+  let status='uncertain',assessed=false,detail=evidence;
+  if(eligible){status='recorded';assessed=true}
+  else if(!reviewed){
+   assessed=Boolean(options.fixedWindow||first>=0&&index>=first);
+   status=excluded?'excluded':result?'invalid':assessed?'legacy_missed':'before_assessment';
+  }else if(excluded){status='excluded'}
+  else if(result){status='invalid'}
+  else if(['confirmed_member','likely_member','observed_member'].includes(evidence)){status='missed';assessed=true}
+  else status=evidence;
+  return {event,status,detail,assessed,played:eligible};
+ });
+ const played=items.filter(x=>x.played).length,window=items.filter(x=>x.assessed).length;
+ return {reviewed,items,played,window,missed:window-played,percent:signalRatio(played,window,100)};
+}
+
 function historicalProfileMetrics(player,data,benchmarks=profileEventBenchmarks(data),options={}){
  const records=player.events||[];
  const rows=data.events.map(event=>({event,result:records.find(r=>String(r.eventId)===String(event.id)||(!r.eventId&&String(r.event)===String(event.name))),bench:benchmarks.get(String(event.id))}));
  const present=rows.filter(x=>x.result);
  const eligible=present.filter(({event,result:r})=>profileNonnegative(r.points)&&signalNumber(event.minimumPoints)>0);
- const first=rows.findIndex(x=>eligible.includes(x)),window=options.fixedWindow?rows:first<0?[]:rows.slice(first);
- const played=window.filter(x=>eligible.includes(x)).length;
+ const participation=assessParticipation(player,data,options),played=participation.played,window=participation.window;
  const met=eligible.filter(({event,result:r})=>Number(r.points)>=Number(event.minimumPoints)).length;
  const qc=present.filter(({result:r})=>profileNonnegative(r.started)&&profileNonnegative(r.completed)&&Number(r.completed)<=Number(r.started));
  const started=qc.reduce((s,{result:r})=>s+Number(r.started),0),completed=qc.reduce((s,{result:r})=>s+Number(r.completed),0);
@@ -133,19 +172,19 @@ function historicalProfileMetrics(player,data,benchmarks=profileEventBenchmarks(
  const efficiencyQuests=q.reduce((s,{result:r})=>s+Number(r.completed),0);
  const efficiencyPoints=q.reduce((s,{result:r})=>s+Number(r.points),0);
  const expectedEfficiencyPoints=q.reduce((s,{result:r,bench})=>s+Number(r.completed)*bench.ppq,0);
- const raw={reliability:signalRatio(met,eligible.length,100),participation:signalRatio(played,window.length,100),completion:signalRatio(completed,started,100),
+ const raw={reliability:signalRatio(met,eligible.length,100),participation:participation.percent,completion:signalRatio(completed,started,100),
   points:signalRatio(points,expectedPoints,100),efficiency:signalRatio(efficiencyPoints,expectedEfficiencyPoints,100),attainment:signalRatio(attainment,expectedAttainment,100)};
  const minQuests=options.minimumQuests??profileMinimumQuests;
  const comparable={...raw,completion:started>=minQuests?raw.completion:null,efficiency:efficiencyQuests>=minQuests?raw.efficiency:null};
  const evidence={
   reliability:met+' of '+eligible.length+' eligible requirements met',
-  participation:played+' of '+window.length+(options.fixedWindow?' events in selected window':' events since first eligible result'),
+  participation:played+' of '+window+(participation.reviewed?' assessed events':options.fixedWindow?' events in selected window':' events since first eligible result'),
   completion:completed+' of '+started+' valid started quests completed'+(present.length!==qc.length?' · '+(present.length-qc.length)+' inconsistent or incomplete records excluded':''),
   points:points.toLocaleString('en-US')+' points / '+(Number.isFinite(expectedPoints)?expectedPoints.toFixed(1):'—')+' expected points',
   efficiency:(efficiencyQuests? (efficiencyPoints/efficiencyQuests).toFixed(1):'—')+' pts/quest / '+(efficiencyQuests?(expectedEfficiencyPoints/efficiencyQuests).toFixed(1):'—')+' matched alliance pts/quest',
   attainment:(Number.isFinite(attainment)?attainment.toFixed(1):'—')+'% mean attainment / '+(Number.isFinite(expectedAttainment)?expectedAttainment.toFixed(1):'—')+'% matched alliance mean'
  };
- return {player,raw,comparable,evidence,attainment,count:eligible.length,met,played,window:window.length,started,completed,efficiencyQuests,excludedCompletionRows:present.length-qc.length};
+ return {player,raw,comparable,evidence,attainment,count:eligible.length,met,played,window,started,completed,efficiencyQuests,excludedCompletionRows:present.length-qc.length};
 }
 function profileMetricScale(axis,value){return Number.isFinite(value)?(axis.group==='contribution'?value*100/profileContributionTarget:value):null;}
 function profileMetricScore(axis,value){const scaled=profileMetricScale(axis,value);return scaled===null?null:Math.max(0,Math.min(100,scaled));}
@@ -218,7 +257,7 @@ function buildRecentProfiles(data,eventWindow,historicalProfiles){
   const benchmarks=profileEventBenchmarks(data);
   return new Map(data.players.map(p=>{
    const recent=playerEventRequirementResults(p,eventWindow);
-   const h=historicalProfileMetrics(p,{events:eventWindow},benchmarks,{fixedWindow:true});
+   const h=historicalProfileMetrics(p,{...data,events:eventWindow,participationEvents:data.events},benchmarks,{fixedWindow:true});
    const axes=profileAxes.map(a=>({...a,value:h.raw[a.key],score:profileMetricScore(a,h.comparable[a.key]),evidence:h.evidence[a.key]}));
    const score=group=>signalMean(axes.filter(a=>a.group===group).map(a=>a.score));
    const profile={...h,reliabilityScore:score('reliability'),contributionScore:score('contribution')};

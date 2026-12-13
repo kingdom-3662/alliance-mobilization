@@ -3373,3 +3373,39 @@ html[data-theme="light"]{--progression-positive-mark:var(--positive-mark);--prog
 .participation-event:is([data-participation-status="confirmed_member"],[data-participation-status="observed_member"]) .participation-mark,.participation-legend-mark:is([data-participation-status="confirmed_member"],[data-participation-status="observed_member"]){border-color:var(--ui-secondary);color:var(--ui-primary)}
 .participation-event:is([data-participation-status="likely_member"],[data-participation-status="likely_outside"]) .participation-mark,.participation-legend-mark:is([data-participation-status="likely_member"],[data-participation-status="likely_outside"]){border-style:dashed}
 .participation-event[data-participation-status="confirmed_outside"] .participation-mark,.participation-legend-mark[data-participation-status="confirmed_outside"]{background:transparent}
+
+/* Proposal I: fixed-size opaque event markers, unbroken shared row track and
+   the existing ten-segment analytical bar. Responsive wrapping, no new palette. */
+.profile-participation-history{display:grid;gap:12px}
+.participation-heading>div{display:grid;gap:2px;min-width:0}
+.participation-overall-percent{font-size:clamp(20px,3vw,26px);font-variant-numeric:tabular-nums;line-height:1.2}
+.participation-count{font-size:var(--type-support,12px);margin:0}
+.participation-bar{--bar-color:var(--neutral-chart);min-width:0}
+.participation-year{min-width:0;border-top:1px solid var(--line);padding-top:8px}
+.participation-year-summary{display:grid;grid-template-columns:52px minmax(0,1fr) auto minmax(43px,auto) 16px;align-items:center;gap:9px;min-height:44px;cursor:pointer;list-style:none}
+.participation-year-summary::-webkit-details-marker,.participation-context>summary::-webkit-details-marker{display:none}
+.participation-year-count,.participation-year-percent{font-variant-numeric:tabular-nums;text-align:right;font-size:var(--type-support,12px)}
+.participation-chevron{color:var(--ui-secondary);font-size:17px;text-align:center;line-height:1}
+details[open]>summary .participation-chevron{transform:rotate(180deg)}
+.participation-timeline{display:flex;flex-wrap:wrap;gap:8px 0;list-style:none;margin:8px 0 4px;padding:0;min-width:0}
+.participation-timeline>li{flex:0 0 64px;min-width:0;max-width:100%}
+.participation-event{padding:0 0 3px;gap:5px;border-radius:4px;min-height:48px}
+.participation-marker-track{position:relative;display:grid;place-items:center;width:100%;height:28px;isolation:isolate}
+.participation-marker-track:before{content:"";position:absolute;inset:auto 0;top:50%;height:1px;background:var(--ui-secondary);opacity:.45;z-index:-1}
+.participation-timeline>li:first-child .participation-marker-track:before{left:50%}
+.participation-timeline>li:last-child .participation-marker-track:before{right:50%}
+.participation-mark,.participation-legend-mark{display:grid;place-items:center;width:22px;min-width:22px;height:22px;min-height:22px;border-radius:50%;background:var(--panel);color:var(--ui-secondary);border:1px solid var(--ui-secondary);font-size:13px;font-weight:700;padding:0}
+.participation-event[data-played="true"] .participation-mark,.participation-legend-mark[data-played="true"]{background:var(--neutral-chart);color:var(--panel);border-color:var(--neutral-chart)}
+.participation-event[data-assessed="true"][data-played="false"] .participation-mark,.participation-legend-mark[data-assessed="true"]{background:var(--panel2);color:var(--ui-primary);border-color:var(--ui-secondary)}
+.participation-event[data-assessed="false"] .participation-mark{background:var(--panel);color:var(--ui-secondary);border-style:dashed}
+.participation-event:hover .participation-mark{outline:2px solid var(--ui-focus);outline-offset:2px}
+.participation-event:hover[data-played="true"] .participation-mark{color:var(--panel)}
+.participation-event:focus-visible,.participation-year-summary:focus-visible,.participation-context>summary:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.participation-date{font-size:var(--type-support,12px);max-width:100%;padding:0 2px}
+.participation-expand-all{justify-self:center;min-height:36px}
+.participation-context{border:1px solid var(--line);border-radius:var(--card-radius,8px);padding:0 10px;min-width:0}
+.participation-context>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;padding:8px 0;min-height:44px}
+.participation-context>summary>span:first-child{display:grid;gap:2px;min-width:0}
+.participation-context-events{list-style:none;margin:8px 0;padding:0;display:grid;gap:5px}
+.participation-context-events>li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;font-size:var(--type-support,12px)}
+@media(max-width:480px){.participation-year-summary{grid-template-columns:42px minmax(0,1fr) auto auto 12px;gap:5px}.participation-timeline>li{flex-basis:54px}.participation-context-events>li{flex-direction:column}}

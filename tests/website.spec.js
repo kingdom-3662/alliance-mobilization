@@ -3059,36 +3059,33 @@ test('player event history participation timeline preserves public row evidence 
   const d=window.ALLIANCE_DATA,players=d.players;
   const partial=players.find(p=>p.events.length<d.events.length&&p.events.length>0)||players[0];
   const excluded=players.find(p=>d.events.some(e=>e.rows.some(r=>String(r.playerId)===String(p.id)&&r.includeInPlayerStats===false)));
-  return {ids:[...new Set([partial.id,...(excluded?[excluded.id]:[])])],events:d.events.length};
+  return {ids:[...new Set([partial.id,...(excluded?[excluded.id]:[])])]};
  });
  for(const id of data.ids){
   await page.goto('/?lang=en#player/'+encodeURIComponent(id));
-  const timeline=page.locator('.participation-timeline');
-  await expect(timeline).toBeVisible();
-  const expected=await page.evaluate(id=>window.ALLIANCE_DATA.events.map(e=>{
-   const rows=e.rows.filter(r=>String(r.playerId)===String(id));
-   const included=rows.some(r=>r.includeInPlayerStats!==false),excluded=rows.some(r=>r.includeInPlayerStats===false);
-   return [String(e.id),included?(excluded?'mixed':'recorded'):(excluded?'excluded':'uncertain')];
-  }),id);
-  expect(await timeline.locator('a').evaluateAll(nodes=>nodes.map(el=>[el.dataset.eventId,el.dataset.participationStatus]))).toEqual(expected);
-  await expect(timeline.locator('a')).toHaveCount(data.events);
-  const original=await page.evaluate(()=>JSON.stringify(window.ALLIANCE_DATA));
-  const table=page.locator('#playerEventsTable');
-  const count=await page.evaluate(id=>window.ALLIANCE_DATA.players.find(p=>String(p.id)===String(id)).events.length,id);
-  await expect(table.locator('tbody tr')).toHaveCount(count);
+  const history=page.locator('.profile-participation-history');
+  await expect(history).toBeVisible();
+  const expected=await page.evaluate(id=>{
+   const d=window.ALLIANCE_DATA,p=d.players.find(p=>String(p.id)===String(id)),a=assessParticipation(p,d),h=historicalProfileMetrics(p,d);
+   return {played:a.played,window:a.window,percent:h.raw.participation,events:p.events.length,ids:a.items.filter(x=>x.assessed).map(x=>String(x.event.id))};
+  },id);
+  await expect(history.locator('.participation-overall-percent')).toHaveText(await page.evaluate(p=>p===null?'—':uiPercent(p,1),expected.percent));
+  expect(await history.locator('.participation-event[data-assessed="true"]').evaluateAll(nodes=>nodes.map(el=>el.dataset.eventId).sort())).toEqual(expected.ids.sort());
+  await expect(history.locator('.participation-bar').first().locator('.analytical-bar-segment')).toHaveCount(10);
+  const original=await page.evaluate(()=>JSON.stringify(window.ALLIANCE_DATA)),table=page.locator('#playerEventsTable');
+  await expect(table.locator('tbody tr')).toHaveCount(expected.events);
   await table.locator('th[data-col="2"] button').click();
-  expect(await timeline.locator('a').evaluateAll(nodes=>nodes.map(el=>el.dataset.eventId))).toEqual(expected.map(x=>x[0]));
+  expect(await history.locator('.participation-event[data-assessed="true"]').evaluateAll(nodes=>nodes.map(el=>el.dataset.eventId).sort())).toEqual(expected.ids.sort());
   expect(await page.evaluate(()=>JSON.stringify(window.ALLIANCE_DATA))).toBe(original);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
-  expect(await timeline.locator('a').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44&&el.getAttribute('aria-label')))).toBe(true);
   for(const lang of ['de','es','fr','pl']){
    await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(id));
-   await expect(page.locator('#profileParticipationHeading')).toHaveText(await page.evaluate(()=>uiText('Participation history')));
-   await expect(page.locator('.participation-note')).toContainText(await page.evaluate(()=>uiText('No recorded result does not establish kingdom membership or absence from an event.')));
+   await expect(page.locator('#profileParticipationHeading')).toHaveText(await page.evaluate(()=>uiText('Event participation')));
+   await expect(page.locator('.participation-note')).toContainText(await page.evaluate(()=>uiText('Current scoring uses the recorded event window until the reviewed kingdom and ownership data are approved.')));
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
   }
-  await timeline.locator('a').last().click();
-  await expect(page).toHaveURL(new RegExp('#event/'+expected.at(-1)[0]+'$'));
+  const link=history.locator('.participation-event:visible').first(),href=await link.getAttribute('href');
+  await link.click();
+  expect(new URL(page.url()).hash).toBe(href);
  }
 });
 
@@ -3108,4 +3105,24 @@ test('participation membership distinguishes reviewed presence absence and uncer
   };
  });
  expect(checks).toEqual({supported:['confirmed_member','confirmed_outside','likely_member','likely_outside','observed_member','uncertain'],missing:'uncertain',unapproved:'uncertain',invalid:'uncertain',result:'recorded',excluded:'excluded'});
+});
+
+test('adaptive annual participation history and reviewed scoring share eligibility',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const check=await page.evaluate(()=>{
+  const events=Array.from({length:40},(_,i)=>({id:'fiction-'+i,name:['January','February','March','April','May','June','July','August'][i%8]+' '+(2020+Math.floor(i/8)),minimumPoints:100,rows:[]}));
+  const p={id:'fiction',events:events.filter((_,i)=>i>=4&&i<36&&i%5!==0).map(e=>({eventId:e.id,points:100,started:1,completed:1}))};
+  const profiles={fiction:Object.fromEntries(events.map((e,i)=>[e.id,i<4?'before_joining':i>=36?'outside_ownership':'likely_member']))};
+  const data={events,players:[p],eventMembership:{schemaVersion:1,publicationApproved:true,scoringApproved:true,profiles}};
+  const a=assessParticipation(p,data),h=historicalProfileMetrics(p,data),last=historicalProfileMetrics(p,{...data,events:events.slice(-3),participationEvents:events},undefined,{fixedWindow:true});
+  const incomplete=structuredClone(data);delete incomplete.eventMembership.profiles.fiction[events[0].id];
+  const host=document.createElement('div');host.id='fictional-participation-test';host.innerHTML=profileParticipationHistory(p,data);document.getElementById('app').append(host);
+  return {reviewed:a.reviewed,played:a.played,window:a.window,percent:a.percent,score:h.raw.participation,last:last.raw.participation,incomplete:assessParticipation(p,incomplete).reviewed,years:host.querySelectorAll('.participation-year').length,open:host.querySelectorAll('.participation-year[open]').length,contexts:host.querySelectorAll('.participation-context').length};
+ });
+ expect(check.reviewed).toBe(true);expect(check.window).toBe(32);expect(check.score).toBe(check.percent);expect(check.last).toBeNull();expect(check.incomplete).toBe(false);expect(check.years).toBe(5);expect(check.open).toBe(1);expect(check.contexts).toBe(2);
+ const host=page.locator('#fictional-participation-test');
+ await host.locator('.participation-expand-all').click();
+ await expect(host.locator('.participation-year[open]')).toHaveCount(5);
+ expect(await host.locator('.participation-event').count()).toBe(32);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
