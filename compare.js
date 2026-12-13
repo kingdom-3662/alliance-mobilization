@@ -207,7 +207,7 @@ function compareEventRankDifference(value,reference,side){
 }
 // Event evidence uses one consistent native-unit table, regardless of subject count.
 function compareEventEvidenceTable(rows,label,events,key){
- const sides=compareSides.slice(0,events.length),format=(row,value)=>row.unit==='text'?(value==null?'—':String(value)):compareFormat(value,row.unit);
+ const sides=compareSides.slice(0,events.length),format=(row,value)=>row.unit==='text'?(value==null?'—':row.label==='Reward'?uiText(String(value)):String(value)):compareFormat(value,row.unit);
  return mobileListingStart(key,'compare-table-scroll compare-evidence-scroll',label)+'<table class="compare-table compare-evidence-table" data-subject-count="'+events.length+'"><colgroup><col class="compare-evidence-label">'+sides.map(()=>'<col class="compare-evidence-value">').join('')+'</colgroup><thead><tr><th scope="col">'+esc(uiText('Metric'))+'</th>'+sides.map((side,i)=>'<th scope="col" class="num compare-column-'+side+'"><span class="compare-evidence-column"><i class="compare-swatch '+side+'" aria-hidden="true"></i><span title="'+esc(uiEventName(events[i].name))+'">'+esc(compareSlotLabel('events',side))+'</span></span></th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr><th scope="row">'+esc(uiText(row.label))+'</th>'+sides.map((side,i)=>{
   const value=format(row,row[side]),reference=row.a;
   const delta=i>0&&row.unit!=='text'?comparisonDifference(row[side],reference):null;
