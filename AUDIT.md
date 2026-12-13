@@ -1,5 +1,9 @@
 # Website audit and improvement record
 
+## 13 December 2026 — Consolidated technical release checkpoint
+
+PR #331 and #332 merged after all eight validation jobs succeeded for each. The legal contact configuration check (49138974400) and deployment (49138975728) passed. The initial production privacy audit failed at npm installation, not at a browser assertion; after correcting the install command, production audit 49139756584 passed the defined fresh-session, opt-in, persistence and withdrawal scenario, with no cookies or third-party requests observed. Actual identities, legal basis, hosting terms, existing exposure, private-data suppression and final legal publication remain separate gates. The final-readiness bundle strengthens locale interpolation and authored-marker regression checks and reconciles the current documentation with the released features; no claim of exhaustive localization or legal compliance. Private scoring activation and identity export remain gated. See PRIVACY-REVIEW.md for the single release checklist and IDENTITY-WORKBOOK-MIGRATION.md for private review commands.
+
 ## 13 December 2026 — Multilingual foundation (proposed)
 
 User approved English, German, Spanish, French and Polish with a shared language choice for the future legal pages. Local generated catalogs, key parity validation, optional explicit am-language remembrance, browser fallback, translated shell and route headings and Dashboard labels/date/numeric display. No external translation provider, canonical data or score changes. Partial translation notice remains visible in non-English. Full analytical prose, classifications, accessibility labels and localization-safe sorting beyond the Dashboard remain follow-up work. Legal drafts and storage review remain release gates. CI pending.

@@ -3041,7 +3041,14 @@ test('localized dynamic captions and authored labels across analytical routes',a
    await page.goto('/?lang='+lang+'#'+route);
    await expect(page.locator('#app h1')).toBeVisible();
    await expect(page.locator('html')).toHaveAttribute('lang',lang);
-   await expect.poll(()=>page.evaluate(()=>Array.from(document.querySelectorAll('#app [data-ui-text]')).every(el=>el.textContent===uiText(el.dataset.uiText)))).toBe(true);
+   await expect.poll(()=>page.evaluate(()=>{
+    const catalog=window.AM_LOCALES[uiLanguage()];
+    const fields=[['data-ui-text',null],['data-ui-label','aria-label'],['data-ui-placeholder','placeholder'],['data-ui-title','title']];
+    return fields.every(([marker,attribute])=>[...document.querySelectorAll('#app ['+marker+']')].every(el=>{
+     const key=el.getAttribute(marker);
+     return Object.hasOwn(catalog,key)&&(attribute?el.getAttribute(attribute):el.textContent)===catalog[key];
+    }));
+   })).toBe(true);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
   }
   await page.goto('/legal.html?lang='+lang);
