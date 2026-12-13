@@ -689,7 +689,7 @@
   "Team established": "Zespół utworzony",
   "Confirmed relationships": "Potwierdzone powiązania",
   "Historical relationships": "Powiązania historyczne",
-  "Current ownership not established": "Obecny właściciel nieustalony",
+  "Current ownership not established": "Obecna własność niepotwierdzona",
   "Profile character": "Postać profilu",
   "From {date}": "Od {date}",
   "Until {date}": "Do {date}",
@@ -718,5 +718,10 @@
   "{count} historical": "{count} historycznych",
   "{count} active teams": "{count} aktywnych zespołów",
   "{count} changes": "{count} zmian",
-  "Confirmed relationships with unestablished current ownership are not counted as current characters.": "Potwierdzone powiązania o nieustalonym obecnym właścicielu nie są liczone jako aktualne postacie."
+  "Confirmed relationships with unestablished current ownership are not counted as current characters.": "Potwierdzone powiązania o nieustalonym obecnym właścicielu nie są liczone jako aktualne postacie.",
+  "Characters: {count}": "Postacie: {count}",
+  "Unconfirmed current ownership: {count}": "Niepotwierdzona obecna własność: {count}",
+  "Historical: {count}": "Dawne postacie: {count}",
+  "Active teams: {count}": "Aktywne zespoły: {count}",
+  "Changes: {count}": "Zmiany: {count}"
 }
