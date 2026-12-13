@@ -48,8 +48,8 @@ function makeProfile(id,label,results){
  const avg=xs=>xs.length?Number((xs.reduce((s,x)=>s+x,0)/xs.length).toFixed(1)):0;
  return {id,currentName:label,names,nameHistory:names,events:results,totalPoints:points,averagePoints:avg(results.map(r=>r.points)),eventsParticipated:n,questsCompleted:results.reduce((s,r)=>s+r.completed,0),bestPoints:n?Math.max(...results.map(r=>r.points)):0,bestRank:ranks.length?Math.min(...ranks):null,averageRank:avg(ranks),averagePPQ:avg(results.map(r=>r.ppq))};
 }
-function apply(data,release,fingerprint){
- requireThat(exact(release,['schemaVersion','sourceFingerprint','publicationApproved','scoringApproved','periods','redirects','families'])&&release.schemaVersion===1&&release.sourceFingerprint===fingerprint&&release.publicationApproved===true&&release.scoringApproved===true,'Stale, unapproved or invalid release');
+function apply(data,release,fingerprint,analyticsFingerprint){
+ requireThat(exact(release,['schemaVersion','sourceFingerprint','analyticsFingerprint','publicationApproved','scoringApproved','periods','redirects','families'])&&release.schemaVersion===1&&release.sourceFingerprint===fingerprint&&release.analyticsFingerprint===analyticsFingerprint&&release.publicationApproved===true&&release.scoringApproved===true,'Stale, unapproved or invalid release');
  requireThat(Array.isArray(release.periods)&&object(release.redirects)&&object(release.families),'Invalid public release structure');
  requireThat(!data.eventMembership&&!data.characterFamilies&&!data.profileRedirects&&!data.retiredProfileIds,'Expected baseline data');
  const players=new Map(data.players.map(p=>[String(p.id),p])),events=new Map(data.events.map(e=>[String(e.id),e])),original=canonical(data);
@@ -104,8 +104,8 @@ function prepare(data,manifest,approval,analytics,fingerprint){
  requireThat(exact(approval,['schemaVersion','sourceFingerprint','manifestFingerprint','impactFingerprint','analyticsFingerprint','publicationApproved','scoringApproved','familyPublicationApproved','periodIds','redirects','families'])&&approval.schemaVersion===1&&approval.sourceFingerprint===fingerprint&&approval.manifestFingerprint===hashObject(manifest)&&approval.impactFingerprint===hashObject(report)&&approval.analyticsFingerprint===digest(analytics)&&approval.publicationApproved===true&&approval.scoringApproved===true&&typeof approval.familyPublicationApproved==='boolean','Explicit approval must match current source, private manifest, impact and analytics');
  requireThat(object(approval.periodIds)&&Object.keys(approval.periodIds).length===manifest.groups.length&&manifest.groups.every(g=>Object.hasOwn(approval.periodIds,g.id)&&publicId(approval.periodIds[g.id])),'Missing explicit stable public IDs');
  requireThat(object(approval.redirects)&&object(approval.families)&&(approval.familyPublicationApproved||!Object.keys(approval.families).length),'Family publication not approved');
- const release={schemaVersion:1,sourceFingerprint:fingerprint,publicationApproved:true,scoringApproved:true,periods:manifest.groups.map(g=>({id:approval.periodIds[g.id],label:g.label,rows:g.rows.map(r=>({eventId:r.eventId,rowIndex:r.rowIndex})),events:Object.fromEntries(Object.entries(g.events).map(([id,e])=>[id,e.status]))})),redirects:approval.redirects,families:approval.families};
- const output=apply(data,release,fingerprint),actual=evaluate(output,analytics);
+ const release={schemaVersion:1,sourceFingerprint:fingerprint,analyticsFingerprint:digest(analytics),publicationApproved:true,scoringApproved:true,periods:manifest.groups.map(g=>({id:approval.periodIds[g.id],label:g.label,rows:g.rows.map(r=>({eventId:r.eventId,rowIndex:r.rowIndex})),events:Object.fromEntries(Object.entries(g.events).map(([id,e])=>[id,e.status]))})),redirects:approval.redirects,families:approval.families};
+ const output=apply(data,release,fingerprint,digest(analytics)),actual=evaluate(output,analytics);
  for(const kind of ['profiles','signals']){
   const byId=new Map(actual[kind].map(p=>[p.id,p]));
   requireThat(byId.size===report.candidate[kind].length,'Public cohort differs from reviewed impact');
@@ -131,7 +131,7 @@ if(require.main===module){
   fs.writeFileSync(privatePath(args[2]),JSON.stringify(release,null,2)+'\n',{flag:'wx',mode:0o600});console.log('Approved minimal release prepared outside checkout; nothing published.');
  }else if(mode==='apply'){
   requireThat(args.length===3&&path.resolve(args[0])!==path.resolve(args[2]),'Usage: node scripts/ownership-release.cjs apply baseline-data.js ownership-release.json new-data.js');
-  const raw=fs.readFileSync(args[0]),out=apply(readSource(raw),JSON.parse(fs.readFileSync(args[1],'utf8')),digest(raw));
+  const raw=fs.readFileSync(args[0]),out=apply(readSource(raw),JSON.parse(fs.readFileSync(args[1],'utf8')),digest(raw),digest(fs.readFileSync(path.join(root,'analytics.js'))));
   fs.writeFileSync(args[2],'window.ALLIANCE_DATA = '+JSON.stringify(out)+';',{flag:'wx'});console.log('Approved release applied to separate deployment data.');
  }else throw Error('Expected prepare or apply');
 }
