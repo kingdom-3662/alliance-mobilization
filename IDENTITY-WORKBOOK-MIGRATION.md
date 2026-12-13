@@ -340,4 +340,26 @@ under individual roles. A team never aggregates scores. Team membership
 does not establish which characters are jointly operated: only explicit
 references do. Governor IDs, member labels, dates, non-AM characters and
 historical relationships remain independent publication-review fields.
-No real family data is included in this implementation.
+The R05 activation publishes an approved, minimized family projection.
+
+
+### R06 independent relationship qualification
+
+The public family character entry optionally accepts relationshipStatus
+(current, confirmed, historical) and exact reviewed ISO from/until dates.
+Confirmed indicates a documented relationship whose present ownership is not
+established. Historical records are never placed among current roles; until
+requires historical status. Missing status retains compatibility with R05.
+History entries of kind transferred may include direction (from/to) and
+counterparty (approved game-name label). Both fields are required together;
+no date or recipient is guessed. Confirmed non-AM characters have no scored
+profile unless they independently qualify as an existing AM profile. The
+private workbook, evidence, raw governor IDs and internal owner refs remain
+outside the export. Keep the opaque character keys stable across the owner
+history of a physical character. The 17 owners without safe existing AM
+profile anchors are not invented as additional scored profiles.
+
+R06 also incorporates the explicit AM workbook correction świoniu → swionio.
+All periods, row selectors, membership statuses, raw record values, analytics
+and redirects are otherwise identical to R05. Build regeneration must match
+the updated SHA-256 exactly; do not make fingerprint mismatches nonfatal.
