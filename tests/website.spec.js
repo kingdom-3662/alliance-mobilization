@@ -2962,3 +2962,21 @@ test('Dashboard introduction describes the recorded event scope',async({page})=>
  await expect(page.locator('#footerUpdated')).toHaveText(await page.evaluate(()=>D.updatedFromWorkbook||'No recorded event'));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
+
+
+test('legal footer links and bilingual standalone pages',async({page})=>{
+ await page.goto('/#dashboard');
+ for(const [label,path] of [['Legal notice','legal.html'],['Privacy policy','privacy.html']]){
+  const link=page.getByRole('navigation',{name:'Legal information'}).getByRole('link',{name:label});
+  await expect(link).toHaveAttribute('href',path);
+ }
+ await expect(page.locator('.site-footer-legal')).toContainText('Built for our community.');
+ for(const path of ['legal.html','privacy.html']){
+  await page.goto('/'+path);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('section[lang="en"]')).toBeVisible();
+  await expect(page.locator('section[lang="de"]')).toBeVisible();
+  await expect(page.getByRole('link',{name:'← Dashboard'})).toHaveAttribute('href','index.html#dashboard');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
+});
