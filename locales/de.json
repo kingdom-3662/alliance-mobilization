@@ -703,5 +703,20 @@
   "{count} farms": "{count} Farmen",
   "{count} unknown role": "{count} unbekannte Rolle",
   "{count} confirmed relationships": "{count} bestätigte Beziehungen",
-  "{count} historical relationships": "{count} historische Beziehungen"
+  "{count} historical relationships": "{count} historische Beziehungen",
+  "Not established": "Nicht geklärt",
+  "Current ownership": "Aktueller Besitz",
+  "Ownership": "Besitzstatus",
+  "Operation": "Betrieb",
+  "Joint": "Gemeinsam",
+  "Former role": "Frühere Rolle",
+  "Other characters": "Weitere Charaktere",
+  "Joint main and secondary characters": "Gemeinsame Haupt- und Nebencharaktere",
+  "Joint farm characters": "Gemeinsame Farmcharaktere",
+  "{count} current": "{count} aktuell",
+  "{count} current status unknown": "{count} aktueller Status ungeklärt",
+  "{count} historical": "{count} historisch",
+  "{count} active teams": "{count} aktive Teams",
+  "{count} changes": "{count} Änderungen",
+  "Confirmed relationships with unestablished current ownership are not counted as current characters.": "Bestätigte Beziehungen mit ungeklärtem aktuellem Besitz werden nicht als aktuelle Charaktere gezählt."
 }
