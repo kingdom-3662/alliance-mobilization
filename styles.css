@@ -3298,3 +3298,8 @@ html[data-theme="light"]{--progression-positive-mark:var(--positive-mark);--prog
 .unified-line-chart .chart-tooltip-target.progression-latest{--chart-line-color:var(--progression-mark)}
 .chart-progression-icon{fill:none;stroke:var(--progression-mark);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .dashboard-mini-direction{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:var(--icon-stroke);stroke-linecap:round;stroke-linejoin:round;background:var(--panel)}
+
+/* Dashboard introduction describes the recorded data scope, not the latest event twice. */
+.dashboard-data-scope{display:flex;align-items:flex-start;gap:var(--space-sm)}
+.dashboard-data-scope>.signal-metric-icon{width:16px;height:16px;flex:0 0 16px;stroke-width:var(--icon-stroke);color:inherit;margin-top:2px}
+.dashboard-data-scope>span{min-width:0;overflow-wrap:anywhere}
