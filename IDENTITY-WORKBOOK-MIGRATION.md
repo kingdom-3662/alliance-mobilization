@@ -280,7 +280,9 @@ not approval to publish any private data.
    characters, independently allocated and retained privately), redirects
    (only explicitly approved same-owner old-profile-ID to new-profile-ID
    mappings), families (explicit approved minimal Option H fields or {}).
-   Use the exported hashObject/digest helpers to calculate fingerprints.
+   Run node scripts/ownership-release.cjs fingerprints /private/manifest.json
+   /private/impact.json to obtain the four fingerprints after exact replay.
+   The command refuses a stale or edited impact report.
    Never reuse a public ID for a different ownership period. An unreviewed
    or split old profile gets no automatic redirect.
 3. Run node scripts/ownership-release.cjs prepare /private/manifest.json
@@ -294,7 +296,8 @@ not approval to publish any private data.
    field necessity and release authorization before any publication.
 4. Only following actual approval, place the reviewed minimal JSON at
    ownership-release.json through a PR. The workflow applies it to a
-   separate site/data.js and generates matching share pages. Preflight
+   separate staged data file before committing regenerated baseline data;
+   then deploys it as site/data.js and generates matching share pages. Preflight
    stages the same reviewed data after baseline analytical parity for
    browser tests. Existing public raw rows remain intact apart from
    their explicitly reviewed profile link; excluded rows remain excluded.
