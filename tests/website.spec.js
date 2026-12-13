@@ -3028,3 +3028,27 @@ test('legal pages automatically follow the interface locale',async({page})=>{
  }
  await page.locator('.legal-back').click();await expect(page.locator('html')).toHaveAttribute('lang','pl');
 });
+
+test('localized dynamic captions and authored labels across analytical routes',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ for(const lang of ['de','es','fr','pl']){
+  await page.goto('/?lang='+lang+'#dashboard');
+  const context=page.locator('.dashboard-pulse-card .performance-summary-context .muted');
+  const expected=await page.evaluate(()=>uiText('Latest event vs. previous 3')+' · '+uiEventName(window.ALLIANCE_DATA.events.at(-1).name));
+  await expect(context).toHaveText(expected);
+  const ids=await page.evaluate(()=>({player:window.ALLIANCE_DATA.players[0].id,event:window.ALLIANCE_DATA.events.at(-1).id}));
+  for(const route of ['signals','players','events','player/'+encodeURIComponent(ids.player),'event/'+encodeURIComponent(ids.event),'compare']){
+   await page.goto('/?lang='+lang+'#'+route);
+   await expect(page.locator('#app h1')).toBeVisible();
+   await expect(page.locator('html')).toHaveAttribute('lang',lang);
+   await expect.poll(()=>page.evaluate(()=>Array.from(document.querySelectorAll('#app [data-ui-text]')).every(el=>el.textContent===uiText(el.dataset.uiText)))).toBe(true);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  }
+  await page.goto('/legal.html?lang='+lang);
+  await expect(page.locator('[data-legal-language="'+lang+'"]')).toBeVisible();
+  expect(await page.locator('[data-legal-language="'+lang+'"] p').last().textContent()).not.toContain('To be completed');
+  await page.goto('/privacy.html?lang='+lang);
+  await expect(page.locator('[data-legal-language="'+lang+'"]')).toBeVisible();
+ }
+ expect(errors).toEqual([]);
+});

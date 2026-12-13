@@ -10,6 +10,7 @@
  let language=carried||saved||system(), remembered=Boolean(saved)&&(!carried||saved===carried);
  const translate=(source)=>catalog[language]?.[source]??catalog.en[source]??source;
  window.uiText=translate;
+ window.uiMessage=(key,values={})=>translate(key).replace(/\{([A-Za-z]+)\}/g,(token,name)=>Object.hasOwn(values,name)?String(values[name]):token);
  window.uiLanguage=()=>language;
  window.uiNumber=(value,options={})=>new Intl.NumberFormat(language,options).format(value);
  window.uiPercent=(value,digits=1)=>uiNumber(value/100,{style:'percent',minimumFractionDigits:digits,maximumFractionDigits:digits});
@@ -41,14 +42,23 @@
    a.setAttribute('href',url.pathname+url.search+url.hash);
   });
  }
+ // Only elements explicitly marked by authored UI templates are localized.
+ // Raw names, values, identities and analytical keys are never scanned or rewritten.
+ const markerSelector='[data-ui-text],[data-ui-label],[data-ui-placeholder],[data-ui-title]';
+ function localizeMarked(root){
+  if(!root.querySelectorAll)return;
+  const elements=[...(root.matches?.(markerSelector)?[root]:[]),...root.querySelectorAll(markerSelector)];
+  for(const el of elements){
+   if(el.dataset.uiText!==undefined){const t=translate(el.dataset.uiText);if(el.textContent!==t)el.textContent=t}
+   for(const [data,attr] of [['uiLabel','aria-label'],['uiPlaceholder','placeholder'],['uiTitle','title']]){
+    if(el.dataset[data]!==undefined){const t=translate(el.dataset[data]);if(el.getAttribute(attr)!==t)el.setAttribute(attr,t)}
+   }
+  }
+ }
  function apply(){
   document.documentElement.lang=language;
   document.documentElement.dataset.locale=language;
-  document.querySelectorAll('[data-ui-text]').forEach(el=>{el.textContent=translate(el.dataset.uiText)});
-  for(const [data,attr] of [['uiLabel','aria-label'],['uiPlaceholder','placeholder'],['uiTitle','title']]){
-   const selector='[data-'+data.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+']';
-   document.querySelectorAll(selector).forEach(el=>el.setAttribute(attr,translate(el.dataset[data])));
-  }
+  localizeMarked(document);
   const control=document.getElementById('languageControl');
   if(control){
    control.querySelector('.language-code').textContent=language.toUpperCase();
@@ -96,6 +106,12 @@
    document.addEventListener('pointerdown',e=>{if(control.open&&!control.contains(e.target))control.open=false});
   }
   apply();
+  // Page renderers replace portions of #app during filters, toggles and route
+  // changes. Process only added elements with explicit localization markers.
+  const app=document.getElementById('app');
+  if(app)new MutationObserver(records=>{
+   for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)localizeMarked(node);
+  }).observe(app,{childList:true,subtree:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
