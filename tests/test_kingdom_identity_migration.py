@@ -70,6 +70,16 @@ class MigrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Stale"):
             validate_decisions(a,changed_identity,review_am(a,changed_identity),manifest)
 
+    def test_completed_rename_is_date_scoped(self):
+        f=fixture()
+        f["tables"]["Name changes"]=[{"Character ref":"1","Earlier observed name":"Earlier","Later observed name":"Renamed","Observed later":"2026-12-12","Status":"User-confirmed completed rename; exact date known"}]
+        def e(eid,start,end):
+            return {"id":eid,"name":eid,"start":start,"end":end,"rows":[{"displayName":"Earlier","playerId":"Earlier"},{"displayName":"Renamed","playerId":"Renamed"}]}
+        a={"events":[e("before","2026-11-09","2026-11-15"),e("during","12th of December 2026","13th of December 2026"),e("after","2026-12-14","2026-12-20"),e("unknown",None,None)],"players":[]}
+        r=review_am(a,f)
+        self.assertEqual([x["historicalNameCandidates"] for x in r],[["1"],[],["1"],["1"],[],["1"],[],[]])
+        self.assertTrue(all(x["action"]=="manual_review" for x in r))
+
     def test_strict_parity_protects_rows_and_flags(self):
         a=am()
         self.assertEqual(strict_parity(a,copy.deepcopy(a))["status"],"identical")
