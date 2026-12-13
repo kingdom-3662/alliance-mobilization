@@ -111,3 +111,24 @@ function uiMetricLines(metric){
  const words=uiText(metric.label).split(/\s+/),split=Math.ceil(words.length/2);
  return words.length<2?[words[0],'']:[words.slice(0,split).join(' '),words.slice(split).join(' ')];
 }
+
+// Localize the existing analytical evidence contract at presentation time.
+// This keeps the pure analytics digests and raw numerical records unchanged.
+function uiMetricEvidence(evidence){
+ if(uiLanguage()==='en')return evidence;
+ const patterns=[
+ [/^(\d+) of (\d+) eligible requirements met$/,'{met} of {total} eligible requirements met',['met','total']],
+ [/^(\d+) of (\d+) events in selected window$/,'{played} of {total} events in selected window',['played','total']],
+ [/^(\d+) of (\d+) events since first eligible result$/,'{played} of {total} events since first eligible result',['played','total']],
+ [/^(\d+) of (\d+) assessed events$/,'{played} of {total} assessed events',['played','total']],
+ [/^(\d+) of (\d+) valid started quests completed$/,'{completed} of {started} valid started quests completed',['completed','started']],
+ [/^(\d+) inconsistent or incomplete records excluded$/,'{count} inconsistent or incomplete records excluded',['count']],
+ [/^([\d,.]+) points \/ ([\d.]+|—) expected points$/,'{points} points / {expected} expected points',['points','expected']],
+ [/^([\d.]+|—) pts\/quest \/ ([\d.]+|—) matched alliance pts\/quest$/,'{value} pts/quest / {expected} matched alliance pts/quest',['value','expected']],
+ [/^([\d.]+|—)% mean attainment \/ ([\d.]+|—)% matched alliance mean$/,'{value}% mean attainment / {expected}% matched alliance mean',['value','expected']]
+ ];
+ return String(evidence||'').split(' · ').map(part=>{
+  for(const [regex,key,fields] of patterns){const m=part.match(regex);if(m)return uiMessage(key,Object.fromEntries(fields.map((f,i)=>[f,m[i+1]==='—'?'—':uiNumber(Number(m[i+1].replace(/,/g,'')),{maximumFractionDigits:1})])));}
+  return uiText(part);
+ }).join(' · ');
+}

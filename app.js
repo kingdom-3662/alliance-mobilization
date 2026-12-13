@@ -210,7 +210,7 @@ function jumpToSection(id){
  scheduleSectionNavigation();
 }
 function listingSearch(id,query,handler,label){
- return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(uiText(label))+'" placeholder="Search players…" data-ui-placeholder="Search players…" data-ui-placeholder="Search players…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
+ return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(uiText(label))+'" placeholder="Search players…" data-ui-placeholder="Search players…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
 }
 function listingFooter(infoId,paginationId,label,info,buttons){
  return '<div class="listing-footer"><span class="muted" id="'+infoId+'">'+esc(info)+'</span><div class="pagination" id="'+paginationId+'" role="navigation" aria-label="'+esc(uiText(label))+'">'+buttons+'</div></div>';
@@ -344,11 +344,11 @@ function profileSelectedPeriod(player,period){
 }
 function listingPagination(page,pages,handler){
  if(pages<=1)return '';
- const button=(target,label,disabled=false,current=false,ariaLabel='')=>'<button type="button" data-list-page="'+target+'"'+(current?' class="active" aria-current="page"':'')+(disabled?' disabled':'')+(ariaLabel?' aria-label="'+ariaLabel+'"':'')+' onclick="'+handler+'('+target+')">'+label+'</button>';
+ const button=(target,label,disabled=false,current=false,ariaLabel='')=>'<button type="button" data-list-page="'+target+'"'+(current?' class="active" aria-current="page"':'')+(disabled?' disabled':'')+(ariaLabel?' aria-label="'+esc(ariaLabel)+'"':'')+' onclick="'+handler+'('+target+')">'+label+'</button>';
  const indices=Array.from({length:pages},(_,i)=>i).filter(i=>pages<=7||i===0||i===pages-1||Math.abs(i-page)<=1);
  let previous=-1;
- const numbers=indices.map(i=>{const gap=i-previous>1?'<span class="pagination-gap" aria-hidden="true">…</span>':'';previous=i;return gap+button(i,String(i+1),false,i===page,'Page '+(i+1));}).join('');
- return button(page-1,'‹',page===0,false,'Previous page')+numbers+button(page+1,'›',page>=pages-1,false,'Next page');
+ const numbers=indices.map(i=>{const gap=i-previous>1?'<span class="pagination-gap" aria-hidden="true">…</span>':'';previous=i;return gap+button(i,String(i+1),false,i===page,uiMessage('Page {number}',{number:uiNumber(i+1)}));}).join('');
+ return button(page-1,'‹',page===0,false,uiText('Previous page'))+numbers+button(page+1,'›',page>=pages-1,false,uiText('Next page'));
 }
 // Preserve per-route view state for in-app Back navigation.
 // Legacy Watchlist bookmarks now open the consolidated Players recent view.

@@ -344,3 +344,18 @@ Kingdom membership qualification: see [KINGDOM-DATA](KINGDOM-DATA.md) for the op
 ### Participation history on player profiles
 
 The compact timeline above Event history displays every recorded AM event in workbook order using the existing public profile mapping. A recorded result, excluded result, mixed recorded/excluded evidence and no recorded result are distinct states. A missing row does not establish non-participation or kingdom membership. The membership-aware renderer distinguishes confirmed membership, confirmed absence, observed presence, probable membership/absence and uncertain membership when separately approved event-specific evidence is available. The private snapshot review produces estimates without inventing exact migration dates; it is not automatically deployed. Excluded rows remain excluded from performance evaluation; the original sortable table and data are unchanged. Tiles link to event details and wrap on narrower viewports. Labels are localized in all five interface languages. No private kingdom identity or membership data enters the website through this feature; a future membership-aware extension requires approved, event-scoped membership evidence and separate publication review.
+
+### Localization completion gate
+
+The tooltip and dynamic-copy pass extends localization to analytical axis labels,
+methodology helpers, comparison search, evidence strings, pagination and
+performance findings. Translate all authored interface content in the five
+catalogs; leave game names, governor IDs, brand names, underlying analytical
+keys and raw source values unchanged. Never translate arbitrary rendered names
+or HTML. The partial-translation notice remains until every route, state,
+tooltip and legal language version has been audited. Existing legal drafts
+remain subject to separate substantive approval. Known remaining review areas
+include composite profile/radar methodology text, attention-centre methodology,
+dynamic event-distribution captions, rank/change phrasing, accessibility
+announcements and legal equivalence. Passing the targeted regression checks is
+not proof that no English text remains.

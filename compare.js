@@ -34,7 +34,7 @@ function compareSlotLabel(mode,side){
 function compareMatches(s,side,query=''){
  const others=['a','b','c'].filter(k=>k!==side).map(k=>s[k]),q=query.trim().toLowerCase();
  const matches=s.mode==='players'&&q?governorSearchMatches(query).map(x=>({subject:x.player,former:x.former})):
-  compareSubjects(s.mode).filter(x=>!q||compareName(x,s.mode).toLowerCase().includes(q)).map(subject=>({subject,former:null}));
+  compareSubjects(s.mode).filter(x=>!q||compareName(x,s.mode).toLowerCase().includes(q)||(s.mode==='events'&&x.name.toLowerCase().includes(q))).map(subject=>({subject,former:null}));
  return matches.filter(x=>!others.includes(String(x.subject.id)));
 }
 function compareSelector(s,side){
@@ -141,9 +141,9 @@ function compareRadar(profiles,a,b,c,visibleSides=compareSides){
   const [x,y]=labelPositions[i];
   const details=visibleIndexes.map(j=>{
    const metric=profiles[j].axes.find(x=>x.key===axis.key);
-   return names[j]+': '+(Number.isFinite(metric?.value)?metric.value.toFixed(1)+'% underlying value':uiText('Underlying value unavailable'))+(metric?.evidence?' · '+metric.evidence:'');
+   return names[j]+': '+(Number.isFinite(metric?.value)?uiMessage('{value}% underlying value',{value:metric.value.toFixed(1)}):uiText('Underlying value unavailable'))+(metric?.evidence?' · '+uiMetricEvidence(metric.evidence):'');
   }).join(' | ');
-  const tooltip=chartTooltipAttributes(uiText(axis.label),visibleIndexes.map(j=>names[j]+': '+fmtScore(values[j][i])).join(' · '),details+' · '+assessmentMetricDescription(axis,profiles[0].period)+(axis.group==='contribution'?' · 150% of matched benchmark = 100% performance score.':''));
+  const tooltip=chartTooltipAttributes(uiText(axis.label),visibleIndexes.map(j=>names[j]+': '+fmtScore(values[j][i])).join(' · '),details+' · '+assessmentMetricDescription(axis,profiles[0].period)+(axis.group==='contribution'?' · '+uiText('150% of matched benchmark = 100% performance score.'):''));
   const markers=visibleIndexes.map(j=>{
    const value=values[j][i];if(!Number.isFinite(value))return '';
    const [mx,my]=point(i,value),side=sides[j],attrs='class="compare-radar-dot '+side+'" data-compare-series="'+side+'"';
@@ -172,7 +172,7 @@ function comparePlayerContent(a,b,s,c){
  const subjects=players.map((p,i)=>{
   const profile=profiles[i],side=compareSides[i],category=s.period==='recent'?recentPlayerPerformance(p)?.category||'unavailable':playerRequirementScore(p).category;
   const score=compareFormat(profile.dnaScore,'score');
-  const help=chartTooltipAttributes(uiText(period)+' · '+uiText('Classification'),uiText(performanceLabels[category]),assessmentInterpretationHelp()+' '+classificationMethod+' · '+profile.count+' eligible events');
+  const help=chartTooltipAttributes(uiText(period)+' · '+uiText('Classification'),uiText(performanceLabels[category]),assessmentInterpretationHelp()+' '+uiText(classificationMethod)+' · '+uiMessage('{count} eligible events',{count:profile.count}));
   return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('players',side)+'</span><h3><a href="#player/'+encodeURIComponent(p.id)+'">'+esc(p.currentName)+'</a></h3><button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label" data-ui-text="Overall score">Overall score</span><strong class="compare-player-overall compare-summary-value" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+profile.count+' eligible events</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="Show '+esc(p.currentName)+' on radar">'+signalMetricIcon('attention')+'<span data-ui-text="Shown">Shown</span></button>':'')+'</div>';
  }).join('');
  const {raw,scores,spread}=buildPlayerComparison(players.map(p=>compareRecordedPlayerPeriod(p,s.period)),profiles,compareSides);
