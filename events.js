@@ -175,7 +175,7 @@ function setEventInsight(key,value,fixedEvent=false){
 
 function eventsView(){
  nav("events");const records=eventDeepRecords();
- app.innerHTML='<section class="detail-head"><div><div class="eyebrow">Alliance intelligence</div><h1>${esc(uiText('Events'))}</h1><p class="sub">Collective performance and development</p></div>'+pageShareAction()+'</section>'+(records.length?inPageNavigation([['eventRecordedHeading','Recorded results'],['allianceDevelopment-events-heading','Alliance development'],['eventProfileOverviewHeading','Performance overview'],['eventDistributionHeading','Contribution distribution'],['eventHistoryHeading','Event history']]):'')+
+ app.innerHTML='<section class="detail-head"><div><div class="eyebrow">Alliance intelligence</div><h1>'+esc(uiText('Events'))+'</h1><p class="sub">Collective performance and development</p></div>'+pageShareAction()+'</section>'+(records.length?inPageNavigation([['eventRecordedHeading','Recorded results'],['allianceDevelopment-events-heading','Alliance development'],['eventProfileOverviewHeading','Performance overview'],['eventDistributionHeading','Contribution distribution'],['eventHistoryHeading','Event history']]):'')+
  (!records.length?'<div class="card empty">No recorded events available.</div>':eventRecordedOverview(records)+allianceDevelopmentSection('events',records)+
  '<section id="eventProfileOverview" class="card profile-period-overview event-profile-overview" aria-labelledby="eventProfileOverviewHeading">'+eventProfileOverview(records)+'</section>'+
 
