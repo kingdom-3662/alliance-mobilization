@@ -385,3 +385,8 @@ All 1,191 event rows and numerical source values are preserved. Replaying all
 the signal for świoniu change. R06 binds to the exact regenerated source;
 any additional source changes still fail closed pending a reviewed refresh. The legal notice and private
 repository architecture gates remain independent.
+
+
+### Character family presentation — Option H
+
+The approved collapsed bottom card emphasizes main and secondary identities, uses compact semantic tables for farms and other relationships, and pairs identity and farm columns on desktop/tablet (768px and wider). Mobile stacks the content without horizontal scrolling. The summary distinguishes current role counts from confirmed relationships with uncertain current ownership and historical relationships. Character history uses a date-ordered table with undated entries last. Active and former teams retain independent disclosures. No relationship data, scoring or approval gates are changed by this presentation update.
