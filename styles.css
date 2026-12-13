@@ -3439,14 +3439,13 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .character-family-group h3{margin:0;font-size:var(--type-subheading)}
 .character-family-count{font-size:var(--type-support);font-variant-numeric:tabular-nums}
 .character-family-status,.character-family-profile-label{font-size:var(--type-support);color:var(--muted)}
-.character-family-featured-list{gap:var(--space-sm)}
 .character-family-members{display:flex;flex-wrap:wrap;gap:var(--space-sm)}
 .character-family-members>span{padding:var(--space-sm) var(--space-md);border-radius:var(--indicator-radius);background:var(--surface-recessed);overflow-wrap:anywhere;min-width:0}
 .character-family-more>.character-family-content{padding-top:0}
 .character-family-history-table td{vertical-align:top}
 .profile-character-family>.character-family-content>.character-family-group:not(:first-child):has(.character-family-row[data-relationship-status="historical"]){border-top:1px solid var(--line);padding-top:var(--space-lg)}
 .profile-character-family .character-family-note{border-top:1px solid var(--line);padding-top:var(--space-md)}
-.character-family-featured-list{display:grid;gap:var(--space-md);min-width:0}
+.character-family-featured-list{display:grid;gap:var(--space-sm);min-width:0}
 .character-family-featured{display:grid;justify-items:start;gap:var(--space-sm);padding:var(--space-lg);background:var(--surface-recessed);border-radius:var(--card-radius);min-width:0}
 .character-family-featured-label{font-size:var(--type-support);color:var(--muted)}
 .character-family-featured .character-family-identity strong{font-size:var(--type-card);line-height:1.35}
@@ -3457,6 +3456,10 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .character-family-table :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:var(--space-sm) var(--space-md);vertical-align:middle}
 .character-family-table th{border-top:0}
 .character-family-table :is(th,td):last-child{width:39%;text-align:right}
+.character-family-name-table :is(th,td):last-child{width:auto;text-align:left}
+.character-family-name-table td:last-child{font-size:inherit;color:var(--text)}
+.character-family-exception{display:block;color:var(--muted);font-size:var(--type-support);margin-top:var(--space-xs);overflow-wrap:anywhere}
+.character-family-featured>.character-family-exception{margin-top:0}
 .character-family-table tbody tr:is(:hover,:focus-within){background:rgba(var(--ui-interaction-rgb),.055)}
 .character-family-table .player-link{white-space:normal;overflow-wrap:anywhere}
 .character-family-table .badge,.character-family-featured .badge{white-space:normal;text-align:center;max-width:100%;overflow-wrap:anywhere}
