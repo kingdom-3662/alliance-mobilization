@@ -129,12 +129,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     needs: build
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
         with:
-          # Allow slow Pages queue/sync operations without masking a failure.
-          timeout: 1200000
+          # deploy-pages caps this input at 600000 ms. A service-side
+          # queue/sync timeout requires a failed-job retry, not a larger input.
+          timeout: 600000

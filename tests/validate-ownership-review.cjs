@@ -39,4 +39,44 @@ assert.throws(()=>review(data,{...manifest,groups:[{...groups[0],rows:[{...a[0],
 assert.throws(()=>review(data,{...manifest,groups:[...groups.slice(0,2),{...groups[2],characterId:'100'}]},analytics,'synthetic'),/Multiple (rows|periods)/);
 assert.throws(()=>review(data,{...manifest,groups:[{...groups[0],events:{...groups[0].events,e0:{status:'confirmed_outside',ownership:'within',evidence:'Synthetic conflict'}}},...groups.slice(1)]},analytics,'synthetic'),/contradicts/);
 assert.throws(()=>review(data,{...manifest,groups:[groups[0],{...groups[1],events:{...groups[1].events,e0:{status:'likely_member',ownership:'within',evidence:'Synthetic overlapping assessment'}}},groups[2]]},analytics,'synthetic'),/Multiple periods/);
-console.log('Ownership-period shadow review: synthetic validation passed.');
+// The existing fixture now exercises the combined policy via review(), too.
+const vm=require('node:vm');
+const mixed=JSON.parse(JSON.stringify(data));
+mixed.eventMembership={schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:Object.fromEntries(mixed.players.map(p=>[p.id,p.id==='fallback'?'legacy':Object.fromEntries(mixed.events.map(e=>[e.id,'likely_member']))]))};
+const checks=(input,expr)=>{const context=vm.createContext({data:input});vm.runInContext(analytics,context);return vm.runInContext(expr,context);};
+const assessment="data.players.map(p=>({id:p.id,reviewed:assessParticipation(p,data).reviewed,window:assessParticipation(p,data).window}))";
+assert.equal(checks(mixed,"approvedParticipationPolicy(data)"),true);
+assert.equal(checks(mixed,assessment).find(x=>x.id==='fallback').reviewed,false);
+assert.equal(checks(mixed,assessment).find(x=>x.id==='legacy').reviewed,true);
+const copy=()=>JSON.parse(JSON.stringify(mixed));
+for(const mutate of [
+ d=>{delete d.eventMembership.profiles.fallback},
+ d=>{delete d.eventMembership.profiles.legacy.e0},
+ d=>{d.eventMembership.profiles.legacy.e0='invented'},
+ d=>{d.eventMembership.profiles.extra='legacy'},
+ d=>{d.eventMembership.profiles.legacy.extra='likely_member'},
+ d=>{d.eventMembership.scoringApproved=false},
+ d=>{d.eventMembership.publicationApproved=false}
+]){
+ const invalid=copy();mutate(invalid);
+ assert.equal(checks(invalid,"approvedParticipationPolicy(data)"),false);
+ assert.ok(checks(invalid,assessment).every(x=>!x.reviewed));
+}
+const legacyOnly=copy();for(const id of Object.keys(legacyOnly.eventMembership.profiles))legacyOnly.eventMembership.profiles[id]='legacy';
+assert.equal(checks(legacyOnly,"approvedParticipationPolicy(data)"),true);
+assert.equal(checks(legacyOnly,assessment).find(x=>x.id==='fallback').window,checks(data,assessment).find(x=>x.id==='fallback').window);
+// Exercise a signal-qualified player missing the latest result in each policy.
+const signalPlayers=['legacy-signal','reviewed-signal'].map(id=>({id,currentName:id,names:[id],events:[1,2,3].map(i=>({eventId:'e'+i,event:'Event '+i,rank:1,points:100,started:10,completed:10,ppq:10,displayName:id}))}));
+const signalEvents=events.map((event,i)=>({...event,rows:signalPlayers.flatMap(p=>p.events.filter(r=>r.eventId===event.id).map(r=>({...r,playerId:p.id})))}));
+const signalData={players:signalPlayers,events:signalEvents,eventMembership:{schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:{'legacy-signal':'legacy','reviewed-signal':Object.fromEntries(signalEvents.map((e,i)=>[e.id,i===4?'outside_ownership':'likely_member']))}}};
+assert.deepEqual(serialized(checks(signalData,"buildPerformanceSignals(data).entries.map(x=>[x.player.id,x.missing])")),[['legacy-signal',true]]);
+signalData.eventMembership.profiles['reviewed-signal'].e4='likely_member';
+assert.deepEqual(serialized(checks(signalData,"buildPerformanceSignals(data).entries.map(x=>[x.player.id,x.missing])")),[['legacy-signal',true],['reviewed-signal',true]]);
+// Exercise the actual current public dataset without embedding any private evidence.
+const root=path.join(__dirname,'..'),ctx={window:{}};
+vm.runInNewContext(fs.readFileSync(path.join(root,'data.js'),'utf8'),ctx);
+const publicData=ctx.window.ALLIANCE_DATA;
+const allLegacy={...publicData,eventMembership:{schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:Object.fromEntries(publicData.players.map(p=>[String(p.id),'legacy']))}};
+const {evaluate}=require('../scripts/review-ownership.cjs');
+assert.deepEqual(serialized(evaluate(publicData,analytics)),serialized(evaluate(allLegacy,analytics)));
+console.log('Ownership-period shadow and mixed-policy validation passed.');

@@ -99,6 +99,17 @@ function review(data,manifest,analytics,sourceFingerprint,runAnalytics=evaluate)
  // including fixed recent windows and existing exclusion behavior.
  const fallbackReport=runAnalytics({...baseline,players:fallback},analytics);
  const qualifiedReport=runAnalytics({...baseline,events:shadowEvents,players:privateProfiles,eventMembership:{schemaVersion:1,publicationApproved:true,scoringApproved:true,profiles:membership}},analytics);
+ // A single mixed dataset must reproduce both independent analytical passes.
+ // Approval flags are used only inside this private in-memory simulation.
+ const mixedMembership={...Object.fromEntries(fallback.map(p=>[String(p.id),'legacy'])),...membership};
+ const mixedReport=runAnalytics({...baseline,events:shadowEvents,players:[...fallback,...privateProfiles],eventMembership:{schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:mixedMembership}},analytics);
+ const verifyMixed=(kind,expected)=>{
+  const actual=new Map(mixedReport[kind].map(p=>[p.id,p]));
+  requireThat(actual.size===expected.length&&mixedReport[kind].length===expected.length,'Mixed '+kind+' cohort changed');
+  for(const p of expected)requireThat(same(p,actual.get(p.id)),'Mixed '+kind+' differs from independent review');
+ };
+ verifyMixed('profiles',[...fallbackReport.profiles,...qualifiedReport.profiles]);
+ verifyMixed('signals',[...fallbackReport.signals,...qualifiedReport.signals]);
  const baselineById=new Map(baselineReport.profiles.map(p=>[p.id,p]));
  const baseSignals=new Map(baselineReport.signals.map(p=>[p.id,p]));
  const fallbackSignals=new Map(fallbackReport.signals.map(p=>[p.id,p]));
@@ -110,7 +121,7 @@ function review(data,manifest,analytics,sourceFingerprint,runAnalytics=evaluate)
  requireThat(canonical(data)===sourceSnapshot,'Source data was mutated');
  return {schemaVersion:1,purpose:'private_ownership_impact_review_only',publicationApproved:false,scoringApproved:false,sourceFingerprint,
   summary:{events:events.size,rawRows:raw.size,includedResults:records.size,sourceProfiles:players.size,retainedLegacyProfiles:fallback.length,qualifiedPeriods:groups.length,affectedLegacyProfiles:touched.size,assignedRows:assigned.size,candidateProfiles:fallback.length+groups.length},
-  baseline:baselineReport,candidate:{profiles:[...fallbackReport.profiles,...qualifiedReport.profiles],signals:[...fallbackReport.signals,...qualifiedReport.signals]},groups};
+  baseline:baselineReport,candidate:mixedReport,groups};
 }
 function outside(file){
  const p=path.resolve(file),parent=fs.realpathSync(path.dirname(p)),resolved=path.join(parent,path.basename(p)),rel=path.relative(fs.realpathSync(root),resolved);
