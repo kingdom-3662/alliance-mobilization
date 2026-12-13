@@ -15,3 +15,8 @@ icons/*.png
 
 # Review-only Kingdom evidence; not published or committed automatically
 /kingdom-evidence.json
+
+# Private identity working files (never commit)
+/kingdom-identity*.xlsx
+/kingdom-identity-private*.json
+/identity-review*.json
