@@ -1148,6 +1148,7 @@ test('language disclosure is keyboard accessible and localized without changing 
  await summary.focus();await page.keyboard.press('Enter');
  await expect(control).toHaveAttribute('open','');
  await expect(control.getByText('Français',{exact:true})).toBeVisible();
+ await expect(control.locator('.language-option span')).toHaveText(['Deutsch','English','Español','Français','Polski']);
  await control.locator('input[value="fr"]').check();
  await expect(page.locator('html')).toHaveAttribute('lang','fr');
  await expect(page.locator('#app h1')).toHaveText('Mobilisation de l’alliance');
