@@ -2964,19 +2964,67 @@ test('Dashboard introduction describes the recorded event scope',async({page})=>
 });
 
 
-test('legal footer links and bilingual standalone pages',async({page})=>{
+test('five locale choices preserve player routes and remember only on request',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/#dashboard');
- for(const [label,path] of [['Legal notice','legal.html'],['Privacy policy','privacy.html']]){
-  const link=page.getByRole('navigation',{name:'Legal information'}).getByRole('link',{name:label});
-  await expect(link).toHaveAttribute('href',path);
+ const control=page.locator('#languageControl'),summary=control.locator('summary');
+ await expect(summary).toBeVisible();
+ await expect(page.locator('html')).toHaveAttribute('lang','en');
+ expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBeNull();
+ const names={en:'Alliance Mobilization',de:'Allianzmobilisierung',es:'Movilización de la alianza',fr:'Mobilisation de l’alliance',pl:'Mobilizacja sojuszu'};
+ const original=await page.evaluate(()=>JSON.stringify(window.ALLIANCE_DATA));
+ for(const locale of ['de','es','fr','pl','en']){
+  await summary.click();
+  await control.locator('input[name="site-language"][value="'+locale+'"]').check();
+  await expect(page.locator('html')).toHaveAttribute('lang',locale);
+  await expect(page.locator('#app h1')).toHaveText(names[locale]);
+  await expect(control.locator('.language-code')).toHaveText(locale.toUpperCase());
+  expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBeNull();
+  expect(await page.evaluate(()=>JSON.stringify(window.ALLIANCE_DATA))).toBe(original);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(()=>{const header=document.querySelector('.topbar').getBoundingClientRect();return [...document.querySelectorAll('.topbar .brand,.topbar .search-wrap,.topbar .appearance-control,.topbar .language-control,.topbar .mobile-menu-button')].filter(el=>el.getClientRects().length).every(el=>{const r=el.getBoundingClientRect();return r.left>=header.left-1&&r.right<=header.right+1})})).toBe(true);
  }
- await expect(page.locator('.site-footer-legal')).toContainText('Built for our community.');
- for(const path of ['legal.html','privacy.html']){
-  await page.goto('/'+path);
-  await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('section[lang="en"]')).toBeVisible();
-  await expect(page.locator('section[lang="de"]')).toBeVisible();
-  await expect(page.getByRole('link',{name:'← Dashboard'})).toHaveAttribute('href','index.html#dashboard');
+ await summary.click();
+ await control.locator('input[name="remember-language"]').check();
+ await control.locator('input[name="site-language"][value="es"]').check();
+ await expect(page.locator('html')).toHaveAttribute('lang','es');
+ expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBe('es');
+ const player=await page.evaluate(()=>({id:window.ALLIANCE_DATA.players[0].id,name:window.ALLIANCE_DATA.players[0].currentName}));
+ await page.goto('/#player/'+encodeURIComponent(player.id));
+ await expect(page.locator('#app h1')).toHaveText(player.name);
+ await expect(page.locator('html')).toHaveAttribute('lang','es');
+ const hash=new URL(page.url()).hash;
+ await summary.click();await control.locator('input[name="site-language"][value="pl"]').check();
+ await expect(page.locator('#app h1')).toHaveText(player.name);
+ expect(new URL(page.url()).hash).toBe(hash);
+ await page.reload();await expect(page.locator('html')).toHaveAttribute('lang','pl');
+ await summary.click();await control.locator('[data-system-language]').click();
+ await expect(page.locator('html')).toHaveAttribute('lang','en');
+ expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBeNull();
+ expect(errors).toEqual([]);
+});
+
+
+test('legal pages automatically follow the interface locale',async({page})=>{
+ await page.goto('/#dashboard');
+ const control=page.locator('#languageControl');await control.locator('summary').click();await control.locator('input[value="es"]').check();
+ expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBeNull();
+ await page.locator('.site-footer-links a[data-locale-link="privacy.html"]').click();
+ await expect(page.locator('html')).toHaveAttribute('lang','es');
+ await expect(page.locator('h1')).toHaveText('Política de privacidad');
+ await expect(page.locator('[data-legal-language="es"]')).toBeVisible();
+ await expect(page.locator('[data-legal-language="en"]')).toBeHidden();
+ await page.locator('#languageControl summary').click();await page.locator('#languageControl input[value="pl"]').check();
+ await expect(page.locator('h1')).toHaveText('Polityka prywatności');
+ await page.locator('.site-footer-links a[data-locale-link="legal.html"]').click();
+ await expect(page.locator('html')).toHaveAttribute('lang','pl');
+ await expect(page.locator('h1')).toHaveText('Informacje prawne');
+ for(const locale of ['en','de','es','fr','pl']){
+  await page.goto('/legal.html?lang='+locale);await expect(page.locator('[data-legal-language="'+locale+'"]')).toBeVisible();
+  expect(await page.locator('[data-legal-language]:visible').count()).toBe(1);
+  await page.goto('/privacy.html?lang='+locale);await expect(page.locator('[data-legal-language="'+locale+'"]')).toBeVisible();
+  expect(await page.locator('[data-legal-language]:visible').count()).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
+ await page.locator('.legal-back').click();await expect(page.locator('html')).toHaveAttribute('lang','pl');
 });
