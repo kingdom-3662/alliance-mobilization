@@ -1,0 +1,2940 @@
+{
+  "schemaVersion": 1,
+  "sourceFingerprint": "5ca29b6a491a25b4e0137b015bd67f8e7efc4f6f9aa0eb39d97174047b1bb051",
+  "analyticsFingerprint": "88822de4c7684657ee30b1680e495903f8ba745c3cceeb791b3e01f9954b53b7",
+  "publicationApproved": true,
+  "scoringApproved": true,
+  "familyPublicationApproved": true,
+  "periods": [
+    {
+      "id": "profile-88bbda12329a4b63b5ad01b1a150c0b9",
+      "label": "MiniKaRa92",
+      "rows": [
+        {
+          "eventId": "february-2026",
+          "rowIndex": 132
+        },
+        {
+          "eventId": "june-2026",
+          "rowIndex": 114
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 125
+        }
+      ],
+      "events": {
+        "november-2025": "uncertain",
+        "january-2026": "uncertain",
+        "february-2026": "observed_member",
+        "march-2026": "likely_member",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "uncertain",
+        "september-2026": "uncertain",
+        "november-2026": "uncertain"
+      }
+    },
+    {
+      "id": "profile-df11a6944bcf4712bd58d9fa36bc56c2",
+      "label": "Monkey D・Aby",
+      "rows": [
+        {
+          "eventId": "february-2026",
+          "rowIndex": 106
+        },
+        {
+          "eventId": "march-2026",
+          "rowIndex": 94
+        }
+      ],
+      "events": {
+        "november-2025": "uncertain",
+        "january-2026": "uncertain",
+        "february-2026": "observed_member",
+        "march-2026": "observed_member",
+        "june-2026": "outside_ownership",
+        "july-2026": "outside_ownership",
+        "august-2026": "outside_ownership",
+        "september-2026": "outside_ownership",
+        "november-2026": "outside_ownership"
+      }
+    },
+    {
+      "id": "profile-21a21e34cada49638c5300ad12e53f1c",
+      "label": "KaRa92",
+      "rows": [
+        {
+          "eventId": "june-2026",
+          "rowIndex": 81
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 2
+        }
+      ],
+      "events": {
+        "november-2025": "outside_ownership",
+        "january-2026": "outside_ownership",
+        "february-2026": "outside_ownership",
+        "march-2026": "outside_ownership",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "uncertain",
+        "september-2026": "uncertain",
+        "november-2026": "uncertain"
+      }
+    },
+    {
+      "id": "profile-10c918e1c9704838b0612c3828091a33",
+      "label": "Urbisa",
+      "rows": [
+        {
+          "eventId": "november-2025",
+          "rowIndex": 43
+        },
+        {
+          "eventId": "january-2026",
+          "rowIndex": 4
+        },
+        {
+          "eventId": "february-2026",
+          "rowIndex": 2
+        },
+        {
+          "eventId": "march-2026",
+          "rowIndex": 3
+        }
+      ],
+      "events": {
+        "november-2025": "observed_member",
+        "january-2026": "observed_member",
+        "february-2026": "observed_member",
+        "march-2026": "observed_member",
+        "june-2026": "outside_ownership",
+        "july-2026": "outside_ownership",
+        "august-2026": "outside_ownership",
+        "september-2026": "outside_ownership",
+        "november-2026": "outside_ownership"
+      }
+    },
+    {
+      "id": "profile-9704d9611f6743e2bfa79cabe6ad6b10",
+      "label": "ANSأ",
+      "rows": [
+        {
+          "eventId": "june-2026",
+          "rowIndex": 50
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 39
+        },
+        {
+          "eventId": "august-2026",
+          "rowIndex": 102
+        },
+        {
+          "eventId": "september-2026",
+          "rowIndex": 89
+        },
+        {
+          "eventId": "november-2026",
+          "rowIndex": 56
+        }
+      ],
+      "events": {
+        "november-2025": "outside_ownership",
+        "january-2026": "outside_ownership",
+        "february-2026": "outside_ownership",
+        "march-2026": "outside_ownership",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "observed_member",
+        "september-2026": "observed_member",
+        "november-2026": "observed_member"
+      }
+    },
+    {
+      "id": "profile-21c0d9c40ecb4481a11ec51dd1edbece",
+      "label": "ANS FARMأ",
+      "rows": [
+        {
+          "eventId": "november-2025",
+          "rowIndex": 117
+        },
+        {
+          "eventId": "january-2026",
+          "rowIndex": 97
+        },
+        {
+          "eventId": "february-2026",
+          "rowIndex": 114
+        },
+        {
+          "eventId": "march-2026",
+          "rowIndex": 69
+        },
+        {
+          "eventId": "june-2026",
+          "rowIndex": 57
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 104
+        },
+        {
+          "eventId": "august-2026",
+          "rowIndex": 76
+        },
+        {
+          "eventId": "september-2026",
+          "rowIndex": 43
+        },
+        {
+          "eventId": "november-2026",
+          "rowIndex": 93
+        }
+      ],
+      "events": {
+        "november-2025": "observed_member",
+        "january-2026": "observed_member",
+        "february-2026": "observed_member",
+        "march-2026": "observed_member",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "observed_member",
+        "september-2026": "observed_member",
+        "november-2026": "observed_member"
+      }
+    },
+    {
+      "id": "profile-8325e3f474d74a5f941c37b55ca582a6",
+      "label": "Monkey D Bro",
+      "rows": [
+        {
+          "eventId": "november-2025",
+          "rowIndex": 132
+        },
+        {
+          "eventId": "january-2026",
+          "rowIndex": 69
+        }
+      ],
+      "events": {
+        "november-2025": "observed_member",
+        "january-2026": "observed_member",
+        "february-2026": "outside_ownership",
+        "march-2026": "outside_ownership",
+        "june-2026": "outside_ownership",
+        "july-2026": "outside_ownership",
+        "august-2026": "outside_ownership",
+        "september-2026": "outside_ownership",
+        "november-2026": "outside_ownership"
+      }
+    },
+    {
+      "id": "profile-e165e96141ee485ea990fe30ee16cfea",
+      "label": "Zoro",
+      "rows": [
+        {
+          "eventId": "february-2026",
+          "rowIndex": 102
+        },
+        {
+          "eventId": "march-2026",
+          "rowIndex": 84
+        },
+        {
+          "eventId": "june-2026",
+          "rowIndex": 89
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 21
+        }
+      ],
+      "events": {
+        "november-2025": "outside_ownership",
+        "january-2026": "outside_ownership",
+        "february-2026": "observed_member",
+        "march-2026": "observed_member",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "uncertain",
+        "september-2026": "uncertain",
+        "november-2026": "uncertain"
+      }
+    },
+    {
+      "id": "profile-73bda701bee44c38be57ef601f3c40be",
+      "label": "・Icefarm・",
+      "rows": [
+        {
+          "eventId": "june-2026",
+          "rowIndex": 27
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 97
+        },
+        {
+          "eventId": "august-2026",
+          "rowIndex": 95
+        },
+        {
+          "eventId": "september-2026",
+          "rowIndex": 15
+        },
+        {
+          "eventId": "november-2026",
+          "rowIndex": 65
+        }
+      ],
+      "events": {
+        "november-2025": "uncertain",
+        "january-2026": "uncertain",
+        "february-2026": "uncertain",
+        "march-2026": "uncertain",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "observed_member",
+        "september-2026": "observed_member",
+        "november-2026": "observed_member"
+      }
+    },
+    {
+      "id": "profile-8bb43ab59d9b4a0bba1c89efa2aee19d",
+      "label": "BloodSweat",
+      "rows": [
+        {
+          "eventId": "november-2025",
+          "rowIndex": 92
+        },
+        {
+          "eventId": "january-2026",
+          "rowIndex": 96
+        },
+        {
+          "eventId": "february-2026",
+          "rowIndex": 40
+        },
+        {
+          "eventId": "march-2026",
+          "rowIndex": 90
+        },
+        {
+          "eventId": "june-2026",
+          "rowIndex": 76
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 71
+        },
+        {
+          "eventId": "august-2026",
+          "rowIndex": 75
+        },
+        {
+          "eventId": "september-2026",
+          "rowIndex": 71
+        },
+        {
+          "eventId": "november-2026",
+          "rowIndex": 76
+        }
+      ],
+      "events": {
+        "november-2025": "observed_member",
+        "january-2026": "observed_member",
+        "february-2026": "observed_member",
+        "march-2026": "observed_member",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "observed_member",
+        "september-2026": "observed_member",
+        "november-2026": "observed_member"
+      }
+    },
+    {
+      "id": "profile-a224ff2597e241a98bf76c03a0148532",
+      "label": "Dede Korkut F 1",
+      "rows": [
+        {
+          "eventId": "july-2026",
+          "rowIndex": 1
+        },
+        {
+          "eventId": "august-2026",
+          "rowIndex": 3
+        },
+        {
+          "eventId": "september-2026",
+          "rowIndex": 4
+        },
+        {
+          "eventId": "november-2026",
+          "rowIndex": 31
+        }
+      ],
+      "events": {
+        "november-2025": "uncertain",
+        "january-2026": "observed_member",
+        "february-2026": "likely_member",
+        "march-2026": "likely_member",
+        "june-2026": "likely_member",
+        "july-2026": "observed_member",
+        "august-2026": "observed_member",
+        "september-2026": "observed_member",
+        "november-2026": "observed_member"
+      }
+    },
+    {
+      "id": "profile-ef205384fc0a4cf48201a2c528c9d199",
+      "label": "メAdrianメ",
+      "rows": [
+        {
+          "eventId": "february-2026",
+          "rowIndex": 85
+        },
+        {
+          "eventId": "march-2026",
+          "rowIndex": 87
+        },
+        {
+          "eventId": "june-2026",
+          "rowIndex": 71
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 95
+        },
+        {
+          "eventId": "august-2026",
+          "rowIndex": 99
+        },
+        {
+          "eventId": "september-2026",
+          "rowIndex": 63
+        },
+        {
+          "eventId": "november-2026",
+          "rowIndex": 54
+        }
+      ],
+      "events": {
+        "november-2025": "uncertain",
+        "january-2026": "uncertain",
+        "february-2026": "observed_member",
+        "march-2026": "observed_member",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "observed_member",
+        "september-2026": "observed_member",
+        "november-2026": "observed_member"
+      }
+    },
+    {
+      "id": "profile-45c168775aca4f2b977c409dd8b468b7",
+      "label": "YeLLoW",
+      "rows": [
+        {
+          "eventId": "november-2025",
+          "rowIndex": 20
+        },
+        {
+          "eventId": "january-2026",
+          "rowIndex": 57
+        },
+        {
+          "eventId": "february-2026",
+          "rowIndex": 69
+        },
+        {
+          "eventId": "march-2026",
+          "rowIndex": 71
+        },
+        {
+          "eventId": "june-2026",
+          "rowIndex": 13
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 40
+        },
+        {
+          "eventId": "august-2026",
+          "rowIndex": 35
+        }
+      ],
+      "events": {
+        "november-2025": "observed_member",
+        "january-2026": "observed_member",
+        "february-2026": "observed_member",
+        "march-2026": "observed_member",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "observed_member",
+        "september-2026": "uncertain",
+        "november-2026": "uncertain"
+      }
+    },
+    {
+      "id": "profile-17d6704d50104d63b72f607fe0fb996e",
+      "label": "benimaru / 1ESCANOR",
+      "rows": [
+        {
+          "eventId": "january-2026",
+          "rowIndex": 62
+        },
+        {
+          "eventId": "february-2026",
+          "rowIndex": 62
+        },
+        {
+          "eventId": "march-2026",
+          "rowIndex": 36
+        }
+      ],
+      "events": {
+        "november-2025": "uncertain",
+        "january-2026": "observed_member",
+        "february-2026": "observed_member",
+        "march-2026": "observed_member",
+        "june-2026": "uncertain",
+        "july-2026": "uncertain",
+        "august-2026": "uncertain",
+        "september-2026": "uncertain",
+        "november-2026": "uncertain"
+      }
+    },
+    {
+      "id": "profile-4698d37a8f1c4fbd9a343779442805b1",
+      "label": "BloodSweat1",
+      "rows": [
+        {
+          "eventId": "june-2026",
+          "rowIndex": 72
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 122
+        },
+        {
+          "eventId": "august-2026",
+          "rowIndex": 131
+        },
+        {
+          "eventId": "november-2026",
+          "rowIndex": 126
+        }
+      ],
+      "events": {
+        "november-2025": "uncertain",
+        "january-2026": "observed_member",
+        "february-2026": "likely_member",
+        "march-2026": "likely_member",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "observed_member",
+        "september-2026": "likely_member",
+        "november-2026": "observed_member"
+      }
+    },
+    {
+      "id": "profile-7bf1bdaf078a40b6bff406e788894d1b",
+      "label": "Symphony F3",
+      "rows": [
+        {
+          "eventId": "february-2026",
+          "rowIndex": 18
+        },
+        {
+          "eventId": "march-2026",
+          "rowIndex": 77
+        },
+        {
+          "eventId": "june-2026",
+          "rowIndex": 58
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 93
+        },
+        {
+          "eventId": "august-2026",
+          "rowIndex": 46
+        },
+        {
+          "eventId": "september-2026",
+          "rowIndex": 98
+        },
+        {
+          "eventId": "november-2026",
+          "rowIndex": 129
+        }
+      ],
+      "events": {
+        "november-2025": "uncertain",
+        "january-2026": "observed_member",
+        "february-2026": "observed_member",
+        "march-2026": "observed_member",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "observed_member",
+        "september-2026": "observed_member",
+        "november-2026": "observed_member"
+      }
+    },
+    {
+      "id": "profile-6933fef595254ecab4bde9551c2ec912",
+      "label": "Symphony F4",
+      "rows": [
+        {
+          "eventId": "february-2026",
+          "rowIndex": 17
+        },
+        {
+          "eventId": "march-2026",
+          "rowIndex": 103
+        },
+        {
+          "eventId": "june-2026",
+          "rowIndex": 49
+        },
+        {
+          "eventId": "july-2026",
+          "rowIndex": 52
+        },
+        {
+          "eventId": "august-2026",
+          "rowIndex": 13
+        },
+        {
+          "eventId": "september-2026",
+          "rowIndex": 77
+        },
+        {
+          "eventId": "november-2026",
+          "rowIndex": 101
+        }
+      ],
+      "events": {
+        "november-2025": "uncertain",
+        "january-2026": "observed_member",
+        "february-2026": "observed_member",
+        "march-2026": "observed_member",
+        "june-2026": "observed_member",
+        "july-2026": "observed_member",
+        "august-2026": "observed_member",
+        "september-2026": "observed_member",
+        "november-2026": "observed_member"
+      }
+    }
+  ],
+  "redirects": {
+    "MiniKaRa92": "profile-88bbda12329a4b63b5ad01b1a150c0b9",
+    "Monkey D・Aby": "profile-df11a6944bcf4712bd58d9fa36bc56c2",
+    "Urbisa": "profile-10c918e1c9704838b0612c3828091a33",
+    "ANSأ": "profile-9704d9611f6743e2bfa79cabe6ad6b10",
+    "ANS FARMأ": "profile-21c0d9c40ecb4481a11ec51dd1edbece",
+    "⼄OƦO҉ ヤ": "profile-e165e96141ee485ea990fe30ee16cfea",
+    "Aresfff1": "profile-73bda701bee44c38be57ef601f3c40be",
+    "Aresf0": "profile-73bda701bee44c38be57ef601f3c40be",
+    "P HTn": "profile-8bb43ab59d9b4a0bba1c89efa2aee19d",
+    "BloodSweat": "profile-8bb43ab59d9b4a0bba1c89efa2aee19d",
+    "CihangirTR farm": "profile-a224ff2597e241a98bf76c03a0148532",
+    "Dede Korkut F 1": "profile-a224ff2597e241a98bf76c03a0148532",
+    "Adrian3535": "profile-ef205384fc0a4cf48201a2c528c9d199",
+    "メAdrianメ": "profile-ef205384fc0a4cf48201a2c528c9d199",
+    "PrZeMMeKᴾᴸ": "profile-45c168775aca4f2b977c409dd8b468b7",
+    "PrZeMeKFarm": "profile-45c168775aca4f2b977c409dd8b468b7",
+    "YeLLoW": "profile-45c168775aca4f2b977c409dd8b468b7",
+    "benimaru": "profile-17d6704d50104d63b72f607fe0fb996e",
+    "1ESCANOR": "profile-17d6704d50104d63b72f607fe0fb996e",
+    "P HTn1": "profile-4698d37a8f1c4fbd9a343779442805b1",
+    "BloodSweat1": "profile-4698d37a8f1c4fbd9a343779442805b1",
+    "Donna2": "profile-7bf1bdaf078a40b6bff406e788894d1b",
+    "Donna3": "profile-6933fef595254ecab4bde9551c2ec912"
+  },
+  "families": {
+    "profile-9704d9611f6743e2bfa79cabe6ad6b10": {
+      "characters": [
+        {
+          "characterKey": "character-c9aa4d89b3e90255863161f186f59619",
+          "name": "ANSأ",
+          "role": "main",
+          "profileId": "profile-9704d9611f6743e2bfa79cabe6ad6b10"
+        },
+        {
+          "characterKey": "character-0c9fca31b4f088fbe02be098576ccb7f",
+          "name": "ANS FARMأ",
+          "role": "farm",
+          "profileId": "profile-21c0d9c40ecb4481a11ec51dd1edbece"
+        }
+      ],
+      "currentCharacterKey": "character-c9aa4d89b3e90255863161f186f59619"
+    },
+    "profile-21c0d9c40ecb4481a11ec51dd1edbece": {
+      "characters": [
+        {
+          "characterKey": "character-c9aa4d89b3e90255863161f186f59619",
+          "name": "ANSأ",
+          "role": "main",
+          "profileId": "profile-9704d9611f6743e2bfa79cabe6ad6b10"
+        },
+        {
+          "characterKey": "character-0c9fca31b4f088fbe02be098576ccb7f",
+          "name": "ANS FARMأ",
+          "role": "farm",
+          "profileId": "profile-21c0d9c40ecb4481a11ec51dd1edbece"
+        }
+      ],
+      "currentCharacterKey": "character-0c9fca31b4f088fbe02be098576ccb7f"
+    },
+    "profile-8bb43ab59d9b4a0bba1c89efa2aee19d": {
+      "characters": [
+        {
+          "characterKey": "character-3573aea6f7e173f3622b1af29ac368f7",
+          "name": "BloodSweat",
+          "role": "main",
+          "profileId": "profile-8bb43ab59d9b4a0bba1c89efa2aee19d"
+        },
+        {
+          "characterKey": "character-666d44a1866d220ba83c83e1004206f7",
+          "name": "BloodSweat1",
+          "role": "farm",
+          "profileId": "profile-4698d37a8f1c4fbd9a343779442805b1"
+        }
+      ],
+      "currentCharacterKey": "character-3573aea6f7e173f3622b1af29ac368f7"
+    },
+    "profile-a224ff2597e241a98bf76c03a0148532": {
+      "characters": [
+        {
+          "characterKey": "character-c21997b0f6dc289eba6273ffea9a070c",
+          "name": "Dede Korkut 1",
+          "role": "main",
+          "profileId": "Dede Korkut 1"
+        },
+        {
+          "characterKey": "character-802742d42080905933839b92e4a60888",
+          "name": "Dede Korkut F 1",
+          "role": "farm",
+          "profileId": "profile-a224ff2597e241a98bf76c03a0148532"
+        }
+      ],
+      "currentCharacterKey": "character-802742d42080905933839b92e4a60888"
+    },
+    "profile-ef205384fc0a4cf48201a2c528c9d199": {
+      "characters": [
+        {
+          "characterKey": "character-770c3fd7ba282c4718b45320f21868de",
+          "name": "メAdrianメ",
+          "role": "main",
+          "profileId": "profile-ef205384fc0a4cf48201a2c528c9d199"
+        },
+        {
+          "characterKey": "character-c8f00953b0870cd09f89b87a2ac842ca",
+          "name": "Adrian 2",
+          "role": "farm",
+          "profileId": "Adrian 2"
+        },
+        {
+          "characterKey": "character-8b039adcf1ab742b071a56ed74c75720",
+          "name": "Adrian 5",
+          "role": "farm",
+          "profileId": "Adrian 5"
+        },
+        {
+          "characterKey": "character-8f8c79f6995fa3598e86f97a755abca0",
+          "name": "Adrian3",
+          "role": "farm",
+          "profileId": "Adrian3"
+        },
+        {
+          "characterKey": "character-5e84b3385acffbd12af371788e0166c4",
+          "name": "Adrian4",
+          "role": "farm",
+          "profileId": "Adrian4"
+        },
+        {
+          "characterKey": "character-5b7992aa5c0bff9a1f7d199091ddb34e",
+          "name": "Adrian6",
+          "role": "farm",
+          "profileId": "Adrian6"
+        }
+      ],
+      "currentCharacterKey": "character-770c3fd7ba282c4718b45320f21868de"
+    },
+    "profile-4698d37a8f1c4fbd9a343779442805b1": {
+      "characters": [
+        {
+          "characterKey": "character-3573aea6f7e173f3622b1af29ac368f7",
+          "name": "BloodSweat",
+          "role": "main",
+          "profileId": "profile-8bb43ab59d9b4a0bba1c89efa2aee19d"
+        },
+        {
+          "characterKey": "character-666d44a1866d220ba83c83e1004206f7",
+          "name": "BloodSweat1",
+          "role": "farm",
+          "profileId": "profile-4698d37a8f1c4fbd9a343779442805b1"
+        }
+      ],
+      "currentCharacterKey": "character-666d44a1866d220ba83c83e1004206f7"
+    },
+    "profile-7bf1bdaf078a40b6bff406e788894d1b": {
+      "characters": [
+        {
+          "characterKey": "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+          "name": "Symphоny",
+          "role": "main",
+          "profileId": "Symphоny"
+        },
+        {
+          "characterKey": "character-f2ee978ce7f75dd73342ad9ac3211c45",
+          "name": "メDōɳɳata",
+          "role": "main",
+          "profileId": "メDōɳɳata"
+        },
+        {
+          "characterKey": "character-593b63e805a87ed2d7aafa95447aebc3",
+          "name": "BabydonnaFarm",
+          "role": "farm",
+          "profileId": "BabydonnaFarm"
+        },
+        {
+          "characterKey": "character-34e4561db5919b79913956ee4774d4fa",
+          "name": "DonnataFarm",
+          "role": "farm",
+          "profileId": "DonnataFarm"
+        },
+        {
+          "characterKey": "character-436ca3c1d0fd5a44339864dd8001e8e2",
+          "name": "Symphony F1",
+          "role": "farm",
+          "profileId": "Symphony F1"
+        },
+        {
+          "characterKey": "character-a1bb87c287cd747fcc8e854679b5bbae",
+          "name": "Symphony F2",
+          "role": "farm",
+          "profileId": "Symphony F2"
+        },
+        {
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "name": "Symphony F3",
+          "role": "farm",
+          "profileId": "profile-7bf1bdaf078a40b6bff406e788894d1b"
+        },
+        {
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "name": "Symphony F4",
+          "role": "farm",
+          "profileId": "profile-6933fef595254ecab4bde9551c2ec912"
+        }
+      ],
+      "currentCharacterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+      "teams": [
+        {
+          "name": "Symphony",
+          "status": "current",
+          "operation": "joint",
+          "members": [
+            "Donnata",
+            "Fireball"
+          ],
+          "jointCharacters": [
+            "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+            "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+            "character-a65ee6f75c5b03d69f87208052316bfb",
+            "character-436ca3c1d0fd5a44339864dd8001e8e2",
+            "character-a1bb87c287cd747fcc8e854679b5bbae"
+          ],
+          "established": "2026-10-28"
+        }
+      ],
+      "history": [
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F3",
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "operation": "joint",
+          "from": "2026-12-12"
+        },
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F4",
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "operation": "joint",
+          "from": "2026-12-12"
+        }
+      ]
+    },
+    "profile-6933fef595254ecab4bde9551c2ec912": {
+      "characters": [
+        {
+          "characterKey": "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+          "name": "Symphоny",
+          "role": "main",
+          "profileId": "Symphоny"
+        },
+        {
+          "characterKey": "character-f2ee978ce7f75dd73342ad9ac3211c45",
+          "name": "メDōɳɳata",
+          "role": "main",
+          "profileId": "メDōɳɳata"
+        },
+        {
+          "characterKey": "character-593b63e805a87ed2d7aafa95447aebc3",
+          "name": "BabydonnaFarm",
+          "role": "farm",
+          "profileId": "BabydonnaFarm"
+        },
+        {
+          "characterKey": "character-34e4561db5919b79913956ee4774d4fa",
+          "name": "DonnataFarm",
+          "role": "farm",
+          "profileId": "DonnataFarm"
+        },
+        {
+          "characterKey": "character-436ca3c1d0fd5a44339864dd8001e8e2",
+          "name": "Symphony F1",
+          "role": "farm",
+          "profileId": "Symphony F1"
+        },
+        {
+          "characterKey": "character-a1bb87c287cd747fcc8e854679b5bbae",
+          "name": "Symphony F2",
+          "role": "farm",
+          "profileId": "Symphony F2"
+        },
+        {
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "name": "Symphony F3",
+          "role": "farm",
+          "profileId": "profile-7bf1bdaf078a40b6bff406e788894d1b"
+        },
+        {
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "name": "Symphony F4",
+          "role": "farm",
+          "profileId": "profile-6933fef595254ecab4bde9551c2ec912"
+        }
+      ],
+      "currentCharacterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+      "teams": [
+        {
+          "name": "Symphony",
+          "status": "current",
+          "operation": "joint",
+          "members": [
+            "Donnata",
+            "Fireball"
+          ],
+          "jointCharacters": [
+            "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+            "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+            "character-a65ee6f75c5b03d69f87208052316bfb",
+            "character-436ca3c1d0fd5a44339864dd8001e8e2",
+            "character-a1bb87c287cd747fcc8e854679b5bbae"
+          ],
+          "established": "2026-10-28"
+        }
+      ],
+      "history": [
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F3",
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "operation": "joint",
+          "from": "2026-12-12"
+        },
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F4",
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "operation": "joint",
+          "from": "2026-12-12"
+        }
+      ]
+    },
+    "Dede Korkut 1": {
+      "characters": [
+        {
+          "characterKey": "character-c21997b0f6dc289eba6273ffea9a070c",
+          "name": "Dede Korkut 1",
+          "role": "main",
+          "profileId": "Dede Korkut 1"
+        },
+        {
+          "characterKey": "character-802742d42080905933839b92e4a60888",
+          "name": "Dede Korkut F 1",
+          "role": "farm",
+          "profileId": "profile-a224ff2597e241a98bf76c03a0148532"
+        }
+      ],
+      "currentCharacterKey": "character-c21997b0f6dc289eba6273ffea9a070c"
+    },
+    "Sebtorus": {
+      "characters": [
+        {
+          "characterKey": "character-c037ad1376780c79ee14ee057fd9ee12",
+          "name": "Sebtorus",
+          "role": "main",
+          "profileId": "Sebtorus"
+        },
+        {
+          "characterKey": "character-3e07918f2dc7534dc1681e5d13cd74cf",
+          "name": "Sebtorus Max",
+          "role": "secondary",
+          "profileId": "Sebtorus Max"
+        }
+      ],
+      "currentCharacterKey": "character-c037ad1376780c79ee14ee057fd9ee12"
+    },
+    "Symphоny": {
+      "characters": [
+        {
+          "characterKey": "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+          "name": "Symphоny",
+          "role": "main",
+          "profileId": "Symphоny"
+        },
+        {
+          "characterKey": "character-436ca3c1d0fd5a44339864dd8001e8e2",
+          "name": "Symphony F1",
+          "role": "farm",
+          "profileId": "Symphony F1"
+        },
+        {
+          "characterKey": "character-a1bb87c287cd747fcc8e854679b5bbae",
+          "name": "Symphony F2",
+          "role": "farm",
+          "profileId": "Symphony F2"
+        },
+        {
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "name": "Symphony F3",
+          "role": "farm",
+          "profileId": "profile-7bf1bdaf078a40b6bff406e788894d1b"
+        },
+        {
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "name": "Symphony F4",
+          "role": "farm",
+          "profileId": "profile-6933fef595254ecab4bde9551c2ec912"
+        }
+      ],
+      "currentCharacterKey": "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+      "teams": [
+        {
+          "name": "Symphony",
+          "status": "current",
+          "operation": "joint",
+          "members": [
+            "Donnata",
+            "Fireball"
+          ],
+          "jointCharacters": [
+            "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+            "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+            "character-a65ee6f75c5b03d69f87208052316bfb",
+            "character-436ca3c1d0fd5a44339864dd8001e8e2",
+            "character-a1bb87c287cd747fcc8e854679b5bbae"
+          ],
+          "established": "2026-10-28"
+        }
+      ],
+      "history": [
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F3",
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "operation": "joint",
+          "from": "2026-12-12"
+        },
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F4",
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "operation": "joint",
+          "from": "2026-12-12"
+        }
+      ]
+    },
+    "メDōɳɳata": {
+      "characters": [
+        {
+          "characterKey": "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+          "name": "Symphоny",
+          "role": "main",
+          "profileId": "Symphоny"
+        },
+        {
+          "characterKey": "character-f2ee978ce7f75dd73342ad9ac3211c45",
+          "name": "メDōɳɳata",
+          "role": "main",
+          "profileId": "メDōɳɳata"
+        },
+        {
+          "characterKey": "character-593b63e805a87ed2d7aafa95447aebc3",
+          "name": "BabydonnaFarm",
+          "role": "farm",
+          "profileId": "BabydonnaFarm"
+        },
+        {
+          "characterKey": "character-34e4561db5919b79913956ee4774d4fa",
+          "name": "DonnataFarm",
+          "role": "farm",
+          "profileId": "DonnataFarm"
+        },
+        {
+          "characterKey": "character-436ca3c1d0fd5a44339864dd8001e8e2",
+          "name": "Symphony F1",
+          "role": "farm",
+          "profileId": "Symphony F1"
+        },
+        {
+          "characterKey": "character-a1bb87c287cd747fcc8e854679b5bbae",
+          "name": "Symphony F2",
+          "role": "farm",
+          "profileId": "Symphony F2"
+        },
+        {
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "name": "Symphony F3",
+          "role": "farm",
+          "profileId": "profile-7bf1bdaf078a40b6bff406e788894d1b"
+        },
+        {
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "name": "Symphony F4",
+          "role": "farm",
+          "profileId": "profile-6933fef595254ecab4bde9551c2ec912"
+        }
+      ],
+      "currentCharacterKey": "character-f2ee978ce7f75dd73342ad9ac3211c45",
+      "teams": [
+        {
+          "name": "Symphony",
+          "status": "current",
+          "operation": "joint",
+          "members": [
+            "Donnata",
+            "Fireball"
+          ],
+          "jointCharacters": [
+            "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+            "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+            "character-a65ee6f75c5b03d69f87208052316bfb",
+            "character-436ca3c1d0fd5a44339864dd8001e8e2",
+            "character-a1bb87c287cd747fcc8e854679b5bbae"
+          ],
+          "established": "2026-10-28"
+        }
+      ],
+      "history": [
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F3",
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "operation": "joint",
+          "from": "2026-12-12"
+        },
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F4",
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "operation": "joint",
+          "from": "2026-12-12"
+        }
+      ]
+    },
+    "SEMiHBZ14": {
+      "characters": [
+        {
+          "characterKey": "character-52b0ed8b505926cb63430f2cffa0f3e0",
+          "name": "SEMİHBZ14",
+          "role": "main",
+          "profileId": "SEMİHBZ14"
+        },
+        {
+          "characterKey": "character-7263fc1330deebb34b74a97b409debcd",
+          "name": "SEMiHBZ14",
+          "role": "secondary",
+          "profileId": "SEMiHBZ14"
+        }
+      ],
+      "currentCharacterKey": "character-7263fc1330deebb34b74a97b409debcd"
+    },
+    "ᵂᴱHaslie": {
+      "characters": [
+        {
+          "characterKey": "character-cbeb422995630069da8dbcffb0bb3f9d",
+          "name": "ᵂᴱHaslie",
+          "role": "main",
+          "profileId": "ᵂᴱHaslie"
+        },
+        {
+          "characterKey": "character-2c1ff3fa51013468b5461f473cbb9e71",
+          "name": "Haslie farm",
+          "role": "farm",
+          "profileId": "Haslie farm"
+        }
+      ],
+      "currentCharacterKey": "character-cbeb422995630069da8dbcffb0bb3f9d"
+    },
+    "Arekᴾᴸ": {
+      "characters": [
+        {
+          "characterKey": "character-d5d858184e545da6991d9ba24f248dd0",
+          "name": "Arekᴾᴸ",
+          "role": "main",
+          "profileId": "Arekᴾᴸ"
+        },
+        {
+          "characterKey": "character-4065365013c1c983fe9ec11f621bb19a",
+          "name": "Arekᴾᴸfarm",
+          "role": "farm",
+          "profileId": "Arekᴾᴸfarm"
+        }
+      ],
+      "currentCharacterKey": "character-d5d858184e545da6991d9ba24f248dd0"
+    },
+    "・Aziel・": {
+      "characters": [
+        {
+          "characterKey": "character-2f80d28d479c6614d28c6028d78e64c0",
+          "name": "・Aziel・",
+          "role": "main",
+          "profileId": "・Aziel・"
+        },
+        {
+          "characterKey": "character-5d15abfd16994a686b5b32bff3d41ccd",
+          "name": "Aziel メ farmer",
+          "role": "farm",
+          "profileId": "Aziel メ farmer"
+        },
+        {
+          "characterKey": "character-ff9ac2079b90e1c85003303fc728d29e",
+          "name": "Aziel メ farmer2",
+          "role": "farm",
+          "profileId": "Aziel メ farmer2"
+        }
+      ],
+      "currentCharacterKey": "character-2f80d28d479c6614d28c6028d78e64c0"
+    },
+    "PrZeMeKᴾᴸ": {
+      "characters": [
+        {
+          "characterKey": "character-7a1bb1a247b6e6a05fb1cd1fd439c377",
+          "name": "PrZeMeKᴾᴸ",
+          "role": "main",
+          "profileId": "PrZeMeKᴾᴸ"
+        },
+        {
+          "characterKey": "character-f9e845d1b4d587af73eaa402033a324b",
+          "name": "PrZeMeKF1",
+          "role": "farm",
+          "profileId": "PrZeMeKF1"
+        }
+      ],
+      "currentCharacterKey": "character-7a1bb1a247b6e6a05fb1cd1fd439c377"
+    },
+    "SEMİHBZ14": {
+      "characters": [
+        {
+          "characterKey": "character-52b0ed8b505926cb63430f2cffa0f3e0",
+          "name": "SEMİHBZ14",
+          "role": "main",
+          "profileId": "SEMİHBZ14"
+        },
+        {
+          "characterKey": "character-7263fc1330deebb34b74a97b409debcd",
+          "name": "SEMiHBZ14",
+          "role": "secondary",
+          "profileId": "SEMiHBZ14"
+        }
+      ],
+      "currentCharacterKey": "character-52b0ed8b505926cb63430f2cffa0f3e0"
+    },
+    "Xx MISIEK xX": {
+      "characters": [
+        {
+          "characterKey": "character-4ca8002ee25391afafbbc0318f573c46",
+          "name": "Xx MISIEK xX",
+          "role": "main",
+          "profileId": "Xx MISIEK xX"
+        },
+        {
+          "characterKey": "character-71cd869ddee4202284e3d51851dbfb47",
+          "name": "MISIEK junior 1",
+          "role": "farm",
+          "profileId": "MISIEK junior 1"
+        }
+      ],
+      "currentCharacterKey": "character-4ca8002ee25391afafbbc0318f573c46"
+    },
+    "忍 Boogyman15": {
+      "characters": [
+        {
+          "characterKey": "character-b515cf132f94037ed72d3cd302cd7a73",
+          "name": "忍 Boogyman15",
+          "role": "main",
+          "profileId": "忍 Boogyman15"
+        },
+        {
+          "characterKey": "character-a9f8e3b6ac8c2487d6f4bddb7901765e",
+          "name": "Baby Boogy Farm",
+          "role": "farm",
+          "profileId": "Baby Boogy Farm"
+        },
+        {
+          "characterKey": "character-892db66afc4d773bbd4b9b0038ef04c8",
+          "name": "Baby Boogy15",
+          "role": "farm",
+          "profileId": "Baby Boogy15"
+        },
+        {
+          "characterKey": "character-3d2cd64c43729a921c11ad77845eefe2",
+          "name": "Boogyman Farm",
+          "role": "farm",
+          "profileId": "Boogyman Farm"
+        }
+      ],
+      "currentCharacterKey": "character-b515cf132f94037ed72d3cd302cd7a73"
+    },
+    "Spelaktor": {
+      "characters": [
+        {
+          "characterKey": "character-f8458f7d5fa98d4ed0e41251483e45f8",
+          "name": "Spelaktor",
+          "role": "main",
+          "profileId": "Spelaktor"
+        },
+        {
+          "characterKey": "character-85bc4af64189680d6b672faed642f6ad",
+          "name": "Spelaktorfarm",
+          "role": "farm",
+          "profileId": "Spelaktorfarm"
+        },
+        {
+          "characterKey": "character-7b9e6cd74e6b580199ad5df3451366cc",
+          "name": "Spelaktorfarm3",
+          "role": "farm",
+          "profileId": "Spelaktorfarm3"
+        },
+        {
+          "characterKey": "character-6e7ce9c32ffcc4bd144659b89ed8231b",
+          "name": "Spelaktorfarm4",
+          "role": "farm",
+          "profileId": "Spelaktorfarm4"
+        }
+      ],
+      "currentCharacterKey": "character-f8458f7d5fa98d4ed0e41251483e45f8"
+    },
+    "Marbon1": {
+      "characters": [
+        {
+          "characterKey": "character-2ee53b12aea9039ac7316266e061585a",
+          "name": "MarBon",
+          "role": "main",
+          "profileId": "MarBon"
+        },
+        {
+          "characterKey": "character-beb72524e8348332407f8122adea98f7",
+          "name": "Marbon1",
+          "role": "farm",
+          "profileId": "Marbon1"
+        },
+        {
+          "characterKey": "character-9f4f5f70015c868a49cd538b33ef8a7f",
+          "name": "Marbon2",
+          "role": "farm",
+          "profileId": "Marbon2"
+        },
+        {
+          "characterKey": "character-503df9dcb33b11c72a79e985ef4f4f9a",
+          "name": "Marbon3",
+          "role": "farm",
+          "profileId": "Marbon3"
+        },
+        {
+          "characterKey": "character-3fc8569180874f58f23396c00b5a7f8c",
+          "name": "Marbon4",
+          "role": "farm",
+          "profileId": "Marbon4"
+        }
+      ],
+      "currentCharacterKey": "character-beb72524e8348332407f8122adea98f7"
+    },
+    "MarBon": {
+      "characters": [
+        {
+          "characterKey": "character-2ee53b12aea9039ac7316266e061585a",
+          "name": "MarBon",
+          "role": "main",
+          "profileId": "MarBon"
+        },
+        {
+          "characterKey": "character-beb72524e8348332407f8122adea98f7",
+          "name": "Marbon1",
+          "role": "farm",
+          "profileId": "Marbon1"
+        },
+        {
+          "characterKey": "character-9f4f5f70015c868a49cd538b33ef8a7f",
+          "name": "Marbon2",
+          "role": "farm",
+          "profileId": "Marbon2"
+        },
+        {
+          "characterKey": "character-503df9dcb33b11c72a79e985ef4f4f9a",
+          "name": "Marbon3",
+          "role": "farm",
+          "profileId": "Marbon3"
+        },
+        {
+          "characterKey": "character-3fc8569180874f58f23396c00b5a7f8c",
+          "name": "Marbon4",
+          "role": "farm",
+          "profileId": "Marbon4"
+        }
+      ],
+      "currentCharacterKey": "character-2ee53b12aea9039ac7316266e061585a"
+    },
+    "Aziel メ farmer": {
+      "characters": [
+        {
+          "characterKey": "character-2f80d28d479c6614d28c6028d78e64c0",
+          "name": "・Aziel・",
+          "role": "main",
+          "profileId": "・Aziel・"
+        },
+        {
+          "characterKey": "character-5d15abfd16994a686b5b32bff3d41ccd",
+          "name": "Aziel メ farmer",
+          "role": "farm",
+          "profileId": "Aziel メ farmer"
+        },
+        {
+          "characterKey": "character-ff9ac2079b90e1c85003303fc728d29e",
+          "name": "Aziel メ farmer2",
+          "role": "farm",
+          "profileId": "Aziel メ farmer2"
+        }
+      ],
+      "currentCharacterKey": "character-5d15abfd16994a686b5b32bff3d41ccd"
+    },
+    "Marbon2": {
+      "characters": [
+        {
+          "characterKey": "character-2ee53b12aea9039ac7316266e061585a",
+          "name": "MarBon",
+          "role": "main",
+          "profileId": "MarBon"
+        },
+        {
+          "characterKey": "character-beb72524e8348332407f8122adea98f7",
+          "name": "Marbon1",
+          "role": "farm",
+          "profileId": "Marbon1"
+        },
+        {
+          "characterKey": "character-9f4f5f70015c868a49cd538b33ef8a7f",
+          "name": "Marbon2",
+          "role": "farm",
+          "profileId": "Marbon2"
+        },
+        {
+          "characterKey": "character-503df9dcb33b11c72a79e985ef4f4f9a",
+          "name": "Marbon3",
+          "role": "farm",
+          "profileId": "Marbon3"
+        },
+        {
+          "characterKey": "character-3fc8569180874f58f23396c00b5a7f8c",
+          "name": "Marbon4",
+          "role": "farm",
+          "profileId": "Marbon4"
+        }
+      ],
+      "currentCharacterKey": "character-9f4f5f70015c868a49cd538b33ef8a7f"
+    },
+    "メNatalliメ": {
+      "characters": [
+        {
+          "characterKey": "character-b7e915f6da5e783b08679568390c5cab",
+          "name": "メNatalliメ",
+          "role": "main",
+          "profileId": "メNatalliメ"
+        },
+        {
+          "characterKey": "character-63115fe8a9ca36e42a2409f931819188",
+          "name": "NatalliF1",
+          "role": "farm",
+          "profileId": "NatalliF1"
+        }
+      ],
+      "currentCharacterKey": "character-b7e915f6da5e783b08679568390c5cab"
+    },
+    "MISIEK junior 1": {
+      "characters": [
+        {
+          "characterKey": "character-4ca8002ee25391afafbbc0318f573c46",
+          "name": "Xx MISIEK xX",
+          "role": "main",
+          "profileId": "Xx MISIEK xX"
+        },
+        {
+          "characterKey": "character-71cd869ddee4202284e3d51851dbfb47",
+          "name": "MISIEK junior 1",
+          "role": "farm",
+          "profileId": "MISIEK junior 1"
+        }
+      ],
+      "currentCharacterKey": "character-71cd869ddee4202284e3d51851dbfb47"
+    },
+    "wizard x҉ 01": {
+      "characters": [
+        {
+          "characterKey": "character-c70ca5211f34023d54effa0abe44443b",
+          "name": "wizard x҉ 01",
+          "role": "main",
+          "profileId": "wizard x҉ 01"
+        },
+        {
+          "characterKey": "character-7bf57967104da810047a75e44fe2eebf",
+          "name": "farma wizard 1",
+          "role": "farm",
+          "profileId": "farma wizard 1"
+        }
+      ],
+      "currentCharacterKey": "character-c70ca5211f34023d54effa0abe44443b"
+    },
+    "Aziel メ farmer2": {
+      "characters": [
+        {
+          "characterKey": "character-2f80d28d479c6614d28c6028d78e64c0",
+          "name": "・Aziel・",
+          "role": "main",
+          "profileId": "・Aziel・"
+        },
+        {
+          "characterKey": "character-5d15abfd16994a686b5b32bff3d41ccd",
+          "name": "Aziel メ farmer",
+          "role": "farm",
+          "profileId": "Aziel メ farmer"
+        },
+        {
+          "characterKey": "character-ff9ac2079b90e1c85003303fc728d29e",
+          "name": "Aziel メ farmer2",
+          "role": "farm",
+          "profileId": "Aziel メ farmer2"
+        }
+      ],
+      "currentCharacterKey": "character-ff9ac2079b90e1c85003303fc728d29e"
+    },
+    "Marbon3": {
+      "characters": [
+        {
+          "characterKey": "character-2ee53b12aea9039ac7316266e061585a",
+          "name": "MarBon",
+          "role": "main",
+          "profileId": "MarBon"
+        },
+        {
+          "characterKey": "character-beb72524e8348332407f8122adea98f7",
+          "name": "Marbon1",
+          "role": "farm",
+          "profileId": "Marbon1"
+        },
+        {
+          "characterKey": "character-9f4f5f70015c868a49cd538b33ef8a7f",
+          "name": "Marbon2",
+          "role": "farm",
+          "profileId": "Marbon2"
+        },
+        {
+          "characterKey": "character-503df9dcb33b11c72a79e985ef4f4f9a",
+          "name": "Marbon3",
+          "role": "farm",
+          "profileId": "Marbon3"
+        },
+        {
+          "characterKey": "character-3fc8569180874f58f23396c00b5a7f8c",
+          "name": "Marbon4",
+          "role": "farm",
+          "profileId": "Marbon4"
+        }
+      ],
+      "currentCharacterKey": "character-503df9dcb33b11c72a79e985ef4f4f9a"
+    },
+    "DonnataFarm": {
+      "characters": [
+        {
+          "characterKey": "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+          "name": "Symphоny",
+          "role": "main",
+          "profileId": "Symphоny"
+        },
+        {
+          "characterKey": "character-f2ee978ce7f75dd73342ad9ac3211c45",
+          "name": "メDōɳɳata",
+          "role": "main",
+          "profileId": "メDōɳɳata"
+        },
+        {
+          "characterKey": "character-593b63e805a87ed2d7aafa95447aebc3",
+          "name": "BabydonnaFarm",
+          "role": "farm",
+          "profileId": "BabydonnaFarm"
+        },
+        {
+          "characterKey": "character-34e4561db5919b79913956ee4774d4fa",
+          "name": "DonnataFarm",
+          "role": "farm",
+          "profileId": "DonnataFarm"
+        },
+        {
+          "characterKey": "character-436ca3c1d0fd5a44339864dd8001e8e2",
+          "name": "Symphony F1",
+          "role": "farm",
+          "profileId": "Symphony F1"
+        },
+        {
+          "characterKey": "character-a1bb87c287cd747fcc8e854679b5bbae",
+          "name": "Symphony F2",
+          "role": "farm",
+          "profileId": "Symphony F2"
+        },
+        {
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "name": "Symphony F3",
+          "role": "farm",
+          "profileId": "profile-7bf1bdaf078a40b6bff406e788894d1b"
+        },
+        {
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "name": "Symphony F4",
+          "role": "farm",
+          "profileId": "profile-6933fef595254ecab4bde9551c2ec912"
+        }
+      ],
+      "currentCharacterKey": "character-34e4561db5919b79913956ee4774d4fa",
+      "teams": [
+        {
+          "name": "Symphony",
+          "status": "current",
+          "operation": "joint",
+          "members": [
+            "Donnata",
+            "Fireball"
+          ],
+          "jointCharacters": [
+            "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+            "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+            "character-a65ee6f75c5b03d69f87208052316bfb",
+            "character-436ca3c1d0fd5a44339864dd8001e8e2",
+            "character-a1bb87c287cd747fcc8e854679b5bbae"
+          ],
+          "established": "2026-10-28"
+        }
+      ],
+      "history": [
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F3",
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "operation": "joint",
+          "from": "2026-12-12"
+        },
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F4",
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "operation": "joint",
+          "from": "2026-12-12"
+        }
+      ]
+    },
+    "Chess Farma": {
+      "characters": [
+        {
+          "characterKey": "character-9826637978810346bd30fccdad8ca259",
+          "name": "ᵂᴵMrChess",
+          "role": "main",
+          "profileId": "ᵂᴵMrChess"
+        },
+        {
+          "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
+          "name": "Chess Farma",
+          "role": "farm",
+          "profileId": "Chess Farma"
+        },
+        {
+          "characterKey": "character-b7265347f84a389870baf3550690cbc7",
+          "name": "MrCHESS",
+          "role": "farm",
+          "profileId": "MrCHESS"
+        },
+        {
+          "characterKey": "character-be90071969287e7ae507719e4ccd959b",
+          "name": "MrCHESS2",
+          "role": "farm",
+          "profileId": "MrCHESS2"
+        },
+        {
+          "characterKey": "character-8ee26f7965531614e14e897e33a943af",
+          "name": "MrCHESS6",
+          "role": "farm",
+          "profileId": "MrCHESS6"
+        },
+        {
+          "characterKey": "character-86f145680df8df78a5d1ecf3fc348ca9",
+          "name": "MrChess5",
+          "role": "farm",
+          "profileId": "MrChess5"
+        }
+      ],
+      "currentCharacterKey": "character-8a447c00d23f8e02adf3d9fca98177aa"
+    },
+    "Baby Boogy15": {
+      "characters": [
+        {
+          "characterKey": "character-b515cf132f94037ed72d3cd302cd7a73",
+          "name": "忍 Boogyman15",
+          "role": "main",
+          "profileId": "忍 Boogyman15"
+        },
+        {
+          "characterKey": "character-a9f8e3b6ac8c2487d6f4bddb7901765e",
+          "name": "Baby Boogy Farm",
+          "role": "farm",
+          "profileId": "Baby Boogy Farm"
+        },
+        {
+          "characterKey": "character-892db66afc4d773bbd4b9b0038ef04c8",
+          "name": "Baby Boogy15",
+          "role": "farm",
+          "profileId": "Baby Boogy15"
+        },
+        {
+          "characterKey": "character-3d2cd64c43729a921c11ad77845eefe2",
+          "name": "Boogyman Farm",
+          "role": "farm",
+          "profileId": "Boogyman Farm"
+        }
+      ],
+      "currentCharacterKey": "character-892db66afc4d773bbd4b9b0038ef04c8"
+    },
+    "Sebtorus Max": {
+      "characters": [
+        {
+          "characterKey": "character-c037ad1376780c79ee14ee057fd9ee12",
+          "name": "Sebtorus",
+          "role": "main",
+          "profileId": "Sebtorus"
+        },
+        {
+          "characterKey": "character-3e07918f2dc7534dc1681e5d13cd74cf",
+          "name": "Sebtorus Max",
+          "role": "secondary",
+          "profileId": "Sebtorus Max"
+        }
+      ],
+      "currentCharacterKey": "character-3e07918f2dc7534dc1681e5d13cd74cf"
+    },
+    "ᴹᵃᵈ Plush": {
+      "characters": [
+        {
+          "characterKey": "character-c9b24098523f25f276701e0cf0ee094e",
+          "name": "ᴹᵃᵈ Plush",
+          "role": "main",
+          "profileId": "ᴹᵃᵈ Plush"
+        },
+        {
+          "characterKey": "character-69ba57e3054eab115e988a7c0a804fdc",
+          "name": "ᶠʳᵐ Plush",
+          "role": "secondary",
+          "profileId": "ᶠʳᵐ Plush"
+        }
+      ],
+      "currentCharacterKey": "character-c9b24098523f25f276701e0cf0ee094e"
+    },
+    "15Zax": {
+      "characters": [
+        {
+          "characterKey": "character-bb8ad3376ae9dec4cfe8b56cfbdfe312",
+          "name": "15Zax",
+          "role": "main",
+          "profileId": "15Zax"
+        },
+        {
+          "characterKey": "character-e49d130447c2a5b1133477e78bb221ac",
+          "name": "15Zax2",
+          "role": "farm",
+          "profileId": "15Zax2"
+        }
+      ],
+      "currentCharacterKey": "character-bb8ad3376ae9dec4cfe8b56cfbdfe312"
+    },
+    "Spelaktorfarm": {
+      "characters": [
+        {
+          "characterKey": "character-f8458f7d5fa98d4ed0e41251483e45f8",
+          "name": "Spelaktor",
+          "role": "main",
+          "profileId": "Spelaktor"
+        },
+        {
+          "characterKey": "character-85bc4af64189680d6b672faed642f6ad",
+          "name": "Spelaktorfarm",
+          "role": "farm",
+          "profileId": "Spelaktorfarm"
+        },
+        {
+          "characterKey": "character-7b9e6cd74e6b580199ad5df3451366cc",
+          "name": "Spelaktorfarm3",
+          "role": "farm",
+          "profileId": "Spelaktorfarm3"
+        },
+        {
+          "characterKey": "character-6e7ce9c32ffcc4bd144659b89ed8231b",
+          "name": "Spelaktorfarm4",
+          "role": "farm",
+          "profileId": "Spelaktorfarm4"
+        }
+      ],
+      "currentCharacterKey": "character-85bc4af64189680d6b672faed642f6ad"
+    },
+    "Metalldrift": {
+      "characters": [
+        {
+          "characterKey": "character-c71b4a2d6a4e3b3489d458779d121e1d",
+          "name": "Metalldrift",
+          "role": "main",
+          "profileId": "Metalldrift"
+        },
+        {
+          "characterKey": "character-16a0854838dc28bf4b86a13edc733699",
+          "name": "Metallfarm",
+          "role": "farm",
+          "profileId": "Metallfarm"
+        }
+      ],
+      "currentCharacterKey": "character-c71b4a2d6a4e3b3489d458779d121e1d"
+    },
+    "MrChess5": {
+      "characters": [
+        {
+          "characterKey": "character-9826637978810346bd30fccdad8ca259",
+          "name": "ᵂᴵMrChess",
+          "role": "main",
+          "profileId": "ᵂᴵMrChess"
+        },
+        {
+          "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
+          "name": "Chess Farma",
+          "role": "farm",
+          "profileId": "Chess Farma"
+        },
+        {
+          "characterKey": "character-b7265347f84a389870baf3550690cbc7",
+          "name": "MrCHESS",
+          "role": "farm",
+          "profileId": "MrCHESS"
+        },
+        {
+          "characterKey": "character-be90071969287e7ae507719e4ccd959b",
+          "name": "MrCHESS2",
+          "role": "farm",
+          "profileId": "MrCHESS2"
+        },
+        {
+          "characterKey": "character-8ee26f7965531614e14e897e33a943af",
+          "name": "MrCHESS6",
+          "role": "farm",
+          "profileId": "MrCHESS6"
+        },
+        {
+          "characterKey": "character-86f145680df8df78a5d1ecf3fc348ca9",
+          "name": "MrChess5",
+          "role": "farm",
+          "profileId": "MrChess5"
+        }
+      ],
+      "currentCharacterKey": "character-86f145680df8df78a5d1ecf3fc348ca9"
+    },
+    "MrCHESS6": {
+      "characters": [
+        {
+          "characterKey": "character-9826637978810346bd30fccdad8ca259",
+          "name": "ᵂᴵMrChess",
+          "role": "main",
+          "profileId": "ᵂᴵMrChess"
+        },
+        {
+          "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
+          "name": "Chess Farma",
+          "role": "farm",
+          "profileId": "Chess Farma"
+        },
+        {
+          "characterKey": "character-b7265347f84a389870baf3550690cbc7",
+          "name": "MrCHESS",
+          "role": "farm",
+          "profileId": "MrCHESS"
+        },
+        {
+          "characterKey": "character-be90071969287e7ae507719e4ccd959b",
+          "name": "MrCHESS2",
+          "role": "farm",
+          "profileId": "MrCHESS2"
+        },
+        {
+          "characterKey": "character-8ee26f7965531614e14e897e33a943af",
+          "name": "MrCHESS6",
+          "role": "farm",
+          "profileId": "MrCHESS6"
+        },
+        {
+          "characterKey": "character-86f145680df8df78a5d1ecf3fc348ca9",
+          "name": "MrChess5",
+          "role": "farm",
+          "profileId": "MrChess5"
+        }
+      ],
+      "currentCharacterKey": "character-8ee26f7965531614e14e897e33a943af"
+    },
+    "ᵂᴵMrChess": {
+      "characters": [
+        {
+          "characterKey": "character-9826637978810346bd30fccdad8ca259",
+          "name": "ᵂᴵMrChess",
+          "role": "main",
+          "profileId": "ᵂᴵMrChess"
+        },
+        {
+          "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
+          "name": "Chess Farma",
+          "role": "farm",
+          "profileId": "Chess Farma"
+        },
+        {
+          "characterKey": "character-b7265347f84a389870baf3550690cbc7",
+          "name": "MrCHESS",
+          "role": "farm",
+          "profileId": "MrCHESS"
+        },
+        {
+          "characterKey": "character-be90071969287e7ae507719e4ccd959b",
+          "name": "MrCHESS2",
+          "role": "farm",
+          "profileId": "MrCHESS2"
+        },
+        {
+          "characterKey": "character-8ee26f7965531614e14e897e33a943af",
+          "name": "MrCHESS6",
+          "role": "farm",
+          "profileId": "MrCHESS6"
+        },
+        {
+          "characterKey": "character-86f145680df8df78a5d1ecf3fc348ca9",
+          "name": "MrChess5",
+          "role": "farm",
+          "profileId": "MrChess5"
+        }
+      ],
+      "currentCharacterKey": "character-9826637978810346bd30fccdad8ca259"
+    },
+    "ᶠʳᵐ Plush": {
+      "characters": [
+        {
+          "characterKey": "character-c9b24098523f25f276701e0cf0ee094e",
+          "name": "ᴹᵃᵈ Plush",
+          "role": "main",
+          "profileId": "ᴹᵃᵈ Plush"
+        },
+        {
+          "characterKey": "character-69ba57e3054eab115e988a7c0a804fdc",
+          "name": "ᶠʳᵐ Plush",
+          "role": "secondary",
+          "profileId": "ᶠʳᵐ Plush"
+        }
+      ],
+      "currentCharacterKey": "character-69ba57e3054eab115e988a7c0a804fdc"
+    },
+    "MrCHESS2": {
+      "characters": [
+        {
+          "characterKey": "character-9826637978810346bd30fccdad8ca259",
+          "name": "ᵂᴵMrChess",
+          "role": "main",
+          "profileId": "ᵂᴵMrChess"
+        },
+        {
+          "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
+          "name": "Chess Farma",
+          "role": "farm",
+          "profileId": "Chess Farma"
+        },
+        {
+          "characterKey": "character-b7265347f84a389870baf3550690cbc7",
+          "name": "MrCHESS",
+          "role": "farm",
+          "profileId": "MrCHESS"
+        },
+        {
+          "characterKey": "character-be90071969287e7ae507719e4ccd959b",
+          "name": "MrCHESS2",
+          "role": "farm",
+          "profileId": "MrCHESS2"
+        },
+        {
+          "characterKey": "character-8ee26f7965531614e14e897e33a943af",
+          "name": "MrCHESS6",
+          "role": "farm",
+          "profileId": "MrCHESS6"
+        },
+        {
+          "characterKey": "character-86f145680df8df78a5d1ecf3fc348ca9",
+          "name": "MrChess5",
+          "role": "farm",
+          "profileId": "MrChess5"
+        }
+      ],
+      "currentCharacterKey": "character-be90071969287e7ae507719e4ccd959b"
+    },
+    "Haslie farm": {
+      "characters": [
+        {
+          "characterKey": "character-cbeb422995630069da8dbcffb0bb3f9d",
+          "name": "ᵂᴱHaslie",
+          "role": "main",
+          "profileId": "ᵂᴱHaslie"
+        },
+        {
+          "characterKey": "character-2c1ff3fa51013468b5461f473cbb9e71",
+          "name": "Haslie farm",
+          "role": "farm",
+          "profileId": "Haslie farm"
+        }
+      ],
+      "currentCharacterKey": "character-2c1ff3fa51013468b5461f473cbb9e71"
+    },
+    "Koy559": {
+      "characters": [
+        {
+          "characterKey": "character-4758369842ed5b5999e72b15def51519",
+          "name": "ᵏᴳ Koy659",
+          "role": "main",
+          "profileId": "ᵏᴳ Koy659"
+        },
+        {
+          "characterKey": "character-07c84ea89d8ab4e360becb4222292b38",
+          "name": "Koy559",
+          "role": "farm",
+          "profileId": "Koy559"
+        }
+      ],
+      "currentCharacterKey": "character-07c84ea89d8ab4e360becb4222292b38"
+    },
+    "MrCHESS": {
+      "characters": [
+        {
+          "characterKey": "character-9826637978810346bd30fccdad8ca259",
+          "name": "ᵂᴵMrChess",
+          "role": "main",
+          "profileId": "ᵂᴵMrChess"
+        },
+        {
+          "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
+          "name": "Chess Farma",
+          "role": "farm",
+          "profileId": "Chess Farma"
+        },
+        {
+          "characterKey": "character-b7265347f84a389870baf3550690cbc7",
+          "name": "MrCHESS",
+          "role": "farm",
+          "profileId": "MrCHESS"
+        },
+        {
+          "characterKey": "character-be90071969287e7ae507719e4ccd959b",
+          "name": "MrCHESS2",
+          "role": "farm",
+          "profileId": "MrCHESS2"
+        },
+        {
+          "characterKey": "character-8ee26f7965531614e14e897e33a943af",
+          "name": "MrCHESS6",
+          "role": "farm",
+          "profileId": "MrCHESS6"
+        },
+        {
+          "characterKey": "character-86f145680df8df78a5d1ecf3fc348ca9",
+          "name": "MrChess5",
+          "role": "farm",
+          "profileId": "MrChess5"
+        }
+      ],
+      "currentCharacterKey": "character-b7265347f84a389870baf3550690cbc7"
+    },
+    "PrZeMeKF1": {
+      "characters": [
+        {
+          "characterKey": "character-7a1bb1a247b6e6a05fb1cd1fd439c377",
+          "name": "PrZeMeKᴾᴸ",
+          "role": "main",
+          "profileId": "PrZeMeKᴾᴸ"
+        },
+        {
+          "characterKey": "character-f9e845d1b4d587af73eaa402033a324b",
+          "name": "PrZeMeKF1",
+          "role": "farm",
+          "profileId": "PrZeMeKF1"
+        }
+      ],
+      "currentCharacterKey": "character-f9e845d1b4d587af73eaa402033a324b"
+    },
+    "Symphony F1": {
+      "characters": [
+        {
+          "characterKey": "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+          "name": "Symphоny",
+          "role": "main",
+          "profileId": "Symphоny"
+        },
+        {
+          "characterKey": "character-436ca3c1d0fd5a44339864dd8001e8e2",
+          "name": "Symphony F1",
+          "role": "farm",
+          "profileId": "Symphony F1"
+        },
+        {
+          "characterKey": "character-a1bb87c287cd747fcc8e854679b5bbae",
+          "name": "Symphony F2",
+          "role": "farm",
+          "profileId": "Symphony F2"
+        },
+        {
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "name": "Symphony F3",
+          "role": "farm",
+          "profileId": "profile-7bf1bdaf078a40b6bff406e788894d1b"
+        },
+        {
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "name": "Symphony F4",
+          "role": "farm",
+          "profileId": "profile-6933fef595254ecab4bde9551c2ec912"
+        }
+      ],
+      "currentCharacterKey": "character-436ca3c1d0fd5a44339864dd8001e8e2",
+      "teams": [
+        {
+          "name": "Symphony",
+          "status": "current",
+          "operation": "joint",
+          "members": [
+            "Donnata",
+            "Fireball"
+          ],
+          "jointCharacters": [
+            "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+            "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+            "character-a65ee6f75c5b03d69f87208052316bfb",
+            "character-436ca3c1d0fd5a44339864dd8001e8e2",
+            "character-a1bb87c287cd747fcc8e854679b5bbae"
+          ],
+          "established": "2026-10-28"
+        }
+      ],
+      "history": [
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F3",
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "operation": "joint",
+          "from": "2026-12-12"
+        },
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F4",
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "operation": "joint",
+          "from": "2026-12-12"
+        }
+      ]
+    },
+    "Symphony F2": {
+      "characters": [
+        {
+          "characterKey": "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+          "name": "Symphоny",
+          "role": "main",
+          "profileId": "Symphоny"
+        },
+        {
+          "characterKey": "character-436ca3c1d0fd5a44339864dd8001e8e2",
+          "name": "Symphony F1",
+          "role": "farm",
+          "profileId": "Symphony F1"
+        },
+        {
+          "characterKey": "character-a1bb87c287cd747fcc8e854679b5bbae",
+          "name": "Symphony F2",
+          "role": "farm",
+          "profileId": "Symphony F2"
+        },
+        {
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "name": "Symphony F3",
+          "role": "farm",
+          "profileId": "profile-7bf1bdaf078a40b6bff406e788894d1b"
+        },
+        {
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "name": "Symphony F4",
+          "role": "farm",
+          "profileId": "profile-6933fef595254ecab4bde9551c2ec912"
+        }
+      ],
+      "currentCharacterKey": "character-a1bb87c287cd747fcc8e854679b5bbae",
+      "teams": [
+        {
+          "name": "Symphony",
+          "status": "current",
+          "operation": "joint",
+          "members": [
+            "Donnata",
+            "Fireball"
+          ],
+          "jointCharacters": [
+            "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+            "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+            "character-a65ee6f75c5b03d69f87208052316bfb",
+            "character-436ca3c1d0fd5a44339864dd8001e8e2",
+            "character-a1bb87c287cd747fcc8e854679b5bbae"
+          ],
+          "established": "2026-10-28"
+        }
+      ],
+      "history": [
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F3",
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "operation": "joint",
+          "from": "2026-12-12"
+        },
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F4",
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "operation": "joint",
+          "from": "2026-12-12"
+        }
+      ]
+    },
+    "ᵏᴳ Koy659": {
+      "characters": [
+        {
+          "characterKey": "character-4758369842ed5b5999e72b15def51519",
+          "name": "ᵏᴳ Koy659",
+          "role": "main",
+          "profileId": "ᵏᴳ Koy659"
+        },
+        {
+          "characterKey": "character-07c84ea89d8ab4e360becb4222292b38",
+          "name": "Koy559",
+          "role": "farm",
+          "profileId": "Koy559"
+        }
+      ],
+      "currentCharacterKey": "character-4758369842ed5b5999e72b15def51519"
+    },
+    "NatalliF1": {
+      "characters": [
+        {
+          "characterKey": "character-b7e915f6da5e783b08679568390c5cab",
+          "name": "メNatalliメ",
+          "role": "main",
+          "profileId": "メNatalliメ"
+        },
+        {
+          "characterKey": "character-63115fe8a9ca36e42a2409f931819188",
+          "name": "NatalliF1",
+          "role": "farm",
+          "profileId": "NatalliF1"
+        }
+      ],
+      "currentCharacterKey": "character-63115fe8a9ca36e42a2409f931819188"
+    },
+    "farma wizard 1": {
+      "characters": [
+        {
+          "characterKey": "character-c70ca5211f34023d54effa0abe44443b",
+          "name": "wizard x҉ 01",
+          "role": "main",
+          "profileId": "wizard x҉ 01"
+        },
+        {
+          "characterKey": "character-7bf57967104da810047a75e44fe2eebf",
+          "name": "farma wizard 1",
+          "role": "farm",
+          "profileId": "farma wizard 1"
+        }
+      ],
+      "currentCharacterKey": "character-7bf57967104da810047a75e44fe2eebf"
+    },
+    "Boogyman Farm": {
+      "characters": [
+        {
+          "characterKey": "character-b515cf132f94037ed72d3cd302cd7a73",
+          "name": "忍 Boogyman15",
+          "role": "main",
+          "profileId": "忍 Boogyman15"
+        },
+        {
+          "characterKey": "character-a9f8e3b6ac8c2487d6f4bddb7901765e",
+          "name": "Baby Boogy Farm",
+          "role": "farm",
+          "profileId": "Baby Boogy Farm"
+        },
+        {
+          "characterKey": "character-892db66afc4d773bbd4b9b0038ef04c8",
+          "name": "Baby Boogy15",
+          "role": "farm",
+          "profileId": "Baby Boogy15"
+        },
+        {
+          "characterKey": "character-3d2cd64c43729a921c11ad77845eefe2",
+          "name": "Boogyman Farm",
+          "role": "farm",
+          "profileId": "Boogyman Farm"
+        }
+      ],
+      "currentCharacterKey": "character-3d2cd64c43729a921c11ad77845eefe2"
+    },
+    "Arekᴾᴸfarm": {
+      "characters": [
+        {
+          "characterKey": "character-d5d858184e545da6991d9ba24f248dd0",
+          "name": "Arekᴾᴸ",
+          "role": "main",
+          "profileId": "Arekᴾᴸ"
+        },
+        {
+          "characterKey": "character-4065365013c1c983fe9ec11f621bb19a",
+          "name": "Arekᴾᴸfarm",
+          "role": "farm",
+          "profileId": "Arekᴾᴸfarm"
+        }
+      ],
+      "currentCharacterKey": "character-4065365013c1c983fe9ec11f621bb19a"
+    },
+    "Adrian 2": {
+      "characters": [
+        {
+          "characterKey": "character-770c3fd7ba282c4718b45320f21868de",
+          "name": "メAdrianメ",
+          "role": "main",
+          "profileId": "profile-ef205384fc0a4cf48201a2c528c9d199"
+        },
+        {
+          "characterKey": "character-c8f00953b0870cd09f89b87a2ac842ca",
+          "name": "Adrian 2",
+          "role": "farm",
+          "profileId": "Adrian 2"
+        },
+        {
+          "characterKey": "character-8b039adcf1ab742b071a56ed74c75720",
+          "name": "Adrian 5",
+          "role": "farm",
+          "profileId": "Adrian 5"
+        },
+        {
+          "characterKey": "character-8f8c79f6995fa3598e86f97a755abca0",
+          "name": "Adrian3",
+          "role": "farm",
+          "profileId": "Adrian3"
+        },
+        {
+          "characterKey": "character-5e84b3385acffbd12af371788e0166c4",
+          "name": "Adrian4",
+          "role": "farm",
+          "profileId": "Adrian4"
+        },
+        {
+          "characterKey": "character-5b7992aa5c0bff9a1f7d199091ddb34e",
+          "name": "Adrian6",
+          "role": "farm",
+          "profileId": "Adrian6"
+        }
+      ],
+      "currentCharacterKey": "character-c8f00953b0870cd09f89b87a2ac842ca"
+    },
+    "Sheeesshh  Food": {
+      "characters": [
+        {
+          "characterKey": "character-ec2f114e33906788a98b7ff7bba73e20",
+          "name": "Angela D Pinili",
+          "role": "main",
+          "profileId": "Angela D Pinili"
+        },
+        {
+          "characterKey": "character-1cb39efb3c8f35724d89e04643927206",
+          "name": "Sheeesshh  Food",
+          "role": "farm",
+          "profileId": "Sheeesshh  Food"
+        }
+      ],
+      "currentCharacterKey": "character-1cb39efb3c8f35724d89e04643927206"
+    },
+    "Marbon4": {
+      "characters": [
+        {
+          "characterKey": "character-2ee53b12aea9039ac7316266e061585a",
+          "name": "MarBon",
+          "role": "main",
+          "profileId": "MarBon"
+        },
+        {
+          "characterKey": "character-beb72524e8348332407f8122adea98f7",
+          "name": "Marbon1",
+          "role": "farm",
+          "profileId": "Marbon1"
+        },
+        {
+          "characterKey": "character-9f4f5f70015c868a49cd538b33ef8a7f",
+          "name": "Marbon2",
+          "role": "farm",
+          "profileId": "Marbon2"
+        },
+        {
+          "characterKey": "character-503df9dcb33b11c72a79e985ef4f4f9a",
+          "name": "Marbon3",
+          "role": "farm",
+          "profileId": "Marbon3"
+        },
+        {
+          "characterKey": "character-3fc8569180874f58f23396c00b5a7f8c",
+          "name": "Marbon4",
+          "role": "farm",
+          "profileId": "Marbon4"
+        }
+      ],
+      "currentCharacterKey": "character-3fc8569180874f58f23396c00b5a7f8c"
+    },
+    "FIGHTIER F4": {
+      "characters": [
+        {
+          "characterKey": "character-eaa444111faa191c12ea51cb1246463a",
+          "name": "FIGHTIER F2",
+          "role": "farm",
+          "profileId": "FIGHTIER F2"
+        },
+        {
+          "characterKey": "character-06dd0ff63e1c4448f9371ed7c076de88",
+          "name": "FIGHTIER F3",
+          "role": "farm",
+          "profileId": "FIGHTIER F3"
+        },
+        {
+          "characterKey": "character-c9adf17c0794bd056173ace73e751d87",
+          "name": "FIGHTIER F4",
+          "role": "farm",
+          "profileId": "FIGHTIER F4"
+        },
+        {
+          "characterKey": "character-ae59ffb4a5fd757a5a80ee2f0a55ed1f",
+          "name": "FIGHTIER F5",
+          "role": "farm",
+          "profileId": "FIGHTIER F5"
+        }
+      ],
+      "currentCharacterKey": "character-c9adf17c0794bd056173ace73e751d87"
+    },
+    "Spelaktorfarm4": {
+      "characters": [
+        {
+          "characterKey": "character-f8458f7d5fa98d4ed0e41251483e45f8",
+          "name": "Spelaktor",
+          "role": "main",
+          "profileId": "Spelaktor"
+        },
+        {
+          "characterKey": "character-85bc4af64189680d6b672faed642f6ad",
+          "name": "Spelaktorfarm",
+          "role": "farm",
+          "profileId": "Spelaktorfarm"
+        },
+        {
+          "characterKey": "character-7b9e6cd74e6b580199ad5df3451366cc",
+          "name": "Spelaktorfarm3",
+          "role": "farm",
+          "profileId": "Spelaktorfarm3"
+        },
+        {
+          "characterKey": "character-6e7ce9c32ffcc4bd144659b89ed8231b",
+          "name": "Spelaktorfarm4",
+          "role": "farm",
+          "profileId": "Spelaktorfarm4"
+        }
+      ],
+      "currentCharacterKey": "character-6e7ce9c32ffcc4bd144659b89ed8231b"
+    },
+    "Spelaktorfarm3": {
+      "characters": [
+        {
+          "characterKey": "character-f8458f7d5fa98d4ed0e41251483e45f8",
+          "name": "Spelaktor",
+          "role": "main",
+          "profileId": "Spelaktor"
+        },
+        {
+          "characterKey": "character-85bc4af64189680d6b672faed642f6ad",
+          "name": "Spelaktorfarm",
+          "role": "farm",
+          "profileId": "Spelaktorfarm"
+        },
+        {
+          "characterKey": "character-7b9e6cd74e6b580199ad5df3451366cc",
+          "name": "Spelaktorfarm3",
+          "role": "farm",
+          "profileId": "Spelaktorfarm3"
+        },
+        {
+          "characterKey": "character-6e7ce9c32ffcc4bd144659b89ed8231b",
+          "name": "Spelaktorfarm4",
+          "role": "farm",
+          "profileId": "Spelaktorfarm4"
+        }
+      ],
+      "currentCharacterKey": "character-7b9e6cd74e6b580199ad5df3451366cc"
+    },
+    "FIGHTIER F5": {
+      "characters": [
+        {
+          "characterKey": "character-eaa444111faa191c12ea51cb1246463a",
+          "name": "FIGHTIER F2",
+          "role": "farm",
+          "profileId": "FIGHTIER F2"
+        },
+        {
+          "characterKey": "character-06dd0ff63e1c4448f9371ed7c076de88",
+          "name": "FIGHTIER F3",
+          "role": "farm",
+          "profileId": "FIGHTIER F3"
+        },
+        {
+          "characterKey": "character-c9adf17c0794bd056173ace73e751d87",
+          "name": "FIGHTIER F4",
+          "role": "farm",
+          "profileId": "FIGHTIER F4"
+        },
+        {
+          "characterKey": "character-ae59ffb4a5fd757a5a80ee2f0a55ed1f",
+          "name": "FIGHTIER F5",
+          "role": "farm",
+          "profileId": "FIGHTIER F5"
+        }
+      ],
+      "currentCharacterKey": "character-ae59ffb4a5fd757a5a80ee2f0a55ed1f"
+    },
+    "Baby Boogy Farm": {
+      "characters": [
+        {
+          "characterKey": "character-b515cf132f94037ed72d3cd302cd7a73",
+          "name": "忍 Boogyman15",
+          "role": "main",
+          "profileId": "忍 Boogyman15"
+        },
+        {
+          "characterKey": "character-a9f8e3b6ac8c2487d6f4bddb7901765e",
+          "name": "Baby Boogy Farm",
+          "role": "farm",
+          "profileId": "Baby Boogy Farm"
+        },
+        {
+          "characterKey": "character-892db66afc4d773bbd4b9b0038ef04c8",
+          "name": "Baby Boogy15",
+          "role": "farm",
+          "profileId": "Baby Boogy15"
+        },
+        {
+          "characterKey": "character-3d2cd64c43729a921c11ad77845eefe2",
+          "name": "Boogyman Farm",
+          "role": "farm",
+          "profileId": "Boogyman Farm"
+        }
+      ],
+      "currentCharacterKey": "character-a9f8e3b6ac8c2487d6f4bddb7901765e"
+    },
+    "15Zax2": {
+      "characters": [
+        {
+          "characterKey": "character-bb8ad3376ae9dec4cfe8b56cfbdfe312",
+          "name": "15Zax",
+          "role": "main",
+          "profileId": "15Zax"
+        },
+        {
+          "characterKey": "character-e49d130447c2a5b1133477e78bb221ac",
+          "name": "15Zax2",
+          "role": "farm",
+          "profileId": "15Zax2"
+        }
+      ],
+      "currentCharacterKey": "character-e49d130447c2a5b1133477e78bb221ac"
+    },
+    "FIGHTIER F2": {
+      "characters": [
+        {
+          "characterKey": "character-eaa444111faa191c12ea51cb1246463a",
+          "name": "FIGHTIER F2",
+          "role": "farm",
+          "profileId": "FIGHTIER F2"
+        },
+        {
+          "characterKey": "character-06dd0ff63e1c4448f9371ed7c076de88",
+          "name": "FIGHTIER F3",
+          "role": "farm",
+          "profileId": "FIGHTIER F3"
+        },
+        {
+          "characterKey": "character-c9adf17c0794bd056173ace73e751d87",
+          "name": "FIGHTIER F4",
+          "role": "farm",
+          "profileId": "FIGHTIER F4"
+        },
+        {
+          "characterKey": "character-ae59ffb4a5fd757a5a80ee2f0a55ed1f",
+          "name": "FIGHTIER F5",
+          "role": "farm",
+          "profileId": "FIGHTIER F5"
+        }
+      ],
+      "currentCharacterKey": "character-eaa444111faa191c12ea51cb1246463a"
+    },
+    "Angela D Pinili": {
+      "characters": [
+        {
+          "characterKey": "character-ec2f114e33906788a98b7ff7bba73e20",
+          "name": "Angela D Pinili",
+          "role": "main",
+          "profileId": "Angela D Pinili"
+        },
+        {
+          "characterKey": "character-1cb39efb3c8f35724d89e04643927206",
+          "name": "Sheeesshh  Food",
+          "role": "farm",
+          "profileId": "Sheeesshh  Food"
+        }
+      ],
+      "currentCharacterKey": "character-ec2f114e33906788a98b7ff7bba73e20"
+    },
+    "FIGHTIER F3": {
+      "characters": [
+        {
+          "characterKey": "character-eaa444111faa191c12ea51cb1246463a",
+          "name": "FIGHTIER F2",
+          "role": "farm",
+          "profileId": "FIGHTIER F2"
+        },
+        {
+          "characterKey": "character-06dd0ff63e1c4448f9371ed7c076de88",
+          "name": "FIGHTIER F3",
+          "role": "farm",
+          "profileId": "FIGHTIER F3"
+        },
+        {
+          "characterKey": "character-c9adf17c0794bd056173ace73e751d87",
+          "name": "FIGHTIER F4",
+          "role": "farm",
+          "profileId": "FIGHTIER F4"
+        },
+        {
+          "characterKey": "character-ae59ffb4a5fd757a5a80ee2f0a55ed1f",
+          "name": "FIGHTIER F5",
+          "role": "farm",
+          "profileId": "FIGHTIER F5"
+        }
+      ],
+      "currentCharacterKey": "character-06dd0ff63e1c4448f9371ed7c076de88"
+    },
+    "Metallfarm": {
+      "characters": [
+        {
+          "characterKey": "character-c71b4a2d6a4e3b3489d458779d121e1d",
+          "name": "Metalldrift",
+          "role": "main",
+          "profileId": "Metalldrift"
+        },
+        {
+          "characterKey": "character-16a0854838dc28bf4b86a13edc733699",
+          "name": "Metallfarm",
+          "role": "farm",
+          "profileId": "Metallfarm"
+        }
+      ],
+      "currentCharacterKey": "character-16a0854838dc28bf4b86a13edc733699"
+    },
+    "Adrian3": {
+      "characters": [
+        {
+          "characterKey": "character-770c3fd7ba282c4718b45320f21868de",
+          "name": "メAdrianメ",
+          "role": "main",
+          "profileId": "profile-ef205384fc0a4cf48201a2c528c9d199"
+        },
+        {
+          "characterKey": "character-c8f00953b0870cd09f89b87a2ac842ca",
+          "name": "Adrian 2",
+          "role": "farm",
+          "profileId": "Adrian 2"
+        },
+        {
+          "characterKey": "character-8b039adcf1ab742b071a56ed74c75720",
+          "name": "Adrian 5",
+          "role": "farm",
+          "profileId": "Adrian 5"
+        },
+        {
+          "characterKey": "character-8f8c79f6995fa3598e86f97a755abca0",
+          "name": "Adrian3",
+          "role": "farm",
+          "profileId": "Adrian3"
+        },
+        {
+          "characterKey": "character-5e84b3385acffbd12af371788e0166c4",
+          "name": "Adrian4",
+          "role": "farm",
+          "profileId": "Adrian4"
+        },
+        {
+          "characterKey": "character-5b7992aa5c0bff9a1f7d199091ddb34e",
+          "name": "Adrian6",
+          "role": "farm",
+          "profileId": "Adrian6"
+        }
+      ],
+      "currentCharacterKey": "character-8f8c79f6995fa3598e86f97a755abca0"
+    },
+    "Adrian6": {
+      "characters": [
+        {
+          "characterKey": "character-770c3fd7ba282c4718b45320f21868de",
+          "name": "メAdrianメ",
+          "role": "main",
+          "profileId": "profile-ef205384fc0a4cf48201a2c528c9d199"
+        },
+        {
+          "characterKey": "character-c8f00953b0870cd09f89b87a2ac842ca",
+          "name": "Adrian 2",
+          "role": "farm",
+          "profileId": "Adrian 2"
+        },
+        {
+          "characterKey": "character-8b039adcf1ab742b071a56ed74c75720",
+          "name": "Adrian 5",
+          "role": "farm",
+          "profileId": "Adrian 5"
+        },
+        {
+          "characterKey": "character-8f8c79f6995fa3598e86f97a755abca0",
+          "name": "Adrian3",
+          "role": "farm",
+          "profileId": "Adrian3"
+        },
+        {
+          "characterKey": "character-5e84b3385acffbd12af371788e0166c4",
+          "name": "Adrian4",
+          "role": "farm",
+          "profileId": "Adrian4"
+        },
+        {
+          "characterKey": "character-5b7992aa5c0bff9a1f7d199091ddb34e",
+          "name": "Adrian6",
+          "role": "farm",
+          "profileId": "Adrian6"
+        }
+      ],
+      "currentCharacterKey": "character-5b7992aa5c0bff9a1f7d199091ddb34e"
+    },
+    "Adrian 5": {
+      "characters": [
+        {
+          "characterKey": "character-770c3fd7ba282c4718b45320f21868de",
+          "name": "メAdrianメ",
+          "role": "main",
+          "profileId": "profile-ef205384fc0a4cf48201a2c528c9d199"
+        },
+        {
+          "characterKey": "character-c8f00953b0870cd09f89b87a2ac842ca",
+          "name": "Adrian 2",
+          "role": "farm",
+          "profileId": "Adrian 2"
+        },
+        {
+          "characterKey": "character-8b039adcf1ab742b071a56ed74c75720",
+          "name": "Adrian 5",
+          "role": "farm",
+          "profileId": "Adrian 5"
+        },
+        {
+          "characterKey": "character-8f8c79f6995fa3598e86f97a755abca0",
+          "name": "Adrian3",
+          "role": "farm",
+          "profileId": "Adrian3"
+        },
+        {
+          "characterKey": "character-5e84b3385acffbd12af371788e0166c4",
+          "name": "Adrian4",
+          "role": "farm",
+          "profileId": "Adrian4"
+        },
+        {
+          "characterKey": "character-5b7992aa5c0bff9a1f7d199091ddb34e",
+          "name": "Adrian6",
+          "role": "farm",
+          "profileId": "Adrian6"
+        }
+      ],
+      "currentCharacterKey": "character-8b039adcf1ab742b071a56ed74c75720"
+    },
+    "Adrian4": {
+      "characters": [
+        {
+          "characterKey": "character-770c3fd7ba282c4718b45320f21868de",
+          "name": "メAdrianメ",
+          "role": "main",
+          "profileId": "profile-ef205384fc0a4cf48201a2c528c9d199"
+        },
+        {
+          "characterKey": "character-c8f00953b0870cd09f89b87a2ac842ca",
+          "name": "Adrian 2",
+          "role": "farm",
+          "profileId": "Adrian 2"
+        },
+        {
+          "characterKey": "character-8b039adcf1ab742b071a56ed74c75720",
+          "name": "Adrian 5",
+          "role": "farm",
+          "profileId": "Adrian 5"
+        },
+        {
+          "characterKey": "character-8f8c79f6995fa3598e86f97a755abca0",
+          "name": "Adrian3",
+          "role": "farm",
+          "profileId": "Adrian3"
+        },
+        {
+          "characterKey": "character-5e84b3385acffbd12af371788e0166c4",
+          "name": "Adrian4",
+          "role": "farm",
+          "profileId": "Adrian4"
+        },
+        {
+          "characterKey": "character-5b7992aa5c0bff9a1f7d199091ddb34e",
+          "name": "Adrian6",
+          "role": "farm",
+          "profileId": "Adrian6"
+        }
+      ],
+      "currentCharacterKey": "character-5e84b3385acffbd12af371788e0166c4"
+    },
+    "BabydonnaFarm": {
+      "characters": [
+        {
+          "characterKey": "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+          "name": "Symphоny",
+          "role": "main",
+          "profileId": "Symphоny"
+        },
+        {
+          "characterKey": "character-f2ee978ce7f75dd73342ad9ac3211c45",
+          "name": "メDōɳɳata",
+          "role": "main",
+          "profileId": "メDōɳɳata"
+        },
+        {
+          "characterKey": "character-593b63e805a87ed2d7aafa95447aebc3",
+          "name": "BabydonnaFarm",
+          "role": "farm",
+          "profileId": "BabydonnaFarm"
+        },
+        {
+          "characterKey": "character-34e4561db5919b79913956ee4774d4fa",
+          "name": "DonnataFarm",
+          "role": "farm",
+          "profileId": "DonnataFarm"
+        },
+        {
+          "characterKey": "character-436ca3c1d0fd5a44339864dd8001e8e2",
+          "name": "Symphony F1",
+          "role": "farm",
+          "profileId": "Symphony F1"
+        },
+        {
+          "characterKey": "character-a1bb87c287cd747fcc8e854679b5bbae",
+          "name": "Symphony F2",
+          "role": "farm",
+          "profileId": "Symphony F2"
+        },
+        {
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "name": "Symphony F3",
+          "role": "farm",
+          "profileId": "profile-7bf1bdaf078a40b6bff406e788894d1b"
+        },
+        {
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "name": "Symphony F4",
+          "role": "farm",
+          "profileId": "profile-6933fef595254ecab4bde9551c2ec912"
+        }
+      ],
+      "currentCharacterKey": "character-593b63e805a87ed2d7aafa95447aebc3",
+      "teams": [
+        {
+          "name": "Symphony",
+          "status": "current",
+          "operation": "joint",
+          "members": [
+            "Donnata",
+            "Fireball"
+          ],
+          "jointCharacters": [
+            "character-3cc4118fd14d1bd6087ca9754ef2adc2",
+            "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+            "character-a65ee6f75c5b03d69f87208052316bfb",
+            "character-436ca3c1d0fd5a44339864dd8001e8e2",
+            "character-a1bb87c287cd747fcc8e854679b5bbae"
+          ],
+          "established": "2026-10-28"
+        }
+      ],
+      "history": [
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F3",
+          "characterKey": "character-a65ee6f75c5b03d69f87208052316bfb",
+          "operation": "joint",
+          "from": "2026-12-12"
+        },
+        {
+          "kind": "operation_changed",
+          "name": "Symphony F4",
+          "characterKey": "character-f0ed5bdcd23268939fe70e40fd8e8cb5",
+          "operation": "joint",
+          "from": "2026-12-12"
+        }
+      ]
+    }
+  }
+}
