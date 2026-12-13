@@ -131,7 +131,7 @@ function initializeChartUI(root){
     All radii represent screen pixels, not scale-dependent SVG user units. */
  const chartDotRadius=3.5,chartLatestDotRadius=5.5,chartHoverRingRadius=13;
  const chartLastHaloRadius=9;
- function chartMarkerSvg(x,y,latest,type){
+ function chartMarkerSvg(x,y,latest,type,outcome='not-comparable'){
   const classes={
    line:['unified-chart-point','chart-point-hit','chart-latest-halo'],
    player:['player-lollipop-dot','player-lollipop-hit','player-lollipop-halo'],
@@ -142,7 +142,8 @@ function initializeChartUI(root){
   const circle=(name,r)=>`<circle class="${name}" cx="${x}" cy="${y}" r="${r}" data-chart-px-radius="${r}"/>`;
   return (latest?circle('chart-marker-halo '+halo,chartLastHaloRadius):'')
    +circle('chart-marker-hit '+hit,chartHoverRingRadius)
-   +circle('chart-marker-dot '+dot,latest?chartLatestDotRadius:chartDotRadius);
+   +circle('chart-marker-dot '+dot,latest?chartLatestDotRadius:chartDotRadius)
+   +(latest&&outcome!=='not-comparable'?'<g class="chart-progression-icon" aria-hidden="true" data-x="'+x+'" data-y="'+y+'" transform="translate('+(x-12)+' '+(y+12)+') scale(.5)">'+signalMetricIcons[outcomeIconKey(outcome)]+'</g>':'');
  }
  /* Normalize SVG circles to physical CSS pixels when any chart changes size.
     The fixed-size SVG in the HTML Requirements chart also uses this renderer. */
@@ -195,6 +196,12 @@ function initializeChartUI(root){
    const sparse=bounds.width<480&&events.length>3;
    label.style.visibility=sparse&&i!==0&&i!==Math.floor((events.length-1)/2)&&i!==events.length-1?'hidden':'';
    label.style.fontSize=String(Math.min(25,11/scale))+'px';
+  });
+  // Keep the outcome icon a constant 14 CSS pixels; prefer above the point, below near the top edge.
+  svg.querySelectorAll('.chart-progression-icon').forEach(icon=>{
+   const x=Number(icon.dataset.x),y=Number(icon.dataset.y),size=14/scale,gap=12/scale;
+   const top=y-gap-size>=0?y-gap-size:y+gap;
+   icon.setAttribute('transform','translate('+(x-size/2)+' '+top+') scale('+(size/24)+')');
   });
   svg.querySelectorAll('circle[data-chart-px-radius]').forEach(circle=>{
    const radius=Number(circle.dataset.chartPxRadius);

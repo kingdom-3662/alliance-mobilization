@@ -1,5 +1,9 @@
 # Website audit and improvement record
 
+## 13 December 2026 — Semantic progression endpoints (proposed)
+
+User approved combined B/C on all chronological charts: latest available point uses semantic outcome color and shared direction icon, with centered icon above the Dashboard lollipop number. Compare adjacent displayed values; placement reverses direction, player history uses prior eligible result, missing baseline is not comparable. Retain steel-blue traces, historical marks and structural neutrals; preserve non-progression chart roles and scoring. Reserve vertical clearance and keep text/mark contrast separate. Update both-theme rendered assertions and boundary cases. CI pending.
+
 ## 12 December 2026 — Restrained KPI iconography and historical lollipop value colors (proposed)
 
 User approved Option A with distinct icon identities and steel-blue historical Dashboard lollipop numbers. Add value-adjacent icons only to shared Performance pulse/Signals summary, Alliance development and individual aggregate signal. Reuse direction shapes from the signal matrix; assessed player, latest result and best record icons are distinct from reserved metric glyphs. Inherit semantic value colors and omit unavailable KPI icons. Historical lollipop numbers use adaptive supporting text (#8BAED3 dark / #486B8E light); latest gold and unavailable neutral retained. Preserve all labels, scoring, layout structure and data. Extend rendered regression coverage and keep text contrast gates. Full CI pending.

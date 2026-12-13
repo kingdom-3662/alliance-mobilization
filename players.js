@@ -159,9 +159,10 @@ function playerRequirementChart(events){
  }).join('');
  const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
  const line=values.length>1?'<polyline class="chart-series-line" points="'+points+'" fill="none" stroke="var(--chart-line-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':'';
+ const latestIndex=events.length-1,outcome=progressionOutcome(values,latestIndex,1);
  const marks=events.map((event,i)=>{
   const value=values[i];
-  return '<g class="chart-tooltip-target" tabindex="0" focusable="true" role="img" '+chartTooltipAttributes(event.event,performancePercent(value),fmt(event.points)+' of '+fmt(event.minimum)+' required points · '+(i?'vs previous eligible event: '+signalSigned(value-values[i-1],' pp'):'First eligible recorded event'))+'>'+chartMarkerSvg(x(i),y(value),i===events.length-1,'line')+'</g>';
+  return '<g class="chart-tooltip-target'+(i===latestIndex?' progression-latest progression-'+outcome:'')+'" tabindex="0" focusable="true" role="img" '+chartTooltipAttributes(event.event,performancePercent(value),fmt(event.points)+' of '+fmt(event.minimum)+' required points · '+(i?'vs previous eligible event: '+signalSigned(value-values[i-1],' pp'):'First eligible recorded event')+(i===latestIndex?' · '+progressionOutcomeLabel(outcome):''))+(i===latestIndex?' data-progression-outcome="'+outcome+'"':'')+'>'+chartMarkerSvg(x(i),y(value),i===latestIndex,'line',outcome)+'</g>';
  }).join('');
  const labelPositions=[0,Math.floor((events.length-1)/2),events.length-1].filter((v,i,a)=>a.indexOf(v)===i);
  const labels=labelPositions.map(i=>'<text class="unified-chart-x" x="'+x(i)+'" y="'+(h-10)+'" text-anchor="'+(events.length===1?'middle':i===0?'start':i===events.length-1?'end':'middle')+'">'+esc(shortEventLabel(events[i].event))+'</text>').join('');

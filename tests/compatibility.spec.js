@@ -629,7 +629,8 @@ async function checkProfileHierarchy(page,route){
    for(const line of await history.locator('.chart-series-line').all())await expectSemanticColor(line,'stroke','--chart-support-mark');
    const markers=history.locator('.chart-marker-dot');
    if(await markers.count()){
-    await expectSemanticColor(markers.last(),'fill','--chart-focus-mark');
+    const outcome=await markers.last().evaluate(el=>el.closest('[data-progression-outcome]').dataset.progressionOutcome);
+    await expectSemanticColor(markers.last(),'fill',({up:'--progression-positive-mark',down:'--progression-negative-mark',stable:'--neutral-chart','not-comparable':'--chart-support-mark'})[outcome]);
     for(const mark of (await markers.all()).slice(0,-1))await expectSemanticColor(mark,'fill','--chart-support-mark');
    }
   }
@@ -692,13 +693,16 @@ async function checkDashboardFocalMarks(page){
   const stems=[...document.querySelectorAll('.dashboard-mini-observation:not(.unavailable) .dashboard-mini-stem')].map(el=>{
    const latest=el.closest('.dashboard-mini-observation').classList.contains('latest');
    const mark=getComputedStyle(el).backgroundColor,tip=getComputedStyle(el,'::before').backgroundColor;
-   return {role:latest?'latest':'historical',mark,tip,expected:latest?focal:support,ratio:contrast(mark,panel)};
+   const outcome=el.closest('.dashboard-mini-observation').dataset.progressionOutcome;
+   const expected=latest?resolve(({up:'--progression-positive-mark',down:'--progression-negative-mark',stable:'--neutral-chart','not-comparable':'--chart-support-mark'})[outcome]):support;
+   return {role:latest?'latest':'historical',mark,tip,expected,ratio:contrast(mark,panel)};
   });
   return {bars,stems};
  });
  const latestLabel=page.locator('.dashboard-mini-observation.latest .dashboard-mini-value');
  await expect(latestLabel).toHaveCount(1);
- await expectSemanticColor(latestLabel,'color',(await latestLabel.evaluate(el=>el.closest('.dashboard-mini-observation').classList.contains('unavailable')))?'--ui-secondary':'--accent-text');
+ const labelState=await latestLabel.evaluate(el=>{const obs=el.closest('.dashboard-mini-observation');return {unavailable:obs.classList.contains('unavailable'),outcome:obs.dataset.progressionOutcome}});
+ await expectSemanticColor(latestLabel,'color',labelState.unavailable?'--ui-secondary':({up:'--outcome-positive',down:'--outcome-negative',stable:'--ui-secondary','not-comparable':'--chart-support-text'})[labelState.outcome]);
  for(const label of await page.locator('.dashboard-mini-observation:not(.latest) .dashboard-mini-value').all())await expectSemanticColor(label,'color',(await label.evaluate(el=>el.closest('.dashboard-mini-observation').classList.contains('unavailable')))?'--ui-secondary':'--chart-support-text');
  expect(evidence.bars).toHaveLength(3);
  expect(evidence.stems.filter(x=>x.role==='latest')).toHaveLength(evidence.stems.length?1:0);

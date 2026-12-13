@@ -2024,7 +2024,7 @@ main{padding-top:var(--space-major)}
 /* Player profile consolidation: assessment first, independent development, recorded history. */
 .profile-metric-detail{min-width:0}
 .profile-requirement-history .player-requirement-line{display:block;width:100%;height:auto;margin-top:12px;--chart-line-color:var(--chart-context-mark)}
-.profile-requirement-history .player-requirement-line .chart-tooltip-target:last-of-type{--chart-line-color:var(--chart-focus-mark)}
+
 .profile-development-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);align-items:stretch}
 .profile-development-signal{min-width:0;gap:8px}
 .profile-signal-dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line);margin-top:8px}
@@ -2363,7 +2363,7 @@ html:has(#app>.in-page-navigation){scroll-padding-top:126px}
 .dashboard-attainment-info:hover{color:var(--ui-primary)}
 .dashboard-attainment-info:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
 .dashboard-recent-heading .muted{font-size:11px;font-weight:400}
-.dashboard-mini-series{position:relative;display:flex;align-items:stretch;gap:8px;min-width:0;padding-top:24px}.dashboard-mini-series:before{content:"";position:absolute;top:111px;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}
+.dashboard-mini-series{position:relative;display:flex;align-items:stretch;gap:8px;min-width:0;padding-top:44px}.dashboard-mini-series:before{content:"";position:absolute;top:131px;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}
 .dashboard-mini-observation{flex:1 1 0;min-width:0;display:grid;grid-template-rows:88px 1fr;gap:8px;align-items:start;text-align:center;color:var(--ui-secondary);font-size:11px;font-variant-numeric:tabular-nums}
 .dashboard-mini-observation.latest{color:var(--ui-primary);font-weight:650}
 .dashboard-mini-track{position:relative;display:block;height:88px}
@@ -3243,16 +3243,16 @@ html[data-theme="light"]{--control-hover-surface:var(--panel2);--control-pressed
 /* Dashboard: highlight Overall and the latest event, not a metric category. */
 :root{--chart-focus-mark:var(--series-gold-mark);--chart-context-mark:var(--chart-support-mark)}
 .dashboard-mini-observation .dashboard-mini-stem{color:var(--chart-context-mark)}
-.dashboard-mini-observation.latest .dashboard-mini-stem{color:var(--chart-focus-mark)}
+.dashboard-mini-observation.latest .dashboard-mini-stem{color:var(--progression-mark,var(--chart-support-mark))}
 .dashboard-mini-observation .dashboard-mini-value{color:var(--chart-support-text)}
 .dashboard-mini-observation.unavailable .dashboard-mini-value{color:var(--ui-secondary)}
-.dashboard-mini-observation.latest:not(.unavailable) .dashboard-mini-value{color:var(--accent-text);font-weight:650}
+.dashboard-mini-observation.latest:not(.unavailable) .dashboard-mini-value{color:var(--progression-text,var(--chart-support-text));font-weight:650}
 .dashboard-mini-observation.latest.unavailable .dashboard-mini-value{color:var(--ui-secondary);font-weight:650}
 @media(forced-colors:active){.topbar #mainNavigation .nav-btn.active{box-shadow:none;outline:1px solid Highlight}}
 
 /* Events: independent single-metric charts, neutral context and focal latest observation. */
 .event-trend-svg:is(.tone-overall,.tone-reliability,.tone-contribution){--chart-line-color:var(--chart-context-mark);--trend-chart-color:var(--chart-context-mark)}
-.event-trend-svg .chart-tooltip-target:last-of-type{--chart-line-color:var(--chart-focus-mark)}
+
 
 /* Contextual graphical roles: fixed geometry, surface-safe marks. */
 :root{--chart-support-mark:#8baed3;--chart-support-text:#8baed3;--chart-principal-mark:#e8c66d}
@@ -3279,3 +3279,14 @@ html[data-theme="light"] :is(.event-detail-metric-bar,.players-overall-inner) .a
 /* Restrained value-adjacent outline icons; inherit outcome/neutral value color, never metric-category hues. */
 .kpi-value-icon{display:inline-block;width:18px;height:18px;margin-inline-end:var(--space-xs);vertical-align:-.10em;fill:none;stroke:currentColor;stroke-width:var(--icon-stroke);stroke-linecap:round;stroke-linejoin:round;color:inherit;pointer-events:none}
 @media(max-width:680px){.kpi-value-icon{width:16px;height:16px}}
+
+/* Chronological endpoints encode development, not rank or absolute attainment. */
+:root{--progression-positive-mark:var(--outcome-positive);--progression-negative-mark:var(--outcome-negative)}
+html[data-theme="light"]{--progression-positive-mark:var(--positive-mark);--progression-negative-mark:var(--negative-mark)}
+.progression-up{--progression-mark:var(--progression-positive-mark);--progression-text:var(--outcome-positive)}
+.progression-down{--progression-mark:var(--progression-negative-mark);--progression-text:var(--outcome-negative)}
+.progression-stable{--progression-mark:var(--neutral-chart);--progression-text:var(--ui-secondary)}
+.progression-not-comparable{--progression-mark:var(--chart-support-mark);--progression-text:var(--chart-support-text)}
+.unified-line-chart .chart-tooltip-target.progression-latest{--chart-line-color:var(--progression-mark)}
+.chart-progression-icon{fill:none;stroke:var(--progression-mark);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.dashboard-mini-direction{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:var(--icon-stroke);stroke-linecap:round;stroke-linejoin:round;background:var(--panel)}
