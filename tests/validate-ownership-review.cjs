@@ -39,4 +39,30 @@ assert.throws(()=>review(data,{...manifest,groups:[{...groups[0],rows:[{...a[0],
 assert.throws(()=>review(data,{...manifest,groups:[...groups.slice(0,2),{...groups[2],characterId:'100'}]},analytics,'synthetic'),/Multiple (rows|periods)/);
 assert.throws(()=>review(data,{...manifest,groups:[{...groups[0],events:{...groups[0].events,e0:{status:'confirmed_outside',ownership:'within',evidence:'Synthetic conflict'}}},...groups.slice(1)]},analytics,'synthetic'),/contradicts/);
 assert.throws(()=>review(data,{...manifest,groups:[groups[0],{...groups[1],events:{...groups[1].events,e0:{status:'likely_member',ownership:'within',evidence:'Synthetic overlapping assessment'}}},groups[2]]},analytics,'synthetic'),/Multiple periods/);
-console.log('Ownership-period shadow review: synthetic validation passed.');
+// The existing fixture now exercises the combined policy via review(), too.
+const vm=require('node:vm');
+const mixed=JSON.parse(JSON.stringify(data));
+mixed.eventMembership={schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:Object.fromEntries(mixed.players.map(p=>[p.id,p.id==='fallback'?'legacy':Object.fromEntries(mixed.events.map(e=>[e.id,'likely_member']))]))};
+const checks=(input,expr)=>{const context=vm.createContext({data:input});vm.runInContext(analytics,context);return vm.runInContext(expr,context);};
+const assessment="data.players.map(p=>({id:p.id,reviewed:assessParticipation(p,data).reviewed,window:assessParticipation(p,data).window}))";
+assert.equal(checks(mixed,"approvedParticipationPolicy(data)"),true);
+assert.equal(checks(mixed,assessment).find(x=>x.id==='fallback').reviewed,false);
+assert.equal(checks(mixed,assessment).find(x=>x.id==='legacy').reviewed,true);
+const copy=()=>JSON.parse(JSON.stringify(mixed));
+for(const mutate of [
+ d=>{delete d.eventMembership.profiles.fallback},
+ d=>{delete d.eventMembership.profiles.legacy.e0},
+ d=>{d.eventMembership.profiles.legacy.e0='invented'},
+ d=>{d.eventMembership.profiles.extra='legacy'},
+ d=>{d.eventMembership.profiles.legacy.extra='likely_member'},
+ d=>{d.eventMembership.scoringApproved=false},
+ d=>{d.eventMembership.publicationApproved=false}
+]){
+ const invalid=copy();mutate(invalid);
+ assert.equal(checks(invalid,"approvedParticipationPolicy(data)"),false);
+ assert.ok(checks(invalid,assessment).every(x=>!x.reviewed));
+}
+const legacyOnly=copy();for(const id of Object.keys(legacyOnly.eventMembership.profiles))legacyOnly.eventMembership.profiles[id]='legacy';
+assert.equal(checks(legacyOnly,"approvedParticipationPolicy(data)"),true);
+assert.equal(checks(legacyOnly,assessment).find(x=>x.id==='fallback').window,checks(data,assessment).find(x=>x.id==='fallback').window);
+console.log('Ownership-period shadow and mixed-policy validation passed.');
