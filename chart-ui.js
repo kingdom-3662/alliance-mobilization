@@ -10,7 +10,7 @@ function initializeChartUI(root){
  chartTip.hidden=true;
  const tipTitle=document.createElement('div'),tipValue=document.createElement('strong'),tipDetail=document.createElement('small'),tipScrollHint=document.createElement('small');
  tipTitle.className='chart-tip-title';tipValue.className='chart-tip-value';tipDetail.className='chart-tip-detail';
- tipScrollHint.className='chart-tip-scroll-hint';tipScrollHint.textContent='Scroll for more · Page Up / Down';tipScrollHint.hidden=true;
+ tipScrollHint.className='chart-tip-scroll-hint';tipScrollHint.textContent=uiText('Scroll for more · Page Up / Down');tipScrollHint.hidden=true;
  chartTip.append(tipTitle,tipValue,tipScrollHint,tipDetail);
  document.body.appendChild(chartTip);
  let chartTipTarget=null,chartTouchTarget=null,lastChartTouch=0,chartTipDismissTimer=0;
@@ -29,6 +29,7 @@ function initializeChartUI(root){
    chartTipTarget?.classList.remove('is-chart-hovered');
    chartTipTarget=target;target.classList.add('is-chart-hovered');
   }
+  tipScrollHint.textContent=uiText('Scroll for more · Page Up / Down');
   tipTitle.textContent=target.dataset.tipTitle||'';
   tipValue.textContent=target.dataset.tipValue||'';
   tipDetail.textContent=target.dataset.tipDetail||'';
@@ -115,11 +116,11 @@ function initializeChartUI(root){
  /* Tooltips preserve exact values and explain relative change, rather than
     presenting raw points or entries as misleading percentages. */
  function chartPercentageChange(current,previous,unit='event'){
-  if(previous===undefined||previous===null)return 'First recorded '+unit;
+  if(previous===undefined||previous===null)return unit==='event'?uiText('First recorded event'):'First recorded '+unit;
   const prev=Number(previous),now=Number(current);
-  if(!Number.isFinite(prev)||!Number.isFinite(now)||prev===0)return 'Change unavailable (previous value: 0)';
+  if(!Number.isFinite(prev)||!Number.isFinite(now)||prev===0)return uiText('Change unavailable (previous value: 0)');
   const delta=100*(now-prev)/Math.abs(prev);
-  return 'vs previous '+unit+': '+(delta>0?'+':'')+delta.toFixed(1)+'%';
+  return unit==='event'?uiMessage('vs previous event: {change}',{change:(delta>0?'+':'')+delta.toFixed(1)+'%'}):'vs previous '+unit+': '+(delta>0?'+':'')+delta.toFixed(1)+'%';
  }
  const percentagePointHelp='pp means percentage points: the absolute difference between two percentage values. For example, 60% to 75% is +15 pp, not +15% (relative change is +25%).';
  function chartTooltipAttributes(title,value,detail=''){
