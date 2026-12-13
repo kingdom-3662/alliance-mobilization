@@ -8,6 +8,7 @@ const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x!==null&
 const same=(a,b)=>canonical(a)===canonical(b);
 const nonempty=x=>typeof x==='string'&&x.trim().length>0;
 const statuses=new Set(['confirmed_member','confirmed_outside','likely_member','likely_outside','observed_member','uncertain','before_joining','after_leaving','outside_ownership']);
+const memberStatuses=new Set(['confirmed_member','likely_member','observed_member']);
 const outsideStatuses=new Set(['confirmed_outside','likely_outside','before_joining','after_leaving','outside_ownership']);
 const rowFields=['rank','points','started','completed','ppq','displayName'];
 const key=(a,b)=>JSON.stringify([String(a),b]);
@@ -47,7 +48,7 @@ function review(data,manifest,analytics,sourceFingerprint,runAnalytics=evaluate)
  }
  const included=[...raw.values()].filter(x=>x.row.includeInPlayerStats!==false);
  requireThat(included.length===records.size&&new Set(included.map(x=>key(x.pid,x.eid))).size===records.size,'Source included-row parity failed');
- const assigned=new Map(),groupIds=new Set(),governorEvents=new Set(),touched=new Set(),groups=[],privateProfiles=[],membership=Object.create(null);
+ const assigned=new Map(),groupIds=new Set(),governorEvents=new Set(),assessedGovernorEvents=new Map(),touched=new Set(),groups=[],privateProfiles=[],membership=Object.create(null);
  for(const g of manifest.groups){
   requireThat(g&&typeof g.id==='string'&&/^period-[A-Za-z0-9_-]+$/.test(g.id)&&!players.has(g.id)&&!groupIds.has(g.id),'Invalid or duplicate period ID');
   requireThat(typeof g.characterId==='string'&&/^[1-9][0-9]*$/.test(g.characterId)&&nonempty(g.ownerRef)&&nonempty(g.label)&&nonempty(g.periodEvidence),'Missing qualified period evidence');
@@ -56,7 +57,12 @@ function review(data,manifest,analytics,sourceFingerprint,runAnalytics=evaluate)
   for(const eid of events.keys()){
    const entry=g.events[eid];
    requireThat(Object.hasOwn(g.events,eid)&&entry&&statuses.has(entry.status)&&nonempty(entry.evidence),'Invalid or unreviewed period/event status');
+   requireThat(['within','outside','attributed','unresolved'].includes(entry.ownership),'Missing ownership evidence state');
+   requireThat(entry.ownership==='outside'?entry.status==='outside_ownership':entry.ownership==='unresolved'?entry.status==='uncertain':entry.status!=='outside_ownership','Contradictory ownership and membership status');
    statusesForGroup[eid]=entry.status;
+   if(memberStatuses.has(entry.status)){
+    const k=key(g.characterId,eid);requireThat(!assessedGovernorEvents.has(k)||assessedGovernorEvents.get(k)===g.id,'Multiple periods assessed for one character/event');assessedGovernorEvents.set(k,g.id);
+   }
   }
   const sources=new Set(),resultRows=[],rowRefs=[];
   for(const ref of g.rows){
@@ -64,6 +70,10 @@ function review(data,manifest,analytics,sourceFingerprint,runAnalytics=evaluate)
    requireThat(Number.isInteger(ref.rowIndex)&&source&&same(ref.row,source.row)&&nonempty(ref.evidence)&&!assigned.has(k),'Stale, duplicate or unqualified row assignment');
    requireThat(!governorEvents.has(key(g.characterId,eid)),'Multiple rows assigned to one character in one event');
    governorEvents.add(key(g.characterId,eid));
+   requireThat(['within','attributed'].includes(g.events[eid].ownership),'Assigned row lacks qualified ownership for event');
+   const assessmentKey=key(g.characterId,eid);
+   requireThat(!assessedGovernorEvents.has(assessmentKey)||assessedGovernorEvents.get(assessmentKey)===g.id,'Multiple periods assessed for one character/event');
+   assessedGovernorEvents.set(assessmentKey,g.id);
    requireThat(!outsideStatuses.has(statusesForGroup[eid]),'Assigned row contradicts period eligibility');
    assigned.set(k,g.id);sources.add(source.pid);touched.add(source.pid);
    rowRefs.push({eventId:eid,rowIndex:ref.rowIndex,sourceProfile:source.pid,included:source.row.includeInPlayerStats!==false});
