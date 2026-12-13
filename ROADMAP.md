@@ -2,6 +2,10 @@
 
 Approved direction: 11 December 2026. Baseline: main `ca0fc2e` (merged #233), fourth provisional audit 9.6/10. This roadmap owns future work; AUDIT owns dated findings and verified evidence, DESIGN owns visual standards, METHODOLOGY owns calculation rules, README owns current functionality and operations.
 
+## Privacy and legal release gate — approved 13 December 2026
+
+Before publishing new character-family or team data, resolve the operator/controller, legal grounds, public disclosure necessity, transparency and retention, hosting/transfer arrangements, browser-storage review, data-subject request handling and access boundaries. Review public source data and Git history exposure before migration to a private source repository; publish only approved minimal fields. No destructive history rewrite or repository visibility change without a separate approved migration. Use the approved Option H character-family disclosure only after qualification and publication approval; current and historical player/team arrangements must remain distinct. See PRIVACY-REVIEW.md for the release checklist. Legal drafts must not be deployed.
+
 ## Development cycle
 
 | Phase | Status | Exit criteria |
