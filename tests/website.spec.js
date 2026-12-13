@@ -2949,3 +2949,16 @@ test('global footer uses adaptive branding and aligned event provenance',async({
   }
  }
 });
+
+
+test('Dashboard introduction describes the recorded event scope',async({page})=>{
+ await page.goto('/#dashboard');
+ const expected=await page.evaluate(()=>{const n=D.events.length,first=D.events[0],last=D.events.at(-1);return n+' recorded '+(n===1?'event':'events')+(n?' · '+first.name+(first.name===last.name?'':' – '+last.name):'')});
+ const scope=page.locator('.dashboard-data-scope');
+ await expect(scope).toHaveText(expected);
+ await expect(scope.locator('svg')).toHaveCount(1);
+ await expect(scope.locator('svg')).toHaveAttribute('aria-hidden','true');
+ await expect(scope).not.toContainText('latest:');
+ await expect(page.locator('#footerUpdated')).toHaveText(await page.evaluate(()=>D.updatedFromWorkbook||'No recorded event'));
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+});
