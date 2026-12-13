@@ -3219,7 +3219,17 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  const card=page.locator('#app > .profile-character-family');
  await expect(card).toBeVisible();
  await expect(card).not.toHaveAttribute('open','');
+ await expect(card.locator('summary').first()).toContainText('1 main');
+ await expect(card.locator('summary').first()).toContainText('1 secondary');
+ await expect(card.locator('summary').first()).toContainText('13 farms');
  await card.locator('summary').first().click();
+ await expect(card.locator('.character-family-featured').filter({hasText:'Fictional main'})).toBeVisible();
+ await expect(card.locator('.character-family-featured').filter({hasText:'Fictional secondary'})).toBeVisible();
+ const farmGroup=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Farms',exact:true})});
+ await expect(farmGroup.locator('table.character-family-table').first().getByRole('columnheader',{name:'Character',exact:true})).toBeVisible();
+ await expect(farmGroup.locator('table.character-family-table').first().getByRole('columnheader',{name:'Role',exact:true})).toBeVisible();
+ const columns=await card.locator('.character-family-pair').first().evaluate(el=>({count:getComputedStyle(el).gridTemplateColumns.split(' ').length,width:innerWidth}));
+ expect(columns.count).toBe(columns.width>=768?2:1);
  await expect(card.locator('.character-family-row').filter({hasText:'Fictional main'})).toBeVisible();
  await expect(card.locator('a[href="#player/'+encodeURIComponent(results.other)+'"]')).toBeVisible();
  await expect(card.locator('.character-family-disclosure').filter({hasText:'More characters'}).locator('summary').first()).toBeVisible();
@@ -3242,6 +3252,7 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Farms',exact:true})}).getByText('Fictional jointly operated farm',{exact:true})).toHaveCount(0);
  const history=card.locator('.character-family-disclosure').filter({has:page.getByText('Character history',{exact:true})});
  await history.locator('summary').first().click();
+ await expect(history.locator('table.character-family-history-table').getByRole('columnheader',{name:'Date',exact:true})).toBeVisible();
  await expect(history.getByText('Operation changed',{exact:true})).toBeVisible();
  await expect(history.getByText('Transferred to Fictional recipient',{exact:true})).toBeVisible();
  await expect(history.getByText('Joint operation',{exact:true})).toBeVisible();
