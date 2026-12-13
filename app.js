@@ -68,7 +68,7 @@ function mobileListingScope(key){
 function mobileListingDescription(key,mode){return uiText(mode==='full'?'All columns shown.':key.startsWith('compare-')?'All subjects shown in a stacked layout.':'Essential columns only.');}
 function mobileListingStart(key,classes,label){
  const mode=mobileListingModes.get(mobileListingScope(key))||(matchMedia('(max-width:680px)').matches?'compact':'full');
- return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><div class="mobile-listing-choice"><span class="muted mobile-listing-caption" id="listingModeLabel-'+key+'" data-ui-text="Table view">Table view</span><div class="watchlist-filters mobile-listing-options" role="group" aria-labelledby="listingModeLabel-'+key+'">'+[['compact','Compact'],['full','Full table']].map(([value,name])=>'<button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" data-listing-mode="'+value+'" aria-controls="mobileListing-'+key+'" aria-pressed="'+(mode===value)+'" onclick="setMobileListing(\''+key+'\',\''+value+'\')">'+name+'</button>').join('')+'</div></div><p class="muted mobile-listing-description" aria-live="polite">'+(mobileListingDescription(key,mode))+'</p></div><p class="listing-scroll-hint muted" data-ui-text="Scroll horizontally to see more columns.">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(uiText(label))+'">';
+ return '<div class="mobile-listing-toolbar" data-mobile-toolbar="'+key+'"><div class="mobile-listing-choice"><span class="muted mobile-listing-caption" id="listingModeLabel-'+key+'" data-ui-text="Table view">Table view</span><div class="watchlist-filters mobile-listing-options" role="group" aria-labelledby="listingModeLabel-'+key+'">'+[['compact','Compact'],['full','Full table']].map(([value,name])=>'<button type="button" class="watchlist-filter mobile-listing-toggle" data-mobile-toggle="'+key+'" data-listing-mode="'+value+'" aria-controls="mobileListing-'+key+'" aria-pressed="'+(mode===value)+'" onclick="setMobileListing(\''+key+'\',\''+value+'\')">'+esc(uiText(name))+'</button>').join('')+'</div></div><p class="muted mobile-listing-description" aria-live="polite">'+(mobileListingDescription(key,mode))+'</p></div><p class="listing-scroll-hint muted" data-ui-text="Scroll horizontally to see more columns.">Scroll horizontally to see more columns.</p><div id="mobileListing-'+key+'" class="table-scroll '+classes+'" data-mobile-listing="'+key+'" data-mobile-mode="'+mode+'" tabindex="0" role="region" aria-label="'+esc(uiText(label))+'">';
 }
 function setMobileListing(key,mode){
  const scroll=document.getElementById('mobileListing-'+key),toolbar=document.querySelector('[data-mobile-toolbar="'+key+'"]');
@@ -230,7 +230,7 @@ const {hideChartTooltip,resetChartTooltip,shortEventLabel,chartPercentageChange,
 
 // Shared analytical presentation; values and scope are supplied by each caller.
 function recordedKpi(label,value,note,valueTone='',noteTone='',icon=''){
- return '<div class="dashboard-overview-item analytical-kpi"><span class="kpi-label">'+esc(uiText(label))+'</span><strong class="dashboard-overview-value '+esc(valueTone)+'">'+kpiValueIcon(icon)+esc(value)+'</strong><span class="kpi-note '+esc(noteTone)+'">'+esc(uiText(note))+'</span></div>';
+ return '<div class="dashboard-overview-item analytical-kpi"><span class="kpi-label">'+esc(uiText(label))+'</span><strong class="dashboard-overview-value '+esc(valueTone)+'">'+kpiValueIcon(icon)+esc(value)+'</strong><span class="kpi-note '+esc(noteTone)+'">'+esc(uiEventName(uiText(note)))+'</span></div>';
 }
 function chartSummary(value,caption,extraClass='',icon=''){
  return '<div class="chart-summary analytical-chart-summary '+esc(extraClass)+'"><strong>'+kpiValueIcon(icon)+esc(value)+'</strong><span class="muted">'+esc(uiText(caption))+'</span></div>';
@@ -239,7 +239,7 @@ function trendMetricBadge(change,unit='%',decimals=1,showPrefix=true,reference='
  const prefix=showPrefix?'<span class="trend-metric-prefix" data-ui-text="Change:">Change:</span> ':'';
  if(change===null||change===undefined||!Number.isFinite(change))return `<span class="trend-metric-badge neutral">${prefix}${esc(uiText('No comparison'))}</span>`;
  const rounded=Number(change.toFixed(decimals)),sign=rounded>0?'+':'',status=rounded>0?'positive':rounded<0?'negative':'neutral';
- const detail=[reference?uiMessage('Compared with {event}.',{event:uiEventName(reference)}):'',unit.trim()==='pp'?percentagePointHelp:uiText('Relative percentage change.')].filter(Boolean).join(' ');
+ const detail=[reference?uiMessage('Compared with {event}.',{event:uiEventName(reference)}):'',unit.trim()==='pp'?uiText(percentagePointHelp):uiText('Relative percentage change.')].filter(Boolean).join(' ');
  const hasHelp=unit.trim()==='pp'||reference;
  const help=hasHelp?' type="button" '+chartTooltipAttributes(uiText('Change'),sign+rounded.toFixed(decimals)+unit,detail):'';
  const tag=hasHelp?'button':'span';
@@ -292,7 +292,7 @@ function analyticalBarSegments(value){
 }
 function assessmentCoverage(rated,total,denominator,missingLabel,context=''){
  const unavailable=total-rated,share=total?100*rated/total:null;
- return '<div class="assessment-coverage"><div class="assessment-coverage-heading"><span class="kpi-label">'+esc(uiText('Assessment coverage'))+'</span><strong>'+(share===null?'—':performancePercent(share))+'</strong></div><div class="assessment-coverage-track segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(share)+'</div><p class="muted assessment-coverage-note">'+fmt(rated)+' of '+fmt(total)+' '+esc(denominator)+' assessed · '+fmt(unavailable)+' '+esc(missingLabel)+'</p>'+(context?'<p class="muted assessment-coverage-note">'+esc(context)+'</p>':'')+'</div>';
+ return '<div class="assessment-coverage"><div class="assessment-coverage-heading"><span class="kpi-label">'+esc(uiText('Assessment coverage'))+'</span><strong>'+(share===null?'—':performancePercent(share))+'</strong></div><div class="assessment-coverage-track segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(share)+'</div><p class="muted assessment-coverage-note">'+esc(uiMessage(denominator==='baseline-qualified players'?'{rated} of {total} baseline-qualified players assessed · {unavailable} unavailable':'{rated} of {total} players assessed · {unavailable} not rated',{rated:fmt(rated),total:fmt(total),unavailable:fmt(unavailable)}))+'</p>'+(context?'<p class="muted assessment-coverage-note">'+esc(uiText(context))+'</p>':'')+'</div>';
 }
 // Dashboard and Signals present the same assessment population and thresholds.
 function performanceSignalSummary(report,variant,coverageContext){
@@ -306,7 +306,7 @@ function performanceSignalSummary(report,variant,coverageContext){
    Every metric has its own meaningful-change threshold; absence is not zero. */
 /* Shared outline iconography for metric identity and additional signals. */
 function percentagePointInfo(){
- return '<button type="button" class="profile-signals-info pp-info" '+chartTooltipAttributes(uiText('Percentage points'),'pp',percentagePointHelp)+'>'+signalMetricIcon('info')+'</button>';
+ return '<button type="button" class="profile-signals-info pp-info" '+chartTooltipAttributes(uiText('Percentage points'),'pp',uiText(percentagePointHelp))+'>'+signalMetricIcon('info')+'</button>';
 }
 function signalSigned(value,suffix){
  if(!Number.isFinite(value))return '—';
@@ -410,7 +410,7 @@ function routeBackLabel(key){
 }
 function detailBackButton(fallback){
  const target=routeTrailPosition>0?routeTrail[routeTrailPosition-1]:fallback;
- return '<button type="button" class="back detail-back" onclick="goBack(\''+fallback+'\')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7M5 12h14"/></svg>Back to '+esc(routeBackLabel(target))+'</button>';
+ return '<button type="button" class="back detail-back" onclick="goBack(\''+fallback+'\')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7M5 12h14"/></svg>'+esc(uiMessage('Back to {page}',{page:uiText(routeBackLabel(target))}))+'</button>';
 }
 function goBack(fallback){
  saveRouteState();
@@ -422,7 +422,7 @@ function setPageTitle(label){document.title=uiText(label)+' · '+uiText('Allianc
 function missingRoute(kind,destination){
  nav(destination);
  const label=destination==='players'?'Players':destination==='events'?'Events':'Dashboard';
- app.innerHTML='<section class="hero"><div><div class="eyebrow" data-ui-text="Navigation">Navigation</div><h1>'+esc(kind)+' not found</h1><p class="sub" data-ui-text="This link may be outdated, incomplete or no longer available.">This link may be outdated, incomplete or no longer available.</p></div></section><section class="card route-recovery"><h2 data-ui-text="Find your way back">Find your way back</h2><p class="muted">Use player search or return to '+esc(label)+' to continue.</p><a class="watchlist-filter" href="#'+destination+'">Go to '+esc(label)+'</a></section>';
+ app.innerHTML='<section class="hero"><div><div class="eyebrow" data-ui-text="Navigation">Navigation</div><h1>'+esc(uiText(kind+' not found'))+'</h1><p class="sub" data-ui-text="This link may be outdated, incomplete or no longer available.">This link may be outdated, incomplete or no longer available.</p></div></section><section class="card route-recovery"><h2 data-ui-text="Find your way back">Find your way back</h2><p class="muted">'+esc(uiMessage('Use player search or return to {page} to continue.',{page:uiText(label)}))+'</p><a class="watchlist-filter" href="#'+destination+'">'+esc(uiMessage('Go to {page}',{page:uiText(label)}))+'</a></section>';
  setPageTitle(kind+' not found');
 }
 // Preserve actual focus for assistive technology; distinguish pointer-driven
@@ -473,8 +473,8 @@ async function copyShareLink(status,url){
  try{await navigator.clipboard.writeText(url);status.textContent=uiText('Link copied');}
  catch{
   // Preserve the richer URL even when clipboard access is unavailable.
-  const label=document.createElement('span');label.textContent='Copy this share link: ';
-  const field=document.createElement('input');field.type='text';field.readOnly=true;field.value=url;field.setAttribute('aria-label','Share link');
+  const label=document.createElement('span');label.textContent=uiText('Copy this share link:')+' ';
+  const field=document.createElement('input');field.type='text';field.readOnly=true;field.value=url;field.setAttribute('aria-label',uiText('Share link'));
   status.append(label,field);field.focus();field.select();
  }
 }
@@ -555,8 +555,9 @@ app.addEventListener('click',async e=>{
   const side=button.dataset.compareSeriesToggle,card=button.closest('.compare-player-radar-card'),shown=button.getAttribute('aria-pressed')==='true';
   if(shown&&card.querySelectorAll('[data-compare-series-toggle][aria-pressed="true"]').length===1)return;
   button.setAttribute('aria-pressed',String(!shown));
-  button.innerHTML=signalMetricIcon(shown?'eyeOff':'attention')+'<span>'+(shown?'Hidden':'Shown')+'</span>';
+  button.innerHTML=signalMetricIcon(shown?'eyeOff':'attention')+'<span>'+esc(uiText(shown?'Hidden':'Shown'))+'</span>';
   const state=compareState(),a=compareSubject(state.mode,state.a),b=compareSubject(state.mode,state.b),c=compareSubject(state.mode,state.c);
+  const subject={a,b,c}[side];if(subject)button.setAttribute('aria-label',uiMessage(shown?'Show {name} on radar':'Hide {name} on radar',{name:subject.currentName}));
   const players=[a,b,...(c?[c]:[])],visible=[...card.querySelectorAll('[data-compare-series-toggle][aria-pressed="true"]')].map(control=>control.dataset.compareSeriesToggle);
   resetChartTooltip();
   card.querySelector('.compare-radar').outerHTML=compareRadar(players.map(p=>profileSelectedPeriod(p,state.period)),a,b,c,visible);

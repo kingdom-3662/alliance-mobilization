@@ -3198,3 +3198,90 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  expect(await page.evaluate(()=>familyDate('2026-02-31'))).toBe('');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
+
+
+test('localized controls remain translated after toggles filters and comparison updates',async({page})=>{
+ test.setTimeout(120000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ for(const lang of ['en','de','es','fr','pl']){
+  await page.goto('/?lang='+lang+'#dashboard');
+  const ids=await page.evaluate(()=>({players:ALLIANCE_DATA.players.slice(0,3).map(p=>p.id),events:ALLIANCE_DATA.events.slice(-3).map(e=>e.id)}));
+  const expectText=async(selector,key)=>{
+   const translated=await page.evaluate(k=>{const c=window.AM_LOCALES[uiLanguage()];if(!Object.hasOwn(c,k))throw Error('Missing authored translation '+k);return c[k]},key);
+   await expect(page.locator(selector).first()).toHaveText(translated);
+  };
+  const checkTable=async()=>{
+   await expectText('[data-mobile-toggle][data-listing-mode="compact"]','Compact');
+   await expectText('[data-mobile-toggle][data-listing-mode="full"]','Full table');
+  };
+  await expectText('[data-dashboard-period="recent"]','Last 3 events');
+  await page.locator('[data-dashboard-period="recent"]').click();
+  await expectText('[data-dashboard-period="all"]','All-time');
+  await checkTable();
+  await page.goto('/?lang='+lang+'#events');
+  await expectText('[data-development-mode="placement"]','Alliance placement');
+  await page.locator('[data-development-mode="placement"]').click();
+  await expectText('[data-development-mode="points"]','Alliance points');
+  await expectText('.alliance-development-comparison .kpi-label','Placement change');
+  await expectText('[data-event-period="all"]','All-time');
+  await page.locator('[data-event-period="all"]').click();
+  await expectText('[data-event-period="latest"]','Latest event');
+  await expectText('[data-integrated-metric="questCompletion"] .kpi-label','Quest completion');
+  await page.locator('[data-integrated-metric="questCompletion"]').click();
+  await expectText('[data-integrated-metric="questCompletion"] .kpi-label','Quest completion');
+  await expectText('[data-event-insight="distributionMode-points"]','Points');
+  await page.locator('[data-event-insight="distributionMode-points"]').click();
+  await expectText('[data-event-insight="distributionMode-entries"]','Entries');
+  await page.goto('/?lang='+lang+'#event/'+encodeURIComponent(ids.events.at(-1)));
+  await expectText('.compare-entry','Compare event');
+  await expectText('[data-requirement-period="below"]','Below requirement');
+  await page.locator('[data-requirement-period="below"]').click();
+  await expectText('[data-requirement-period="all"]','All players');
+  await expectText('#eventResultsReset','Clear filters');
+  await checkTable();
+  await page.goto('/?lang='+lang+'#players');
+  await expectText('[data-period="recent"]','Last 3 events');
+  await page.locator('[data-period="recent"]').click();
+  await expectText('[data-period="all"]','All-time');
+  await checkTable();
+  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(ids.players[0]));
+  await expectText('.compare-entry','Compare player');
+  await expectText('[data-profile-period="recent"]','Last 3 events');
+  await page.locator('[data-profile-period="recent"]').click();
+  await expectText('[data-profile-period="all"]','All-time');
+  await expectText('.profile-findings .assessment-heading.positive','Strengths');
+  await checkTable();
+  await page.goto('/?lang='+lang+'#signals');
+  await expectText('label:has(#signalMetric) > span','Metric');
+  await expectText('label:has(#signalDirection) > span','Direction');
+  await expectText('label:has(#signalScope) > span','Show');
+  await page.locator('#signalDirection').selectOption('down');
+  await expectText('#signalListingReset','Clear filters');
+  await expectText('[data-attention-group="priority"] .attention-group-text strong','Priority attention');
+  await page.locator('[data-attention-group="warning"]').click();
+  await expectText('#attentionList h3','Early warning');
+  await page.goto('/?lang='+lang+'#compare');
+  await expectText('#compareAdd','+ Add another player');
+  await page.locator('[data-compare-key="mode"][data-compare-value="events"]').click();
+  await expectText('#compareAdd','+ Add another event');
+  const playerQuery=new URLSearchParams({mode:'players',a:ids.players[0],b:ids.players[1],c:ids.players[2]});
+  await page.goto('/?lang='+lang+'#compare?'+playerQuery);
+  await expectText('[data-compare-series-toggle="b"] span','Shown');
+  await page.locator('[data-compare-series-toggle="b"]').click();
+  await expectText('[data-compare-series-toggle="b"] span','Hidden');
+  await page.locator('[data-compare-series-toggle="b"]').click();
+  await expectText('[data-compare-series-toggle="b"] span','Shown');
+  await expectText('[data-compare-key="period"][data-compare-value="recent"]','Last 3 events');
+  const eventQuery=new URLSearchParams({mode:'events',a:ids.events[0],b:ids.events[1],c:ids.events[2]});
+  await page.goto('/?lang='+lang+'#compare?'+eventQuery);
+  await expectText('.compare-metric-dimension.reliability h3','Reliability');
+  await expectText('.compare-metric-dimension.contribution h3','Contribution');
+  await expect(page.locator('#app h1')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  // Raw governor names are never localized or globally replaced.
+  const sourceNames=await page.evaluate(()=>ALLIANCE_DATA.players.slice(0,3).map(p=>p.currentName));
+  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(ids.players[0]));
+  await expect(page.locator('#app h1')).toHaveText(sourceNames[0]);
+ }
+ expect(errors).toEqual([]);
+});

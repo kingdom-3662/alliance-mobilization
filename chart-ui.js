@@ -124,7 +124,7 @@ function initializeChartUI(root){
  }
  const percentagePointHelp='pp means percentage points: the absolute difference between two percentage values. For example, 60% to 75% is +15 pp, not +15% (relative change is +25%).';
  function chartTooltipAttributes(title,value,detail=''){
-  if(/\bpp\b/.test([title,value,detail].join(' '))&&!detail.includes(percentagePointHelp))detail=[detail,percentagePointHelp].filter(Boolean).join(' · ');
+  if(/\bpp\b/.test([title,value,detail].join(' '))&&!detail.includes(uiText(percentagePointHelp)))detail=[detail,uiText(percentagePointHelp)].filter(Boolean).join(' · ');
   if(typeof uiText==='function'){
    // Title and value may contain literal governor names; preserve them.
    detail=detail.split(' · ').map(part=>uiText(part)).join(' · ');
