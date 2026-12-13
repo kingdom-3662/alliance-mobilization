@@ -2,7 +2,7 @@
 
 ## 13 December 2026 — Brand and data footer (proposed)
 
-User selected Option B. Replace the legacy two-text footer with adaptive shield branding and clear latest recorded event context. Preserve workbook-driven metadata, neutral background and matching main gutters, with stacked mobile layout. Dashboard introductory metadata remains unchanged pending the date-range design decision. Add both-theme responsive alignment and content tests. CI pending.
+User selected Option B. Replace the legacy two-text footer with adaptive shield branding and clear latest recorded event context. Preserve workbook-driven metadata, neutral background and matching main gutters, with stacked mobile layout. User subsequently approved the Dashboard scope/date-range treatment: replace the duplicate latest-event reference with a dynamic first-to-last recorded event range, correct singular/plural count, and existing neutral calendar glyph. Add both-theme responsive alignment and content tests. CI pending.
 
 ## 13 December 2026 — Semantic progression endpoints (proposed)
 
