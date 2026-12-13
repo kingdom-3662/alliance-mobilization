@@ -4,6 +4,10 @@ This document owns current visual, interaction, responsive and accessibility sta
 
 **Documentation:** [README](README.md) · [Design system](DESIGN.md) · [Calculation methodology](METHODOLOGY.md) · [Audit and improvement record](AUDIT.md)
 
+## Global footer
+
+Use the approved compact brand-and-data footer: the existing adaptive gold shield, neutral Kingdom 3662 identity and Alliance Mobilization subtitle; a neutral database icon and Latest recorded event label/value sourced from the workbook's latest-event metadata. Do not describe the event period as a deployment timestamp or expose a technical filename in the primary footer. Align the inner content to the main page's 24px desktop / 14px mobile gutters; stack left-aligned groups at 600px and below. Retain the neutral page background, single top divider and existing spacing/icon tokens. No additional navigation, status colors or card background. Dashboard introductory metadata describes the number of recorded events and the first-to-last recorded event names, using the existing calendar glyph and neutral support text; a single event is listed once. Latest event retains its detailed analytical module. All values are dynamically derived from the recorded data, and the range does not imply uninterrupted monthly coverage.
+
 ## Appearance
 
 Approved December 12, 2026: soft graphite in both appearances; S3-A shield version B and contextual color Option G. The header uses the single canonical even-odd shield path in `icons/logo.svg`: gold silhouette, genuinely transparent geometric lambda, no outer tile, gradient or serif. Gold adapts from #E8C66D (dark) to #B18410 (light); forced colors use CanvasText. Fixed favicon, app and share assets use gold #E8C66D on graphite #303945 with the same cut-out geometry. Preserve the accessible Dashboard link and 38px header geometry.

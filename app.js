@@ -678,7 +678,7 @@ globalSearchResults.addEventListener('click',e=>{const option=e.target.closest('
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-wrap'))closeGlobalSearch()});
 globalSearch.addEventListener('blur',closeGlobalSearch);
 document.getElementById('skipToContent').addEventListener('click',()=>{focusRouteHeading();window.scrollTo(0,0)});
-document.getElementById('footerUpdated').textContent='Source: alliance-mobilization.xlsx · Latest data: '+D.updatedFromWorkbook;
+document.getElementById('footerUpdated').textContent=D.updatedFromWorkbook||'No recorded event';
 document.addEventListener('click',e=>{
  const th=e.target.closest('th.sortable');
  if(th){if(th.dataset.table==='playersTable')sortPlayers(Number(th.dataset.col));else sortTable(th.dataset.table,Number(th.dataset.col),th.dataset.type)}
