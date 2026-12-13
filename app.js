@@ -229,7 +229,7 @@ function playerForPublicId(id,data=D){
  const key=String(id),direct=data.players.find(p=>String(p.id)===key);
  if(direct)return direct;
  const aliases=data.profileRedirects;
- if(data.eventMembership?.publicationApproved!==true||data.eventMembership?.scoringApproved!==true||!aliases||!Object.hasOwn(aliases,key))return undefined;
+ if(data.eventMembership?.schemaVersion!==2||!aliases||!Object.hasOwn(aliases,key)||!reviewedParticipationProfile(data,aliases[key]))return undefined;
  return data.players.find(p=>String(p.id)===aliases[key]);
 }
 function playerById(id){try{return playerForPublicId(decodeURIComponent(id));}catch{return undefined;}}
