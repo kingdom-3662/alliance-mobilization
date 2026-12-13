@@ -39,7 +39,7 @@ function sortHead(label,table,col,type="text"){
  const sortIcon='<span class="sort-icon" aria-hidden="true">↕</span>';
  const initial=table==='dashboardTopTable'?dashboardSort:table==='playerEventsTable'?{col:0,dir:'desc'}:null;
  const active=initial?.col===col;
- return `<th scope="col" class="sortable${active?' sort-'+initial.dir:''}${alignRight?' num':''}" aria-sort="${active?(initial.dir==='asc'?'ascending':'descending'):'none'}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${label}${sortIcon}</button></th>`;
+ return `<th scope="col" class="sortable${active?' sort-'+initial.dir:''}${alignRight?' num':''}" aria-sort="${active?(initial.dir==='asc'?'ascending':'descending'):'none'}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${esc(uiText(label))}${sortIcon}</button></th>`;
 }
 
 
@@ -85,7 +85,7 @@ function inPageNavigation(items){
  if(items.length<2)return '';
  sectionNavJump=null;
  scheduleSectionNavigation();
- return '<div class="in-page-navigation" role="navigation" aria-label="On this page"><div class="in-page-nav-track"><span class="section-overflow-cue start" aria-hidden="true">‹</span><div class="in-page-nav-items">'+items.map(([id,label],i)=>'<button type="button" class="in-page-nav-action" data-page-section="'+esc(id)+'" aria-controls="'+esc(id)+'"'+(i===0?' aria-current="location"':'')+' onclick="jumpToSection(this.dataset.pageSection)">'+esc(label)+'</button>').join('')+'</div><span class="section-overflow-cue end" aria-hidden="true">›</span></div></div>';
+ return '<div class="in-page-navigation" role="navigation" aria-label="'+esc(uiText('On this page'))+'"><div class="in-page-nav-track"><span class="section-overflow-cue start" aria-hidden="true">‹</span><div class="in-page-nav-items">'+items.map(([id,label],i)=>'<button type="button" class="in-page-nav-action" data-page-section="'+esc(id)+'" aria-controls="'+esc(id)+'"'+(i===0?' aria-current="location"':'')+' onclick="jumpToSection(this.dataset.pageSection)">'+esc(uiText(label))+'</button>').join('')+'</div><span class="section-overflow-cue end" aria-hidden="true">›</span></div></div>';
 }
 function sectionNavOffset(nav){
  const header=document.querySelector('.topbar');
@@ -229,7 +229,7 @@ const {hideChartTooltip,resetChartTooltip,shortEventLabel,chartPercentageChange,
 
 // Shared analytical presentation; values and scope are supplied by each caller.
 function recordedKpi(label,value,note,valueTone='',noteTone='',icon=''){
- return '<div class="dashboard-overview-item analytical-kpi"><span class="kpi-label">'+esc(label)+'</span><strong class="dashboard-overview-value '+esc(valueTone)+'">'+kpiValueIcon(icon)+esc(value)+'</strong><span class="kpi-note '+esc(noteTone)+'">'+esc(note)+'</span></div>';
+ return '<div class="dashboard-overview-item analytical-kpi"><span class="kpi-label">'+esc(uiText(label))+'</span><strong class="dashboard-overview-value '+esc(valueTone)+'">'+kpiValueIcon(icon)+esc(value)+'</strong><span class="kpi-note '+esc(noteTone)+'">'+esc(uiText(note))+'</span></div>';
 }
 function chartSummary(value,caption,extraClass='',icon=''){
  return '<div class="chart-summary analytical-chart-summary '+esc(extraClass)+'"><strong>'+kpiValueIcon(icon)+esc(value)+'</strong><span class="muted">'+esc(caption)+'</span></div>';
@@ -417,7 +417,7 @@ function goBack(fallback){
  else location.hash=fallback;
 }
 function closeMobileMenu(){document.querySelector('.topbar')?.classList.remove('menu-open');document.getElementById('mobileMenuButton')?.setAttribute('aria-expanded','false')}
-function setPageTitle(label){document.title=label+' · Alliance Mobilization · Kingdom 3662';}
+function setPageTitle(label){document.title=uiText(label)+' · '+uiText('Alliance Mobilization')+' · Kingdom 3662';}
 function missingRoute(kind,destination){
  nav(destination);
  const label=destination==='players'?'Players':destination==='events'?'Events':'Dashboard';
@@ -464,12 +464,12 @@ function pageShareUrl(){
  return null;
 }
 function pageShareAction(){
- return '<div class="page-share-action"><button type="button" class="watchlist-filter" data-copy-page>'+signalMetricIcon('link')+'<span>Copy page link</span></button><span class="muted page-share-status" role="status"></span></div>';
+ return '<div class="page-share-action"><button type="button" class="watchlist-filter" data-copy-page>'+signalMetricIcon('link')+'<span>'+esc(uiText('Copy page link'))+'</span></button><span class="muted page-share-status" role="status"></span></div>';
 }
 async function copyShareLink(status,url){
  if(!status||!url)return;
  status.replaceChildren();
- try{await navigator.clipboard.writeText(url);status.textContent='Link copied';}
+ try{await navigator.clipboard.writeText(url);status.textContent=uiText('Link copied');}
  catch{
   // Preserve the richer URL even when clipboard access is unavailable.
   const label=document.createElement('span');label.textContent='Copy this share link: ';
@@ -639,8 +639,8 @@ function setGlobalSearchActive(index){
 function renderGlobalSearch(){
  const query=globalSearch.value.trim();if(!query){closeGlobalSearch();return}
  const matches=governorSearchMatches(query);globalSearchMatches=matches.slice(0,6);
- globalSearchStatus.textContent=matches.length?fmt(matches.length)+' matching player'+(matches.length===1?'':'s'):'No matching players';
- globalSearchResults.innerHTML=globalSearchMatches.map(({player,former},i)=>'<div id="globalSearchOption-'+i+'" role="option" aria-selected="false" class="global-search-option" data-global-option="'+i+'"><span class="global-search-identity"><strong>'+esc(player.currentName)+'</strong>'+(former?'<small>Former name: '+esc(former)+'</small>':'')+'</span><span aria-hidden="true">›</span></div>').join('')+'<div id="globalSearchOption-'+globalSearchMatches.length+'" role="option" aria-selected="false" class="global-search-option global-search-all" data-global-option="'+globalSearchMatches.length+'">View all matching players <span aria-hidden="true">→</span></div>';
+ globalSearchStatus.textContent=matches.length?fmt(matches.length)+' matching player'+(matches.length===1?'':'s'):uiText('No matching players');
+ globalSearchResults.innerHTML=globalSearchMatches.map(({player,former},i)=>'<div id="globalSearchOption-'+i+'" role="option" aria-selected="false" class="global-search-option" data-global-option="'+i+'"><span class="global-search-identity"><strong>'+esc(player.currentName)+'</strong>'+(former?'<small>'+esc(uiText('Former name:'))+' '+esc(former)+'</small>':'')+'</span><span aria-hidden="true">›</span></div>').join('')+'<div id="globalSearchOption-'+globalSearchMatches.length+'" role="option" aria-selected="false" class="global-search-option global-search-all" data-global-option="'+globalSearchMatches.length+'">'+esc(uiText('View all matching players'))+' <span aria-hidden="true">→</span></div>';
  globalSearchPopup.hidden=false;globalSearch.setAttribute('aria-expanded','true');setGlobalSearchActive(-1);
 }
 function showGlobalDirectory(query){
@@ -678,7 +678,13 @@ globalSearchResults.addEventListener('click',e=>{const option=e.target.closest('
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-wrap'))closeGlobalSearch()});
 globalSearch.addEventListener('blur',closeGlobalSearch);
 document.getElementById('skipToContent').addEventListener('click',()=>{focusRouteHeading();window.scrollTo(0,0)});
-document.getElementById('footerUpdated').textContent=D.updatedFromWorkbook||'No recorded event';
+function updateLocalizedFooter(){document.getElementById('footerUpdated').textContent=D.updatedFromWorkbook?uiEventName(D.updatedFromWorkbook):uiText('No recorded event')}
+updateLocalizedFooter();
+document.addEventListener('am:languagechange',()=>{
+ const y=window.scrollY,focus=document.activeElement;
+ saveRouteState();route();restoreRouteState(currentRouteKey,false);updateLocalizedFooter();
+ requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});if(focus?.isConnected)focus.focus({preventScroll:true})});
+});
 document.addEventListener('click',e=>{
  const th=e.target.closest('th.sortable');
  if(th){if(th.dataset.table==='playersTable')sortPlayers(Number(th.dataset.col));else sortTable(th.dataset.table,Number(th.dataset.col),th.dataset.type)}
