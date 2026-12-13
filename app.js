@@ -574,11 +574,11 @@ function route(){
  if(h==='compare'||h.startsWith('compare?')){compareView();}
  else if(h.startsWith('player/')){
   const id=h.slice(7),player=playerById(id);
-  if(player){playerView(id);setPageTitle('Player: '+player.currentName);}
+  if(player){playerView(id);setPageTitle(uiMessage('Player: {name}',{name:player.currentName}));}
   else missingRoute('Player','players');
  }else if(h.startsWith('event/')){
   const id=h.slice(6),event=eventById(id);
-  if(event){eventView(id);setPageTitle('Event: '+event.name);}
+  if(event){eventView(id);setPageTitle(uiMessage('Event: {name}',{name:uiEventName(event.name)}));}
   else missingRoute('Event','events');
  }else if(h==='players'){playersView();setPageTitle('Players');}
  else if(h==='events'){eventsView();setPageTitle('Events');}
