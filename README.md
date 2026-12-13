@@ -340,3 +340,7 @@ Page-title refinement: restore neutral primary typography on all routes, includi
 
 
 Kingdom membership qualification: see [KINGDOM-DATA](KINGDOM-DATA.md) for the optional independent evidence import, source contracts and reconciliation safeguards. Existing AM scores and browser data are unchanged; review-only output is not published.
+
+### Participation history on player profiles
+
+The compact timeline above Event history displays every recorded AM event in workbook order using the existing public profile mapping. A recorded result, excluded result, mixed recorded/excluded evidence and no recorded result are distinct states. A missing row does not establish non-participation or kingdom membership. The membership-aware renderer distinguishes confirmed membership, confirmed absence, observed presence, probable membership/absence and uncertain membership when separately approved event-specific evidence is available. The private snapshot review produces estimates without inventing exact migration dates; it is not automatically deployed. Excluded rows remain excluded from performance evaluation; the original sortable table and data are unchanged. Tiles link to event details and wrap on narrower viewports. Labels are localized in all five interface languages. No private kingdom identity or membership data enters the website through this feature; a future membership-aware extension requires approved, event-scoped membership evidence and separate publication review.

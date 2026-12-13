@@ -3348,3 +3348,28 @@ html[data-theme="light"]{--progression-positive-mark:var(--positive-mark);--prog
 .legal-page .language-control{margin-inline-start:auto}
 .legal-content [hidden]{display:none}
 .legal-fallback{color:var(--ui-secondary);font-size:12px}
+
+/* Event history: neutral evidence markers, not performance or status colors. */
+.profile-participation-history{padding:14px 18px 16px;border-bottom:1px solid var(--line);min-width:0}
+.participation-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.participation-heading h3{margin:0;font-size:var(--type-support,13px);font-weight:650;color:var(--ui-primary)}
+.participation-heading>.muted{font-size:var(--type-support,12px)}
+.participation-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,68px),1fr));gap:7px;list-style:none;margin:12px 0;padding:0}
+.participation-timeline>li{min-width:0}
+.participation-event{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;color:var(--ui-secondary);padding:2px;min-height:44px;border-radius:6px;min-width:0;text-align:center}
+.participation-mark{display:grid;place-items:center;min-height:34px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--surface-recessed,var(--panel));color:var(--ui-secondary);font-weight:700;font-size:14px}
+.participation-event[data-participation-status="recorded"] .participation-mark,.participation-legend-mark[data-participation-status="recorded"]{background:var(--ui-selected);border-color:var(--ui-secondary);color:var(--ui-primary)}
+.participation-event:is([data-participation-status="excluded"],[data-participation-status="mixed"]) .participation-mark,.participation-legend-mark:is([data-participation-status="excluded"],[data-participation-status="mixed"]){border-color:var(--ui-secondary);border-style:dashed;color:var(--ui-primary)}
+.participation-date{font-size:var(--type-support,12px);overflow-wrap:anywhere;line-height:1.3}
+.participation-event:hover .participation-mark{border-color:var(--ui-focus);color:var(--ui-primary)}
+.participation-event:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.participation-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--type-support,12px);color:var(--ui-secondary)}
+.participation-legend-item{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.participation-legend-mark{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 3px;border:1px solid var(--line);border-radius:4px;font-weight:650;background:var(--surface-recessed,var(--panel))}
+.participation-note{font-size:var(--type-support,12px);margin:8px 0 0}
+@media(max-width:480px){.profile-participation-history{padding:12px}.participation-timeline{gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,58px),1fr))}}
+
+/* Membership is contextual evidence, not a scored performance signal. */
+.participation-event:is([data-participation-status="confirmed_member"],[data-participation-status="observed_member"]) .participation-mark,.participation-legend-mark:is([data-participation-status="confirmed_member"],[data-participation-status="observed_member"]){border-color:var(--ui-secondary);color:var(--ui-primary)}
+.participation-event:is([data-participation-status="likely_member"],[data-participation-status="likely_outside"]) .participation-mark,.participation-legend-mark:is([data-participation-status="likely_member"],[data-participation-status="likely_outside"]){border-style:dashed}
+.participation-event[data-participation-status="confirmed_outside"] .participation-mark,.participation-legend-mark[data-participation-status="confirmed_outside"]{background:transparent}

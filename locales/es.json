@@ -307,5 +307,21 @@
   "Event results pages": "Páginas de resultados del evento",
   "Comparison results": "Resultados de comparación",
   "GitHub Privacy Statement": "Declaración de privacidad de GitHub",
-  "Last of 300 Spartan – Dashboard": "Last of 300 Spartan – Inicio"
+  "Last of 300 Spartan – Dashboard": "Last of 300 Spartan – Inicio",
+  "Participation history": "Historial de participación",
+  "Recorded result": "Resultado registrado",
+  "Excluded result": "Resultado excluido",
+  "Recorded and excluded results": "Resultados registrados y excluidos",
+  "No recorded result": "Sin resultado registrado",
+  "{count} events with recorded results": "Eventos con resultados registrados: {count}",
+  "No recorded result does not establish kingdom membership or absence from an event.": "La falta de un resultado no demuestra la pertenencia al reino ni la ausencia de un evento.",
+  "Excluded results remain outside the character's performance evaluation.": "Los resultados excluidos no forman parte de la evaluación del personaje.",
+  "Scrollable player event history": "Historial de eventos del jugador desplazable",
+  "No result · in kingdom": "Sin resultado · en el reino",
+  "Outside the kingdom": "Fuera del reino",
+  "No result · likely in kingdom": "Sin resultado · probablemente en el reino",
+  "Likely outside the kingdom": "Probablemente fuera del reino",
+  "No result · presence observed during event": "Sin resultado · presencia observada durante el evento",
+  "No result · membership uncertain": "Sin resultado · pertenencia incierta",
+  "Likely membership states are estimates from dated evidence, not confirmed migration dates.": "Los estados probables de pertenencia se estiman a partir de pruebas fechadas; no son fechas de migración confirmadas."
 }

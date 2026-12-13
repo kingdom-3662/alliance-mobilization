@@ -307,5 +307,21 @@
   "Event results pages": "Event results pages",
   "Comparison results": "Comparison results",
   "GitHub Privacy Statement": "GitHub Privacy Statement",
-  "Last of 300 Spartan – Dashboard": "Last of 300 Spartan – Dashboard"
+  "Last of 300 Spartan – Dashboard": "Last of 300 Spartan – Dashboard",
+  "Participation history": "Participation history",
+  "Recorded result": "Recorded result",
+  "Excluded result": "Excluded result",
+  "Recorded and excluded results": "Recorded and excluded results",
+  "No recorded result": "No recorded result",
+  "{count} events with recorded results": "{count} events with recorded results",
+  "No recorded result does not establish kingdom membership or absence from an event.": "No recorded result does not establish kingdom membership or absence from an event.",
+  "Excluded results remain outside the character's performance evaluation.": "Excluded results remain outside the character's performance evaluation.",
+  "Scrollable player event history": "Scrollable player event history",
+  "No result · in kingdom": "No result · in kingdom",
+  "Outside the kingdom": "Outside the kingdom",
+  "No result · likely in kingdom": "No result · likely in kingdom",
+  "Likely outside the kingdom": "Likely outside the kingdom",
+  "No result · presence observed during event": "No result · presence observed during event",
+  "No result · membership uncertain": "No result · membership uncertain",
+  "Likely membership states are estimates from dated evidence, not confirmed migration dates.": "Likely membership states are estimates from dated evidence, not confirmed migration dates."
 }

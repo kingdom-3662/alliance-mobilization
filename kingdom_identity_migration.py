@@ -167,6 +167,7 @@ def main():
     parser.add_argument("--output-dir",type=Path,required=True)
     parser.add_argument("--candidate-am-data",type=Path)
     parser.add_argument("--decisions",type=Path,help="Existing private row-decision manifest to validate")
+    parser.add_argument("--kingdom-evidence",type=Path,help="Private native evidence export for event membership review")
     parser.add_argument("--language",choices=["en","de","es","fr","pl"],default="en")
     args=parser.parse_args()
     out=private_directory(args.output_dir)
@@ -187,6 +188,10 @@ def main():
         "character-families.private.html":render_preview(compiled,args.language),
         "parity.json":json.dumps(parity,indent=2),
     }
+    if args.kingdom_evidence:
+        from kingdom_membership import review_membership
+        evidence=json.loads(args.kingdom_evidence.read_text(encoding="utf-8"))
+        files["event-membership-review.json"]=json.dumps(review_membership(evidence,before["events"],manifest["decisions"]),ensure_ascii=False,indent=2)
     out.mkdir(mode=0o700,parents=False,exist_ok=False)
     for name,value in files.items():
         path=out/name
