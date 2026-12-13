@@ -125,6 +125,16 @@ if(fs.existsSync(releasePath)){
   assert.equal(new Set(uncertain.map(c=>c.characterKey)).size,10);
   assert.equal(actual.characterFamilies.profiles['㋡MonkeyDbroutch'].characters.filter(c=>c.relationshipStatus==='confirmed').length,8);
   assert.equal(actual.characterFamilies.profiles.LanweiiF.characters.filter(c=>c.relationshipStatus==='confirmed').length,2);
+  // Native character name transitions do not create extra physical characters or merge scored profiles.
+  for(const [id,n] of [['profile-9704d9611f6743e2bfa79cabe6ad6b10',3],['profile-21c0d9c40ecb4481a11ec51dd1edbece',3],['ᵂᴵMrChess',6],['Chess Farma',6],['Angela D Pinili',3],['ᴾᴴSheeeshhh',3],['Sheeesshh  Food',3],['FIGHTIERS',9],['FIGHTIER F2',9],['FIGHTIER F3',9],['FIGHTIER F4',9],['FIGHTIER F5',9]])assert.equal(actual.characterFamilies.profiles[id].characters.length,n,id);
+  for(const [id,oldName,newName] of [['FIGHTIER F2','FIGHTIER F2','FIGHTIERメF6'],['FIGHTIER F3','FIGHTIER F3','FIGHTIERメF7'],['FIGHTIER F4','FIGHTIER F4','FIGHTIERメF1'],['FIGHTIER F5','FIGHTIER F5','FIGHTIERメF2'],['ᵂᴵMrChess','ᵂᴵMrChess','亗Mr Chess亗'],['Angela D Pinili','Angela D Pinili','ᴾᴴSheeeshhh']]){
+   const f=actual.characterFamilies.profiles[id],c=f.characters.find(c=>c.name===newName);
+   assert.ok(c&&f.currentCharacterKey===c.characterKey);
+   assert.ok(f.history.some(h=>h.kind==='previous_name'&&h.name===oldName&&h.characterKey===c.characterKey));
+   assert.ok(actual.players.some(p=>String(p.id)===id));
+  }
+  const ansFamily=actual.characterFamilies.profiles['profile-21c0d9c40ecb4481a11ec51dd1edbece'];
+  assert.ok(ansFamily.history.some(h=>h.kind==='role_changed'&&h.name==='ANS أ'&&h.characterKey===ansFamily.currentCharacterKey));
   assert.equal(actual.characterFamilies.profiles['・Ares・'].characters.find(c=>c.name==='Aresツ').relationshipStatus,'historical');
   assert.equal(actual.characterFamilies.profiles['・Ares・'].characters.find(c=>c.name==='・Icefarm・').relationshipStatus,'current');
   const formerMain=ares.characters.find(c=>c.name==='Aresツ'),newMain=świoniu.characters.find(c=>c.name==='świoniu');
