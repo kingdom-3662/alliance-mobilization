@@ -3052,3 +3052,42 @@ test('localized dynamic captions and authored labels across analytical routes',a
  }
  expect(errors).toEqual([]);
 });
+
+test('player event history participation timeline preserves public row evidence and exclusions',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const data=await page.evaluate(()=>{
+  const d=window.ALLIANCE_DATA,players=d.players;
+  const partial=players.find(p=>p.events.length<d.events.length&&p.events.length>0)||players[0];
+  const excluded=players.find(p=>d.events.some(e=>e.rows.some(r=>String(r.playerId)===String(p.id)&&r.includeInPlayerStats===false)));
+  return {ids:[...new Set([partial.id,...(excluded?[excluded.id]:[])])],events:d.events.length};
+ });
+ for(const id of data.ids){
+  await page.goto('/?lang=en#player/'+encodeURIComponent(id));
+  const timeline=page.locator('.participation-timeline');
+  await expect(timeline).toBeVisible();
+  const expected=await page.evaluate(id=>window.ALLIANCE_DATA.events.map(e=>{
+   const rows=e.rows.filter(r=>String(r.playerId)===String(id));
+   const included=rows.some(r=>r.includeInPlayerStats!==false),excluded=rows.some(r=>r.includeInPlayerStats===false);
+   return [String(e.id),included?(excluded?'mixed':'recorded'):(excluded?'excluded':'missing')];
+  }),id);
+  expect(await timeline.locator('a').evaluateAll(nodes=>nodes.map(el=>[el.dataset.eventId,el.dataset.participationStatus]))).toEqual(expected);
+  await expect(timeline.locator('a')).toHaveCount(data.events);
+  const original=await page.evaluate(()=>JSON.stringify(window.ALLIANCE_DATA));
+  const table=page.locator('#playerEventsTable');
+  const count=await page.evaluate(id=>window.ALLIANCE_DATA.players.find(p=>String(p.id)===String(id)).events.length,id);
+  await expect(table.locator('tbody tr')).toHaveCount(count);
+  await table.locator('th[data-col="2"] button').click();
+  expect(await timeline.locator('a').evaluateAll(nodes=>nodes.map(el=>el.dataset.eventId))).toEqual(expected.map(x=>x[0]));
+  expect(await page.evaluate(()=>JSON.stringify(window.ALLIANCE_DATA))).toBe(original);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  expect(await timeline.locator('a').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44&&el.getAttribute('aria-label')))).toBe(true);
+  for(const lang of ['de','es','fr','pl']){
+   await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(id));
+   await expect(page.locator('#profileParticipationHeading')).toHaveText(await page.evaluate(()=>uiText('Participation history')));
+   await expect(page.locator('.participation-note')).toContainText(await page.evaluate(()=>uiText('No recorded result does not establish kingdom membership or absence from an event.')));
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  }
+  await timeline.locator('a').last().click();
+  await expect(page).toHaveURL(new RegExp('#event/'+expected.at(-1)[0]+'$'));
+ }
+});

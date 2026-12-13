@@ -41,7 +41,30 @@ function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.quer
 function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===col&&sort.dir==='asc'?'desc':'asc';sort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
 
 
-function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));return p.events.slice().sort((a,b)=>(order.get(b.event)??-1)-(order.get(a.event)??-1)).map(x=>`<tr><td data-value="${order.get(x.event)??-1}">${esc(x.event)}</td><td class="num" data-value="${x.rank}">${rankValue(x.rank)}</td><td class="num">${fmt(x.points)}</td><td class="num">${x.started}</td><td class="num">${x.completed}</td><td class="num">${avg(x.ppq)}</td></tr>`).join("")}
+// Read-only participation evidence from the existing public AM profile.
+// Neither a missing row nor an excluded row establishes kingdom membership.
+// Keep event identities, row inclusion and scoring completely unchanged.
+function profileParticipationHistory(player){
+ const events=D.events;
+ if(!events.length)return '';
+ const counts={recorded:0,excluded:0,mixed:0,missing:0};
+ const labels={recorded:'Recorded result',excluded:'Excluded result',mixed:'Recorded and excluded results',missing:'No recorded result'};
+ const marks={recorded:'✓',excluded:'×',mixed:'✓ / ×',missing:'—'};
+ const tiles=events.map(event=>{
+  const rows=event.rows.filter(row=>String(row.playerId)===String(player.id));
+  const included=rows.some(row=>row.includeInPlayerStats!==false);
+  const excluded=rows.some(row=>row.includeInPlayerStats===false);
+  const status=included?(excluded?'mixed':'recorded'):(excluded?'excluded':'missing');
+  counts[status]++;
+  const label=uiEventName(event.name)+' · '+uiText(labels[status]);
+  return '<li><a class="participation-event" data-participation-status="'+status+'" data-event-id="'+esc(String(event.id))+'" href="#event/'+encodeURIComponent(event.id)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><span class="participation-mark" aria-hidden="true">'+marks[status]+'</span><span class="participation-date" aria-hidden="true">'+esc(uiEventName(event.name,true))+'</span></a></li>';
+ }).join('');
+ const legend=['recorded','missing',...(counts.excluded?['excluded']:[]),...(counts.mixed?['mixed']:[])].map(status=>'<span class="participation-legend-item"><span class="participation-legend-mark" data-participation-status="'+status+'" aria-hidden="true">'+marks[status]+'</span>'+esc(uiText(labels[status]))+'</span>').join('');
+ const count=counts.recorded+counts.mixed;
+ return '<section class="profile-participation-history" aria-labelledby="profileParticipationHeading"><div class="participation-heading"><h3 id="profileParticipationHeading">'+esc(uiText('Participation history'))+'</h3><span class="muted">'+esc(uiMessage('{count} events with recorded results',{count:uiNumber(count)}))+'</span></div><ul class="participation-timeline" aria-label="'+esc(uiText('Participation history'))+'">'+tiles+'</ul><div class="participation-legend">'+legend+'</div><p class="muted participation-note">'+esc(uiText('No recorded result does not establish kingdom membership or absence from an event.'))+(counts.excluded||counts.mixed?' '+esc(uiText("Excluded results remain outside the character\'s performance evaluation.")):'')+'</p></section>';
+}
+
+function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));return p.events.slice().sort((a,b)=>(order.get(b.event)??-1)-(order.get(a.event)??-1)).map(x=>`<tr><td data-value="${order.get(x.event)??-1}">${esc(uiEventName(x.event))}</td><td class="num" data-value="${x.rank}">${rankValue(x.rank)}</td><td class="num">${fmt(x.points)}</td><td class="num">${x.started}</td><td class="num">${x.completed}</td><td class="num">${avg(x.ppq)}</td></tr>`).join("")}
 
 
 function profilePeriodClassification(player,period){
@@ -328,5 +351,5 @@ function playerView(id){
  <section id="profilePeriodOverview" class="card profile-period-overview" aria-labelledby="profilePeriodHeading">${profilePeriodContent(p,period)}</section>
  <section class="profile-development" aria-labelledby="profileDevelopmentHeading"><div class="section-heading"><h2 id="profileDevelopmentHeading" class="semantic-heading">${signalMetricIcon("signal")}${esc(uiText('Performance development'))}</h2><span class="muted" data-ui-text="Independent of selected assessment period">Independent of selected assessment period</span></div><div class="profile-development-grid">${profileSignalCard(p,signalReport.entries.find(e=>String(e.player.id)===String(p.id)),signalReport)}<div class="card">${profileRequirementHistory(requirementHistory)}</div></div></section>
  ${profileRawOverview(p)}
- <section class="card table-card profile-event-history" aria-labelledby="profileEventHistoryHeading"><div class="table-head"><h2 id="profileEventHistoryHeading" class="semantic-heading">${signalMetricIcon("history")}${esc(uiText('Event history'))}</h2><span class="muted" data-ui-text="All recorded results">All recorded results</span></div>${mobileListingStart('profile','profile-history-scroll','Scrollable player event history')}<table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
+ <section class="card table-card profile-event-history" aria-labelledby="profileEventHistoryHeading"><div class="table-head"><h2 id="profileEventHistoryHeading" class="semantic-heading">${signalMetricIcon("history")}${esc(uiText('Event history'))}</h2><span class="muted" data-ui-text="All recorded results">All recorded results</span></div>${profileParticipationHistory(p)}${mobileListingStart('profile','profile-history-scroll','Scrollable player event history')}<table id="playerEventsTable" data-sort-col="0" data-sort-dir="desc"><thead><tr>${sortHead("Event","playerEventsTable",0,"number")}${sortHead("Rank","playerEventsTable",1,"number")}${sortHead("Points","playerEventsTable",2,"number")}${sortHead("Started","playerEventsTable",3,"number")}${sortHead("Completed","playerEventsTable",4,"number")}${sortHead("Pts/quest","playerEventsTable",5,"number")}</tr></thead><tbody>${playerRows(p)}</tbody></table></div></section>`;
 }

@@ -307,5 +307,14 @@
   "Event results pages": "Strony wyników wydarzenia",
   "Comparison results": "Wyniki porównania",
   "GitHub Privacy Statement": "Polityka prywatności GitHub",
-  "Last of 300 Spartan – Dashboard": "Last of 300 Spartan – Pulpit"
+  "Last of 300 Spartan – Dashboard": "Last of 300 Spartan – Pulpit",
+  "Participation history": "Historia uczestnictwa",
+  "Recorded result": "Zarejestrowany wynik",
+  "Excluded result": "Wykluczony wynik",
+  "Recorded and excluded results": "Zarejestrowane i wykluczone wyniki",
+  "No recorded result": "Brak zarejestrowanego wyniku",
+  "{count} events with recorded results": "Wydarzenia z zarejestrowanymi wynikami: {count}",
+  "No recorded result does not establish kingdom membership or absence from an event.": "Brak wyniku nie potwierdza przynależności do królestwa ani nieobecności na wydarzeniu.",
+  "Excluded results remain outside the character's performance evaluation.": "Wykluczone wyniki nie są uwzględniane w ocenie postaci.",
+  "Scrollable player event history": "Przewijana historia wydarzeń gracza"
 }
