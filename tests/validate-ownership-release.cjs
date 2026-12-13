@@ -108,6 +108,14 @@ if(fs.existsSync(releasePath)){
   assert.equal(actual.players.find(p=>p.id==='świoniu').events.length,3);
   assert.equal(actual.events.reduce((s,e)=>s+e.rows.length,0),1191);
   assert.equal(Object.keys(actual.characterFamilies.profiles).length,219);
+  // Missing acquisition dates do not invalidate explicitly qualified current ownership.
+  const adrianFamily=actual.characterFamilies.profiles['profile-ef205384fc0a4cf48201a2c528c9d199'];
+  assert.ok(adrianFamily.characters.every(c=>c.relationshipStatus==='current'));
+  assert.equal(adrianFamily.characters.length,7);
+  assert.ok(actual.characterFamilies.profiles['メ Gingi メ'].characters.every(c=>c.relationshipStatus==='current'));
+  assert.equal(actual.characterFamilies.profiles['AndziaCAV'].characters.find(c=>c.name==='AndziaARCHmini0').relationshipStatus,'confirmed');
+  assert.equal(actual.characterFamilies.profiles['・Ares・'].characters.find(c=>c.name==='Aresツ').relationshipStatus,'historical');
+  assert.equal(actual.characterFamilies.profiles['・Ares・'].characters.find(c=>c.name==='・Icefarm・').relationshipStatus,'current');
   const formerMain=ares.characters.find(c=>c.name==='Aresツ'),newMain=świoniu.characters.find(c=>c.name==='świoniu');
   assert.equal(formerMain.relationshipStatus,'historical');assert.equal(formerMain.until,'2026-08-08');
   assert.equal(newMain.relationshipStatus,'current');assert.equal(newMain.from,'2026-08-08');

@@ -385,3 +385,13 @@ All 1,191 event rows and numerical source values are preserved. Replaying all
 the signal for świoniu change. R06 binds to the exact regenerated source;
 any additional source changes still fail closed pending a reviewed refresh. The legal notice and private
 repository architecture gates remain independent.
+
+
+### Character family presentation — refined Option H
+
+The collapsed bottom card summarizes total, current, confirmed with unknown current ownership, historical and active-team counts. Main and secondary identities share prominent neutral blocks. Confirmed non-historical characters use the same role-led layout, with ownership status explicitly indicated per character. Farm tables display ownership instead of repeating the farm role, and show six entries initially with one native disclosure for all remaining entries. Desktop/tablet use paired columns from 768px; mobile stacks without horizontal overflow. Joint teams reuse the role-led layout, remain separate from individual characters and never imply ownership transfers or combined scoring. Historical relationships show former roles; former teams and date-ordered history are separate disclosures. Unknown dates remain unknown. No data, scoring, privacy gates or analytical colors change.
+
+
+### Confirmed ownership status correction
+
+The operator confirmed that previously qualified current families must not be marked uncertain solely because ownership dates are missing. Re-review of the full private master and earlier leadership decisions updates 237 qualified owner/character pairs across 173 existing public profile cards (1125 repeated card entries). Exact unique recorded labels and explicit owner qualification are required; historical, conflicting, explicitly unresolved and legacy “belong or have belonged” records without individual current-owner qualification remain unchanged. Current status does not establish an acquisition date, kingdom membership or scoring eligibility. No name, role, date, opaque key, history, team, row selector or scoring field changes; the public producer output is exactly identical outside characterFamilies. The private evidence and internal identifiers are not committed.

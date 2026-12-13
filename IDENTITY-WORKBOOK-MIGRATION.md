@@ -365,3 +365,8 @@ approved ownership periods, row selectors, membership statuses, numerical
 raw results, analytics and redirects remain identical to R05. The two
 legacy profiles are recalculated using the existing methodology. Build regeneration must match
 the updated SHA-256 exactly; do not make fingerprint mismatches nonfatal.
+
+
+### Confirmed ownership status correction
+
+The operator confirmed that previously qualified current families must not be marked uncertain solely because ownership dates are missing. Re-review of the full private master and earlier leadership decisions updates 237 qualified owner/character pairs across 173 existing public profile cards (1125 repeated card entries). Exact unique recorded labels and explicit owner qualification are required; historical, conflicting, explicitly unresolved and legacy “belong or have belonged” records without individual current-owner qualification remain unchanged. Current status does not establish an acquisition date, kingdom membership or scoring eligibility. No name, role, date, opaque key, history, team, row selector or scoring field changes; the public producer output is exactly identical outside characterFamilies. The private evidence and internal identifiers are not committed.
