@@ -91,3 +91,11 @@ function signalMetricIcon(key,cssClass="signal-metric-icon"){
 // Outcome symbols are shared across the signal matrix and summary KPIs; metric symbols remain independent.
 function outcomeIconKey(direction){return ({up:'outcomeUp',down:'outcomeDown',stable:'outcomeStable',unavailable:'outcomeUnavailable'})[direction]||'outcomeUnavailable';}
 function kpiValueIcon(key){return key?signalMetricIcon(key,'kpi-value-icon kpi-icon-'+key):'';}
+
+// Compare at the displayed metric precision; never bridge an unavailable preceding observation.
+function progressionOutcome(values,index,decimals=1,lowerIsBetter=false){
+ if(index<1||!Number.isFinite(values[index])||!Number.isFinite(values[index-1]))return 'not-comparable';
+ const delta=(Number(values[index].toFixed(decimals))-Number(values[index-1].toFixed(decimals)))*(lowerIsBetter?-1:1);
+ return delta>0?'up':delta<0?'down':'stable';
+}
+function progressionOutcomeLabel(outcome){return ({up:'Improved',down:'Declined',stable:'Unchanged at displayed precision','not-comparable':'No comparable preceding observation'})[outcome]||'Unavailable';}
