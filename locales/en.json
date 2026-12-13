@@ -686,5 +686,13 @@
   "Boots": "Boots",
   "Jointly operated characters": "Jointly operated characters",
   "Operation changed": "Operation changed",
-  "Team established": "Team established"
+  "Team established": "Team established",
+  "Confirmed relationships": "Confirmed relationships",
+  "Historical relationships": "Historical relationships",
+  "Current ownership not established": "Current ownership not established",
+  "Profile character": "Profile character",
+  "From {date}": "From {date}",
+  "Until {date}": "Until {date}",
+  "Transferred to {name}": "Transferred to {name}",
+  "Acquired from {name}": "Acquired from {name}"
 }
