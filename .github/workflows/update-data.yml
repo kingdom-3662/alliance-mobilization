@@ -84,6 +84,11 @@ jobs:
           path: kingdom-evidence.json
           if-no-files-found: ignore
           retention-days: 30
+      - name: Validate optional approved ownership release
+        run: |
+          if test -f ownership-release.json; then
+            node scripts/ownership-release.cjs apply data.js ownership-release.json "$RUNNER_TEMP/ownership-site-data.js"
+          fi
       - name: Commit regenerated data.js to the repository
         # Commits created with GITHUB_TOKEN do not trigger another push workflow.
         # data.js is also intentionally absent from the push paths filter.
@@ -112,8 +117,7 @@ jobs:
           cp locales/catalogs.js site/locales/
           cp -R icons site/
           if test -f ownership-release.json; then
-            node scripts/ownership-release.cjs apply data.js ownership-release.json site/reviewed-data.js
-            mv site/reviewed-data.js site/data.js
+            cp "$RUNNER_TEMP/ownership-site-data.js" site/data.js
           fi
           python generate_share.py --data site/data.js --output site --version "$ASSET_VERSION"
           sed -i "s/__ASSET_VERSION__/${ASSET_VERSION}/g" site/manifest.webmanifest
