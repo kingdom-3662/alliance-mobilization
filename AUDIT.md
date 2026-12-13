@@ -1,5 +1,9 @@
 # Website audit and improvement record
 
+## 13 December 2026 — Multilingual foundation (proposed)
+
+User approved English, German, Spanish, French and Polish with a shared language choice for the future legal pages. Local generated catalogs, key parity validation, optional explicit am-language remembrance, browser fallback, translated shell and route headings and Dashboard labels/date/numeric display. No external translation provider, canonical data or score changes. Partial translation notice remains visible in non-English. Full analytical prose, classifications, accessibility labels and localization-safe sorting beyond the Dashboard remain follow-up work. Legal drafts and storage review remain release gates. CI pending.
+
 ## 13 December 2026 — Brand and data footer (proposed)
 
 User selected Option B. Replace the legacy two-text footer with adaptive shield branding and clear latest recorded event context. Preserve workbook-driven metadata, neutral background and matching main gutters, with stacked mobile layout. User subsequently approved the Dashboard scope/date-range treatment: replace the duplicate latest-event reference with a dynamic first-to-last recorded event range, correct singular/plural count, and existing neutral calendar glyph. Add both-theme responsive alignment and content tests. CI pending.

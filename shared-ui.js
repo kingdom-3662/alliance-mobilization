@@ -15,6 +15,11 @@ function formatEventDateRange(start,end){
  };
  const a=parse(start),b=parse(end),label=d=>d.day+' '+d.short+' '+d.year;
  if(!a||!b)return [start,end].filter(v=>v!=null&&String(v).trim()).join(' → ')||'—';
+ if(typeof uiLanguage==='function'&&uiLanguage()!=='en'){
+  const format=new Intl.DateTimeFormat(uiLanguage(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const x=new Date(Date.UTC(a.year,a.month,a.day)),y=new Date(Date.UTC(b.year,b.month,b.day));
+  return x.getTime()===y.getTime()?format.format(x):typeof format.formatRange==='function'?format.formatRange(x,y):format.format(x)+' – '+format.format(y);
+ }
  if(a.year===b.year&&a.month===b.month)return a.day===b.day?label(a):a.day+'–'+b.day+' '+b.short+' '+b.year;
  return a.year===b.year?a.day+' '+a.short+' – '+label(b):label(a)+' – '+label(b);
 }

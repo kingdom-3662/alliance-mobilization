@@ -1140,3 +1140,20 @@ test('light appearance: route reflow and accessibility evidence',async({page},te
   }
  }
 });
+
+
+test('language disclosure is keyboard accessible and localized without changing the route',async({page})=>{
+ await page.goto('/#dashboard');
+ const control=page.locator('#languageControl'),summary=control.locator('summary');
+ await summary.focus();await page.keyboard.press('Enter');
+ await expect(control).toHaveAttribute('open','');
+ await expect(control.getByText('Français',{exact:true})).toBeVisible();
+ await expect(control.locator('.language-option span')).toHaveText(['Deutsch','English','Español','Français','Polski']);
+ await control.locator('input[value="fr"]').check();
+ await expect(page.locator('html')).toHaveAttribute('lang','fr');
+ await expect(page.locator('#app h1')).toHaveText('Mobilisation de l’alliance');
+ await expect(summary).toBeFocused();
+ await summary.click();await page.keyboard.press('Escape');
+ await expect(control).not.toHaveAttribute('open','');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+});
