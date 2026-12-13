@@ -107,7 +107,7 @@ function progressionOutcomeLabel(outcome){return uiText(({up:'Improved',down:'De
 
 // Use explicit authored metric labels, never infer language from a player name.
 function uiMetricLines(metric){
- if(uiLanguage()==='en')return metric.lines;
+ if(typeof uiLanguage!=='function'||uiLanguage()==='en')return metric.lines;
  const words=uiText(metric.label).split(/\s+/),split=Math.ceil(words.length/2);
  return words.length<2?[words[0],'']:[words.slice(0,split).join(' '),words.slice(split).join(' ')];
 }
