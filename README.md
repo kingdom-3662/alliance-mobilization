@@ -387,6 +387,6 @@ any additional source changes still fail closed pending a reviewed refresh. The 
 repository architecture gates remain independent.
 
 
-### Character family presentation — Option H
+### Character family presentation — refined Option H
 
-The approved collapsed bottom card emphasizes main and secondary identities, uses compact semantic tables for farms and other relationships, and pairs identity and farm columns on desktop/tablet (768px and wider). Mobile stacks the content without horizontal scrolling. The summary distinguishes current role counts from confirmed relationships with uncertain current ownership and historical relationships. Character history uses a date-ordered table with undated entries last. Active and former teams retain independent disclosures. No relationship data, scoring or approval gates are changed by this presentation update.
+The collapsed bottom card summarizes total, current, confirmed with unknown current ownership, historical and active-team counts. Main and secondary identities share prominent neutral blocks. Confirmed non-historical characters use the same role-led layout, with ownership status explicitly indicated per character. Farm tables display ownership instead of repeating the farm role, and show six entries initially with one native disclosure for all remaining entries. Desktop/tablet use paired columns from 768px; mobile stacks without horizontal overflow. Joint teams reuse the role-led layout, remain separate from individual characters and never imply ownership transfers or combined scoring. Historical relationships show former roles; former teams and date-ordered history are separate disclosures. Unknown dates remain unknown. No data, scoring, privacy gates or analytical colors change.
