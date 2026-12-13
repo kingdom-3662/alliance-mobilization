@@ -5,7 +5,7 @@ function signalMetricHeading(metric){
 }
 function signalAlertBadge(alert){
  const style=alert.direction==='up'?'positive':alert.direction==='down'?'negative':'neutral';
- return '<span class="trend-metric-badge '+style+' signal-alert-badge">'+signalIcon(alert.direction)+'<span>'+esc(alert.label)+'</span></span>';
+ return '<span class="trend-metric-badge '+style+' signal-alert-badge">'+signalIcon(alert.direction)+'<span>'+esc(uiText(alert.label))+'</span></span>';
 }
 
 const signalState={metric:'all',direction:'all',scope:'signals',query:'',page:0,sort:'default'};
@@ -41,7 +41,7 @@ function aggregateSignalCell(entry){
  const momentum=performanceMomentum(entry),value=momentum?.value;
  const label=performanceMomentumLabel(value,recentPlayerPerformance(entry.player)?.category);
  const tone=aggregateSignalDirection(entry)==='up'?'positive':aggregateSignalDirection(entry)==='down'?'negative':'neutral';
- return '<td class="aggregate-signal-cell"><strong class="'+tone+'">'+esc(signalSigned(value,' pp'))+'</strong><span class="muted">'+esc(label)+'</span></td>';
+ return '<td class="aggregate-signal-cell"><strong class="'+tone+'">'+esc(signalSigned(value,' pp'))+'</strong><span class="muted">'+esc(uiText(label))+'</span></td>';
 }
 function aggregateSignalHeading(){
  const sort=signalState.sort,dir=sort==='asc'?'ascending':sort==='desc'?'descending':'none';
