@@ -3220,6 +3220,7 @@ test('localized controls remain translated after toggles filters and comparison 
   await checkTable();
   await page.goto('/?lang='+lang+'#events');
   await expectText('[data-development-mode="placement"]','Alliance placement');
+  await expect(page.locator('.event-history [data-event-history-sort="1"]')).toHaveText(await page.evaluate(()=>uiText('Alliance rank')+'↕'));
   await page.locator('[data-development-mode="placement"]').click();
   await expectText('[data-development-mode="points"]','Alliance points');
   await expectText('.alliance-development-comparison .kpi-label','Placement change');
@@ -3234,6 +3235,8 @@ test('localized controls remain translated after toggles filters and comparison 
   await expectText('[data-event-insight="distributionMode-entries"]','Entries');
   await page.goto('/?lang='+lang+'#event/'+encodeURIComponent(ids.events.at(-1)));
   await expectText('.compare-entry','Compare event');
+  const reward=await page.evaluate(()=>window.ALLIANCE_DATA.events.at(-1).reward);
+  if(reward)await expectText('.event-reward-copy strong',reward);
   await expectText('[data-requirement-period="below"]','Below requirement');
   await page.locator('[data-requirement-period="below"]').click();
   await expectText('[data-requirement-period="all"]','All players');
@@ -3253,6 +3256,8 @@ test('localized controls remain translated after toggles filters and comparison 
   await checkTable();
   await page.goto('/?lang='+lang+'#signals');
   await expectText('label:has(#signalMetric) > span','Metric');
+  await expectText('[data-page-section="signalMatrixHeading"]','Signal matrix');
+  await expectText('[data-page-section="attentionHeading"]','Attention centre');
   await expectText('label:has(#signalDirection) > span','Direction');
   await expectText('label:has(#signalScope) > span','Show');
   await page.locator('#signalDirection').selectOption('down');
@@ -3276,12 +3281,19 @@ test('localized controls remain translated after toggles filters and comparison 
   await page.goto('/?lang='+lang+'#compare?'+eventQuery);
   await expectText('.compare-metric-dimension.reliability h3','Reliability');
   await expectText('.compare-metric-dimension.contribution h3','Contribution');
+  const qualityLabels=await page.locator('section[aria-labelledby="compareDataQuality"] tbody th').allTextContents();
+  const expectedQuality=await page.evaluate(()=>['Recorded account entries','Valid point entries','Invalid point entries','Invalid quest rows','Reconstructed points','Reported minus reconstructed'].map(k=>uiText(k)));
+  expect(qualityLabels).toEqual(expectedQuality);
   await expect(page.locator('#app h1')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
   // Raw governor names are never localized or globally replaced.
   const sourceNames=await page.evaluate(()=>ALLIANCE_DATA.players.slice(0,3).map(p=>p.currentName));
   await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(ids.players[0]));
   await expect(page.locator('#app h1')).toHaveText(sourceNames[0]);
+  const title=await page.evaluate(name=>uiMessage('Player: {name}',{name})+' · '+uiText('Alliance Mobilization')+' · Kingdom 3662',sourceNames[0]);
+  await expect(page).toHaveTitle(title);
+  await page.goto('/?lang='+lang+'#not-a-real-route');
+  await expectText('#app h1','Page not found');
  }
  expect(errors).toEqual([]);
 });

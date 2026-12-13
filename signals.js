@@ -12,7 +12,7 @@ const signalState={metric:'all',direction:'all',scope:'signals',query:'',page:0,
 const signalPageSize=25;
 
 function signalValue(value,metric){
- return Number.isFinite(value)?value.toLocaleString('en-US',{maximumFractionDigits:1})+metric.unit:'Unavailable';
+ return Number.isFinite(value)?value.toLocaleString('en-US',{maximumFractionDigits:1})+metric.unit:uiText('Unavailable');
 }
 function signalIcon(direction){
  return signalMetricIcon(outcomeIconKey(direction),'signal-direction-icon');
