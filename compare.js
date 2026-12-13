@@ -87,7 +87,7 @@ function compareDelta(a,b,unit,kind='higher'){
  const round=roundedComparisonDifference(a,b,unit,kind);
  if(round===null)return '<span class="muted">—</span>';
  const tone=round===0||kind==='neutral'?'muted':round>0?'positive':'negative';
- const label=kind==='rank'?(round===0?uiText('Unchanged'):uiMessage(round>0?'Up {count} places':'Down {count} places',{count:fmt(Math.abs(round))})):(round>0?'+':'')+(unit==='count'?fmt(round):round.toFixed(1))+(unit==='%'?' pp':unit==='score'?' pts':'');
+ const label=kind==='rank'?(round===0?uiText('Unchanged'):uiMessage(round>0?(Math.abs(round)===1?'Up {count} place':'Up {count} places'):(Math.abs(round)===1?'Down {count} place':'Down {count} places'),{count:fmt(Math.abs(round))})):(round>0?'+':'')+(unit==='count'?fmt(round):round.toFixed(1))+(unit==='%'?' pp':unit==='score'?' pts':'');
  return '<span class="'+tone+'">'+label+'</span>';
 }
 const compareSides=['a','b','c'];
