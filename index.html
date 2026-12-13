@@ -103,10 +103,17 @@
 
   <main id="app" tabindex="-1"></main>
 
-  <footer>
-    <span>Rise of Kingdoms · Kingdom 3662</span>
-    <span id="footerUpdated"></span>
-
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand">
+        <span class="site-footer-mark" aria-hidden="true"></span>
+        <div class="site-footer-copy"><strong>Kingdom 3662</strong><span>Alliance Mobilization</span></div>
+      </div>
+      <div class="site-footer-data">
+        <svg class="site-footer-data-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        <div class="site-footer-copy"><span>Latest recorded event</span><strong id="footerUpdated"></strong></div>
+      </div>
+    </div>
   </footer>
 
   <script src="data.js?v=__ASSET_VERSION__"></script>
