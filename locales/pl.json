@@ -694,5 +694,14 @@
   "From {date}": "Od {date}",
   "Until {date}": "Do {date}",
   "Transferred to {name}": "Przekazano graczowi {name}",
-  "Acquired from {name}": "Przejęto od gracza {name}"
+  "Acquired from {name}": "Przejęto od gracza {name}",
+  "Character": "Postać",
+  "Date": "Data",
+  "Relationship change": "Zmiana powiązania",
+  "{count} main": "{count} głównych",
+  "{count} secondary": "{count} pobocznych",
+  "{count} farms": "{count} farm",
+  "{count} unknown role": "{count} o nieznanej roli",
+  "{count} confirmed relationships": "{count} potwierdzonych powiązań",
+  "{count} historical relationships": "{count} powiązań historycznych"
 }
