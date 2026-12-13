@@ -16,13 +16,24 @@ def render(text, values):
         return html.escape(values[key].strip(), quote=True).replace("\n", "<br>")
     return TOKEN.sub(replace, text)
 
-def main():
-    directory = Path(sys.argv[1])
-    values = {key: os.environ.get("LEGAL_" + key, "") for key in KEYS}
-    if not all(value.strip() for value in values.values()):
+def validate_configuration(values):
+    """Raise only fixed error messages; never disclose a supplied value."""
+    if not all(values.get(key, "").strip() for key in KEYS):
         raise SystemExit("Legal contact configuration is incomplete.")
     if not re.fullmatch(r"[^\s@<>]+@[^\s@<>]+", values["CONTACT_EMAIL"]):
         raise SystemExit("Legal contact email format is invalid.")
+
+
+def main():
+    values = {key: os.environ.get("LEGAL_" + key, "") for key in KEYS}
+    if sys.argv[1:] == ["--check"]:
+        validate_configuration(values)
+        print("PASS: all five legal contact secrets are populated; email syntax passed.")
+        return
+    if len(sys.argv) != 2:
+        raise SystemExit("Provide a deployment directory or --check.")
+    directory = Path(sys.argv[1])
+    validate_configuration(values)
     outputs = {}
     for filename in ("legal.html", "privacy.html"):
         path = directory / filename

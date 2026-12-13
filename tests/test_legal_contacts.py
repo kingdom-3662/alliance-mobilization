@@ -31,6 +31,35 @@ class LegalContactsTests(unittest.TestCase):
         for path in self.directory.glob("*.html"):
             path.write_text(path.read_text(encoding="utf-8").replace('data-legal-draft="true"', ''), encoding="utf-8")
 
+    def check_configuration(self):
+        return subprocess.run([sys.executable, str(SCRIPT), "--check"], env=self.env, capture_output=True, text=True)
+
+    def test_configuration_check_never_renders_or_logs_values(self):
+        before = {p.name: p.read_bytes() for p in self.directory.glob("*.html")}
+        result = self.check_configuration()
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("PASS", result.stdout)
+        self.assertEqual(result.stderr, "")
+        for key in renderer.KEYS:
+            self.assertNotIn(self.env["LEGAL_" + key], result.stdout + result.stderr)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.directory.glob("*.html")})
+
+    def test_configuration_check_missing_values(self):
+        for key in renderer.KEYS:
+            with self.subTest(key=key):
+                original = self.env["LEGAL_" + key]
+                self.env["LEGAL_" + key] = "   "
+                result = self.check_configuration()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("incomplete", result.stderr)
+                self.env["LEGAL_" + key] = original
+
+    def test_configuration_check_invalid_email(self):
+        self.env["LEGAL_CONTACT_EMAIL"] = "invalid confidential email"
+        result = self.check_configuration()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("invalid confidential email", result.stdout + result.stderr)
+
     def test_draft_rejected(self):
         path = self.directory / "legal.html"
         if 'data-legal-draft="true"' not in path.read_text(encoding="utf-8"):
