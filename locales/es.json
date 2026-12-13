@@ -686,5 +686,13 @@
   "Boots": "Botas",
   "Jointly operated characters": "Personajes gestionados conjuntamente",
   "Operation changed": "Cambio de gestión",
-  "Team established": "Equipo constituido"
+  "Team established": "Equipo constituido",
+  "Confirmed relationships": "Relaciones confirmadas",
+  "Historical relationships": "Relaciones históricas",
+  "Current ownership not established": "Titularidad actual no establecida",
+  "Profile character": "Personaje del perfil",
+  "From {date}": "Desde {date}",
+  "Until {date}": "Hasta {date}",
+  "Transferred to {name}": "Transferido a {name}",
+  "Acquired from {name}": "Adquirido de {name}"
 }
