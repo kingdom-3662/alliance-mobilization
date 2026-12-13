@@ -150,7 +150,20 @@ The following spellings were checked against the native Kingdom evidence export 
 | `PrZeMeKᴾᴸ`, `PrZeMeKF1`, `YeLLoW` | Preserve superscript and unusual capitalization. |
 | `ᴷᴴDovyS`, `Dovy5 farm` | Distinct from historical AM spelling `DovyS farm`; never merge the two farm names. |
 | `冷血tadziu89`, `tadziu89F` | Preserve prefix and suffix. |
-| `メDōɳɳata`, `DonnataFarm`, `Donna2`, `Donna3`, `BabydonnaFarm` | Exact observed spellings; do not replace with anticipated future names. |
+| `メDōɳɳata`, `DonnataFarm`, `Donna2`, `Donna3`, `BabydonnaFarm` | Exact historical observed spellings; see confirmed rename guidance below for Donna2 and Donna3. |
 | `Firebаll`, `Symphоny`, `Symphоny F1`, `Symphоny F2` | Cyrillic а / о as already documented; retain event-date spelling. |
 
 No new ownership, team, scoring or alias assignments are established by this section. It contains observed public character spellings only.
+
+## Confirmed name updates — 13 December 2026
+
+The six Andzia transcription corrections above are confirmed; the AM data now records `乂Andzia3乂` in June, August, September and November 2026. Preserve the two `乂` glyphs (U+4E42), and distinguish `亗Andzia亗`, `乂Andzia乂`, `乂Andzia1乂`, `乂Andzia2乂`, `乂Andzia3乂`, `AndziaINF` and `AndziaINF0`. Apply only exact, visually supported corrections. Do not normalize other Andzia characters or suffixes.
+
+The following are confirmed genuine renames, effective 12 December 2026 (exact time unknown), **not OCR substitutions**:
+
+| Earlier name | Newly confirmed name | Rename date |
+| --- | --- | --- |
+| `Donna2` | `Symphony F3` | 2026-12-12 |
+| `Donna3` | `Symphony F4` | 2026-12-12 |
+
+Use these new names as transcription candidates on screenshots following the rename. Retain `Donna2` and `Donna3` on earlier screenshots and read the actual visible name for screenshots on the transition date. The new spellings above reproduce leadership's supplied text (Latin `o`, U+006F); the visually similar Cyrillic `о` (U+043E) in the existing native spellings `Symphоny`, `Symphоny F1`, `Symphоny F2` is a protected distinction. Do not infer the code point for F3/F4 from the other names. Verify against native observations when available and flag uncertainty rather than guessing. Never substitute one numbered farm for another. These name-only aids do not establish ownership, team relationships, or scoring assignments.

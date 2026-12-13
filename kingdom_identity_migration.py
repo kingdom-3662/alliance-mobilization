@@ -3,6 +3,8 @@ import argparse
 import hashlib
 import html
 import json
+import re
+from datetime import date, datetime
 from collections import defaultdict
 from pathlib import Path
 from kingdom_identity_workbook import compile_identity, require
@@ -42,6 +44,30 @@ HISTORICAL_NAME_STATUSES = {
     "User-confirmed historical rename; exact date unknown",
 }
 
+EXACT_RENAME_STATUS = "User-confirmed completed rename; exact date known"
+
+def am_day(value):
+    if not value:
+        return None
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        try:
+            return datetime.strptime(re.sub(r"(\d+)(st|nd|rd|th)\b",r"\1",value),"%d of %B %Y").date()
+        except (TypeError, ValueError):
+            return None
+
+def exact_claim_matches(claim, event):
+    if claim["status"] != EXACT_RENAME_STATUS:
+        return True
+    when=am_day(claim["laterObservation"])
+    start,end=am_day(event.get("start")),am_day(event.get("end"))
+    # Missing event dates cannot qualify an exact-date rename. A same-day
+    # or spanning event may contain either visible spelling; never infer owner.
+    if not (when and start and end and start<=end):
+        return False
+    return start<=when if claim["direction"]=="earlier" else end>=when
+
 def review_am(data, compiled):
     observed=defaultdict(set)
     confirmed=defaultdict(set)
@@ -58,7 +84,7 @@ def review_am(data, compiled):
     # by another governor. Unknown transfer dates do not define intervals.
     for r in compiled["tables"]["Name changes"]:
         cid=r["Character ref"]
-        if not cid or not cid.isdecimal() or r["Status"] not in HISTORICAL_NAME_STATUSES:
+        if not cid or not cid.isdecimal() or r["Status"] not in HISTORICAL_NAME_STATUSES | {EXACT_RENAME_STATUS}:
             continue
         for direction,column in (("earlier","Earlier observed name"),("later","Later observed name")):
             name=r[column]
@@ -79,7 +105,7 @@ def review_am(data, compiled):
             n=row["displayName"]
             native=observed[n]
             links=confirmed[n]
-            claims=historical[n]
+            claims=[claim for claim in historical[n] if exact_claim_matches(claim,e)]
             history_ids={r["characterId"] for r in claims}
             ids=native|links|history_ids
             result.append({"eventId":eid,"event":e["name"],"rowIndex":i,

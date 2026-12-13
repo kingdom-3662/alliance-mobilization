@@ -166,3 +166,75 @@ unqualified information, evidence, raw workbook and private identifiers
 must never be included. The renderer rejects missing approval, duplicate
 characters or invalid shapes and shows no empty placeholder. There is no
 producer or production mapping in this PR. No grouping or scoring changes.
+
+## Ownership-period assessment (Option B): private shadow review
+
+The selected policy separates different ownership periods of one character,
+keeps actual same-owner renames continuous and never aggregates different
+characters. Evidenced kingdom membership determines farm eligibility within
+the relevant period. The current public profile construction and scoring
+remain unchanged until a separately reviewed release. An unresolved legacy
+profile retains its exact old scoring, including recent windows and signals.
+
+Use `node scripts/review-ownership.cjs /private/ownership-manifest.json /private/new-impact.json`.
+Both paths must be outside the checkout; the output must not exist. Compute
+the SHA-256 of the exact current data.js bytes for sourceFingerprint. The
+private manifest schema is:
+
+    {
+      "schemaVersion": 1,
+      "purpose": "private_ownership_review_only",
+      "sourceFingerprint": "<sha256 of current data.js>",
+      "groups": [{
+        "id": "period-example",
+        "characterId": "123",
+        "ownerRef": "private-example-owner",
+        "label": "Fictional label",
+        "periodEvidence": "Reviewed source and transfer window",
+        "rows": [{
+          "eventId": "example-event",
+          "rowIndex": 0,
+          "row": "<replace with exact original JSON row object>",
+          "evidence": "Reviewed event-specific identity and ownership"
+        }],
+        "events": {
+          "example-event": {
+            "ownership": "within",
+            "status": "likely_member",
+            "evidence": "Reviewed membership and ownership evidence"
+          }
+        }
+      }]
+    }
+
+All groups, exact rows and event decisions require private review; this is
+not an auto-matcher. Bind the manifest to the retained workbook revision in
+the private evidence notes. Each period has one governor and one owner;
+a returning owner may have a separate period. Complete all event statuses
+for each proposed period. Ownership states: within, outside, attributed
+(explicit responsibility for a transfer-spanning event), unresolved (only
+uncertain membership). Do not use an unresolved ownership interval to
+claim absence. If identity/ownership prevents a complete row partition,
+omit the affected entire legacy profile from groups. Unknown membership
+within a qualified period stays uncertain. A transfer during an AM event
+does not by itself establish the owner responsible for that result.
+No overlapping assessed periods for the same governor/event.
+
+Every row of each touched legacy profile, including excluded rows, must be
+explicitly assigned. No duplicate governor/event row and no change of
+points, quest counts, rankings or inclusion flags. The tool checks exact
+source player-event records against raw rows; compares original and
+candidate analytical metrics using the current analytics.js; verifies
+identical fallback profiles and signals; produces a private report only,
+with both approval flags false. The private period IDs, evidence and
+baseline/candidate linkages are not a public data contract. Split/merged
+profiles have no automatic one-to-one score delta. Empty/excluded-only
+periods remain unscored. Review cohort changes, attribution and resulting
+scores before implementing approved public profile construction, redirects,
+and the privacy-minimized export. The normal CI tests only fictional
+fixtures, not the populated register. No production activation is implied.
+
+Exact-date user-confirmed completed renames now contribute date-scoped
+historical candidates. They remain review evidence, not native membership
+observations or global substitutions. Earlier native observations are
+preserved independently.
