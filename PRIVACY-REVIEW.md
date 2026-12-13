@@ -1,0 +1,27 @@
+# Privacy and legal review · Release checklist
+
+Status: draft, 13 December 2026. Not legal advice, not a completed compliance assessment. Do not put personal contact details, private qualification evidence, or individual requests in this public checklist. The operator/controller must approve the actual notices and procedures before release.
+
+## Open release requirements
+
+- Identify operator and controller, serviceable address, contact email, legal form/representative where applicable, country and competent supervisory authority. Assess §18 MStV and §5 DDG applicability. Verify independence statement.
+- Establish purpose and legal basis for each processing activity: hosting, browser storage, correspondence, player event statistics, profiling/classification, internal identity qualification, and public identity publication. Assess necessity, reasonable expectations, risks including minors and less intrusive alternatives. Legitimate interest is a candidate, not an approved basis. Document balancing separately for internal administration and public release. Review Art. 22 and 35 applicability, not assume either.
+- Document Art. 13/14 transparency, sources, categories, recipients, retention criteria, rights and actual player notification procedure. Implement private correction, objection, erasure and access request channel, identity verification and one-month response workflow with applicable exceptions.
+- Review hosting contract, controller/processor roles, Art. 28 where applicable, security logs, retention and transfer safeguards. GitHub documents security IP logging, but its contract/role and applicable safeguards remain to be verified.
+- Perform deployed browser/network audit in fresh and returning sessions. Source review: am-appearance localStorage and playerPage sessionStorage, no identified app-set cookies, analytics or remote fonts. Minimize storage; consider replacing session pagination with memory and making persistent appearance remembrance explicit. Document any necessary storage under §25(2) TDDDG; consent before any non-exempt access. Do not introduce tracking or consent platform without review. Visitor consent cannot authorize publication of other players' data.
+- Audit public source repository, Git history, releases/artifacts, data.js, metadata/share previews and public site. Original alliance-mobilization.xlsx, kvk-kingdom-stats.xlsx and kingdom-identity.json are publicly accessible in current repository; Pages allowlist does not make repository contents private. Plan private source/evidence repository and least-privilege build pipeline, approved public export, migration verification and any historical remediation. Do not claim prior copies/forks disappear. No repository visibility change or destructive history rewrite without explicit separate approval.
+- Decide approved public fields and retention, including whether persistent IDs, player linkage, team membership, transfers and archived scores are necessary. Qualification does not equal publication consent. Do not extend public character-family data before approval.
+- Complete English/German legal.html and privacy.html with verified facts, remove draft markers only after approval and test direct links, language anchors, responsive layout, storage and production deployment. Current deployment safeguard intentionally blocks unfinished notices. Keep draft PR unmerged.
+
+## Sources reviewed
+
+- §25 TDDDG: https://www.gesetze-im-internet.de/ttdsg/__25.html
+- §5 DDG: https://www.gesetze-im-internet.de/ddg/__5.html
+- Media authority guidance: https://www.ma-hsh.de/aufsicht/impressumspflicht.html
+- GDPR: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
+- GitHub Pages: https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
+- GitHub privacy statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+
+## Change control
+
+Require review of any new third-party resource, browser storage, data linkage, telemetry or public export before approval. Add automated network/storage checks after the approved baseline is established. Update the notice and notify affected people when required. Revisit the necessity of consent management only when the actual processing changes.
