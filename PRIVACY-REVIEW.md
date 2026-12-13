@@ -36,3 +36,7 @@ Status: draft, 13 December 2026. Not legal advice, not a completed compliance as
 ## Change control
 
 Require review of any new third-party resource, browser storage, data linkage, telemetry or public export before approval. Add automated network/storage checks after the approved baseline is established. Update the notice and notify affected people when required. Revisit the necessity of consent management only when the actual processing changes.
+
+## Website-only contact publication
+
+Operator approved website-only publication and asked to assume supplied identities legally viable for drafting; legal validity and publication assessment remain unverified. Configure five Actions secrets: LEGAL_OPERATOR_NAME, LEGAL_OPERATOR_ADDRESS, LEGAL_JOINT_NAME, LEGAL_JOINT_ADDRESS, LEGAL_CONTACT_EMAIL. Enter actual values in GitHub settings, not source or PR comments. Renderer escapes HTML and writes only staged site files, rejects draft markers and incomplete configuration. Public deployment artifacts contain the rendered contacts by design; Git history does not. No secrets in PR validation. Never echo values. The remaining substantive legal review and draft gate still apply. Verify production artifact retention and deployed output before closing release.
