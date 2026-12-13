@@ -65,4 +65,18 @@ for(const mutate of [
 const legacyOnly=copy();for(const id of Object.keys(legacyOnly.eventMembership.profiles))legacyOnly.eventMembership.profiles[id]='legacy';
 assert.equal(checks(legacyOnly,"approvedParticipationPolicy(data)"),true);
 assert.equal(checks(legacyOnly,assessment).find(x=>x.id==='fallback').window,checks(data,assessment).find(x=>x.id==='fallback').window);
+// Exercise a signal-qualified player missing the latest result in each policy.
+const signalPlayers=['legacy-signal','reviewed-signal'].map(id=>({id,currentName:id,names:[id],events:[1,2,3].map(i=>({eventId:'e'+i,event:'Event '+i,rank:1,points:100,started:10,completed:10,ppq:10,displayName:id}))}));
+const signalEvents=events.map((event,i)=>({...event,rows:signalPlayers.flatMap(p=>p.events.filter(r=>r.eventId===event.id).map(r=>({...r,playerId:p.id})))}));
+const signalData={players:signalPlayers,events:signalEvents,eventMembership:{schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:{'legacy-signal':'legacy','reviewed-signal':Object.fromEntries(signalEvents.map((e,i)=>[e.id,i===4?'outside_ownership':'likely_member']))}}};
+assert.deepEqual(serialized(checks(signalData,"buildPerformanceSignals(data).entries.map(x=>[x.player.id,x.missing])")),[['legacy-signal',true]]);
+signalData.eventMembership.profiles['reviewed-signal'].e4='likely_member';
+assert.deepEqual(serialized(checks(signalData,"buildPerformanceSignals(data).entries.map(x=>[x.player.id,x.missing])")),[['legacy-signal',true],['reviewed-signal',true]]);
+// Exercise the actual current public dataset without embedding any private evidence.
+const root=path.join(__dirname,'..'),ctx={window:{}};
+vm.runInNewContext(fs.readFileSync(path.join(root,'data.js'),'utf8'),ctx);
+const publicData=ctx.window.ALLIANCE_DATA;
+const allLegacy={...publicData,eventMembership:{schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:Object.fromEntries(publicData.players.map(p=>[String(p.id),'legacy']))}};
+const {evaluate}=require('../scripts/review-ownership.cjs');
+assert.deepEqual(serialized(evaluate(publicData,analytics)),serialized(evaluate(allLegacy,analytics)));
 console.log('Ownership-period shadow and mixed-policy validation passed.');
