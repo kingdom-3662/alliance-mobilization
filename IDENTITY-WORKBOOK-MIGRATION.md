@@ -132,3 +132,20 @@ statuses: confirmed_member, confirmed_outside (only with documented membership
 or absence covering the event), observed_member, likely_member, likely_outside,
 uncertain. Existing recorded/excluded rows take precedence. No membership
 inference changes score inclusion or analytical eligibility.
+
+## Private scoring-impact report
+
+Before approval, prepare a complete private profile/event review matrix
+(schemaVersion 1, profiles object keyed by existing profile and event IDs).
+Use the event-membership evidence and validated identity/ownership decisions;
+never treat a unique name candidate as an approved assignment. The new
+review statuses include before_joining, after_leaving and outside_ownership
+only when supported by the evidence. Unresolved status remains explicit.
+Run locally:
+`node scripts/review-participation.cjs /private/review.json /private/score-impact.json`.
+Both paths must be outside the repository; the report must not already exist.
+The tool evaluates current vs proposed all-time/recent scores, classification,
+signal participation and row-level eligibility for every profile, and reports
+conflicts. It simulates the revised policy in memory, does not create an
+approved production mapping, and never modifies data.js. Review all impacts
+and obtain explicit publication/scoring approval before activation.

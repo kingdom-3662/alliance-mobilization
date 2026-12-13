@@ -95,7 +95,7 @@ function toggleParticipationYears(button){
  button.textContent=uiText(expand?'Collapse all years':'Expand all years');
 }
 function syncParticipationYears(section){
- const button=section.querySelector('.participation-expand-all');
+ const button=section?.querySelector('.participation-expand-all');
  if(button)button.textContent=uiText([...section.querySelectorAll('.participation-year')].every(y=>y.open)?'Collapse all years':'Expand all years');
 }
 function profileParticipationHistory(player,data=D){
