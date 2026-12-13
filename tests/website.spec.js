@@ -1967,6 +1967,26 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  });
  test.skip(source.length<2,'Two rated players required');
  const [a,b]=source,format=v=>Number.isFinite(v)?v.toFixed(1):'—';
+ // Fictional historical links: explicit same-owner alias only, no split redirect.
+ const oldLinks=await page.evaluate(()=>{
+  const id=String(D.players[0].id),other=String(D.players[1].id),old='fictional-old-link',retired='fictional-retired-link',hash=location.hash;
+  const previous={eventMembership:D.eventMembership,profileRedirects:D.profileRedirects};
+  try{
+   D.eventMembership={schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:Object.fromEntries(D.players.map(p=>[String(p.id),String(p.id)===id?Object.fromEntries(D.events.map(e=>[String(e.id),'uncertain'])):'legacy']))};
+   D.profileRedirects={[old]:id};
+   history.replaceState(history.state,'','#compare?'+new URLSearchParams({mode:'players',a:old,b:id,c:retired}));
+   const duplicate=compareState(),resolved=playerById(encodeURIComponent(old))?.id,missing=playerById(retired);
+   history.replaceState(history.state,'','#compare?'+new URLSearchParams({mode:'players',a:retired,b:other}));
+   const split=compareState();
+   D.eventMembership.scoringApproved=false;
+   return {id,other,resolved,missing:!!missing,duplicate:[duplicate.a,duplicate.b,duplicate.c],split:[split.a,split.b],unapproved:!!playerById(old)};
+  }finally{
+   for(const [key,value] of Object.entries(previous))if(value===undefined)delete D[key];else D[key]=value;
+   history.replaceState(history.state,'',location.pathname+location.search+hash);
+  }
+ });
+ expect(oldLinks.resolved).toBe(oldLinks.id);expect(oldLinks.missing).toBe(false);expect(oldLinks.duplicate).toEqual([oldLinks.id,'','']);expect(oldLinks.split).toEqual(['',oldLinks.other]);expect(oldLinks.unapproved).toBe(false);
+
  await page.goto('/#player/'+encodeURIComponent(a.id));
  await page.locator('.compare-entry').click();
  await expect(page.locator('#app h1')).toHaveText('Compare players');

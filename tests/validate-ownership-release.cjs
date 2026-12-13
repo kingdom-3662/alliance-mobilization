@@ -1,0 +1,58 @@
+// Fictional data only. No private register or approval is stored in this repository.
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {prepare,apply,hashObject,digest}=require('../scripts/ownership-release.cjs');
+const {review,evaluate}=require('../scripts/review-ownership.cjs');
+const analytics=fs.readFileSync(path.join(__dirname,'..','analytics.js'),'utf8'),fingerprint=digest('fictional source'),af=digest(analytics);
+const events=Array.from({length:5},(_,i)=>({id:'e'+i,name:'Event '+i,minimumPoints:100,rows:[]}));
+const players=new Map();
+function row(i,id,name,points,excluded=false){
+ const r={rank:1,name,displayName:name,points,started:10,completed:10,ppq:points/10,playerId:id};
+ if(excluded)r.includeInPlayerStats=false;
+ const e=events[i],index=e.rows.push(r)-1;
+ if(!players.has(id))players.set(id,{id,currentName:id,names:[id],events:[],totalPoints:0});
+ if(!excluded){players.get(id).events.push({eventId:e.id,event:e.name,rank:r.rank,points:r.points,started:r.started,completed:r.completed,ppq:r.ppq,displayName:r.displayName});players.get(id).totalPoints+=points;}
+ return {eventId:e.id,rowIndex:index,row:{...r},evidence:'PRIVATE EVIDENCE SENTINEL'};
+}
+const a=[row(0,'legacy','Earlier',120),row(1,'legacy','Earlier',80),row(2,'legacy','Later',150),row(3,'legacy','Later',130)],b=row(4,'new-label','Renamed',160);
+const ex=row(1,'legacy','Other character',99,true);
+row(0,'fallback','fallback',110);row(3,'fallback','fallback',110);
+for(const e of events){const best=e.rows.reduce((a,b)=>!a||b.points>a.points?b:a,null);e.topPlayer=e.topPlayerId=best.playerId;e.topPlayerPoints=best.points;}
+const data={events,players:[...players.values()],nameChains:[{currentName:'legacy',formerNames:['Earlier','Later']},{currentName:'fallback',formerNames:['Former fallback']}],nameChanges:[{oldName:'Earlier',newName:'legacy',canonical:'legacy'}]};
+const group=(id,characterId,ownerRef,label,rows,eligible)=>({id,characterId,ownerRef,label,periodEvidence:'PRIVATE EVIDENCE SENTINEL',rows,events:Object.fromEntries(events.map((e,i)=>[e.id,{status:eligible.includes(i)?'likely_member':'outside_ownership',ownership:eligible.includes(i)?'within':'outside',evidence:'PRIVATE EVIDENCE SENTINEL'}]))});
+const groups=[group('period-old','100','PRIVATE OWNER A','Earlier',a.slice(0,2),[0,1]),group('period-new','100','PRIVATE OWNER B','Renamed',[...a.slice(2),b],[2,3,4]),group('period-excluded','101','PRIVATE OWNER A','Other character',[ex],[1])];
+const manifest={schemaVersion:1,purpose:'private_ownership_review_only',sourceFingerprint:fingerprint,groups};
+const report=review(data,manifest,analytics,fingerprint);
+const ids=Object.fromEntries(groups.map((g,i)=>[g.id,'profile-'+String(i+1).repeat(32)])),target=ids['period-new'];
+const approval={schemaVersion:1,sourceFingerprint:fingerprint,manifestFingerprint:hashObject(manifest),impactFingerprint:hashObject(report),analyticsFingerprint:af,publicationApproved:true,scoringApproved:true,familyPublicationApproved:true,periodIds:ids,redirects:{'new-label':target},families:{[target]:{characters:[{governorId:'100',name:'Renamed',role:'main',profileId:target}],currentGovernorId:'100',teams:[{name:'Fictional former team',status:'former',dissolved:true}]}}};
+const copy=x=>JSON.parse(JSON.stringify(x)),snapshot=JSON.stringify(data);
+const release=prepare(data,manifest,approval,analytics,fingerprint),out=apply(data,release,fingerprint,af);
+assert.equal(JSON.stringify(data),snapshot);
+assert.equal(out.players.length,4);assert.equal(out.players.find(p=>p.id===target).events.length,3);
+assert.equal(out.players.find(p=>p.id===target).totalPoints,440);
+assert.equal(out.players.find(p=>p.id===ids['period-excluded']).events.length,0);
+assert.deepEqual(out.retiredProfileIds,['legacy']);
+assert.equal(out.profileRedirects['new-label'],target);assert.equal(out.profileRedirects.legacy,undefined);
+assert.equal(out.events[4].topPlayerId,target);
+assert.equal(out.events[1].rows.find(r=>r.includeInPlayerStats===false).playerId,ids['period-excluded']);
+assert.equal(out.nameChains.length,1);assert.equal(out.nameChanges.length,0);
+assert.equal(out.eventMembership.profiles.fallback,'legacy');
+assert.equal(out.characterFamilies.profiles[target].teams[0].dissolved,true);
+for(const obj of [release,out])assert.doesNotMatch(JSON.stringify(obj),/PRIVATE EVIDENCE|PRIVATE OWNER|period-old|period-new|period-excluded|ownerRef|periodEvidence/);
+for(let i=0;i<events.length;i++)for(let j=0;j<events[i].rows.length;j++)assert.deepEqual({...out.events[i].rows[j],playerId:events[i].rows[j].playerId},events[i].rows[j]);
+assert.deepEqual(copy(evaluate(out,analytics).profiles.find(p=>p.id==='fallback')),copy(report.baseline.profiles.find(p=>p.id==='fallback')));
+for(const mutation of [
+ a=>{a.publicationApproved=false},a=>{a.scoringApproved=false},a=>{a.manifestFingerprint='stale'},a=>{a.impactFingerprint='stale'},a=>{a.analyticsFingerprint='stale'},
+ a=>{delete a.periodIds['period-new']},a=>{a.periodIds['period-new']=a.periodIds['period-old']},a=>{a.familyPublicationApproved=false},
+ a=>{a.redirects.legacy=target},a=>{a.families[target].characters[0].ownerRef='PRIVATE'}
+]){
+ const bad=copy(approval);mutation(bad);assert.throws(()=>prepare(data,manifest,bad,analytics,fingerprint));
+}
+assert.throws(()=>apply(data,release,'stale',af),/Stale/);
+assert.throws(()=>apply(data,release,fingerprint,'stale'),/Stale/);
+const partial=copy(release);partial.periods[0].rows.pop();assert.throws(()=>apply(data,partial,fingerprint,af),/Partial/);
+const extra=copy(release);extra.periods[0].ownerRef='PRIVATE';assert.throws(()=>apply(data,extra,fingerprint,af),/Invalid public period/);
+const familyGate=copy(release);familyGate.familyPublicationApproved=false;assert.throws(()=>apply(data,familyGate,fingerprint,af),/unapproved family/);
+const unapprovedFamily=copy(release);unapprovedFamily.families[target].history=[{kind:'transferred',name:'Name',from:'2026-02-31'}];assert.throws(()=>apply(data,unapprovedFamily,fingerprint,af),/Invalid family history/);
+const noFamily=copy(approval);noFamily.familyPublicationApproved=false;noFamily.families={};assert.equal(apply(data,prepare(data,manifest,noFamily,analytics,fingerprint),fingerprint,af).characterFamilies,undefined);
+console.log('Ownership release construction, approvals, privacy allowlist, row parity and old-link policy passed.');

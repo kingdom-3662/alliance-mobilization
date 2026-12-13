@@ -223,7 +223,16 @@ function nav(view){
   if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
  });
 }
-function playerById(id){try{return D.players.find(p=>String(p.id)===decodeURIComponent(id));}catch{return undefined;}}
+// Only explicitly approved, single-target aliases are resolved; split legacy
+// histories deliberately fall through to the existing neutral route recovery.
+function playerForPublicId(id,data=D){
+ const key=String(id),direct=data.players.find(p=>String(p.id)===key);
+ if(direct)return direct;
+ const aliases=data.profileRedirects;
+ if(data.eventMembership?.schemaVersion!==2||!aliases||!Object.hasOwn(aliases,key)||!reviewedParticipationProfile(data,aliases[key]))return undefined;
+ return data.players.find(p=>String(p.id)===aliases[key]);
+}
+function playerById(id){try{return playerForPublicId(decodeURIComponent(id));}catch{return undefined;}}
 function eventById(id){return D.events.find(e=>e.id===id);}
 // One shared chart presentation lifecycle; the page controller owns navigation and redraw timing.
 const {hideChartTooltip,resetChartTooltip,shortEventLabel,chartPercentageChange,percentagePointHelp,chartTooltipAttributes,chartMarkerSvg,syncReviewScrollHint,bindReviewScrollHints,bindSvgChartMarkers}=initializeChartUI(app);

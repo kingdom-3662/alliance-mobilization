@@ -6,6 +6,9 @@ on:
     paths:
       - 'alliance-mobilization.xlsx'
       - 'build.py'
+      - 'scripts/ownership-release.cjs'
+      - 'scripts/review-ownership.cjs'
+      - 'ownership-release.json'
       - 'kingdom_evidence.py'
       - 'kingdom_identity.py'
       - 'kingdom_review.py'
@@ -60,6 +63,11 @@ jobs:
           python-version: '3.x'
           cache: pip
 
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
       - name: Install Python dependencies
         run: python -m pip install -r requirements.txt
 
@@ -76,6 +84,11 @@ jobs:
           path: kingdom-evidence.json
           if-no-files-found: ignore
           retention-days: 30
+      - name: Validate optional approved ownership release
+        run: |
+          if test -f ownership-release.json; then
+            node scripts/ownership-release.cjs apply data.js ownership-release.json "$RUNNER_TEMP/ownership-site-data.js"
+          fi
       - name: Commit regenerated data.js to the repository
         # Commits created with GITHUB_TOKEN do not trigger another push workflow.
         # data.js is also intentionally absent from the push paths filter.
@@ -103,7 +116,10 @@ jobs:
           mkdir -p site/locales
           cp locales/catalogs.js site/locales/
           cp -R icons site/
-          python generate_share.py --output site --version "$ASSET_VERSION"
+          if test -f ownership-release.json; then
+            cp "$RUNNER_TEMP/ownership-site-data.js" site/data.js
+          fi
+          python generate_share.py --data site/data.js --output site --version "$ASSET_VERSION"
           sed -i "s/__ASSET_VERSION__/${ASSET_VERSION}/g" site/manifest.webmanifest
           sed -i "s/__ASSET_VERSION__/${ASSET_VERSION}/g" site/index.html
           python scripts/stage-legal-pages.py . site "$ASSET_VERSION"

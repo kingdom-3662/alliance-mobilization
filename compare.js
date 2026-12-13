@@ -15,14 +15,15 @@ function compareEntryLink(mode,id,period='all'){
 function compareSubjects(mode){
  return mode==='events'?D.events.slice().reverse():D.players.slice().sort((a,b)=>a.currentName.localeCompare(b.currentName)||String(a.id).localeCompare(String(b.id)));
 }
-function compareSubject(mode,id){return compareSubjects(mode).find(x=>String(x.id)===String(id));}
+function compareSubject(mode,id){return mode==='players'?playerForPublicId(id):compareSubjects(mode).find(x=>String(x.id)===String(id));}
 function compareName(subject,mode){return mode==='events'?uiEventName(subject.name):subject.currentName;}
 function compareState(){
  const q=new URLSearchParams(location.hash.split('?').slice(1).join('?'));
  const mode=q.get('mode')==='events'?'events':'players',seen=new Set(),ids={};
  for(const side of ['a','b','c']){
-  const id=q.get(side)||'';
-  ids[side]=id&&compareSubject(mode,id)&&!seen.has(id)?id:'';
+  const requested=q.get(side)||'',subject=requested?compareSubject(mode,requested):null;
+  const id=subject?String(subject.id):'';
+  ids[side]=id&&!seen.has(id)?id:'';
   if(ids[side])seen.add(id);
  }
  return {mode,...ids,third:q.get('third')==='1'||!!ids.c,period:q.get('period')==='recent'?'recent':'all',measure:q.get('measure')==='points'?'points':'entries'};
