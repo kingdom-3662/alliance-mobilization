@@ -314,3 +314,7 @@ scores remain separate. Complete all five interface languages and synthetic
 responsive tests. Private ownership/AM reconciliation, scoring impact, legal
 publication and remaining localization audit are independent release gates,
 not reasons to repeat the visual implementation in later PRs.
+
+## Release decisions confirmed — 13 December 2026
+
+All eleven operator decisions provided: proceed with final legal preparation, complete the private full-population participation impact review before scoring activation, and assess proposed public character-family fields before any export. The Option H renderer and standardized participation controls are merged (#329). Legal notices remain gated until implementation/evidence and final approval; no new data publication authorized by the form. See PRIVACY-REVIEW.md and JOINT-CONTROLLER-ARRANGEMENT.md.
