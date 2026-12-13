@@ -671,12 +671,7 @@
           "characterKey": "character-0c9fca31b4f088fbe02be098576ccb7f",
           "name": "ANS FARMأ",
           "role": "farm",
-          "profileId": "profile-21c0d9c40ecb4481a11ec51dd1edbece"
-        },
-        {
-          "characterKey": "character-249b488d54ddf1da802e8adf77b2ef7a",
-          "name": "ANS أ",
-          "role": "farm",
+          "profileId": "profile-21c0d9c40ecb4481a11ec51dd1edbece",
           "relationshipStatus": "current"
         },
         {
@@ -698,7 +693,12 @@
         {
           "kind": "role_changed",
           "name": "ANS أ",
-          "characterKey": "character-249b488d54ddf1da802e8adf77b2ef7a"
+          "characterKey": "character-0c9fca31b4f088fbe02be098576ccb7f"
+        },
+        {
+          "kind": "previous_name",
+          "name": "ANS أ",
+          "characterKey": "character-0c9fca31b4f088fbe02be098576ccb7f"
         }
       ]
     },
@@ -715,12 +715,7 @@
           "characterKey": "character-0c9fca31b4f088fbe02be098576ccb7f",
           "name": "ANS FARMأ",
           "role": "farm",
-          "profileId": "profile-21c0d9c40ecb4481a11ec51dd1edbece"
-        },
-        {
-          "characterKey": "character-249b488d54ddf1da802e8adf77b2ef7a",
-          "name": "ANS أ",
-          "role": "farm",
+          "profileId": "profile-21c0d9c40ecb4481a11ec51dd1edbece",
           "relationshipStatus": "current"
         },
         {
@@ -742,7 +737,12 @@
         {
           "kind": "role_changed",
           "name": "ANS أ",
-          "characterKey": "character-249b488d54ddf1da802e8adf77b2ef7a"
+          "characterKey": "character-0c9fca31b4f088fbe02be098576ccb7f"
+        },
+        {
+          "kind": "previous_name",
+          "name": "ANS أ",
+          "characterKey": "character-0c9fca31b4f088fbe02be098576ccb7f"
         }
       ]
     },
@@ -1950,12 +1950,6 @@
     "Chess Farma": {
       "characters": [
         {
-          "characterKey": "character-9826637978810346bd30fccdad8ca259",
-          "name": "ᵂᴵMrChess",
-          "role": "main",
-          "profileId": "ᵂᴵMrChess"
-        },
-        {
           "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
           "name": "Chess Farma",
           "role": "farm",
@@ -1994,10 +1988,18 @@
           "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458",
           "name": "亗Mr Chess亗",
           "role": "main",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "profileId": "ᵂᴵMrChess"
         }
       ],
-      "currentCharacterKey": "character-8a447c00d23f8e02adf3d9fca98177aa"
+      "currentCharacterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "ᵂᴵMrChess",
+          "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458"
+        }
+      ]
     },
     "Baby Boogy15": {
       "characters": [
@@ -2204,12 +2206,6 @@
     "MrChess5": {
       "characters": [
         {
-          "characterKey": "character-9826637978810346bd30fccdad8ca259",
-          "name": "ᵂᴵMrChess",
-          "role": "main",
-          "profileId": "ᵂᴵMrChess"
-        },
-        {
           "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
           "name": "Chess Farma",
           "role": "farm",
@@ -2248,19 +2244,75 @@
           "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458",
           "name": "亗Mr Chess亗",
           "role": "main",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "profileId": "ᵂᴵMrChess"
         }
       ],
-      "currentCharacterKey": "character-86f145680df8df78a5d1ecf3fc348ca9"
+      "currentCharacterKey": "character-86f145680df8df78a5d1ecf3fc348ca9",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "ᵂᴵMrChess",
+          "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458"
+        }
+      ]
     },
     "MrCHESS6": {
       "characters": [
         {
-          "characterKey": "character-9826637978810346bd30fccdad8ca259",
-          "name": "ᵂᴵMrChess",
-          "role": "main",
-          "profileId": "ᵂᴵMrChess"
+          "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
+          "name": "Chess Farma",
+          "role": "farm",
+          "profileId": "Chess Farma",
+          "relationshipStatus": "current"
         },
+        {
+          "characterKey": "character-b7265347f84a389870baf3550690cbc7",
+          "name": "MrCHESS",
+          "role": "farm",
+          "profileId": "MrCHESS",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-be90071969287e7ae507719e4ccd959b",
+          "name": "MrCHESS2",
+          "role": "farm",
+          "profileId": "MrCHESS2",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-8ee26f7965531614e14e897e33a943af",
+          "name": "MrCHESS6",
+          "role": "farm",
+          "profileId": "MrCHESS6",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-86f145680df8df78a5d1ecf3fc348ca9",
+          "name": "MrChess5",
+          "role": "farm",
+          "profileId": "MrChess5",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458",
+          "name": "亗Mr Chess亗",
+          "role": "main",
+          "relationshipStatus": "current",
+          "profileId": "ᵂᴵMrChess"
+        }
+      ],
+      "currentCharacterKey": "character-8ee26f7965531614e14e897e33a943af",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "ᵂᴵMrChess",
+          "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458"
+        }
+      ]
+    },
+    "ᵂᴵMrChess": {
+      "characters": [
         {
           "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
           "name": "Chess Farma",
@@ -2300,51 +2352,18 @@
           "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458",
           "name": "亗Mr Chess亗",
           "role": "main",
-          "relationshipStatus": "current"
-        }
-      ],
-      "currentCharacterKey": "character-8ee26f7965531614e14e897e33a943af"
-    },
-    "ᵂᴵMrChess": {
-      "characters": [
-        {
-          "characterKey": "character-9826637978810346bd30fccdad8ca259",
-          "name": "ᵂᴵMrChess",
-          "role": "main",
+          "relationshipStatus": "current",
           "profileId": "ᵂᴵMrChess"
-        },
-        {
-          "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
-          "name": "Chess Farma",
-          "role": "farm",
-          "profileId": "Chess Farma"
-        },
-        {
-          "characterKey": "character-b7265347f84a389870baf3550690cbc7",
-          "name": "MrCHESS",
-          "role": "farm",
-          "profileId": "MrCHESS"
-        },
-        {
-          "characterKey": "character-be90071969287e7ae507719e4ccd959b",
-          "name": "MrCHESS2",
-          "role": "farm",
-          "profileId": "MrCHESS2"
-        },
-        {
-          "characterKey": "character-8ee26f7965531614e14e897e33a943af",
-          "name": "MrCHESS6",
-          "role": "farm",
-          "profileId": "MrCHESS6"
-        },
-        {
-          "characterKey": "character-86f145680df8df78a5d1ecf3fc348ca9",
-          "name": "MrChess5",
-          "role": "farm",
-          "profileId": "MrChess5"
         }
       ],
-      "currentCharacterKey": "character-9826637978810346bd30fccdad8ca259"
+      "currentCharacterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "ᵂᴵMrChess",
+          "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458"
+        }
+      ]
     },
     "ᶠʳᵐ Plush": {
       "characters": [
@@ -2410,12 +2429,6 @@
     "MrCHESS2": {
       "characters": [
         {
-          "characterKey": "character-9826637978810346bd30fccdad8ca259",
-          "name": "ᵂᴵMrChess",
-          "role": "main",
-          "profileId": "ᵂᴵMrChess"
-        },
-        {
           "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
           "name": "Chess Farma",
           "role": "farm",
@@ -2454,10 +2467,18 @@
           "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458",
           "name": "亗Mr Chess亗",
           "role": "main",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "profileId": "ᵂᴵMrChess"
         }
       ],
-      "currentCharacterKey": "character-be90071969287e7ae507719e4ccd959b"
+      "currentCharacterKey": "character-be90071969287e7ae507719e4ccd959b",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "ᵂᴵMrChess",
+          "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458"
+        }
+      ]
     },
     "Haslie farm": {
       "characters": [
@@ -2518,12 +2539,6 @@
     "MrCHESS": {
       "characters": [
         {
-          "characterKey": "character-9826637978810346bd30fccdad8ca259",
-          "name": "ᵂᴵMrChess",
-          "role": "main",
-          "profileId": "ᵂᴵMrChess"
-        },
-        {
           "characterKey": "character-8a447c00d23f8e02adf3d9fca98177aa",
           "name": "Chess Farma",
           "role": "farm",
@@ -2562,10 +2577,18 @@
           "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458",
           "name": "亗Mr Chess亗",
           "role": "main",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "profileId": "ᵂᴵMrChess"
         }
       ],
-      "currentCharacterKey": "character-b7265347f84a389870baf3550690cbc7"
+      "currentCharacterKey": "character-b7265347f84a389870baf3550690cbc7",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "ᵂᴵMrChess",
+          "characterKey": "character-f4bff01b4dbd9210e57d4bcaf07e9458"
+        }
+      ]
     },
     "PrZeMeKF1": {
       "characters": [
@@ -2946,24 +2969,18 @@
     "Sheeesshh  Food": {
       "characters": [
         {
-          "characterKey": "character-ec2f114e33906788a98b7ff7bba73e20",
-          "name": "Angela D Pinili",
-          "role": "main",
-          "profileId": "Angela D Pinili"
-        },
-        {
-          "characterKey": "character-1cb39efb3c8f35724d89e04643927206",
-          "name": "Sheeesshh  Food",
-          "role": "farm",
-          "profileId": "Sheeesshh  Food",
-          "relationshipStatus": "current"
-        },
-        {
           "characterKey": "character-8b8c6b23bef11331ebb96c3f6b5df65d",
           "name": "ᴾᴴSheeeshhh",
           "role": "main",
           "relationshipStatus": "current",
           "profileId": "ᴾᴴSheeeshhh"
+        },
+        {
+          "characterKey": "character-1cb39efb3c8f35724d89e04643927206",
+          "name": "Sheeesshh  Food",
+          "role": "farm",
+          "relationshipStatus": "current",
+          "profileId": "Sheeesshh  Food"
         },
         {
           "characterKey": "character-83605d66b53ebea095c6e4ac11ad0757",
@@ -2972,7 +2989,14 @@
           "relationshipStatus": "current"
         }
       ],
-      "currentCharacterKey": "character-1cb39efb3c8f35724d89e04643927206"
+      "currentCharacterKey": "character-1cb39efb3c8f35724d89e04643927206",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "Angela D Pinili",
+          "characterKey": "character-8b8c6b23bef11331ebb96c3f6b5df65d"
+        }
+      ]
     },
     "Marbon4": {
       "characters": [
@@ -3017,31 +3041,88 @@
     "FIGHTIER F4": {
       "characters": [
         {
-          "characterKey": "character-eaa444111faa191c12ea51cb1246463a",
-          "name": "FIGHTIER F2",
-          "role": "farm",
-          "profileId": "FIGHTIER F2"
+          "characterKey": "character-8ac0ba39607d7f07decc3a91c353ec7a",
+          "name": "ᴷᵀFIGHTIER",
+          "role": "main",
+          "relationshipStatus": "current"
         },
         {
-          "characterKey": "character-06dd0ff63e1c4448f9371ed7c076de88",
-          "name": "FIGHTIER F3",
-          "role": "farm",
-          "profileId": "FIGHTIER F3"
+          "characterKey": "character-4ccd975bc7c35c827864ee592408ed13",
+          "name": "FIGHTIERS",
+          "role": "secondary",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIERS"
         },
         {
-          "characterKey": "character-c9adf17c0794bd056173ace73e751d87",
-          "name": "FIGHTIER F4",
+          "characterKey": "character-045fd186d9a5bac386ec9188e5ef9433",
+          "name": "FIGHTIERメF1",
           "role": "farm",
+          "relationshipStatus": "current",
           "profileId": "FIGHTIER F4"
         },
         {
-          "characterKey": "character-ae59ffb4a5fd757a5a80ee2f0a55ed1f",
-          "name": "FIGHTIER F5",
+          "characterKey": "character-1fc6bae9eb41687009c3c44190148746",
+          "name": "FIGHTIERメF2",
           "role": "farm",
+          "relationshipStatus": "current",
           "profileId": "FIGHTIER F5"
+        },
+        {
+          "characterKey": "character-ba2f765f5acd8b824d3bad5679213d00",
+          "name": "FIGHTIERメF3",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-b87d21f58eda3ce31e1b61736ea2968d",
+          "name": "FIGHTIERメF4",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-3f81602560e37e12a5369b84df5a6751",
+          "name": "FIGHTIERメF5",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-ebeeb4d790865456817d17798d1188e8",
+          "name": "FIGHTIERメF6",
+          "role": "farm",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F2"
+        },
+        {
+          "characterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8",
+          "name": "FIGHTIERメF7",
+          "role": "farm",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F3"
         }
       ],
-      "currentCharacterKey": "character-c9adf17c0794bd056173ace73e751d87"
+      "currentCharacterKey": "character-045fd186d9a5bac386ec9188e5ef9433",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F2",
+          "characterKey": "character-ebeeb4d790865456817d17798d1188e8"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F3",
+          "characterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F4",
+          "characterKey": "character-045fd186d9a5bac386ec9188e5ef9433"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F5",
+          "characterKey": "character-1fc6bae9eb41687009c3c44190148746"
+        }
+      ]
     },
     "Spelaktorfarm4": {
       "characters": [
@@ -3124,31 +3205,88 @@
     "FIGHTIER F5": {
       "characters": [
         {
-          "characterKey": "character-eaa444111faa191c12ea51cb1246463a",
-          "name": "FIGHTIER F2",
-          "role": "farm",
-          "profileId": "FIGHTIER F2"
+          "characterKey": "character-8ac0ba39607d7f07decc3a91c353ec7a",
+          "name": "ᴷᵀFIGHTIER",
+          "role": "main",
+          "relationshipStatus": "current"
         },
         {
-          "characterKey": "character-06dd0ff63e1c4448f9371ed7c076de88",
-          "name": "FIGHTIER F3",
-          "role": "farm",
-          "profileId": "FIGHTIER F3"
+          "characterKey": "character-4ccd975bc7c35c827864ee592408ed13",
+          "name": "FIGHTIERS",
+          "role": "secondary",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIERS"
         },
         {
-          "characterKey": "character-c9adf17c0794bd056173ace73e751d87",
-          "name": "FIGHTIER F4",
+          "characterKey": "character-045fd186d9a5bac386ec9188e5ef9433",
+          "name": "FIGHTIERメF1",
           "role": "farm",
+          "relationshipStatus": "current",
           "profileId": "FIGHTIER F4"
         },
         {
-          "characterKey": "character-ae59ffb4a5fd757a5a80ee2f0a55ed1f",
-          "name": "FIGHTIER F5",
+          "characterKey": "character-1fc6bae9eb41687009c3c44190148746",
+          "name": "FIGHTIERメF2",
           "role": "farm",
+          "relationshipStatus": "current",
           "profileId": "FIGHTIER F5"
+        },
+        {
+          "characterKey": "character-ba2f765f5acd8b824d3bad5679213d00",
+          "name": "FIGHTIERメF3",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-b87d21f58eda3ce31e1b61736ea2968d",
+          "name": "FIGHTIERメF4",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-3f81602560e37e12a5369b84df5a6751",
+          "name": "FIGHTIERメF5",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-ebeeb4d790865456817d17798d1188e8",
+          "name": "FIGHTIERメF6",
+          "role": "farm",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F2"
+        },
+        {
+          "characterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8",
+          "name": "FIGHTIERメF7",
+          "role": "farm",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F3"
         }
       ],
-      "currentCharacterKey": "character-ae59ffb4a5fd757a5a80ee2f0a55ed1f"
+      "currentCharacterKey": "character-1fc6bae9eb41687009c3c44190148746",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F2",
+          "characterKey": "character-ebeeb4d790865456817d17798d1188e8"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F3",
+          "characterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F4",
+          "characterKey": "character-045fd186d9a5bac386ec9188e5ef9433"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F5",
+          "characterKey": "character-1fc6bae9eb41687009c3c44190148746"
+        }
+      ]
     },
     "Baby Boogy Farm": {
       "characters": [
@@ -3205,77 +3343,206 @@
     "FIGHTIER F2": {
       "characters": [
         {
-          "characterKey": "character-eaa444111faa191c12ea51cb1246463a",
-          "name": "FIGHTIER F2",
-          "role": "farm",
-          "profileId": "FIGHTIER F2"
+          "characterKey": "character-8ac0ba39607d7f07decc3a91c353ec7a",
+          "name": "ᴷᵀFIGHTIER",
+          "role": "main",
+          "relationshipStatus": "current"
         },
         {
-          "characterKey": "character-06dd0ff63e1c4448f9371ed7c076de88",
-          "name": "FIGHTIER F3",
-          "role": "farm",
-          "profileId": "FIGHTIER F3"
+          "characterKey": "character-4ccd975bc7c35c827864ee592408ed13",
+          "name": "FIGHTIERS",
+          "role": "secondary",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIERS"
         },
         {
-          "characterKey": "character-c9adf17c0794bd056173ace73e751d87",
-          "name": "FIGHTIER F4",
+          "characterKey": "character-045fd186d9a5bac386ec9188e5ef9433",
+          "name": "FIGHTIERメF1",
           "role": "farm",
+          "relationshipStatus": "current",
           "profileId": "FIGHTIER F4"
         },
         {
-          "characterKey": "character-ae59ffb4a5fd757a5a80ee2f0a55ed1f",
-          "name": "FIGHTIER F5",
+          "characterKey": "character-1fc6bae9eb41687009c3c44190148746",
+          "name": "FIGHTIERメF2",
           "role": "farm",
+          "relationshipStatus": "current",
           "profileId": "FIGHTIER F5"
+        },
+        {
+          "characterKey": "character-ba2f765f5acd8b824d3bad5679213d00",
+          "name": "FIGHTIERメF3",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-b87d21f58eda3ce31e1b61736ea2968d",
+          "name": "FIGHTIERメF4",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-3f81602560e37e12a5369b84df5a6751",
+          "name": "FIGHTIERメF5",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-ebeeb4d790865456817d17798d1188e8",
+          "name": "FIGHTIERメF6",
+          "role": "farm",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F2"
+        },
+        {
+          "characterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8",
+          "name": "FIGHTIERメF7",
+          "role": "farm",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F3"
         }
       ],
-      "currentCharacterKey": "character-eaa444111faa191c12ea51cb1246463a"
+      "currentCharacterKey": "character-ebeeb4d790865456817d17798d1188e8",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F2",
+          "characterKey": "character-ebeeb4d790865456817d17798d1188e8"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F3",
+          "characterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F4",
+          "characterKey": "character-045fd186d9a5bac386ec9188e5ef9433"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F5",
+          "characterKey": "character-1fc6bae9eb41687009c3c44190148746"
+        }
+      ]
     },
     "Angela D Pinili": {
       "characters": [
         {
-          "characterKey": "character-ec2f114e33906788a98b7ff7bba73e20",
-          "name": "Angela D Pinili",
+          "characterKey": "character-8b8c6b23bef11331ebb96c3f6b5df65d",
+          "name": "ᴾᴴSheeeshhh",
           "role": "main",
-          "profileId": "Angela D Pinili"
+          "relationshipStatus": "current",
+          "profileId": "ᴾᴴSheeeshhh"
         },
         {
           "characterKey": "character-1cb39efb3c8f35724d89e04643927206",
           "name": "Sheeesshh  Food",
           "role": "farm",
+          "relationshipStatus": "current",
           "profileId": "Sheeesshh  Food"
+        },
+        {
+          "characterKey": "character-83605d66b53ebea095c6e4ac11ad0757",
+          "name": "Sheeesshh V1",
+          "role": "farm",
+          "relationshipStatus": "current"
         }
       ],
-      "currentCharacterKey": "character-ec2f114e33906788a98b7ff7bba73e20"
+      "currentCharacterKey": "character-8b8c6b23bef11331ebb96c3f6b5df65d",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "Angela D Pinili",
+          "characterKey": "character-8b8c6b23bef11331ebb96c3f6b5df65d"
+        }
+      ]
     },
     "FIGHTIER F3": {
       "characters": [
         {
-          "characterKey": "character-eaa444111faa191c12ea51cb1246463a",
-          "name": "FIGHTIER F2",
-          "role": "farm",
-          "profileId": "FIGHTIER F2"
+          "characterKey": "character-8ac0ba39607d7f07decc3a91c353ec7a",
+          "name": "ᴷᵀFIGHTIER",
+          "role": "main",
+          "relationshipStatus": "current"
         },
         {
-          "characterKey": "character-06dd0ff63e1c4448f9371ed7c076de88",
-          "name": "FIGHTIER F3",
-          "role": "farm",
-          "profileId": "FIGHTIER F3"
+          "characterKey": "character-4ccd975bc7c35c827864ee592408ed13",
+          "name": "FIGHTIERS",
+          "role": "secondary",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIERS"
         },
         {
-          "characterKey": "character-c9adf17c0794bd056173ace73e751d87",
-          "name": "FIGHTIER F4",
+          "characterKey": "character-045fd186d9a5bac386ec9188e5ef9433",
+          "name": "FIGHTIERメF1",
           "role": "farm",
+          "relationshipStatus": "current",
           "profileId": "FIGHTIER F4"
         },
         {
-          "characterKey": "character-ae59ffb4a5fd757a5a80ee2f0a55ed1f",
-          "name": "FIGHTIER F5",
+          "characterKey": "character-1fc6bae9eb41687009c3c44190148746",
+          "name": "FIGHTIERメF2",
           "role": "farm",
+          "relationshipStatus": "current",
           "profileId": "FIGHTIER F5"
+        },
+        {
+          "characterKey": "character-ba2f765f5acd8b824d3bad5679213d00",
+          "name": "FIGHTIERメF3",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-b87d21f58eda3ce31e1b61736ea2968d",
+          "name": "FIGHTIERメF4",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-3f81602560e37e12a5369b84df5a6751",
+          "name": "FIGHTIERメF5",
+          "role": "farm",
+          "relationshipStatus": "current"
+        },
+        {
+          "characterKey": "character-ebeeb4d790865456817d17798d1188e8",
+          "name": "FIGHTIERメF6",
+          "role": "farm",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F2"
+        },
+        {
+          "characterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8",
+          "name": "FIGHTIERメF7",
+          "role": "farm",
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F3"
         }
       ],
-      "currentCharacterKey": "character-06dd0ff63e1c4448f9371ed7c076de88"
+      "currentCharacterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F2",
+          "characterKey": "character-ebeeb4d790865456817d17798d1188e8"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F3",
+          "characterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F4",
+          "characterKey": "character-045fd186d9a5bac386ec9188e5ef9433"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F5",
+          "characterKey": "character-1fc6bae9eb41687009c3c44190148746"
+        }
+      ]
     },
     "Metallfarm": {
       "characters": [
@@ -7229,7 +7496,14 @@
           "relationshipStatus": "current"
         }
       ],
-      "currentCharacterKey": "character-8b8c6b23bef11331ebb96c3f6b5df65d"
+      "currentCharacterKey": "character-8b8c6b23bef11331ebb96c3f6b5df65d",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "Angela D Pinili",
+          "characterKey": "character-8b8c6b23bef11331ebb96c3f6b5df65d"
+        }
+      ]
     },
     "GestOR 90": {
       "characters": [
@@ -11752,13 +12026,15 @@
           "characterKey": "character-045fd186d9a5bac386ec9188e5ef9433",
           "name": "FIGHTIERメF1",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F4"
         },
         {
           "characterKey": "character-1fc6bae9eb41687009c3c44190148746",
           "name": "FIGHTIERメF2",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F5"
         },
         {
           "characterKey": "character-ba2f765f5acd8b824d3bad5679213d00",
@@ -11782,16 +12058,40 @@
           "characterKey": "character-ebeeb4d790865456817d17798d1188e8",
           "name": "FIGHTIERメF6",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F2"
         },
         {
           "characterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8",
           "name": "FIGHTIERメF7",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "profileId": "FIGHTIER F3"
         }
       ],
-      "currentCharacterKey": "character-4ccd975bc7c35c827864ee592408ed13"
+      "currentCharacterKey": "character-4ccd975bc7c35c827864ee592408ed13",
+      "history": [
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F2",
+          "characterKey": "character-ebeeb4d790865456817d17798d1188e8"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F3",
+          "characterKey": "character-13c7dd91b1411f5bd8ee10d5d9b995e8"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F4",
+          "characterKey": "character-045fd186d9a5bac386ec9188e5ef9433"
+        },
+        {
+          "kind": "previous_name",
+          "name": "FIGHTIER F5",
+          "characterKey": "character-1fc6bae9eb41687009c3c44190148746"
+        }
+      ]
     },
     "miniPASS": {
       "characters": [
