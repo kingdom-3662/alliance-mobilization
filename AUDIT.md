@@ -1,5 +1,9 @@
 # Website audit and improvement record
 
+## 13 December 2026 — Brand and data footer (proposed)
+
+User selected Option B. Replace the legacy two-text footer with adaptive shield branding and clear latest recorded event context. Preserve workbook-driven metadata, neutral background and matching main gutters, with stacked mobile layout. Dashboard introductory metadata remains unchanged pending the date-range design decision. Add both-theme responsive alignment and content tests. CI pending.
+
 ## 13 December 2026 — Semantic progression endpoints (proposed)
 
 User approved combined B/C on all chronological charts: latest available point uses semantic outcome color and shared direction icon, with centered icon above the Dashboard lollipop number. Compare adjacent displayed values; placement reverses direction, player history uses prior eligible result, missing baseline is not comparable. Retain steel-blue traces, historical marks and structural neutrals; preserve non-progression chart roles and scoring. Reserve vertical clearance and keep text/mark contrast separate. Update both-theme rendered assertions and boundary cases. CI pending.
