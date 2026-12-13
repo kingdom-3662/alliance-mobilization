@@ -3281,7 +3281,7 @@ test('localized controls remain translated after toggles filters and comparison 
   await page.goto('/?lang='+lang+'#compare?'+eventQuery);
   await expectText('.compare-metric-dimension.reliability h3','Reliability');
   await expectText('.compare-metric-dimension.contribution h3','Contribution');
-  const qualityLabels=await page.locator('#compareDataQuality tbody th').allTextContents();
+  const qualityLabels=await page.locator('section[aria-labelledby="compareDataQuality"] tbody th').allTextContents();
   const expectedQuality=await page.evaluate(()=>['Recorded account entries','Valid point entries','Invalid point entries','Invalid quest rows','Reconstructed points','Reported minus reconstructed'].map(k=>uiText(k)));
   expect(qualityLabels).toEqual(expectedQuality);
   await expect(page.locator('#app h1')).toBeVisible();
