@@ -63,21 +63,70 @@ function participationEventStatus(event,profileId,data){
  const excluded=rows.some(row=>row.includeInPlayerStats===false);
  return included?(excluded?'mixed':'recorded'):(excluded?'excluded':participationMembershipStatus(data,String(profileId),String(event.id)));
 }
-function profileParticipationHistory(player){
- const events=D.events;
- if(!events.length)return '';
- const counts={recorded:0,excluded:0,mixed:0,confirmed_member:0,confirmed_outside:0,likely_member:0,likely_outside:0,observed_member:0,uncertain:0};
- const labels={recorded:'Recorded result',excluded:'Excluded result',mixed:'Recorded and excluded results',confirmed_member:'No result · in kingdom',confirmed_outside:'Outside the kingdom',likely_member:'No result · likely in kingdom',likely_outside:'Likely outside the kingdom',observed_member:'No result · presence observed during event',uncertain:'No result · membership uncertain'};
- const marks={recorded:'✓',excluded:'×',mixed:'✓ / ×',confirmed_member:'○',confirmed_outside:'—',likely_member:'~○',likely_outside:'~—',observed_member:'◉',uncertain:'?'};
- const tiles=events.map(event=>{
-  const status=participationEventStatus(event,player.id,D);
-  counts[status]++;
-  const label=uiEventName(event.name)+' · '+uiText(labels[status]);
-  return '<li><a class="participation-event" data-participation-status="'+status+'" data-event-id="'+esc(String(event.id))+'" href="#event/'+encodeURIComponent(event.id)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><span class="participation-mark" aria-hidden="true">'+marks[status]+'</span><span class="participation-date" aria-hidden="true">'+esc(uiEventName(event.name,true))+'</span></a></li>';
+function participationHistoryLabel(item){
+ const status=item.status;
+ const label={recorded:'Participated',missed:'Missed',legacy_missed:'Missed',excluded:'Excluded result',invalid:'No eligible result',before_assessment:'Before assessed period',before_joining:'Before joining',after_leaving:'After leaving',outside_ownership:'Outside ownership period',confirmed_outside:'Outside kingdom',likely_outside:'Outside kingdom',uncertain:'Kingdom status unknown'}[status]||'Not assessed';
+ const detail=status==='legacy_missed'?'No result · current scoring rule':item.detail==='likely_member'?'Estimated presence':item.detail==='likely_outside'?'Estimated absence':item.detail==='observed_member'?'Presence observed':item.assessed&&!item.played&&status!=='missed'?'No result · current scoring rule':'';
+ return uiText(label)+(detail?' · '+uiText(detail):'');
+}
+function participationYear(event){
+ const m=String(event.name).match(/(\d{4})$/);
+ return m?m[1]:'';
+}
+function participationMonth(event){
+ const m=String(event.name).match(/^([A-Za-z]+) (\d{4})$/),months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ const n=m?months.indexOf(m[1]):-1;
+ return n<0?uiEventName(event.name,true):new Intl.DateTimeFormat(uiLanguage(),{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(Number(m[2]),n,1)));
+}
+function participationTile(item){
+ const {event,status}=item,label=uiEventName(event.name)+' · '+participationHistoryLabel(item);
+ const marker=item.played?'✓':item.assessed?'−':status==='outside_ownership'?'↗':status==='uncertain'?'?':status==='excluded'?'×':'—';
+ return '<li><a class="participation-event" data-participation-status="'+status+'" data-assessed="'+item.assessed+'" data-played="'+item.played+'" data-event-id="'+esc(String(event.id))+'" href="#event/'+encodeURIComponent(event.id)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><span class="participation-marker-track"><span class="participation-mark" aria-hidden="true">'+marker+'</span></span><span class="participation-date" aria-hidden="true">'+esc(participationMonth(event))+'</span></a></li>';
+}
+function participationBar(value){
+ return '<div class="segmented-analytical-bar participation-bar" aria-hidden="true">'+analyticalBarSegments(value)+'</div>';
+}
+function participationHistoryCount(played,window){
+ return esc(uiMessage('{played} of {total} assessed events',{played:uiNumber(played),total:uiNumber(window)}));
+}
+function toggleParticipationYears(button){
+ const section=button.closest('.profile-participation-history'),years=[...section.querySelectorAll('.participation-year')],expand=years.some(y=>!y.open);
+ years.forEach(y=>y.open=expand);
+ button.textContent=uiText(expand?'Collapse all years':'Expand all years');
+}
+function syncParticipationYears(section){
+ const button=section?.querySelector('.participation-expand-all');
+ if(button)button.textContent=uiText([...section.querySelectorAll('.participation-year')].every(y=>y.open)?'Collapse all years':'Expand all years');
+}
+function profileParticipationHistory(player,data=D){
+ const assessment=assessParticipation(player,data),{items,played,window,missed,percent,reviewed}=assessment;
+ if(!items.length)return '';
+ const first=items.findIndex(x=>x.assessed),last=items.findLastIndex(x=>x.assessed);
+ const active=items.filter((x,i)=>x.assessed||first>=0&&i>=first&&i<=last);
+ const outside=items.filter(x=>!active.includes(x));
+ const groups=new Map();
+ for(const x of active){
+  const year=participationYear(x.event);
+  if(!groups.has(year))groups.set(year,[]);
+  groups.get(year).push(x);
+ }
+ const years=[...groups].reverse(),expandAll=active.length<=24;
+ const annual=years.map(([year,entries],index)=>{
+  const n=entries.filter(x=>x.assessed).length,p=entries.filter(x=>x.played).length,rate=signalRatio(p,n,100);
+  return '<details class="participation-year"'+(expandAll||index===0?' open':'')+' ontoggle="syncParticipationYears(this.closest(\'.profile-participation-history\'))"><summary class="participation-year-summary"><strong>'+esc(year||uiText('Event history'))+'</strong>'+participationBar(rate)+'<span class="muted participation-year-count">'+esc(uiNumber(p))+'/'+esc(uiNumber(n))+'</span><strong class="participation-year-percent">'+(rate===null?'—':esc(uiPercent(rate,1)))+'</strong><span class="participation-chevron" aria-hidden="true">⌄</span></summary><ul class="participation-timeline" aria-label="'+esc(year)+'">'+entries.map(participationTile).join('')+'</ul></details>';
  }).join('');
- const legend=Object.keys(counts).filter(status=>counts[status]>0).map(status=>'<span class="participation-legend-item"><span class="participation-legend-mark" data-participation-status="'+status+'" aria-hidden="true">'+marks[status]+'</span>'+esc(uiText(labels[status]))+'</span>').join('');
- const count=counts.recorded+counts.mixed;
- return '<section class="profile-participation-history" aria-labelledby="profileParticipationHeading"><div class="participation-heading"><h3 id="profileParticipationHeading">'+esc(uiText('Participation history'))+'</h3><span class="muted">'+esc(uiMessage('{count} events with recorded results',{count:uiNumber(count)}))+'</span></div><ul class="participation-timeline" aria-label="'+esc(uiText('Participation history'))+'">'+tiles+'</ul><div class="participation-legend">'+legend+'</div><p class="muted participation-note">'+esc(uiText('No recorded result does not establish kingdom membership or absence from an event.'))+(counts.likely_member||counts.likely_outside?' '+esc(uiText('Likely membership states are estimates from dated evidence, not confirmed migration dates.')):'')+(counts.excluded||counts.mixed?' '+esc(uiText("Excluded results remain outside the character's performance evaluation.")):'')+'</p></section>';
+ const contexts=[];
+ for(const item of outside){
+  const index=items.indexOf(item);
+  const label=item.status==='before_joining'?'Before joining':item.status==='after_leaving'?'After leaving':item.status==='outside_ownership'&&last>=0&&index>last?'After character transfer':item.status==='outside_ownership'?'Outside ownership period':item.status==='confirmed_outside'||item.status==='likely_outside'?'Outside kingdom':item.status==='uncertain'?'Kingdom status unknown':first>=0&&index<first?'Before assessed period':last>=0&&index>last?'After assessed period':'Not assessed';
+  const previous=contexts.at(-1);
+  if(previous?.label===label)previous.entries.push(item);
+  else contexts.push({label,entries:[item]});
+ }
+ const contextHtml=contexts.map(({label,entries})=>'<details class="participation-context"><summary><span><strong>'+esc(uiText(label))+'</strong><small class="muted">'+esc(uiMessage('{count} events not assessed',{count:uiNumber(entries.length)}))+'</small></span><span class="participation-chevron" aria-hidden="true">⌄</span></summary><p class="muted">'+esc(uiEventName(entries[0].event.name))+(entries.length>1?' – '+esc(uiEventName(entries.at(-1).event.name)):'')+'</p><ul class="participation-context-events">'+entries.map(item=>'<li><a href="#event/'+encodeURIComponent(item.event.id)+'">'+esc(uiEventName(item.event.name))+'</a><span class="muted">'+esc(participationHistoryLabel(item))+'</span></li>').join('')+'</ul></details>').join('');
+ const legend='<div class="participation-legend"><span class="participation-legend-item"><span class="participation-legend-mark" data-played="true" aria-hidden="true">✓</span>'+esc(uiText('Participated'))+'</span><span class="participation-legend-item"><span class="participation-legend-mark" data-assessed="true" aria-hidden="true">−</span>'+esc(uiText('Missed'))+'</span>'+(items.some(x=>!x.assessed)?'<span class="participation-legend-item"><span class="participation-legend-mark" aria-hidden="true">—</span>'+esc(uiText('Not assessed'))+'</span>':'')+'</div>';
+ const note=reviewed?uiText('Estimates are based on dated observations; exact arrival and departure dates are not inferred.'):uiText('Current scoring uses the recorded event window until the reviewed kingdom and ownership data are approved.');
+ return '<section class="profile-participation-history" aria-labelledby="profileParticipationHeading"><div class="participation-heading"><div><h3 id="profileParticipationHeading">'+esc(uiText('Event participation'))+'</h3><span class="muted">'+esc(uiMessage('{played} participated · {missed} missed',{played:uiNumber(played),missed:uiNumber(missed)}))+'</span></div><strong class="participation-overall-percent">'+(percent===null?'—':esc(uiPercent(percent,1)))+'</strong></div>'+participationBar(percent)+'<p class="muted participation-count">'+participationHistoryCount(played,window)+'</p>'+annual+(years.length>1?'<button type="button" class="watchlist-filter participation-expand-all" onclick="toggleParticipationYears(this)">'+esc(uiText(expandAll?'Collapse all years':'Expand all years'))+'</button>':'')+legend+contextHtml+'<p class="muted participation-note">'+esc(note)+'</p></section>';
 }
 
 function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));return p.events.slice().sort((a,b)=>(order.get(b.event)??-1)-(order.get(a.event)??-1)).map(x=>`<tr><td data-value="${order.get(x.event)??-1}">${esc(uiEventName(x.event))}</td><td class="num" data-value="${x.rank}">${rankValue(x.rank)}</td><td class="num">${fmt(x.points)}</td><td class="num">${x.started}</td><td class="num">${x.completed}</td><td class="num">${avg(x.ppq)}</td></tr>`).join("")}
