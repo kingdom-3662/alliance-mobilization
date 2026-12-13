@@ -359,3 +359,5 @@ include composite profile/radar methodology text, attention-centre methodology,
 dynamic event-distribution captions, rank/change phrasing, accessibility
 announcements and legal equivalence. Passing the targeted regression checks is
 not proof that no English text remains.
+
+The 13 December 2026 follow-up extends the catalog to 685 authored keys per language, including event history headings, reward names, rank changes, comparison quality labels, Signals navigation, page titles and invalid-route messages. The catalog build checks literal authored UI keys and static localization markers in source files as well as key/placeholder parity. Dynamic keys and interaction states continue to require browser regressions. The existing five-language control test includes reward labels, history headings, navigation, comparison quality rows and missing routes. The notice remains a truthful limitation, not a claim of exhaustive linguistic verification. Scoring, original data and legal publication gates are unchanged.
