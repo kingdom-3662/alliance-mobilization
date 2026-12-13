@@ -1,6 +1,7 @@
 
 const D = window.ALLIANCE_DATA;
 const app = document.getElementById("app");
+let playerPageState="0";
 function updateTableSortHeaders(table,col,direction){
  if(!table)return;
  table.querySelectorAll('th.sortable').forEach(th=>{
@@ -364,7 +365,7 @@ function redirectLegacyRoutes(){
  history.replaceState(history.state,'','#players');
  playersPeriod='recent';
  playersCategoryFilter='all';
- sessionStorage.setItem('playerPage','0');
+ playerPageState='0';
  return true;
 }
 redirectLegacyRoutes();
@@ -379,11 +380,11 @@ function markRouteHistory(){
 markRouteHistory();
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 function saveRouteState(){
- routeState.set(currentRouteKey,{scrollY:window.scrollY,playerFilter:document.getElementById('playerFilter')?.value||'',playerPage:sessionStorage.getItem('playerPage')||'0',playersPeriod,playersCategoryFilter,signalState:{...signalState},playerSort:{...playerSort},playerRecentSort:{...playerRecentSort},requirementFilter:document.getElementById('eventPlayersTable')?.dataset.requirementFilter||'all',tableSorts:Array.from(document.querySelectorAll('table[data-sort-col]')).map(t=>({id:t.id,col:Number(t.dataset.sortCol),dir:t.dataset.sortDir,type:t.querySelector('th.sortable[data-col="'+t.dataset.sortCol+'"]')?.dataset.type||'text'}))});
+ routeState.set(currentRouteKey,{scrollY:window.scrollY,playerFilter:document.getElementById('playerFilter')?.value||'',playerPage:playerPageState||'0',playersPeriod,playersCategoryFilter,signalState:{...signalState},playerSort:{...playerSort},playerRecentSort:{...playerRecentSort},requirementFilter:document.getElementById('eventPlayersTable')?.dataset.requirementFilter||'all',tableSorts:Array.from(document.querySelectorAll('table[data-sort-col]')).map(t=>({id:t.id,col:Number(t.dataset.sortCol),dir:t.dataset.sortDir,type:t.querySelector('th.sortable[data-col="'+t.dataset.sortCol+'"]')?.dataset.type||'text'}))});
 }
 function restoreRouteState(key,restoreScroll=true){
  const state=routeState.get(key);
- if(state&&key==='#players'){playersPeriod=state.playersPeriod||'all';playersCategoryFilter=state.playersCategoryFilter||'all';if(state.playerSort)playerSort={...state.playerSort};if(state.playerRecentSort)playerRecentSort={...state.playerRecentSort};sessionStorage.setItem('playerPage',state.playerPage);playersView(state.playerFilter)}
+ if(state&&key==='#players'){playersPeriod=state.playersPeriod||'all';playersCategoryFilter=state.playersCategoryFilter||'all';if(state.playerSort)playerSort={...state.playerSort};if(state.playerRecentSort)playerRecentSort={...state.playerRecentSort};playerPageState=state.playerPage;playersView(state.playerFilter)}
  if(state&&key==='#signals'&&state.signalState){Object.assign(signalState,state.signalState);signalsView()}
  for(const sort of state?.tableSorts||[]){
   // Event listings restore their own query, requirement filter, sort and page.
@@ -644,7 +645,7 @@ function renderGlobalSearch(){
  globalSearchPopup.hidden=false;globalSearch.setAttribute('aria-expanded','true');setGlobalSearchActive(-1);
 }
 function showGlobalDirectory(query){
- playersPeriod='all';playersCategoryFilter='all';sessionStorage.setItem('playerPage','0');
+ playersPeriod='all';playersCategoryFilter='all';playerPageState='0';
  playerSort={col:2,dir:'desc'};playersView(query);setPageTitle('Players');window.scrollTo(0,0);focusRouteHeading();
 }
 function chooseGlobalSearch(index){

@@ -5,10 +5,10 @@ Status: draft, 13 December 2026. Not legal advice, not a completed compliance as
 ## Confirmed working requirements (13 December 2026)
 
 - Individually operated, non-commercial German project; public informational kingdom analytics, without login, advertising or visitor tracking.
-- Joint determination of player-data processing by two controllers based in Germany; designate the operator as primary rights contact. Formal Article 26 arrangement and public essence remain required.
-- Existing individual player notifications are reported, but their contents and coverage have not been verified. Identity information has mixed sources; do not describe all data as publicly available in-game information.
+- Joint determination of player-data processing by two controllers based in Germany; designate the operator as primary rights contact. Both controllers agreed to the responsibility allocation on 13 December 2026; record the arrangement and make its essence available.
+- The controllers confirm individual notification covering public evaluations, proposed character-family relationships, transfers and historical retention; retain actual notice evidence privately. Identity information has mixed sources; do not describe all data as publicly available in-game information.
 - No current automated consequential decisions. Age of players is unknown; known minors' identifiable evaluations excluded by default pending assessment.
-- Public sharing and historical analytics are requirements, subject to necessity, balancing, periodic identifiable retention review and individual rights.
+- Public sharing and historical analytics are requirements, subject to necessity, balancing, at least annual identifiable retention review and individual rights.
 - Private-source migration is deferred, not cancelled. Current notices must describe the actual public repository, data history and publication architecture. No new identity linkage publication is approved by this deferral.
 - Assess existing exposure and any breach notification duties promptly, independently of the deferred migration.
 - Keep the legal draft deployment gate until actual details, procedures and legal review are complete. No new infrastructure costs.
@@ -46,11 +46,55 @@ Operator approved website-only publication and asked to assume supplied identiti
 The footer and both legal documents are intentionally omitted by
 scripts/stage-legal-pages.py while either draft marker remains. The contact
 template mechanism is implemented; the previously supplied configuration
-does not by itself approve the notices. The English privacy draft describes
-controllers in Germany and Argentina, while this checklist's working
-requirements say both are based in Germany. Reconcile this factual
-inconsistency before release; do not guess the competent authority or
-international-transfer arrangement. Confirm the actual processing basis,
+does not by itself approve the notices. The controller-location inconsistency is resolved: both are based in Germany, operator in Lower Saxony. The five revised privacy drafts reflect this. Do not infer the hosting transfer arrangement from the controllers' location. Confirm the actual processing basis,
 controller arrangement, notices/rights process, retention criteria and
 hosting/storage assessment together, then review the five corresponding
 final texts. Do not remove the deployment gate simply to meet a deadline.
+
+## Confirmed release decisions (13 December 2026)
+
+All operating-policy answers supplied. Public event evaluation, recognition, support
+and historical analysis are approved purposes. Both controllers agree to the allocation
+in the revised notices. Notification scope confirmed, annual identifiable-data review
+approved, rights procedure approved, known minors excluded pending individual
+assessment, optional persistent preferences only on explicit request. Lower Saxony
+is the operator's state. Proposed character-family export scope is approved **for
+privacy review only**; scoring methodology approved subject to full impact review.
+Final notice preparation approved, not final publication. No contact values or
+individual cases in this file.
+
+### Source-based review
+
+- Lower Saxony complaint route: https://www.lfd.niedersachsen.de/beschwerde
+- GitHub Pages documents visitor IP security logging:
+  https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
+- GitHub describes its international transfers and safeguards in
+  https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+  This is not proof of the particular contract or transfer coverage for this project.
+- §25 TDDDG requires consent for storage/access unless an applicable exception
+  applies; a temporary preference is not automatically exempt:
+  https://www.gesetze-im-internet.de/ttdsg/__25.html
+- GDPR Articles 5, 6, 12–14, 21, 22, 26, 28, 35, 44–49:
+  https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
+- Legal notice: assess §18 MStV and §5 DDG against actual non-commercial
+  content and operation; https://www.die-medienanstalten.de/aufgaben/aufsicht/impressumspflicht/
+  and https://www.gesetze-im-internet.de/ddg/__5.html
+
+### Remaining implementation/evidence gates, not another general questionnaire
+
+1. Confirm actual GitHub plan/terms, data-protection arrangement where applicable,
+   transfer safeguards and security log retention information; assess public
+   repository exposure and necessity separately from the Pages display.
+2. Minimize storage, verify actual deployed requests/storage and implement
+   opt-in appearance remembrance; replace pagination storage if feasible.
+3. Apply known-minor and rights-request suppression at both source and export;
+   check raw public workbook and repository history, not just displayed cards.
+4. Review the balancing assessment and actual notification evidence privately;
+   confirm necessity for each public field. Do not publish the identity export
+   until approved. Complete the scoring impact review before activation.
+5. Approve the completed notices, validate contact placeholders and deployment,
+   remove the draft gate only after the actual facts and procedures match the text.
+
+### Storage implementation update
+
+The candidate now uses page memory for pagination and appearance by default. A new am-appearance-remembered key is written only on explicit remembrance and removed on withdrawal; the old am-appearance key is ignored, not migrated. Language remembrance remains explicitly selectable. Legacy values are not automatically accessed or removed. Local regression checks cover choice, storage opt-in/withdrawal and reload. Deployed network/storage verification and assessment of initial preference reads remain required; source changes alone are not a consent-compliance certification.

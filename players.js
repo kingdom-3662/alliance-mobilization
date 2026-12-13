@@ -25,7 +25,7 @@ function playerTableRow(p){
 }
 function playerPagination(page,pages){return listingPagination(page,pages,'setPlayerListingPage')}
 function setPlayerListingPage(page){
- sessionStorage.setItem('playerPage',String(page));filterPlayersLive(document.getElementById('playerFilter')?.value||'');
+ playerPageState=String(page);filterPlayersLive(document.getElementById('playerFilter')?.value||'');
  document.querySelector('#playersPagination [aria-current="page"]')?.focus({preventScroll:true});
 }
 function clearPlayerListingFilters(){
@@ -38,7 +38,7 @@ function playerListingCount(list){
 }
 
 function updatePlayerSortHeaders(){const sort=currentPlayersSort();document.querySelectorAll('#playersTable th.sortable').forEach(th=>{th.classList.remove('sort-asc','sort-desc');const active=Number(th.dataset.col)===sort.col;th.setAttribute('aria-sort',active?(sort.dir==='asc'?'ascending':'descending'):'none');if(active)th.classList.add(sort.dir==='asc'?'sort-asc':'sort-desc')})}
-function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===col&&sort.dir==='asc'?'desc':'asc';sort.col=col;sessionStorage.setItem('playerPage','0');filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
+function sortPlayers(col){const sort=currentPlayersSort();sort.dir=sort.col===col&&sort.dir==='asc'?'desc':'asc';sort.col=col;playerPageState='0';filterPlayersLive(document.getElementById('playerFilter')?.value||'')}
 
 
 // Read-only participation evidence from the existing public AM profile.
@@ -173,7 +173,7 @@ function syncRecentPerformanceFilters(tableId,next){
 function setPlayersCategoryFilter(next){
  if(!['all',...performanceCategories].includes(next))return;
  playersCategoryFilter=next;
- sessionStorage.setItem('playerPage','0');
+ playerPageState='0';
  filterPlayersLive(document.getElementById('playerFilter')?.value||'');
  syncRecentPerformanceFilters('playersTable',next);
  const clear=document.getElementById('clearClassificationFilter');if(clear)clear.disabled=next==='all';
@@ -184,7 +184,7 @@ function setPlayersPeriod(next){
  if(!['all','recent'].includes(next)||next===playersPeriod)return;
  const query=document.getElementById('playerFilter')?.value||'';
  playersPeriod=next;
- sessionStorage.setItem('playerPage','0');
+ playerPageState='0';
  playersView(query);
  document.querySelector('.players-period-toggle [data-period="'+next+'"]')?.focus({preventScroll:true});
 }
@@ -204,7 +204,7 @@ function playersView(query=''){
  const eventWindow=recent?recentPerformanceEventWindow:D.events;
  const entries=recent?recentPerformancePlayers():D.players.map(player=>({...playerRequirementScore(player),player}));
  const list=playersList(query),size=25,pages=Math.max(1,Math.ceil(list.length/size));
- const page=Math.min(Math.max(0,Number(sessionStorage.getItem('playerPage')||0)),pages-1);
+ const page=Math.min(Math.max(0,Number(playerPageState||0)),pages-1);
  app.innerHTML=`<section class="hero"><div><div class="eyebrow" data-ui-text="Player index">Player index</div><h1>${esc(uiText('Players'))}</h1><p class="sub" id="playersCount">${uiMessage('{count} matching unique identities',{count:uiNumber(list.length)})}</p></div>${pageShareAction()}</section>
  ${inPageNavigation([['playersPerformanceHeading','Player performance'],['playersListingHeading','Player directory']])}
  <section class="players-assessment-section" aria-labelledby="playersPerformanceHeading">
@@ -214,19 +214,19 @@ function playersView(query=''){
  ${performanceMixChart(entries,playersPeriod)}
  <section class="card table-card players-period-table-card shared-listing" aria-labelledby="playersListingHeading"><div class="table-head watchlist-table-head"><div><h3 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}${esc(uiText('Player directory'))}</h3><span id="playersListingScope" class="muted">${playersCategoryFilter==='all'?(recent?'Recent players':'All players'):esc(uiText(performanceLabels[playersCategoryFilter]))} · ${recent?'Last 3 events':'All-time'}</span></div>
  </div>
- <div class="listing-toolbar">${listingSearch('playerFilter',query,"sessionStorage.setItem('playerPage','0');filterPlayersLive(this.value)",'Search player directory')}<button type="button" class="watchlist-filter listing-reset" id="playersListingReset" onclick="clearPlayerListingFilters()" ${!query.trim()&&playersCategoryFilter==='all'?'disabled':''} data-ui-text="Clear filters">Clear filters</button><span class="muted listing-count" id="playersListingCount" aria-live="polite">${playerListingCount(list)}</span></div>
+ <div class="listing-toolbar">${listingSearch('playerFilter',query,"playerPageState='0';filterPlayersLive(this.value)",'Search player directory')}<button type="button" class="watchlist-filter listing-reset" id="playersListingReset" onclick="clearPlayerListingFilters()" ${!query.trim()&&playersCategoryFilter==='all'?'disabled':''} data-ui-text="Clear filters">Clear filters</button><span class="muted listing-count" id="playersListingCount" aria-live="polite">${playerListingCount(list)}</span></div>
  ${mobileListingStart('directory','directory-listing-scroll','Scrollable player directory')}<table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div>${listingFooter('playersPageInfo','playersPagination','Player directory pages',listingPageInfo(page,size,list.length),playerPagination(page,pages))}</section></section>`;
  updatePlayerSortHeaders();
  bindReviewScrollHints();
 }
 function filterPlayersLive(query=''){
  const list=playersList(query),size=25,pages=Math.max(1,Math.ceil(list.length/size));
- const page=Math.min(Math.max(0,Number(sessionStorage.getItem('playerPage')||0)),pages-1);
+ const page=Math.min(Math.max(0,Number(playerPageState||0)),pages-1);
  const tbody=document.getElementById('playersTbody'),pagination=document.getElementById('playersPagination'),count=document.getElementById('playersCount');
  if(tbody)tbody.innerHTML=playersListRows(list,page,size);
  if(pagination)pagination.innerHTML=playerPagination(page,pages);
  if(count)count.textContent=`${uiMessage('{count} matching unique identities',{count:uiNumber(list.length)})}`;
- sessionStorage.setItem('playerPage',String(page));
+ playerPageState=String(page);
  const listingCount=document.getElementById('playersListingCount');if(listingCount)listingCount.textContent=playerListingCount(list);
  const info=document.getElementById('playersPageInfo');if(info)info.textContent=listingPageInfo(page,size,list.length);
  const reset=document.getElementById('playersListingReset');if(reset)reset.disabled=!query.trim()&&playersCategoryFilter==='all';

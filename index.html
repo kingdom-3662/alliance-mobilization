@@ -23,9 +23,9 @@
   <link rel="manifest" href="manifest.webmanifest?v=__ASSET_VERSION__">
   <script>
     (() => {
-      const key = 'am-appearance', media = matchMedia('(prefers-color-scheme: dark)');
-      let choice = 'system';
-      try { const saved = localStorage.getItem(key); if (['system','light','dark'].includes(saved)) choice = saved; } catch {}
+      const key = 'am-appearance-remembered', media = matchMedia('(prefers-color-scheme: dark)');
+      let choice = 'system', remembered = false;
+      try { const saved = localStorage.getItem(key); if (['system','light','dark'].includes(saved)) { choice = saved; remembered = true; } } catch {}
       const apply = () => {
         const theme = choice === 'system' ? (media.matches ? 'dark' : 'light') : choice;
         document.documentElement.dataset.theme = theme;
@@ -39,9 +39,10 @@
       document.addEventListener('DOMContentLoaded', () => {
         const control = document.getElementById('appearanceControl');
         const radios = [...control.querySelectorAll('input[name="appearance"]')];
-        const summary = control.querySelector('summary');
+        const summary = control.querySelector('summary'), remember = control.querySelector('[name="remember-appearance"]');
         const sync = () => {
           radios.forEach(radio => { radio.checked = radio.value === choice; });
+          remember.checked = remembered;
           const tr = window.uiText || (s => s);
           const label = choice === 'system' ? tr('Automatic') + ' — ' + (window.uiLanguage?.()==='en'?'follows device settings':tr('Follows device settings')) : tr(choice === 'light' ? 'Light' : 'Dark');
           summary.setAttribute('aria-label', tr('Appearance settings') + ': ' + label);
@@ -50,9 +51,13 @@
         sync();
         document.addEventListener('am:languagechange', sync);
         control.addEventListener('change', event => {
-          if (!radios.includes(event.target)) return;
-          choice = event.target.value;
-          try { localStorage.setItem(key, choice); } catch {}
+          if (event.target === remember) remembered = remember.checked;
+          else if (radios.includes(event.target)) choice = event.target.value;
+          else return;
+          try {
+            if (remembered) localStorage.setItem(key, choice);
+            else if (event.target === remember) localStorage.removeItem(key);
+          } catch { remembered = false; }
           apply();
           sync();
         });
@@ -101,6 +106,7 @@
         <label class="appearance-option"><input type="radio" name="appearance" value="system"><svg class="appearance-icon appearance-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2M4.93 4.93l1.42 1.42M2 12h2M4.93 19.07l1.42-1.42M12 20v2M12 7a5 5 0 0 0 0 10"/><path d="M14 3a9 9 0 0 1 0 18c4-5 4-13 0-18Z"/></svg><span class="appearance-option-copy"><span data-ui-text="Automatic">Automatic</span><small data-ui-text="Follows device settings">Follows device settings</small></span><svg class="appearance-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></label>
         <label class="appearance-option"><input type="radio" name="appearance" value="light"><svg class="appearance-icon appearance-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg><span data-ui-text="Light">Light</span><svg class="appearance-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></label>
         <label class="appearance-option"><input type="radio" name="appearance" value="dark"><svg class="appearance-icon appearance-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg><span data-ui-text="Dark">Dark</span><svg class="appearance-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></label>
+        <label class="language-remember appearance-remember"><input type="checkbox" name="remember-appearance"><span data-ui-text="Remember appearance on this device">Remember appearance on this device</span></label>
       </div>
     </details>
     <span data-language-mount></span>

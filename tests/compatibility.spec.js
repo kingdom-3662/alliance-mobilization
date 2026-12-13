@@ -1048,6 +1048,9 @@ test('appearance: system default, live changes and persistent explicit preferenc
   for(const background of mark?['#252c34','#3b4551']:['#252c34','#191e24','#303945'])expect(ratio(value,background),key+' on '+background).toBeGreaterThanOrEqual(mark?3:4.5);
  }
  await choose('light');
+ expect(await page.evaluate(()=>localStorage.getItem('am-appearance-remembered'))).toBeNull();
+ await control.locator('[name="remember-appearance"]').check();
+ expect(await page.evaluate(()=>localStorage.getItem('am-appearance-remembered'))).toBe('light');
  await expect(html).toHaveAttribute('data-theme','light');
  await checkLogo('light');
  await page.reload();
@@ -1156,4 +1159,21 @@ test('language disclosure is keyboard accessible and localized without changing 
  await summary.click();await page.keyboard.press('Escape');
  await expect(control).not.toHaveAttribute('open','');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+});
+
+test('optional appearance storage can be withdrawn; pagination stays in memory',async({page})=>{
+ await page.emulateMedia({colorScheme:'light'});await page.goto('/?lang=en#players');
+ const control=page.locator('#appearanceControl');
+ await control.locator('summary').click();
+ await control.locator('input[name="appearance"][value="dark"]').check();
+ expect(await page.evaluate(()=>localStorage.getItem('am-appearance-remembered'))).toBeNull();
+ await control.locator('[name="remember-appearance"]').check();
+ expect(await page.evaluate(()=>localStorage.getItem('am-appearance-remembered'))).toBe('dark');
+ await control.locator('[name="remember-appearance"]').uncheck();
+ expect(await page.evaluate(()=>localStorage.getItem('am-appearance-remembered'))).toBeNull();
+ await control.locator('summary').click();
+ const next=page.locator('#playerPagination [data-list-page="1"]').first();
+ if(await next.count())await next.click();
+ expect(await page.evaluate(()=>sessionStorage.getItem('playerPage'))).toBeNull();
+ await page.reload();await expect(page.locator('html')).toHaveAttribute('data-appearance','system');
 });
