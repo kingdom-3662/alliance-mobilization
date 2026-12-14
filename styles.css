@@ -3522,3 +3522,5 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .compare-evidence-chart .attainment-distribution-heading>.muted{font-size:var(--type-support)}
 
 .profile-assessment-context{margin:var(--space-xs) 0 0;font-size:var(--type-support);overflow-wrap:anywhere}
+
+.players-assessment-scope{display:flex;flex-wrap:wrap;gap:var(--space-xs);margin:0 var(--space-md) var(--space-sm)}
