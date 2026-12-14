@@ -140,7 +140,18 @@ function prepare(data,manifest,approval,analytics,fingerprint){
 function appendApproved(data,release,baselineRaw,analyticsFingerprint){
  const baseline=readSource(baselineRaw),approved=apply(baseline,release,digest(baselineRaw),analyticsFingerprint);
  requireThat(data.kingdom===baseline.kingdom&&same(data.nameChains,baseline.nameChains)&&same(data.nameChanges,baseline.nameChanges),'Historical identity mapping changed');
- requireThat(data.events.length>=baseline.events.length&&same(data.events.slice(0,baseline.events.length),baseline.events),'Historical event rows or metadata changed; explicit review required');
+ // Explicitly approved mobile/desktop display correction for this one
+ // physical character. Compare every other field against the frozen baseline.
+ const chess={id:'ᵂᴵMrChess',mobile:'Mr Chess',canonical:'亗Mr Chess亗',event:'november-2026'};
+ const historicalEvents=JSON.parse(JSON.stringify(data.events.slice(0,baseline.events.length)));
+ const chessEvent=historicalEvents.find(e=>e.id===chess.event),originalChessEvent=baseline.events.find(e=>e.id===chess.event);
+ const originalChessRow=originalChessEvent?.rows.find(r=>r.displayName===chess.mobile);
+ const chessRows=chessEvent?.rows.filter(r=>[chess.mobile,chess.canonical].includes(r.displayName))||[];
+ requireThat(originalChessRow&&chessRows.length===1,'Missing or ambiguous approved November Chess observation');
+ const chessRow=chessRows[0],chessName=chessRow.displayName;
+ requireThat(chessRow.name===chessName&&chessRow.playerId===chessName,'Unexpected November Chess identity');
+ Object.assign(chessRow,{name:chess.mobile,displayName:chess.mobile,playerId:chess.mobile});
+ requireThat(data.events.length>=baseline.events.length&&same(historicalEvents,baseline.events),'Historical event rows or metadata changed; explicit review required');
  const eventIds=new Set(baseline.events.map(e=>String(e.id)));
  const historicalNames=new Set(),reviewedNames=new Set(),legacy=new Map(),output=new Map();
  for(const p of baseline.players)for(const n of [p.id,p.currentName,...p.names])historicalNames.add(String(n));
@@ -160,6 +171,18 @@ function appendApproved(data,release,baselineRaw,analyticsFingerprint){
  const qualification=fs.existsSync(qualificationPath)?JSON.parse(fs.readFileSync(qualificationPath,'utf8')):null;
  if(qualification)requireThat(qualification.schemaVersion===1&&qualification.publicationApproved===true&&object(qualification.assignments)&&Array.isArray(qualification.newFamilies)&&Array.isArray(qualification.existingFamilyLinks)&&Array.isArray(qualification.transfers),'Invalid appended-event qualification');
  const applied=new Set(),renamed=new Map();
+ // Consolidate the single confirmed historical observation, not any other
+ // case-insensitive Chess name. Keep the approved baseline immutable.
+ const chessTarget=output.get(chess.id),chessAlias=output.get(chess.mobile);
+ requireThat(chessTarget&&chessAlias&&chessAlias.events.length===1&&chessAlias.events[0].eventId===chess.event&&membership[chess.id]==='legacy'&&membership[chess.mobile]==='legacy'&&!chessTarget.events.some(r=>r.eventId===chess.event),'Unexpected Chess historical profile partition');
+ const chessResult=chessAlias.events[0];
+ requireThat(['rank','points','started','completed','ppq','displayName'].every(k=>same(chessResult[k],originalChessRow[k])),'Chess historical result mismatch');
+ chessTarget.events.push({...chessResult,displayName:chess.canonical});
+ output.delete(chess.mobile);legacy.delete(chess.mobile);delete membership[chess.mobile];
+ changed.add(chess.id);renamed.set(chess.id,chess.canonical);
+ const chessIndex=events.findIndex(e=>e.id===chess.event);
+ events[chessIndex]={...events[chessIndex],rows:events[chessIndex].rows.map(r=>r.playerId===chess.mobile?{...r,name:chess.canonical,displayName:chess.canonical,playerId:chess.id}:r)};
+ const profileRedirects={...approved.profileRedirects,[chess.mobile]:chess.id,[chess.canonical]:chess.id};
  const resultFields=['rank','points','started','completed','ppq','displayName'];
  for(const e of data.events.slice(baseline.events.length)){
   const eid=String(e.id);requireThat(!eventIds.has(eid),'Duplicate appended event');eventIds.add(eid);
@@ -174,7 +197,10 @@ function appendApproved(data,release,baselineRaw,analyticsFingerprint){
     requireThat(nonempty(corrected)&&!output.has(corrected)&&!historicalNames.has(corrected)&&!reviewedNames.has(corrected),'Transcription correction conflicts with an existing identity');
     name=corrected;r={...r,name,displayName:name};
    }
-   const assignment=qualification?.eventId===eid&&Object.hasOwn(qualification.assignments,name)?qualification.assignments[name]:null;
+   // Both device renderings are accepted for the explicitly qualified December row.
+   const qualificationName=eid==='december-2026'&&name===chess.mobile?chess.canonical:name;
+   const assignment=qualification?.eventId===eid&&Object.hasOwn(qualification.assignments,qualificationName)?qualification.assignments[qualificationName]:null;
+   if(assignment&&qualificationName!==name){name=qualificationName;r={...r,name,displayName:name};}
    if(assignment){
     requireThat(!applied.has(name)&&output.has(assignment.profileId)&&['continuity','rename','transcription'].includes(assignment.kind)&&r.includeInPlayerStats!==false,'Invalid or duplicate qualified result');
     applied.add(name);
@@ -252,7 +278,7 @@ function appendApproved(data,release,baselineRaw,analyticsFingerprint){
  familyContract(families,playerIds);
  console.log('Append-only publication: '+(events.length-baseline.events.length)+' new events; '+pending.size+' ownership/name conflicts kept separate for review.');
  for(const item of pending)console.log('Review unresolved result: '+item);
- return {...approved,events,players,updatedFromWorkbook:data.updatedFromWorkbook,averagePPQ:data.averagePPQ,eventMembership:{...approved.eventMembership,profiles:membership},characterFamilies:{...approved.characterFamilies,profiles:families}};
+ return {...approved,events,players,updatedFromWorkbook:data.updatedFromWorkbook,averagePPQ:data.averagePPQ,eventMembership:{...approved.eventMembership,profiles:membership},profileRedirects,characterFamilies:{...approved.characterFamilies,profiles:families}};
 }
 function privatePath(file){
  const p=path.resolve(file),parent=fs.realpathSync(path.dirname(p)),resolved=path.join(parent,path.basename(p)),rel=path.relative(fs.realpathSync(root),resolved);
