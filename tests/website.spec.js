@@ -2982,11 +2982,11 @@ test('global footer uses adaptive branding and aligned event provenance',async({
    const footer=page.locator('.site-footer');
    await expect(footer).toHaveCount(1);
    await expect(footer.locator('.site-footer-brand')).toContainText('Kingdom 3662');
-   await expect(footer.locator('.site-footer-brand')).toContainText('Alliance Mobilization');
+   await expect(footer.locator('.site-footer-brand')).toContainText('Built for our community.');
    await expect(footer.locator('.site-footer-data')).toContainText('Latest recorded event');
    await expect(footer.locator('#footerUpdated')).toHaveText(await page.evaluate(()=>D.updatedFromWorkbook||'No recorded event'));
    await expect(footer).not.toContainText('alliance-mobilization.xlsx');
-   const geometry=await footer.evaluate(el=>{const inner=el.querySelector('.site-footer-inner'),main=document.querySelector('main'),brand=el.querySelector('.site-footer-brand'),data=el.querySelector('.site-footer-data'),s=getComputedStyle(main),m=main.getBoundingClientRect(),b=brand.getBoundingClientRect(),d=data.getBoundingClientRect(),i=getComputedStyle(inner),r=inner.getBoundingClientRect();return {left:Math.abs(b.left-m.left-parseFloat(s.paddingLeft)),right:Math.abs(r.right-parseFloat(i.paddingRight)-m.right+parseFloat(s.paddingRight)),stacked:d.top>=b.bottom,small:innerWidth<=600,mark:getComputedStyle(el.querySelector('.site-footer-mark'),'::before').backgroundColor,headerMark:getComputedStyle(document.querySelector('.topbar .brand-mark'),'::before').backgroundColor}});
+   const geometry=await footer.evaluate(el=>{const inner=el.querySelector('.site-footer-inner'),main=document.querySelector('main'),brand=el.querySelector('.site-footer-brand'),data=el.querySelector('.site-footer-data'),s=getComputedStyle(main),m=main.getBoundingClientRect(),b=brand.getBoundingClientRect(),d=data.getBoundingClientRect(),i=getComputedStyle(inner),r=inner.getBoundingClientRect();return {left:Math.abs(b.left-m.left-parseFloat(s.paddingLeft)),right:Math.abs(r.right-parseFloat(i.paddingRight)-m.right+parseFloat(s.paddingRight)),stacked:d.top>=b.bottom,small:innerWidth<=680,mark:getComputedStyle(el.querySelector('.site-footer-mark'),'::before').backgroundColor,headerMark:getComputedStyle(document.querySelector('.topbar .brand-mark'),'::before').backgroundColor}});
    expect(geometry.left).toBeLessThanOrEqual(2);expect(geometry.right).toBeLessThanOrEqual(2);
    expect(geometry.stacked).toBe(geometry.small);
    expect(geometry.mark).toBe(geometry.headerMark);
@@ -3770,7 +3770,7 @@ test('approved heading geometry, neutral copy action and compact footer',async({
   let normal;
   for(const route of ['dashboard','players','events','signals','search?q=Ares','compare','compare?'+new URLSearchParams({mode:'players',a:data.compare[0],b:data.compare[1]})]){
    await page.goto('/?lang=en#'+route);
-   const button=page.locator('.page-share-action>.page-action-copy');await expect(button).toBeVisible();
+   const button=page.locator('.page-share-action>.page-action-copy');await expect(button).toBeVisible();await page.mouse.move(0,0);
    const style=await button.evaluate(el=>{const s=getComputedStyle(el),b=el.getBoundingClientRect(),h=document.querySelector('#app h1').getBoundingClientRect();return {background:s.backgroundColor,border:s.borderColor,width:b.width,height:b.height,center:Math.abs((b.top+b.bottom-h.top-h.bottom)/2)}});
    if(!normal)normal={background:style.background,border:style.border};
    expect(style.background).toBe(normal.background);expect(style.border).toBe(normal.border);expect(style.width).toBeCloseTo(44,0);expect(style.height).toBeCloseTo(44,0);expect(style.center).toBeLessThanOrEqual(2);
@@ -3789,8 +3789,32 @@ test('approved heading geometry, neutral copy action and compact footer',async({
   }
   await page.goto('/?lang=en#dashboard');
   const footer=page.locator('.site-footer');const bounds=await footer.boundingBox();
-  expect(bounds.height).toBeLessThanOrEqual((await page.evaluate(()=>innerWidth))<=600?165:112);
+  expect(bounds.height).toBeLessThanOrEqual((await page.evaluate(()=>innerWidth))<=680?165:112);
   for(const link of await footer.locator('.site-footer-links a').all()){await expect(link).toBeVisible();expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);}
   await footer.screenshot({path:testInfo.outputPath('compact-footer-'+theme+'.png'),animations:'disabled'});
+ }
+});
+
+test('F3 footer aligns both typography axes and retains legal navigation in every locale',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const lang of ['en','de','es','fr','pl']){
+   await page.goto('/?lang='+lang+'#dashboard');
+   const footer=page.locator('.site-footer');
+   await expect(footer.locator('.site-footer-community')).toHaveText(await page.evaluate(()=>uiText('Built for our community.')));
+   await expect(footer.locator('#footerUpdated')).not.toBeEmpty();
+   const layout=await footer.evaluate(el=>{
+    const rect=s=>el.querySelector(s).getBoundingClientRect();
+    const textRect=s=>{const r=document.createRange();r.selectNodeContents(el.querySelector(s));return r.getBoundingClientRect()};
+    const title=textRect('.site-footer-name'),date=textRect('#footerUpdated'),community=textRect('.site-footer-community'),legal=textRect('.site-footer-links a'),brand=rect('.site-footer-brand'),context=rect('.site-footer-context');
+    const styles=s=>{const c=getComputedStyle(el.querySelector(s));return {font:c.fontSize,line:c.lineHeight,weight:c.fontWeight}};
+    return {small:innerWidth<=680,stacked:context.top>=brand.bottom-1,topAxis:Math.abs(title.bottom-date.bottom),lowerAxis:Math.abs(community.bottom-legal.bottom),sameTop:JSON.stringify(styles('.site-footer-name'))===JSON.stringify(styles('#footerUpdated')),sameBottom:styles('.site-footer-community').font===styles('.site-footer-links a').font&&styles('.site-footer-community').line===styles('.site-footer-links a').line,overflow:document.documentElement.scrollWidth-innerWidth,targets:[...el.querySelectorAll('.site-footer-links a')].map(a=>a.getBoundingClientRect().height)};
+   });
+   expect(layout.stacked).toBe(layout.small);expect(layout.sameTop).toBe(true);expect(layout.sameBottom).toBe(true);expect(layout.overflow).toBeLessThanOrEqual(2);
+   if(!layout.small){expect(layout.topAxis).toBeLessThanOrEqual(2);expect(layout.lowerAxis).toBeLessThanOrEqual(2);}
+   expect(layout.targets).toHaveLength(2);expect(layout.targets.every(h=>h>=44)).toBe(true);
+   await footer.screenshot({path:testInfo.outputPath('F3-footer-'+theme+'-'+lang+'.png'),animations:'disabled'});
+  }
  }
 });

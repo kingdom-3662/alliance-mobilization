@@ -514,7 +514,7 @@ function pageShareUrl(){
 }
 function pageShareAction(comparison=false,disabled=false){
  const label=esc(uiText(comparison?'Copy comparison link':'Copy page link'));
- return '<div class="page-share-action"><button type="button" class="watchlist-filter page-action-button page-action-copy" '+(comparison?'id="compareCopy"':'data-copy-page')+(disabled?' disabled':'')+' aria-label="'+label+'" title="'+label+'">'+signalMetricIcon('link')+'</button><span class="muted page-share-status" '+(comparison?'id="compareStatus"':'')+' role="status"></span></div>';
+ return '<div class="page-share-action"><button type="button" class="page-action-button page-action-copy" '+(comparison?'id="compareCopy"':'data-copy-page')+(disabled?' disabled':'')+' aria-label="'+label+'" title="'+label+'">'+signalMetricIcon('link')+'</button><span class="muted page-share-status" '+(comparison?'id="compareStatus"':'')+' role="status"></span></div>';
 }
 function pageActionRow(back='',compare='',share=pageShareAction()){
  return '<div class="page-action-row">'+back+'<div class="detail-title-actions">'+compare+share+'</div></div>';
