@@ -38,7 +38,7 @@ function sortedPlayers(query=''){
 }
 function playerTableRow(p){
  const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
- return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition??''}">${p.originalPosition===null?'—':rankValue(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button><span class="mobile-listing-meta">${classificationLabel(score.category)}</span></td><td class="num players-overall" data-value="${Number.isFinite(p.overall)?p.overall:'' }"><span class="players-overall-inner">${Number.isFinite(p.overall)?'<span class="players-overall-track segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(p.overall)+'</span>':''}<span class="players-overall-value">${display(p.overall)}</span></span></td><td class="num players-reliability">${display(p.reliability)}</td><td class="num players-contribution">${display(p.contribution)}</td><td class="num">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num">${p.eventsParticipated}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;
+ return `<tr class="clickable performance-row-${score.category}" onclick="location.hash='player/${encodeURIComponent(p.id)}'"><td data-value="${p.originalPosition??''}">${p.originalPosition===null?'—':rankValue(p.originalPosition)}</td><td><button class="player-link">${esc(p.currentName)}</button>${assessmentContextInline(p)}<span class="mobile-listing-meta">${classificationLabel(score.category)}</span></td><td class="num players-overall" data-value="${Number.isFinite(p.overall)?p.overall:'' }"><span class="players-overall-inner">${Number.isFinite(p.overall)?'<span class="players-overall-track segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(p.overall)+'</span>':''}<span class="players-overall-value">${display(p.overall)}</span></span></td><td class="num players-reliability">${display(p.reliability)}</td><td class="num players-contribution">${display(p.contribution)}</td><td class="num">${score.percent===null?'—':esc(requirementPercentLabel(score))}</td><td class="num">${p.eventsParticipated}</td><td class="num"><span class="watchlist-status ${score.category}">${classificationLabel(score.category)}</span></td></tr>`;
 }
 function playerPagination(page,pages){return listingPagination(page,pages,'setPlayerListingPage')}
 function setPlayerListingPage(page){
@@ -616,7 +616,10 @@ function profileCharacterFamily(player,data=D){
 }
 
 // Assessment context is explicit release metadata, never inferred from names or activity.
-function profileAssessmentContext(p){
+function assessmentSearchPriority(p){
+ return D.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id)?.period==='historical'?1:0;
+}
+function assessmentContextText(p){
  const a=D.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id);
  if(!a)return '';
  const roles={main:'Main character',farm:'Farm character',secondary:'Secondary character',unqualified:'Unqualified role'};
@@ -625,7 +628,15 @@ function profileAssessmentContext(p){
  if(a.operation==='unqualified')parts.push('Unqualified operation');
  if(a.period==='historical')parts.push('Historical assessment');
  if(a.period==='unqualified')parts.push('Unqualified period');
- return '<p class="profile-assessment-context muted">'+parts.map(t=>esc(uiText(t))).join(' · ')+'</p>';
+ return parts.map(t=>uiText(t)).join(' · ');
+}
+function profileAssessmentContext(p){
+ const context=assessmentContextText(p);
+ return context?'<p class="profile-assessment-context muted">'+esc(context)+'</p>':'';
+}
+function assessmentContextInline(p){
+ const context=assessmentContextText(p);
+ return context?'<small class="assessment-context-inline muted">'+esc(context)+'</small>':'';
 }
 function playerView(id){
  const p=playerById(id); if(!p){dashboard();return}
