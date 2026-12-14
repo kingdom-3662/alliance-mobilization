@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "publicationApproved": true,
+  "eventId": "december-2026",
+  "assignments": {
+    "・ Ares ・": {
+      "profileId": "・Ares・",
+      "name": "・Ares・",
+      "kind": "transcription"
+    },
+    "Symphоny F1": {
+      "profileId": "Symphony F1",
+      "name": "Symphоny F1",
+      "kind": "continuity"
+    },
+    "Symphоny F2": {
+      "profileId": "Symphony F2",
+      "name": "Symphоny F2",
+      "kind": "continuity"
+    },
+    "Symphony F4": {
+      "profileId": "profile-6933fef595254ecab4bde9551c2ec912",
+      "kind": "continuity"
+    },
+    "BloodSweat1": {
+      "profileId": "profile-4698d37a8f1c4fbd9a343779442805b1",
+      "kind": "continuity"
+    },
+    "Dede Korkut F 1": {
+      "profileId": "profile-a224ff2597e241a98bf76c03a0148532",
+      "kind": "continuity"
+    },
+    "ANSأ": {
+      "profileId": "profile-9704d9611f6743e2bfa79cabe6ad6b10",
+      "kind": "continuity"
+    },
+    "メAdrianメ": {
+      "profileId": "profile-ef205384fc0a4cf48201a2c528c9d199",
+      "kind": "continuity"
+    },
+    "ANS FARMأ": {
+      "profileId": "profile-21c0d9c40ecb4481a11ec51dd1edbece",
+      "kind": "continuity"
+    },
+    "BloodSweat": {
+      "profileId": "profile-8bb43ab59d9b4a0bba1c89efa2aee19d",
+      "kind": "continuity"
+    },
+    "Mr Chess": {
+      "profileId": "ᵂᴵMrChess",
+      "name": "Mr Chess",
+      "kind": "rename"
+    }
+  },
+  "existingFamilyLinks": [
+    "AndziaCavMini0",
+    "AndziaMINI",
+    "AndziaCavMini5",
+    "AndziaCavMini1",
+    "AndziaCavMini3",
+    "AndziaCavMini4",
+    "Spelaktorfarm2"
+  ],
+  "newFamilies": [
+    [
+      {
+        "name": "V T G",
+        "role": "main"
+      },
+      {
+        "name": "VTG F1",
+        "role": "farm"
+      },
+      {
+        "name": "VTG F2",
+        "role": "farm"
+      },
+      {
+        "name": "VTG F3",
+        "role": "farm"
+      }
+    ],
+    [
+      {
+        "name": "乂SILVER乂",
+        "role": "main"
+      },
+      {
+        "name": "乂SILVER II乂",
+        "role": "secondary"
+      },
+      {
+        "name": "乂 SILVER F1",
+        "role": "farm"
+      }
+    ],
+    [
+      {
+        "name": "ᵀ Kuncki ツ",
+        "role": "main"
+      },
+      {
+        "name": "KunckiFarm02",
+        "role": "farm"
+      }
+    ],
+    [
+      {
+        "name": "kazutora 98",
+        "role": "main"
+      },
+      {
+        "name": "Kazutora ALT",
+        "role": "farm"
+      }
+    ]
+  ],
+  "transfers": [
+    {
+      "from": "St ArthurDayne",
+      "to": "Vɛƭơ"
+    }
+  ],
+  "independent": [
+    "Tiamat 乂",
+    "CineK",
+    "Vɛƭơ",
+    "ᵂᶠLocksley"
+  ],
+  "protectedNames": [
+    "SEMiHBZ14",
+    "SEMİHBZ14",
+    "FIGHTIERメ62"
+  ],
+  "transcriptionCorrections": {
+    "Vɛfɗ": "Vɛƭơ"
+  }
+}

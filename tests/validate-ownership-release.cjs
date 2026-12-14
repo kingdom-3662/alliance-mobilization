@@ -106,7 +106,34 @@ if(fs.existsSync(releasePath)){
   const actual=apply(historical,publicRelease,digest(baseline),af);
   const appended=appendApproved(current,publicRelease,baseline,af);
   assert.deepEqual(appended.events.slice(0,actual.events.length),actual.events);
-  assert.deepEqual(appended.characterFamilies,actual.characterFamilies);
+  const qualification=JSON.parse(fs.readFileSync(path.join(root,'december-2026-qualification.json'),'utf8'));
+  const dec=appended.events.find(e=>e.id===qualification.eventId);
+  if(dec){
+   for(const [name,a] of Object.entries(qualification.assignments)){
+    const row=dec.rows.find(r=>r.displayName===(a.name||name));
+    assert.ok(row,name);assert.equal(row.playerId,a.profileId,name);
+    assert.ok(appended.players.find(p=>p.id===a.profileId).events.some(r=>r.eventId===dec.id));
+   }
+   for(const group of qualification.newFamilies)for(const c of group){
+    const family=appended.characterFamilies.profiles[c.name];
+    assert.equal(family.characters.length,group.length);
+    assert.equal(family.characters.find(x=>x.profileId===c.name).role,c.role);
+    assert.equal(appended.players.find(p=>p.id===c.name).events.filter(r=>r.eventId===dec.id).length,1);
+   }
+   for(const name of qualification.existingFamilyLinks)assert.ok(appended.characterFamilies.profiles[name].characters.some(c=>c.profileId===name));
+   for(const t of qualification.transfers){
+    assert.notEqual(t.from,t.to);assert.ok(appended.players.find(p=>p.id===t.from).events.every(r=>r.eventId!==dec.id));
+    assert.ok(appended.players.find(p=>p.id===t.to).events.some(r=>r.eventId===dec.id));
+    assert.equal(appended.characterFamilies.profiles[t.from].characters[0].characterKey,appended.characterFamilies.profiles[t.to].characters[0].characterKey);
+   }
+   for(const name of qualification.protectedNames)assert.ok(dec.rows.some(r=>r.displayName===name));
+   assert.ok(!dec.rows.some(r=>r.displayName==='・ Ares ・'));
+   for(const [wrong,right] of Object.entries(qualification.transcriptionCorrections||{})){
+    assert.ok(!dec.rows.some(r=>r.displayName===wrong));
+    const p=appended.players.find(p=>p.id===right);assert.ok(p&&p.currentName===right);assert.ok(!p.names.includes(wrong));
+    assert.ok(!appended.players.some(p=>p.id===wrong));
+   }
+  }else assert.deepEqual(appended.characterFamilies,actual.characterFamilies);
   assert.deepEqual(appended.profileRedirects,actual.profileRedirects);
   assert.deepEqual(appended.retiredProfileIds,actual.retiredProfileIds);
   assert.equal(appended.events.length,current.events.length);
@@ -115,7 +142,7 @@ if(fs.existsSync(releasePath)){
    const next=appended.players.find(q=>q.id===p.id);assert.ok(next,p.id);
    assert.deepEqual(next.events.filter(r=>historical.events.some(e=>e.id===r.eventId)),p.events);
    const prior=actual.eventMembership.profiles[p.id],after=appended.eventMembership.profiles[p.id];
-   if(prior!=='legacy'){for(const [id,status] of Object.entries(prior))assert.equal(after[id],status);assert.equal(next.events.length,p.events.length);}
+   if(prior!=='legacy'){for(const [id,status] of Object.entries(prior))assert.equal(after[id],status);assert.equal(next.events.length,p.events.length+(dec?Object.values(qualification.assignments).filter(a=>a.profileId===p.id).length:0));}
   }
   for(const change of [d=>{d.events[0].rows[0].points++},d=>{d.events[0].minimumPoints++},d=>{d.nameChains.pop()},d=>{d.events.reverse()}]){
    const bad=copy(current);change(bad);assert.throws(()=>appendApproved(bad,publicRelease,baseline,af));
@@ -123,8 +150,41 @@ if(fs.existsSync(releasePath)){
   for(const e of appended.events.slice(actual.events.length)){
    const raw=current.events.find(x=>x.id===e.id);
    assert.equal(e.rows.length,raw.rows.length);
-   e.rows.forEach((r,i)=>assert.deepEqual({...r,playerId:raw.rows[i].playerId},raw.rows[i]));
+   e.rows.forEach((r,i)=>{const a=e.id===qualification.eventId?qualification.assignments[raw.rows[i].displayName]:null;const correction=e.id===qualification.eventId?qualification.transcriptionCorrections?.[raw.rows[i].displayName]:null;const label=correction||(a?.kind==='transcription'?a.name:null);const expected=label?{...raw.rows[i],name:label,displayName:label}:raw.rows[i];assert.deepEqual({...r,playerId:raw.rows[i].playerId},expected);});
   }
+  // A two-sided, keyed transfer with unambiguous old/current names must
+  // preserve the former name on every card showing the current character.
+  function assertTransferNameHistory(families){
+   const keys=new Map();
+   for(const f of Object.values(families))for(const c of f.characters){
+    if(!c.characterKey)continue;
+    if(!keys.has(c.characterKey))keys.set(c.characterKey,{current:new Set(),old:new Set(),from:new Set(),to:new Set()});
+    const k=keys.get(c.characterKey);
+    if(c.relationshipStatus==='current')k.current.add(c.name);
+    if(c.relationshipStatus==='historical')k.old.add(c.name);
+   }
+   for(const f of Object.values(families))for(const h of f.history||[]){
+    const k=keys.get(h.characterKey);
+    if(k&&h.kind==='transferred'&&['from','to'].includes(h.direction))k[h.direction].add(h.name);
+   }
+   let verified=0;
+   for(const [key,k] of keys){
+    if(k.current.size!==1||k.old.size!==1)continue;
+    const [current]=k.current,[old]=k.old;
+    if(current===old||!k.from.has(current)||!k.to.has(old))continue;
+    for(const [id,f] of Object.entries(families))if(f.characters.some(c=>c.characterKey===key&&c.relationshipStatus==='current'&&c.name===current)){
+     assert.ok((f.history||[]).some(h=>h.kind==='previous_name'&&h.characterKey===key&&h.name===old),'Missing former name '+old+' on '+id);
+    }
+    verified++;
+   }
+   return verified;
+  }
+  assert.ok(assertTransferNameHistory(actual.characterFamilies.profiles)>=9);
+  assert.ok(assertTransferNameHistory(appended.characterFamilies.profiles)>=9);
+  // Negative control: ensure removing a known entry really trips the gate.
+  const broken=copy(actual.characterFamilies.profiles);
+  broken['3Andzia3'].history=broken['3Andzia3'].history.filter(h=>!(h.kind==='previous_name'&&h.name==='świoniu farm'));
+  assert.throws(()=>assertTransferNameHistory(broken),/Missing former name/);
   const ares=actual.characterFamilies.profiles['・Ares・'],świoniu=actual.characterFamilies.profiles.świoniu;
   assert.ok(ares&&świoniu&&actual.characterFamilies.profiles.swioniu);
   assert.equal(actual.players.length,300);
