@@ -3566,3 +3566,47 @@ test('character history UX: previous assessments, joint operation, transfer grou
  const adrian=await open('profile-ef205384fc0a4cf48201a2c528c9d199');await expect(adrian.getByRole('searchbox')).toHaveCount(0);await expect(adrian.locator('.character-family-name-table tbody tr')).toHaveCount(6);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
+
+
+// Validate the rules as rules, not as exceptions for the named examples.
+test('identity rules and adaptive profile header cover all released assessment contexts',async({page})=>{
+ test.setTimeout(120000);
+ await page.goto('/?lang=en#players');
+ const audit=await page.evaluate(()=>{
+  const registry=D.assessmentRegistry.assessments,seen=new Map(),failures=[];
+  for(const a of registry){
+   const p=D.players.find(x=>x.id===a.profileId)||null,m=profileHeaderModel(a,p,D);
+   const kind=[a.role,a.operation,a.period,a.profileId===null?'empty':'recorded'].join('/');
+   if(!seen.has(kind))seen.set(kind,{id:a.id,kind,role:m.role,status:m.status,uncertain:m.uncertain,empty:m.empty});
+   if(m.previous!==(a.period==='historical')||m.empty!==(a.profileId===null)||m.uncertain!==(a.role==='unqualified'||a.operation==='unqualified'||a.period==='unqualified'))failures.push(a.id);
+   if(m.related.some(x=>x.period!=='current'||!x.characterKeys.some(k=>a.characterKeys.includes(k))))failures.push(a.id+' related');
+   if(p){const identity=profileIdentity(p,D),key=identity.selected?.characterKey||identity.selected?.governorId;if(key&&identity.physicalName!==identityCurrentCharacter(identity.selected,D))failures.push(a.id+' name');}
+  }
+  // These names and IDs do not occur in the production data. This fixture
+  // proves that new relationships use the same exact-key evidence rules.
+  const key='character-'+'a'.repeat(32),other='character-'+'b'.repeat(32);
+  const old={id:'fixture-old',currentName:'Fictional former',events:[{displayName:'Fictional former'}]},now={id:'fixture-new',currentName:'Fictional current',events:[]},multi={id:'fixture-multi',currentName:'Not a character alias',events:[{displayName:'Not a character alias'}]};
+  const a={id:'fixture-a',label:'Fictional former',profileId:old.id,role:'main',operation:'individual',period:'historical',characterKeys:[key]};
+  const b={id:'fixture-b',label:'Fictional current',profileId:now.id,role:'main',operation:'joint',period:'current',characterKeys:[key]};
+  const c={id:'fixture-c',label:'Not a character alias',profileId:multi.id,role:'main',operation:'individual',period:'historical',characterKeys:[key,other]};
+  const current={characterKey:key,name:'Fictional current',role:'main',relationshipStatus:'current'},former={characterKey:key,name:'Fictional former',role:'main',relationshipStatus:'historical'};
+  const data={players:[old,now,multi],assessmentRegistry:{assessments:[a,b,c],legacyRoutes:{'Fictional exact alias':['fixture-b']}},characterFamilies:{schemaVersion:1,publicationApproved:true,profiles:{[old.id]:{characters:[former],currentCharacterKey:key},[now.id]:{characters:[current],currentCharacterKey:key}}}};
+  const names=reviewedCharacterNameRecords(current,data.characterFamilies.profiles[now.id],data);
+  const formerModel=profileHeaderModel(a,old,data);
+  const ambiguous={...data,assessmentRegistry:{...data.assessmentRegistry,legacyRoutes:{'Fictional exact alias':['fixture-a','fixture-b']}}};
+  const conflicting={...data,characterFamilies:{...data.characterFamilies,profiles:{...data.characterFamilies.profiles,[multi.id]:{characters:[{...current,name:'Conflicting current name'}],currentCharacterKey:key}}}};
+  return {count:registry.length,kinds:[...seen.values()],failures,synthetic:{names:names.map(h=>h.name),dates:names.some(h=>h.from||h.until),current:formerModel.physical,link:identityPersonAssessment('Fictional exact alias',data)?.id,ambiguous:identityPersonAssessment('Fictional exact alias',ambiguous),conflicting:identityCurrentCharacter(current,conflicting),unqualified:profileHeaderModel({...c,role:'unqualified',operation:'unqualified',period:'unqualified'},multi,data).uncertain}};
+ });
+ expect(audit.count).toBeGreaterThan(300);expect(audit.kinds.length).toBeGreaterThanOrEqual(10);expect(audit.failures).toEqual([]);
+ expect(audit.synthetic).toEqual({names:['Fictional former'],dates:false,current:'Fictional current',link:'fixture-b',ambiguous:null,conflicting:null,unqualified:true});
+ for(const example of audit.kinds){
+  await page.goto('/?lang=en#player/'+encodeURIComponent(example.id));
+  const header=page.locator('.player-profile-header');
+  await expect(header.locator('h1')).toBeVisible();
+  if(example.role)await expect(header.locator('.profile-assessment-context')).toContainText(example.role);
+  if(example.status)await expect(header.locator('.profile-assessment-context')).toContainText(example.status);
+  if(example.uncertain)await expect(header.locator('.profile-assessment-context')).toContainText('Character context not fully established');
+  if(example.empty)await expect(page.getByText('No recorded results for this assessment.',{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
+});
