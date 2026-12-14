@@ -3562,6 +3562,13 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .profile-current-links a,.character-family-identity a.player-link{display:inline-flex;align-items:center;min-height:44px;min-width:24px;max-width:100%;overflow-wrap:anywhere}
 .profile-current-links a bdi,.character-family-identity a.player-link bdi{min-width:0;overflow-wrap:anywhere}
 
+/* Locale picker is a viewport overlay at every width, including desktop. */
+.language-menu{position:fixed;top:72px;right:24px;max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:900px){.language-menu{right:12px}}
+/* During explicit reading-position restoration, native anchoring must not
+   independently choose an anchor in the replaced document. */
+html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important}
+
 /* Characters & history — shared neutral controls and relationship links. */
 .identity-search-control{position:relative;display:grid;min-width:0}
 .identity-search-field{position:relative;display:block;min-width:0}
