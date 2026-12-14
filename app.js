@@ -240,7 +240,7 @@ function assessmentPublicId(p,data=D){
  return data.assessmentRegistry?.assessments?.find(a=>a.profileId===id)?.id||id;
 }
 function assessmentRouteChoice(candidates,href){
- return '<ul class="search-result-list">'+candidates.map(a=>'<li><a class="search-result-link" href="'+esc(href(a.id))+'"><span class="global-search-identity"><strong><bdi>'+esc(a.label)+'</bdi></strong>'+assessmentMetadataInline(a)+'</span>'+signalMetricIcon('chevronRight')+'</a></li>').join('')+'</ul>';
+ return '<ul class="search-result-list">'+candidates.map(a=>'<li><a class="search-result-link" href="'+esc(href(a.id))+'"><span class="global-search-identity"><strong><bdi>'+esc(assessmentDisplayName(a))+'</bdi></strong>'+assessmentMetadataInline(a)+'</span>'+signalMetricIcon('chevronRight')+'</a></li>').join('')+'</ul>';
 }
 function ambiguousAssessmentView(candidates){
  nav('players');
@@ -249,10 +249,10 @@ function ambiguousAssessmentView(candidates){
 }
 function emptyAssessmentView(a){
  nav('players');
- app.innerHTML='<section class="detail-head back-first">'+detailBackButton('players')+'<div><div class="eyebrow">'+esc(uiText('Player profile'))+'</div><h1>'+esc(a.label)+'</h1>'+assessmentMetadataInline(a)+'</div></section><section class="card"><h2>'+esc(uiText('Not rated'))+'</h2><p class="muted">'+esc(uiText('No recorded results for this assessment.'))+'</p><p class="muted">'+esc(uiText('At least three eligible results and all six comparable metrics are required.'))+'</p></section>';
+ app.innerHTML='<section class="detail-head back-first">'+detailBackButton('players')+'<div><div class="eyebrow">'+esc(uiText('Player profile'))+'</div><h1>'+esc(assessmentDisplayName(a))+'</h1>'+assessmentMetadataInline(a)+'</div></section><section class="card"><h2>'+esc(uiText('Not rated'))+'</h2><p class="muted">'+esc(uiText('No recorded results for this assessment.'))+'</p><p class="muted">'+esc(uiText('At least three eligible results and all six comparable metrics are required.'))+'</p></section>';
  const related=assessmentHistorySection(a);
- if(related)app.insertAdjacentHTML('beforeend','<details class="card profile-character-family"><summary class="disclosure-row">'+esc(uiText('Character identity'))+'</summary><div class="character-family-content">'+related+'</div></details>');
- setPageTitle(uiMessage('Player: {name}',{name:a.label}));
+ if(related)app.insertAdjacentHTML('beforeend','<details class="card profile-character-family"><summary class="disclosure-row">'+esc(uiText('Characters & history'))+'</summary><div class="character-family-content">'+related+'</div></details>');
+ setPageTitle(uiMessage('Player: {name}',{name:assessmentDisplayName(a)}));
 }
 function playerForPublicId(id,data=D){
  const key=String(id),candidates=assessmentRouteCandidates(key,data);
@@ -624,7 +624,7 @@ function route(){
   const player=playerById(id);
   if(candidates?.length>1)ambiguousAssessmentView(candidates);
   else if(candidates?.length===1&&candidates[0].profileId===null)emptyAssessmentView(candidates[0]);
-  else if(player){playerView(id);setPageTitle(uiMessage('Player: {name}',{name:player.currentName}));}
+  else if(player){playerView(id);setPageTitle(uiMessage('Player: {name}',{name:profileDisplayName(player)}));}
   else missingRoute('Player','players');
  }else if(h.startsWith('event/')){
   const id=h.slice(6),event=eventById(id);
@@ -691,7 +691,7 @@ function renderGlobalSearch(){
  const query=globalSearch.value.trim();if(!query){closeGlobalSearch();return}
  const matches=governorSearchMatches(query);globalSearchMatches=matches.slice(0,6);
  globalSearchStatus.textContent=matches.length?uiMessage('{count} matching players',{count:uiNumber(matches.length)}):uiText('No matching players');
- globalSearchResults.innerHTML=globalSearchMatches.map(({player,former},i)=>'<div id="globalSearchOption-'+i+'" role="option" aria-selected="false" class="global-search-option" data-global-option="'+i+'"><span class="global-search-identity"><strong>'+esc(player.currentName)+'</strong>'+assessmentContextInline(player)+(former?'<small>'+esc(uiText('Former name:'))+' '+esc(former)+'</small>':'')+'</span><span aria-hidden="true">›</span></div>').join('')+'<div id="globalSearchOption-'+globalSearchMatches.length+'" role="option" aria-selected="false" class="global-search-option global-search-all" data-global-option="'+globalSearchMatches.length+'">'+esc(uiText('View all matching players'))+' <span aria-hidden="true">→</span></div>';
+ globalSearchResults.innerHTML=globalSearchMatches.map(({player,former},i)=>'<div id="globalSearchOption-'+i+'" role="option" aria-selected="false" class="global-search-option" data-global-option="'+i+'"><span class="global-search-identity"><strong>'+esc(profileDisplayName(player))+'</strong>'+assessmentContextInline(player)+(former?'<small>'+esc(uiText('Former name:'))+' '+esc(former)+'</small>':'')+'</span><span aria-hidden="true">›</span></div>').join('')+'<div id="globalSearchOption-'+globalSearchMatches.length+'" role="option" aria-selected="false" class="global-search-option global-search-all" data-global-option="'+globalSearchMatches.length+'">'+esc(uiText('View all matching players'))+' <span aria-hidden="true">→</span></div>';
  globalSearchPopup.hidden=false;globalSearch.setAttribute('aria-expanded','true');setGlobalSearchActive(-1);
 }
 function searchResultsRoute(query){return '#search?'+new URLSearchParams({q:String(query).trim()}).toString()}
@@ -704,7 +704,7 @@ function submitPlayerSearch(query){
 function searchResultsView(query){
  nav('search');
  const matches=governorSearchMatches(query);
- const rows=matches.map(({player,former})=>'<li><a class="search-result-link" href="#player/'+encodeURIComponent(assessmentPublicId(player))+'"><span class="global-search-identity"><strong><bdi>'+esc(player.currentName)+'</bdi></strong>'+assessmentContextInline(player)+(former?'<small>'+esc(uiText('Former name:'))+' <bdi>'+esc(former)+'</bdi></small>':'')+'</span>'+signalMetricIcon('chevronRight')+'</a></li>').join('');
+ const rows=matches.map(({player,former})=>'<li><a class="search-result-link" href="#player/'+encodeURIComponent(assessmentPublicId(player))+'"><span class="global-search-identity"><strong><bdi>'+esc(profileDisplayName(player))+'</bdi></strong>'+assessmentContextInline(player)+(former?'<small>'+esc(uiText('Former name:'))+' <bdi>'+esc(former)+'</bdi></small>':'')+'</span>'+signalMetricIcon('chevronRight')+'</a></li>').join('');
  app.innerHTML='<section class="hero"><div><h1>'+esc(uiText('Search results'))+'</h1></div>'+pageShareAction()+'</section>'+
  '<section class="card search-results-card" aria-label="'+esc(uiText('Search results'))+'"><form id="searchResultsForm" class="search-results-form"><label class="search-results-label" for="searchResultsQuery">'+esc(uiText('Search players'))+'</label><input id="searchResultsQuery" type="search" value="'+esc(query)+'" placeholder="'+esc(uiText('Search players…'))+'"><button type="submit" class="watchlist-filter">'+signalMetricIcon('search')+' '+esc(uiText('Search players'))+'</button></form><p class="muted" id="searchResultsCount" role="status">'+esc(matches.length?uiMessage('{count} matching players',{count:uiNumber(matches.length)}):uiText('No matching players'))+'</p>'+
  (matches.length?'<ul class="search-result-list">'+rows+'</ul>':'<p class="muted">'+esc(uiText('No matching players. Try a different name or clear the filters.'))+'</p>')+
