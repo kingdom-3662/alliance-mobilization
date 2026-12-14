@@ -1711,7 +1711,7 @@ test('neutral ranks, aligned classification and consistent attainment bands',asy
  const checkDistributionColors=async root=>{
   for(const theme of ['light','dark']){
    await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
-   for(const mode of ['Entries','Points','Entries']){
+   for(const mode of ['Entry share','Point share','Entry share']){
     await root.getByRole('button',{name:mode,exact:true}).click();
     const evidence=await root.locator('.event-band-track').evaluateAll(nodes=>nodes.map(el=>{
      const probe=document.createElement('span');el.append(probe);
@@ -3444,9 +3444,9 @@ test('unified identity retains physical history and separate scoring profiles',a
 test('Unicode-aware identity search preserves exact names and distinct profiles',async({page})=>{
  await page.goto('/?lang=en#players');
  const checks=await page.evaluate(()=>{
-  const pairs=[['swioniu','świoniu'],['Veto','Vɛƭơ'],['Wiedzmin','WiedźmiN'],['Symphony','Symphоny'],['Fireball','Firebаll'],['VTG','V T G'],['Lodz','Łódź'],['SEMİHBZ14','SEMiHBZ14']];
+  const pairs=[['swioniu','świoniu'],['Donnata','メDōɳɳata'],['FIGHTIER62','FIGHTIERメ62'],['Adrian','メAdrianメ'],['Veto','Vɛƭơ'],['Wiedzmin','WiedźmiN'],['Symphony','Symphоny'],['Fireball','Firebаll'],['VTG','V T G'],['Lodz','Łódź'],['SEMİHBZ14','SEMiHBZ14']];
   const folds=pairs.map(([a,b])=>({a,b,equal:foldPlayerSearchName(a)===foldPlayerSearchName(b)}));
-  const names=['swioniu','świoniu','Veto','Vɛƭơ','Andzia3','3Andzia3','乂Andzia3乂','świoniu farm'];
+  const names=['Donnata','メDōɳɳata','swioniu','świoniu','Veto','Vɛƭơ','Andzia3','3Andzia3','乂Andzia3乂','świoniu farm'];
   const searches=names.map(q=>({q,global:governorSearchMatches(q).map(m=>({id:m.player.id,name:m.player.currentName,former:m.former})),directory:sortedPlayers(q).map(p=>p.id)}));
   return {folds,searches};
  });
@@ -3454,6 +3454,8 @@ test('Unicode-aware identity search preserves exact names and distinct profiles'
  for(const entry of checks.searches)expect([...entry.directory].sort(),entry.q).toEqual(entry.global.map(m=>m.id).sort());
  const get=q=>checks.searches.find(s=>s.q===q).global;
  expect(get('swioniu').map(p=>p.name)).toContain('świoniu');
+ expect(get('Donnata')[0].name).toBe('メDōɳɳata');
+ expect(get('Donnata').map(p=>p.name)).toContain('DonnataFarm');
  expect(get('Veto').map(p=>p.name)).toContain('Vɛƭơ');
  expect(get('Veto').find(p=>p.name==='Vɛƭơ').former).toBeNull();
  expect(get('Vɛƭơ')[0].name).toBe('Vɛƭơ');
