@@ -135,6 +135,70 @@ function prepare(data,manifest,approval,analytics,fingerprint){
  }
  return release;
 }
+// Preserve the exact approved historical release. New event rows are never
+// assigned to a reviewed ownership period based on a display name alone.
+function appendApproved(data,release,baselineRaw,analyticsFingerprint){
+ const baseline=readSource(baselineRaw),approved=apply(baseline,release,digest(baselineRaw),analyticsFingerprint);
+ requireThat(data.kingdom===baseline.kingdom&&same(data.nameChains,baseline.nameChains)&&same(data.nameChanges,baseline.nameChanges),'Historical identity mapping changed');
+ requireThat(data.events.length>=baseline.events.length&&same(data.events.slice(0,baseline.events.length),baseline.events),'Historical event rows or metadata changed; explicit review required');
+ const eventIds=new Set(baseline.events.map(e=>String(e.id)));
+ const historicalNames=new Set(),reviewedNames=new Set(),legacy=new Map(),output=new Map();
+ for(const p of baseline.players)for(const n of [p.id,p.currentName,...p.names])historicalNames.add(String(n));
+ for(const p of approved.players){
+  const id=String(p.id);output.set(id,{...p,events:p.events.slice()});
+  if(approved.eventMembership.profiles[id]==='legacy'&&id===p.currentName)legacy.set(id,p);
+  else for(const n of [id,p.currentName,...p.names])reviewedNames.add(String(n));
+ }
+ for(const id of [...approved.retiredProfileIds,...Object.keys(approved.profileRedirects)])reviewedNames.add(id);
+ // Names reused by different qualified physical characters are not safe joins.
+ const keysByName=new Map();
+ for(const f of Object.values(release.families))for(const c of f.characters){
+  const keys=keysByName.get(c.name)||new Set();keys.add(c.characterKey||c.governorId);keysByName.set(c.name,keys);
+ }
+ const membership={...approved.eventMembership.profiles},events=approved.events.slice(),pending=new Set(),changed=new Set();
+ const resultFields=['rank','points','started','completed','ppq','displayName'];
+ for(const e of data.events.slice(baseline.events.length)){
+  const eid=String(e.id);requireThat(!eventIds.has(eid),'Duplicate appended event');eventIds.add(eid);
+  for(const [id,status] of Object.entries(membership))if(status!=='legacy')membership[id]={...status,[eid]:'uncertain'};
+  const seen=new Set(),mapped=e.rows.map(r=>{
+   const name=r.displayName;
+   requireThat(nonempty(name)&&r.playerId===name&&r.name===name,'Appended result requires exact observed name');
+   requireThat(Number.isFinite(r.points)&&r.points>=0&&Number.isInteger(r.started)&&Number.isInteger(r.completed)&&r.completed>=0&&r.started>=r.completed&&Number.isFinite(r.ppq)&&r.ppq>=0,'Invalid appended result');
+   const uncertain=reviewedNames.has(name)||(!legacy.has(name)&&historicalNames.has(name))||(keysByName.get(name)?.size||0)>1;
+   // Keep ambiguous rows separately addressable, not joined to an older owner
+   // or even to another unreviewed event. No historical participation inferred.
+   const id=uncertain?'unreviewed-'+digest(JSON.stringify([eid,name])).slice(0,32):name;
+   if(uncertain)pending.add(eid+': '+name);
+   requireThat(r.includeInPlayerStats===false||!seen.has(id),'Duplicate included appended result');
+   if(r.includeInPlayerStats!==false){
+    seen.add(id);
+    if(!output.has(id)){
+     output.set(id,makeProfile(id,name,[]));
+     membership[id]=uncertain?Object.fromEntries([...eventIds].map(k=>[k,k===eid?'observed_member':'uncertain'])):'legacy';
+    }
+    const p=output.get(id);p.events.push({eventId:eid,event:e.name,...Object.fromEntries(resultFields.map(k=>[k,r[k]]))});changed.add(id);
+   }else if(!output.has(id)){
+    // An excluded event row still needs a resolvable public route.
+    output.set(id,makeProfile(id,name,[]));membership[id]=uncertain?Object.fromEntries([...eventIds].map(k=>[k,'uncertain'])):'legacy';
+   }
+   return {...r,playerId:id};
+  });
+  const best=mapped.reduce((b,r)=>!b||r.points>b.points?r:b,null);
+  events.push({...e,rows:mapped,topPlayer:best?best.playerId:'',topPlayerId:best?best.playerId:''});
+ }
+ const players=[...output.values()].map(p=>{
+  if(!changed.has(p.id))return p;
+  const rebuilt=makeProfile(p.id,p.currentName,p.events);
+  const names=[...new Set([...p.names,...rebuilt.names])].filter(n=>n!==p.currentName);names.push(p.currentName);
+  return {...rebuilt,names,nameHistory:names};
+ }).sort((a,b)=>b.totalPoints-a.totalPoints||a.currentName.localeCompare(b.currentName));
+ const included=events.reduce((n,e)=>n+e.rows.filter(r=>r.includeInPlayerStats!==false).length,0);
+ requireThat(players.reduce((n,p)=>n+p.events.length,0)===included,'Appended included result count changed');
+ familyContract(release.families,new Set(players.map(p=>String(p.id))));
+ console.log('Append-only publication: '+(events.length-baseline.events.length)+' new events; '+pending.size+' ownership/name conflicts kept separate for review.');
+ for(const item of pending)console.log('Review unresolved result: '+item);
+ return {...approved,events,players,updatedFromWorkbook:data.updatedFromWorkbook,averagePPQ:data.averagePPQ,eventMembership:{...approved.eventMembership,profiles:membership}};
+}
 function privatePath(file){
  const p=path.resolve(file),parent=fs.realpathSync(path.dirname(p)),resolved=path.join(parent,path.basename(p)),rel=path.relative(fs.realpathSync(root),resolved);
  requireThat(rel&&(rel==='..'||rel.startsWith('..'+path.sep)||path.isAbsolute(rel)),'Private input and output must be outside checkout');
@@ -157,8 +221,9 @@ if(require.main===module){
   console.log(JSON.stringify({sourceFingerprint:fingerprint,manifestFingerprint:hashObject(manifest),impactFingerprint:hashObject(report),analyticsFingerprint:digest(analytics)},null,2));
  }else if(mode==='apply'){
   requireThat(args.length===3&&path.resolve(args[0])!==path.resolve(args[2]),'Usage: node scripts/ownership-release.cjs apply baseline-data.js ownership-release.json new-data.js');
-  const raw=fs.readFileSync(args[0]),out=apply(readSource(raw),JSON.parse(fs.readFileSync(args[1],'utf8')),digest(raw),digest(fs.readFileSync(path.join(root,'analytics.js'))));
+  const raw=fs.readFileSync(args[0]),release=JSON.parse(fs.readFileSync(args[1],'utf8')),analyticsFingerprint=digest(fs.readFileSync(path.join(root,'analytics.js')));
+  const out=digest(raw)===release.sourceFingerprint?apply(readSource(raw),release,digest(raw),analyticsFingerprint):appendApproved(readSource(raw),release,fs.readFileSync(path.join(root,'approved-event-baseline.js')),analyticsFingerprint);
   fs.writeFileSync(args[2],'window.ALLIANCE_DATA = '+JSON.stringify(out)+';',{flag:'wx'});console.log('Approved release applied to separate deployment data.');
  }else throw Error('Expected prepare or apply');
 }
-module.exports={prepare,apply,readSource,hashObject,digest};
+module.exports={prepare,apply,appendApproved,readSource,hashObject,digest};
