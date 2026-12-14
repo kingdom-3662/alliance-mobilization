@@ -3717,9 +3717,9 @@ test('Compare selectors retain the neutral open popup in both appearances and mo
     await expect(page.locator('.compare-search-popup:visible')).toHaveCount(1);
     const geometry=await input.evaluate(el=>{
      const p=el.parentElement.querySelector('.compare-search-popup'),r=el.getBoundingClientRect(),b=p.getBoundingClientRect(),g=el.closest('.compare-selector-grid').getBoundingClientRect(),s=getComputedStyle(p),option=p.querySelector('[role="option"]'),mobile=matchMedia('(max-width:680px)').matches;
-     return {aligned:mobile?Math.abs(b.left)<=2&&Math.abs(b.right-innerWidth)<=2:Math.abs(g.left-b.left)<=2&&Math.abs(g.right-b.right)<=2,below:b.top>=r.bottom,within:b.left>=-1&&b.right<=innerWidth+1,scroll:s.overflowY,background:s.backgroundColor,optionMin:option?parseFloat(getComputedStyle(option).minHeight):0};
+     const title=p.querySelector('.compare-picker-title').getBoundingClientRect(),list=p.querySelector('.compare-search-options'),backdrop=el.parentElement.querySelector('.compare-picker-backdrop');return {aligned:mobile?Math.abs(b.left)<=2&&Math.abs(b.right-innerWidth)<=2:Math.abs(g.left-b.left)<=2&&Math.abs(g.right-b.right)<=2,below:mobile?b.top<=title.top&&title.bottom<=r.top+1&&r.bottom<=list.getBoundingClientRect().top+1&&r.bottom<=b.bottom:b.top>=r.bottom,within:b.left>=-1&&b.right<=innerWidth+1,scroll:mobile?getComputedStyle(list).overflowY:s.overflowY,background:s.backgroundColor,optionMin:option?parseFloat(getComputedStyle(option).minHeight):0,placeholder:!mobile||el.parentElement.getBoundingClientRect().height>=44,backdrop:!mobile||getComputedStyle(backdrop).display!=='none'};
     });
-    expect(geometry.aligned).toBe(true);expect(geometry.below).toBe(true);expect(geometry.within).toBe(true);
+    expect(geometry.aligned).toBe(true);expect(geometry.below).toBe(true);expect(geometry.within).toBe(true);expect(geometry.placeholder).toBe(true);expect(geometry.backdrop).toBe(true);
     expect(geometry.scroll).toBe('auto');expect(geometry.background).not.toBe('rgba(0, 0, 0, 0)');expect(geometry.optionMin).toBeGreaterThanOrEqual(44);
     if(side==='a')await page.screenshot({path:testInfo.outputPath('compare-picker-'+theme+'-'+mode+'.png'),animations:'disabled'});
     await input.press('Escape');await expect(popup).toBeHidden();
@@ -3837,7 +3837,21 @@ test('Adaptive T keeps Fireball current relationship inline and preserves contex
   const geometry=await header.evaluate(el=>{const b=s=>el.querySelector(s).getBoundingClientRect();return {axis:Math.abs(b('h1').left-b('.profile-identity-relations').left),linkHeight:b('.profile-related-link').height,linkWidth:b('.profile-related-link').width,available:b('.profile-identity-copy').width,overflow:document.documentElement.scrollWidth-innerWidth}});
   expect(geometry.axis).toBeLessThanOrEqual(2);expect(geometry.linkHeight).toBeGreaterThanOrEqual(44);expect(geometry.linkWidth).toBeLessThanOrEqual(geometry.available+1);expect(geometry.overflow).toBeLessThanOrEqual(2);
   await header.screenshot({path:testInfo.outputPath('adaptive-T-fireball-'+theme+'.png'),animations:'disabled'});
-  await help.focus();await expect(help).toBeFocused();
+  await expect(relation.locator('.profile-relation-note')).toHaveText('Jointly operated');
+  await help.focus();await expect(help).toBeFocused();await expect(page.locator('.chart-hover-tooltip')).toBeVisible();await expect(page.locator('.chart-tip-detail')).toContainText('earlier assessment context');await help.press('Escape');await expect(page.locator('.chart-hover-tooltip')).toBeHidden();
   await relation.focus();await relation.press('Enter');await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#player/'+encodeURIComponent(data.current));
  }
+});
+
+test('mobile comparison sheet preserves focus, selection and explicit dismissal',async({page},testInfo)=>{
+ test.skip(testInfo.project.use.viewport.width>680,'Mobile sheet only');
+ await page.goto('/?lang=en#compare');
+ const field=page.locator('#compare-a'),popup=field.locator('..').locator('.compare-search-popup'),backdrop=field.locator('..').locator('.compare-picker-backdrop');
+ await field.click();await expect(field).toBeFocused();await expect(popup).toBeVisible();
+ await field.fill('Ares');await expect(popup.locator('[role="option"]').first()).toBeVisible();
+ await field.press('ArrowDown');await expect(field).toHaveAttribute('aria-activedescendant',/compare-a-option-/);
+ await field.press('Escape');await expect(popup).toBeHidden();await expect(field).toBeFocused();
+ await field.click();await popup.getByRole('button',{name:'Close',exact:true}).click();await expect(popup).toBeHidden();await expect(field).toBeFocused();
+ await field.click();await backdrop.click({position:{x:4,y:4}});await expect(popup).toBeHidden();
+ await field.click();await field.fill('Ares');await field.press('ArrowDown');await field.press('Enter');await expect(popup).toBeHidden();await expect(field).toHaveAttribute('data-compare-id',/.+/);
 });

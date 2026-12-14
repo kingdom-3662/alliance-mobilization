@@ -1477,3 +1477,36 @@ test('character family names link to exact keyed assessment pages including miss
  const former=page.locator('.identity-former-name a.character-name-link').filter({hasText:'świoniu farm'});await expect(former).toHaveAttribute('href','#player/'+examples.former);await former.focus();await former.press('Enter');await route(examples.former);
  await go(examples.current);await activate(page.locator('.identity-former-name a.character-name-link').filter({hasText:'świoniu farm'}));await route(examples.former);
 });
+
+test('quality follow-up: identity and footer label contrast, former help and mobile picker',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ await page.goto('/?lang=en#players');
+ const fireball=await page.evaluate(()=>D.assessmentRegistry.assessments.find(a=>a.period==='historical'&&assessmentDisplayName(a)==='Firebаll').id);
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});await page.goto('/?lang=en#player/'+encodeURIComponent(fireball));
+  await page.evaluate(installContrastTools);
+  const check=async(selector,context)=>{
+   const evidence=await page.locator(selector).evaluateAll(nodes=>{
+    const {rgba,luminance}=window.__qaContrastTools();
+    return nodes.filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility==='visible').map(el=>{
+     const s=getComputedStyle(el),fg=rgba(s.color);let bg=null;
+     for(let p=el;p;p=p.parentElement){const c=getComputedStyle(p),b=rgba(c.backgroundColor);if(c.backgroundImage!=='none'||Number(c.opacity)!==1)break;if(b[3]===255){bg=b;break;}if(b[3]!==0)break;}
+     const a=luminance(fg),b=bg?luminance(bg):null;
+     return {role:el.className||el.tagName,opaque:fg[3]===255,ratio:b===null?null:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+    });
+   });
+   expect(evidence.length,context+' coverage').toBeGreaterThan(0);
+   for(const x of evidence){expect(x.opaque,context+' '+x.role).toBe(true);expect(x.ratio,context+' '+x.role+' opaque background').not.toBeNull();expect(x.ratio,context+' '+x.role+' text contrast').toBeGreaterThanOrEqual(4.5);}
+   console.log(context+' '+theme+' computed contrast: '+JSON.stringify(evidence));
+  };
+  await check('.profile-assessment-context,.profile-relation-copy small,.profile-relation-copy strong,.profile-relation-note,.site-footer-community,.site-footer-links a','identity/footer');
+  const help=page.locator('.profile-context-help');await expect(help).toBeVisible();await expect(help).toHaveAccessibleName(/earlier assessment context/);
+  const size=await help.boundingBox();expect(size.width).toBeGreaterThanOrEqual(44);expect(size.height).toBeGreaterThanOrEqual(44);
+  await help.focus();await expect(page.locator('.chart-hover-tooltip')).toBeVisible();await help.press('Escape');await expect(page.locator('.chart-hover-tooltip')).toBeHidden();
+  if(testInfo.project.use.hasTouch){await help.tap();await expect(page.locator('.chart-hover-tooltip')).toBeVisible();await page.locator('.player-profile-header h1').tap();await expect(page.locator('.chart-hover-tooltip')).toBeHidden();}
+  await page.goto('/?lang=en#compare');await page.evaluate(installContrastTools);
+  await page.locator('#compare-a').click();await expect(page.locator('.compare-search-popup:visible')).toBeVisible();
+  await check('.compare-search-popup:visible .compare-picker-title strong,.compare-search-popup:visible .global-search-status,.compare-search-popup:visible .global-search-identity small','picker');
+  await page.locator('#compare-a').press('Escape');await expect(page.locator('.compare-search-popup:visible')).toHaveCount(0);
+ }
+});

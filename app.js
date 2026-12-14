@@ -454,7 +454,8 @@ function routeBackLabel(key){
 }
 function detailBackButton(fallback){
  const target=routeTrailPosition>0?routeTrail[routeTrailPosition-1]:fallback;
- return '<button type="button" class="back detail-back" onclick="goBack(\''+fallback+'\')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7M5 12h14"/></svg>'+esc(uiMessage('Back to {page}',{page:uiText(routeBackLabel(target))}))+'</button>';
+ const label=esc(uiMessage('Back to {page}',{page:uiText(routeBackLabel(target))}));
+ return '<button type="button" class="back detail-back" aria-label="'+label+'" onclick="goBack(\''+fallback+'\')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7M5 12h14"/></svg><span class="detail-back-long">'+label+'</span><span class="detail-back-short" aria-hidden="true">'+esc(uiText('Back'))+'</span></button>';
 }
 function goBack(fallback){
  saveRouteState();
@@ -570,11 +571,11 @@ app.addEventListener('click',e=>{
  if(input&&input.getAttribute('aria-expanded')!=='true'){
   renderComparePicker(input,'');input.select();return;
  }
- const close=e.target.closest('[data-compare-close]');if(close){const field=close.closest('.compare-combobox-wrap').querySelector('[data-compare-search]');closeComparePicker(field);field.focus({preventScroll:true});return;}
+ const close=e.target.closest('[data-compare-close],[data-compare-dismiss]');if(close){const field=close.closest('.compare-combobox-wrap').querySelector('[data-compare-search]');closeComparePicker(field);field.focus({preventScroll:true});return;}
  const option=e.target.closest('[data-compare-option]');
  if(option){const field=option.closest('.compare-combobox-wrap').querySelector('[data-compare-search]');chooseCompareOption(field,option.dataset.compareOption)}
 });
-app.addEventListener('pointerdown',e=>{if(e.target.closest('[data-compare-option],[data-compare-close]'))e.preventDefault()});
+app.addEventListener('pointerdown',e=>{if(e.target.closest('[data-compare-option],[data-compare-close],[data-compare-dismiss]'))e.preventDefault()});
 app.addEventListener('keydown',e=>{
  const input=e.target.closest('[data-compare-search]');if(!input||e.isComposing)return;
  const open=input.getAttribute('aria-expanded')==='true';
