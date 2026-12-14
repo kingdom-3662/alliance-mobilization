@@ -3428,3 +3428,30 @@ test('unified identity retains physical history and separate scoring profiles',a
  await page.locator('.in-page-navigation').getByText('Character identity',{exact:true}).click();
  await expect(card.locator('summary').first()).toBeVisible();
 });
+
+
+test('Unicode-aware identity search preserves exact names and distinct profiles',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const checks=await page.evaluate(()=>{
+  const pairs=[['swioniu','świoniu'],['Veto','Vɛƭơ'],['Wiedzmin','WiedźmiN'],['Symphony','Symphоny'],['Fireball','Firebаll'],['VTG','V T G'],['Lodz','Łódź'],['SEMİHBZ14','SEMiHBZ14']];
+  const folds=pairs.map(([a,b])=>({a,b,equal:foldPlayerSearchName(a)===foldPlayerSearchName(b)}));
+  const names=['swioniu','świoniu','Veto','Vɛƭơ','Andzia3','3Andzia3','乂Andzia3乂','świoniu farm'];
+  const searches=names.map(q=>({q,global:governorSearchMatches(q).map(m=>({id:m.player.id,name:m.player.currentName,former:m.former})),directory:sortedPlayers(q).map(p=>p.id)}));
+  return {folds,searches};
+ });
+ for(const pair of checks.folds)expect(pair.equal,pair.a+' / '+pair.b).toBe(true);
+ for(const entry of checks.searches)expect([...entry.directory].sort(),entry.q).toEqual(entry.global.map(m=>m.id).sort());
+ const get=q=>checks.searches.find(s=>s.q===q).global;
+ expect(get('swioniu').map(p=>p.name)).toContain('świoniu');
+ expect(get('Veto').map(p=>p.name)).toContain('Vɛƭơ');
+ expect(get('Veto').find(p=>p.name==='Vɛƭơ').former).toBeNull();
+ expect(get('Vɛƭơ')[0].name).toBe('Vɛƭơ');
+ expect(get('Andzia3').map(p=>p.id)).toEqual(expect.arrayContaining(['3Andzia3','乂Andzia3乂']));
+ expect(get('3Andzia3')[0].id).toBe('3Andzia3');
+ expect(get('乂Andzia3乂')[0].id).toBe('乂Andzia3乂');
+ await page.locator('#globalSearch').fill('Veto');
+ await expect(page.locator('#globalSearchResults')).toContainText('Vɛƭơ');
+ await page.goto('/?lang=en#compare');
+ await page.locator('#compare-a').fill('Veto');
+ await expect(page.locator('#compare-a-options')).toContainText('Vɛƭơ');
+});
