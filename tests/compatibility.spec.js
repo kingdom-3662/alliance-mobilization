@@ -1266,5 +1266,13 @@ test('touch search opens profiles and the mobile document cannot pan horizontall
  }
  await input.tap();await input.fill(player.currentName);await expect(popup).toBeVisible();
  await expect(input).toHaveCSS('font-size','16px');
- await page.locator('#app h1').tap();await expect(popup).toBeHidden();
+ // Tap an exposed page point, not a heading legitimately covered by the popup.
+ const outside=await page.evaluate(()=>{
+  for(let y=innerHeight-30;y>100;y-=20)for(const x of [12,Math.floor(innerWidth/2),innerWidth-12]){
+   const el=document.elementFromPoint(x,y);
+   if(el&&el.closest('#app')&&!el.closest('a,button,input,select,summary,[role="button"],[onclick]')&&!el.closest('.search-wrap'))return {x,y};
+  }
+  throw Error('No exposed page point outside search');
+ });
+ await page.touchscreen.tap(outside.x,outside.y);await expect(popup).toBeHidden();
 });
