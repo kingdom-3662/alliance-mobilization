@@ -118,13 +118,28 @@
   if(target){
    target.outerHTML='<details class="language-control" id="languageControl"><summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="language-code"></span></summary><div class="language-menu" role="group" data-ui-label="Language preference"><span class="language-heading" data-ui-text="Language">Language</span>'+supported.map(code=>'<label class="language-option"><input type="radio" name="site-language" value="'+code+'"><span lang="'+code+'">'+escape(names[code])+'</span></label>').join('')+'<label class="language-remember"><input type="checkbox" name="remember-language"><span data-ui-text="Remember language on this device">Remember language on this device</span></label><button type="button" class="language-system" data-system-language data-ui-text="Follow device language">Follow device language</button></div></details>';
    const control=document.getElementById('languageControl');
+   const summary=control.querySelector('summary');
    const start=()=>{if(!control.open)document.dispatchEvent(new CustomEvent('am:languagecontrolstart'))};
-   control.querySelector('summary').addEventListener('pointerdown',start);
-   control.querySelector('summary').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')start()});
+   summary.addEventListener('pointerdown',start);
+   summary.addEventListener('click',start);
+   summary.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')start()});
    control.addEventListener('toggle',()=>{if(!control.open)document.dispatchEvent(new CustomEvent('am:languagecontrolend'))});
-   control.addEventListener('click',e=>{if(e.target.closest('[data-system-language]')){choose(system(),false);control.open=false;control.querySelector('summary').focus({preventScroll:true})}});
+   // The popup is a viewport overlay, not part of the reading document.
+   // Pointer focus on an off-flow radio can cause native scrolling before
+   // change. Preserve keyboard focus behavior, but avoid pointer focus scroll.
+   control.querySelector('.language-menu').addEventListener('mousedown',e=>{
+    if(e.target.closest('.language-option,.language-system'))e.preventDefault();
+   });
+   const select=(next,remember=remembered)=>{
+    // Finish closing and focus restoration before translating/rebuilding.
+    // The pre-picker snapshot remains available until the async toggle event.
+    control.open=false;
+    summary.focus({preventScroll:true});
+    choose(next,remember);
+   };
+   control.addEventListener('click',e=>{if(e.target.closest('[data-system-language]'))select(system(),false)});
    control.addEventListener('change',e=>{
-    if(e.target.name==='site-language'){choose(e.target.value);control.open=false;control.querySelector('summary').focus({preventScroll:true})}
+    if(e.target.name==='site-language')select(e.target.value);
     else if(e.target.name==='remember-language')choose(language,e.target.checked);
    });
    control.addEventListener('keydown',e=>{if(e.key==='Escape'&&control.open){e.preventDefault();e.stopPropagation();control.open=false;control.querySelector('summary').focus()}});
