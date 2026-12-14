@@ -147,6 +147,39 @@ if(fs.existsSync(releasePath)){
    assert.equal(e.rows.length,raw.rows.length);
    e.rows.forEach((r,i)=>{const a=e.id===qualification.eventId?qualification.assignments[raw.rows[i].displayName]:null;const expected=a?.kind==='transcription'?{...raw.rows[i],name:a.name,displayName:a.name}:raw.rows[i];assert.deepEqual({...r,playerId:raw.rows[i].playerId},expected);});
   }
+  // A two-sided, keyed transfer with unambiguous old/current names must
+  // preserve the former name on every card showing the current character.
+  function assertTransferNameHistory(families){
+   const keys=new Map();
+   for(const f of Object.values(families))for(const c of f.characters){
+    if(!c.characterKey)continue;
+    if(!keys.has(c.characterKey))keys.set(c.characterKey,{current:new Set(),old:new Set(),from:new Set(),to:new Set()});
+    const k=keys.get(c.characterKey);
+    if(c.relationshipStatus==='current')k.current.add(c.name);
+    if(c.relationshipStatus==='historical')k.old.add(c.name);
+   }
+   for(const f of Object.values(families))for(const h of f.history||[]){
+    const k=keys.get(h.characterKey);
+    if(k&&h.kind==='transferred'&&['from','to'].includes(h.direction))k[h.direction].add(h.name);
+   }
+   let verified=0;
+   for(const [key,k] of keys){
+    if(k.current.size!==1||k.old.size!==1)continue;
+    const [current]=k.current,[old]=k.old;
+    if(current===old||!k.from.has(current)||!k.to.has(old))continue;
+    for(const [id,f] of Object.entries(families))if(f.characters.some(c=>c.characterKey===key&&c.relationshipStatus==='current'&&c.name===current)){
+     assert.ok((f.history||[]).some(h=>h.kind==='previous_name'&&h.characterKey===key&&h.name===old),'Missing former name '+old+' on '+id);
+    }
+    verified++;
+   }
+   return verified;
+  }
+  assert.ok(assertTransferNameHistory(actual.characterFamilies.profiles)>=9);
+  assert.ok(assertTransferNameHistory(appended.characterFamilies.profiles)>=9);
+  // Negative control: ensure removing a known entry really trips the gate.
+  const broken=copy(actual.characterFamilies.profiles);
+  broken['3Andzia3'].history=broken['3Andzia3'].history.filter(h=>!(h.kind==='previous_name'&&h.name==='świoniu farm'));
+  assert.throws(()=>assertTransferNameHistory(broken),/Missing former name/);
   const ares=actual.characterFamilies.profiles['・Ares・'],świoniu=actual.characterFamilies.profiles.świoniu;
   assert.ok(ares&&świoniu&&actual.characterFamilies.profiles.swioniu);
   assert.equal(actual.players.length,300);
