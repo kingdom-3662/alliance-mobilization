@@ -871,13 +871,20 @@ function restoreLocaleView(view){
  // Chart binding and localized layout may settle on the following frame.
  // Guard against a newer language choice or actual route navigation.
  const revision=++localeViewRevision;
+ // The sticky picker is now closed. Prevent browser scroll anchoring from
+ // competing with our explicit restoration while the rebuilt view settles.
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if(revision!==localeViewRevision||view.key!==currentRouteKey||view.trail!==routeTrailPosition)return;
-  place();scheduleSectionNavigation();
+  if(revision!==localeViewRevision)return;
+  if(view.key===currentRouteKey&&view.trail===routeTrailPosition){place();scheduleSectionNavigation();}
+  document.documentElement.removeAttribute('data-locale-transition');
  }));
 }
 document.addEventListener('am:languagecontrolstart',()=>{
+ // Pointer, keyboard and programmatic activation all use the same snapshot.
+ // Do not replace it when the picker receives focus or opens.
+ if(localeMenuPosition?.key===currentRouteKey&&localeMenuPosition.trail===routeTrailPosition)return;
  localeMenuPosition={key:currentRouteKey,trail:routeTrailPosition,y:window.scrollY,x:window.scrollX,anchor:localeViewportAnchor()};
+ document.documentElement.setAttribute('data-locale-transition','');
 });
 document.addEventListener('am:beforelanguagechange',()=>{
  pendingLocaleView=captureLocaleView();
@@ -886,9 +893,21 @@ document.addEventListener('am:beforelanguagechange',()=>{
  if(localeMenuPosition?.key===currentRouteKey&&localeMenuPosition.trail===routeTrailPosition){
   Object.assign(pendingLocaleView,{y:localeMenuPosition.y,x:localeMenuPosition.x,anchor:localeMenuPosition.anchor});
  }
- localeMenuPosition=null;saveRouteState();
+ localeMenuPosition=null;
+ document.documentElement.setAttribute('data-locale-transition','');
+ saveRouteState();
 });
-document.addEventListener('am:languagecontrolend',()=>{localeMenuPosition=null});
+document.addEventListener('am:languagecontrolend',()=>{
+ localeMenuPosition=null;
+ if(!pendingLocaleView&&!document.getElementById('languageControl')?.open){
+  // If a language transition is in progress, its own settled frame clears
+  // the anchoring guard. A dismissed picker needs no persistent state.
+  const revision=localeViewRevision;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(revision===localeViewRevision&&!document.getElementById('languageControl')?.open)document.documentElement.removeAttribute('data-locale-transition');
+  }));
+ }
+});
 document.addEventListener('am:languagechange',()=>{
  const view=pendingLocaleView||captureLocaleView();pendingLocaleView=null;
  if(!routeState.has(currentRouteKey))saveRouteState();
