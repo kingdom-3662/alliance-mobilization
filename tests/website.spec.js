@@ -3697,3 +3697,31 @@ test('Comparison picker: Fireball names omit technical historical suffix everywh
  await expect(page.locator('.compare-player-summary.a h3')).toHaveText(expected[0].name);
  await expect(page.locator('#compareResults')).not.toContainText('Fireball F1 (historical)');
 });
+
+
+// Open-state geometry, focus and option presentation for the same picker in both modes.
+test('Compare selectors retain the neutral open popup in both appearances and modes',async({page},testInfo)=>{
+ for(const theme of ['dark','light']){
+  for(const mode of ['players','events']){
+   await page.goto('/#compare');
+   await page.evaluate(theme=>{document.documentElement.dataset.theme=theme},theme);
+   await page.locator('[data-compare-key="mode"][data-compare-value="'+mode+'"]').click();
+   await page.locator('#compareAdd').click();
+   for(const side of ['a','b','c']){
+    const input=page.locator('#compare-'+side),popup=input.locator('..').locator('.compare-search-popup');
+    await input.click();
+    await expect(input).toHaveAttribute('aria-expanded','true');
+    await expect(popup).toBeVisible();
+    await expect(page.locator('.compare-search-popup:visible')).toHaveCount(1);
+    const geometry=await input.evaluate(el=>{
+     const p=el.parentElement.querySelector('.compare-search-popup'),r=el.getBoundingClientRect(),b=p.getBoundingClientRect(),s=getComputedStyle(p),option=p.querySelector('[role="option"]');
+     return {aligned:Math.abs(r.left-b.left)<=2&&Math.abs(r.right-b.right)<=2,below:b.top>=r.bottom,within:b.left>=-1&&b.right<=innerWidth+1,scroll:s.overflowY,background:s.backgroundColor,optionMin:option?parseFloat(getComputedStyle(option).minHeight):0};
+    });
+    expect(geometry.aligned).toBe(true);expect(geometry.below).toBe(true);expect(geometry.within).toBe(true);
+    expect(geometry.scroll).toBe('auto');expect(geometry.background).not.toBe('rgba(0, 0, 0, 0)');expect(geometry.optionMin).toBeGreaterThanOrEqual(44);
+    if(side==='a')await page.screenshot({path:testInfo.outputPath('compare-picker-'+theme+'-'+mode+'.png'),animations:'disabled'});
+    await input.press('Escape');await expect(popup).toBeHidden();
+   }
+  }
+ }
+});

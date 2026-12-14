@@ -423,3 +423,7 @@ Share previews use the canonical shield, fixed dark semantic canvas, current sur
 
 #### Character-name links in the history disclosure
 All named character rows and explicitly keyed historical names use a native assessment link when an exact name and physical-character key resolve uniquely, including rows lacking an optional profileId. An explicit matching profileId may distinguish its own row. Never link to the current page itself or infer a destination from spelling similarity, raw historical coverage or unkeyed observations. Use the same neutral hover, chevron, visible keyboard focus and 44px target treatment. Keep ownership and scoring unchanged.
+
+
+### Compare picker open state (14 December 2026)
+The shared player/event combobox uses neutral input and popup surfaces, an explicit open border and keyboard focus ring, field-aligned overlay, readable wrapping identity context, a minimum 44px option target and bounded vertical scrolling. Only one picker is open at a time; the setup overlays following result content without changing layout or slot colors. Preserve pointer and keyboard selection, Escape dismissal and URL state in both themes and all three slots. Retired standalone score-card and bar layout styles are not part of this design.
