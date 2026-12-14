@@ -105,10 +105,33 @@ if(fs.existsSync(releasePath)){
   const historical=readSource(baseline),current=readSource(source);
   const actual=apply(historical,publicRelease,digest(baseline),af);
   const appended=appendApproved(current,publicRelease,baseline,af);
-  assert.deepEqual(appended.events.slice(0,actual.events.length),actual.events);
+  const chessId='ᵂᴵMrChess',chessCanonical='亗Mr Chess亗',chessMobile='Mr Chess';
+  const expectedHistory=copy(actual.events);
+  const oldChess=actual.players.find(p=>p.id===chessMobile);
+  const oldMain=actual.players.find(p=>p.id===chessId);
+  assert.equal(oldChess.events.length,1);
+  const chessNovember=expectedHistory.find(e=>e.id==='november-2026');
+  const chessRaw=chessNovember.rows.find(r=>r.playerId===chessMobile);
+  assert.deepEqual([chessRaw.rank,chessRaw.points,chessRaw.started,chessRaw.completed],[54,2310,14,14]);
+  Object.assign(chessRaw,{playerId:chessId,name:chessCanonical,displayName:chessCanonical});
+  assert.deepEqual(appended.events.slice(0,actual.events.length),expectedHistory);
+  const chessProfile=appended.players.find(p=>p.id===chessId);
+  assert.equal(chessProfile.currentName,chessCanonical);
+  assert.ok(!appended.players.some(p=>p.id===chessMobile||p.id===chessCanonical));
+  assert.deepEqual(chessProfile.events.slice(0,oldMain.events.length+1),[...oldMain.events,{...oldChess.events[0],displayName:chessCanonical}]);
+  assert.deepEqual(chessProfile.names,[chessId,chessCanonical]);
+  for(const id of [chessId,'Chess Farma','MrCHESS','MrCHESS2','MrCHESS6','MrChess5']){
+   const f=appended.characterFamilies.profiles[id];
+   assert.equal(f.characters.length,6);
+   const main=f.characters.find(c=>c.role==='main');
+   assert.equal(main.name,chessCanonical);assert.equal(main.profileId,chessId);
+   assert.deepEqual(f.history.filter(h=>h.kind==='previous_name'&&h.characterKey===main.characterKey).map(h=>h.name),[chessId]);
+  }
   const qualification=JSON.parse(fs.readFileSync(path.join(root,'december-2026-qualification.json'),'utf8'));
   const dec=appended.events.find(e=>e.id===qualification.eventId);
   if(dec){
+   assert.equal(chessProfile.events.length,6);
+   assert.equal(chessProfile.totalPoints,chessProfile.events.reduce((sum,r)=>sum+r.points,0));
    for(const [name,a] of Object.entries(qualification.assignments)){
     const row=dec.rows.find(r=>r.displayName===(a.name||name));
     assert.ok(row,name);assert.equal(row.playerId,a.profileId,name);
@@ -134,23 +157,24 @@ if(fs.existsSync(releasePath)){
     assert.ok(!appended.players.some(p=>p.id===wrong));
    }
   }else assert.deepEqual(appended.characterFamilies,actual.characterFamilies);
-  assert.deepEqual(appended.profileRedirects,actual.profileRedirects);
+  assert.deepEqual(appended.profileRedirects,{...actual.profileRedirects,[chessMobile]:chessId,[chessCanonical]:chessId});
   assert.deepEqual(appended.retiredProfileIds,actual.retiredProfileIds);
   assert.equal(appended.events.length,current.events.length);
   assert.equal(appended.players.reduce((n,p)=>n+p.events.length,0),current.events.reduce((n,e)=>n+e.rows.filter(r=>r.includeInPlayerStats!==false).length,0));
   for(const p of actual.players){
+   if(p.id===chessMobile)continue;
    const next=appended.players.find(q=>q.id===p.id);assert.ok(next,p.id);
-   assert.deepEqual(next.events.filter(r=>historical.events.some(e=>e.id===r.eventId)),p.events);
+   assert.deepEqual(next.events.filter(r=>historical.events.some(e=>e.id===r.eventId)),p.id===chessId?[...p.events,{...oldChess.events[0],displayName:chessCanonical}]:p.events);
    const prior=actual.eventMembership.profiles[p.id],after=appended.eventMembership.profiles[p.id];
    if(prior!=='legacy'){for(const [id,status] of Object.entries(prior))assert.equal(after[id],status);assert.equal(next.events.length,p.events.length+(dec?Object.values(qualification.assignments).filter(a=>a.profileId===p.id).length:0));}
   }
-  for(const change of [d=>{d.events[0].rows[0].points++},d=>{d.events[0].minimumPoints++},d=>{d.nameChains.pop()},d=>{d.events.reverse()}]){
+  for(const change of [d=>{d.events[0].rows[0].points++},d=>{d.events[0].minimumPoints++},d=>{d.nameChains.pop()},d=>{d.events.reverse()},d=>{d.events.find(e=>e.id==='november-2026').rows.find(r=>r.displayName===chessCanonical||r.displayName===chessMobile).points++}]){
    const bad=copy(current);change(bad);assert.throws(()=>appendApproved(bad,publicRelease,baseline,af));
   }
   for(const e of appended.events.slice(actual.events.length)){
    const raw=current.events.find(x=>x.id===e.id);
    assert.equal(e.rows.length,raw.rows.length);
-   e.rows.forEach((r,i)=>{const a=e.id===qualification.eventId?qualification.assignments[raw.rows[i].displayName]:null;const correction=e.id===qualification.eventId?qualification.transcriptionCorrections?.[raw.rows[i].displayName]:null;const label=correction||(a?.kind==='transcription'?a.name:null);const expected=label?{...raw.rows[i],name:label,displayName:label}:raw.rows[i];assert.deepEqual({...r,playerId:raw.rows[i].playerId},expected);});
+   e.rows.forEach((r,i)=>{const a=e.id===qualification.eventId?qualification.assignments[raw.rows[i].displayName===chessMobile?chessCanonical:raw.rows[i].displayName]:null;const correction=e.id===qualification.eventId?qualification.transcriptionCorrections?.[raw.rows[i].displayName]:null;const label=correction||(a?.kind==='transcription'||(a?.profileId===chessId&&raw.rows[i].displayName===chessMobile)?a.name:null);const expected=label?{...raw.rows[i],name:label,displayName:label}:raw.rows[i];assert.deepEqual({...r,playerId:raw.rows[i].playerId},expected);});
   }
   // A two-sided, keyed transfer with unambiguous old/current names must
   // preserve the former name on every card showing the current character.
