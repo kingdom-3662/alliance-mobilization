@@ -3475,3 +3475,15 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .participation-legend-mark[data-assessed="false"]{background:var(--panel);border-style:dashed;color:var(--ui-secondary)}
 
 .appearance-remember{margin:var(--space-xs) 0 0;padding-top:var(--space-sm);border-top:1px solid var(--line);font-size:var(--type-support);display:flex;align-items:center;gap:var(--space-sm);white-space:normal}
+
+/* Unified identity: profile character first, existing responsive family layout below. */
+.profile-identity-overview,.identity-family-section{display:grid;gap:var(--space-md);min-width:0}
+.profile-identity-overview>h3,.identity-family-section>h3{margin:0;font-size:var(--type-subheading)}
+.profile-identity-subject{display:grid;gap:var(--space-sm);min-width:0;padding:var(--space-lg);background:var(--surface-recessed);border-radius:var(--card-radius);overflow-wrap:anywhere}
+.profile-identity-subject>strong{font-size:var(--type-card);line-height:1.35}
+.profile-identity-subject>.muted{font-size:var(--type-support)}
+.identity-detail-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--space-md);padding-top:var(--space-sm);border-top:1px solid var(--line);align-items:baseline;min-width:0}
+.identity-detail-value{display:grid;gap:var(--space-xs);min-width:0;overflow-wrap:anywhere}
+.identity-detail-row>.muted,.identity-detail-value>.muted{font-size:var(--type-support)}
+.identity-family-section{gap:var(--space-lg)}
+@media(max-width:480px){.profile-identity-subject{padding:var(--space-md)}.identity-detail-row{grid-template-columns:minmax(0,1fr);gap:var(--space-xs)}}
