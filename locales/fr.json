@@ -758,7 +758,7 @@
   "Current profiles": "Profils actuels",
   "Previous profiles": "Profils antérieurs",
   "All profiles": "Tous les profils",
-  "Previous assessment": "Évaluation antérieure",
+  "Previous assessment": "Profil historique",
   "Previous individual assessment": "Évaluation individuelle antérieure",
   "Previous joint assessment": "Évaluation conjointe antérieure",
   "Unconfirmed operators: {count}": "Joueurs non confirmés : {count}",
@@ -777,7 +777,7 @@
   "Date not recorded": "Date non enregistrée",
   "Individual characters": "Personnages joués individuellement",
   "This profile shows an earlier assessment context, not whether the player is still active.": "Ce profil présente un contexte d’évaluation antérieur, et non le statut d’activité actuel du joueur.",
-  "Current related profiles": "Profils actuels associés",
+  "Current related profiles": "Profil actuel",
   "Previous names": "Anciens noms",
   "Character overview": "Vue d’ensemble du personnage",
   "Related characters": "Personnages associés",
@@ -785,8 +785,8 @@
   "Jointly operated": "Gestion conjointe",
   "Previously operated characters": "Personnages gérés auparavant",
   "Current operator unknown": "Gestionnaire actuel inconnu",
-  "Previous individual performance profile": "Ancien profil de performance individuel",
-  "Previous joint performance profile": "Ancien profil de performance conjoint",
+  "Previous individual performance profile": "Ancien profil individuel",
+  "Previous joint performance profile": "Ancien profil d’équipe",
   "Other names recorded in AM events": "Autres noms relevés lors des événements AM",
   "Date unknown": "Date inconnue",
   "Taken over from {name}": "Repris à {name}",
@@ -802,5 +802,6 @@
   "Current character name": "Nom actuel du personnage",
   "Team: {name}": "Équipe : {name}",
   "No recorded results": "Aucun résultat enregistré",
-  "Related main character": "Personnage principal associé"
+  "Related main character": "Personnage principal associé",
+  "Team profile": "Profil d’équipe"
 }

@@ -3329,7 +3329,7 @@ test('localized controls remain translated after toggles filters and comparison 
   await page.locator('[data-event-insight="distributionMode-points"]').click();
   await expectText('[data-event-insight="distributionMode-entries"]','Entry share');
   await page.goto('/?lang='+lang+'#event/'+encodeURIComponent(ids.events.at(-1)));
-  await expectText('.compare-entry','Compare event');
+  await expectText('.compare-entry','Compare');
   const reward=await page.evaluate(()=>window.ALLIANCE_DATA.events.at(-1).reward);
   if(reward){const expected=await page.evaluate(key=>uiText(key),reward);await expect(page.locator('.event-reward-copy strong')).toHaveText(expected);}
   await expectText('[data-requirement-period="below"]','Below requirement');
@@ -3343,7 +3343,7 @@ test('localized controls remain translated after toggles filters and comparison 
   await expectText('[data-period="all"]','All-time');
   await checkTable();
   await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(await publicAssessmentId(page,ids.players[0])));
-  await expectText('.compare-entry','Compare player');
+  await expectText('.compare-entry','Compare');
   await expectText('[data-profile-period="recent"]','Last 3 events');
   await page.locator('[data-profile-period="recent"]').click();
   await expectText('[data-profile-period="all"]','All-time');
@@ -3532,7 +3532,7 @@ test('character history UX: previous assessments, joint operation, transfer grou
  }
  const former=await open('review-fireball-main');
  await expect(page.locator('.detail-head h1')).toHaveText('Firebаll');
- await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual performance profile');
+ await expect(page.locator('.profile-assessment-context')).toContainText('Former individual profile');
  await expect(page.locator('.profile-current-links a')).toHaveAttribute('href','#player/'+routes['Symphоny']);
  const joint=former.locator('.character-family-active-team');
  await expect(joint).toHaveAttribute('open','');await expect(joint).toContainText('Symphony F4');
@@ -3562,7 +3562,7 @@ test('character history UX: previous assessments, joint operation, transfer grou
  const ans=await open('profile-9704d9611f6743e2bfa79cabe6ad6b10');await expect(ans.locator('.identity-former-name').getByText('Urbisa',{exact:true})).toBeVisible();
  await expect(ans.locator('.profile-identity-overview')).toContainText('Taken over from Urbisa');
  await expect(ans.locator('.profile-identity-overview .identity-person-link')).toHaveAttribute('href','#player/'+routes['profile-10c918e1c9704838b0612c3828091a33']);
- const urbisa=await open('profile-10c918e1c9704838b0612c3828091a33');await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual performance profile');
+ const urbisa=await open('profile-10c918e1c9704838b0612c3828091a33');await expect(page.locator('.profile-assessment-context')).toContainText('Former individual profile');
  const adrian=await open('profile-ef205384fc0a4cf48201a2c528c9d199');await expect(adrian.getByRole('searchbox')).toHaveCount(0);await expect(adrian.locator('.character-family-name-table tbody tr')).toHaveCount(6);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
@@ -3606,7 +3606,7 @@ test('identity rules and adaptive profile header cover all released assessment c
   const header=page.locator('.player-profile-header');
   await expect(header.locator('h1')).toBeVisible();
   if(example.role)await expect(header.locator('.profile-assessment-context')).toContainText(example.role);
-  if(example.status)await expect(header.locator('.profile-assessment-context')).toContainText(example.status);
+  if(example.status)await expect(header.locator('.profile-assessment-context')).toContainText(await page.evaluate(key=>uiText(key),example.status));
   if(example.uncertain)await expect(header.locator('.profile-assessment-context')).toContainText('Character context not fully established');
   if(example.team)await expect(header.locator('.profile-header-team')).toContainText(example.team);
   if(example.mainLink)await expect(header.locator('.profile-main-link a')).toHaveAttribute('href','#player/'+example.mainLink);

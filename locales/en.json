@@ -758,7 +758,7 @@
   "Current profiles": "Current profiles",
   "Previous profiles": "Previous profiles",
   "All profiles": "All profiles",
-  "Previous assessment": "Previous assessment",
+  "Previous assessment": "Historical profile",
   "Previous individual assessment": "Previous individual assessment",
   "Previous joint assessment": "Previous joint assessment",
   "Unconfirmed operators: {count}": "Unconfirmed operators: {count}",
@@ -777,7 +777,7 @@
   "Date not recorded": "Date not recorded",
   "Individual characters": "Individual characters",
   "This profile shows an earlier assessment context, not whether the player is still active.": "This profile shows an earlier assessment context, not whether the player is still active.",
-  "Current related profiles": "Current related profiles",
+  "Current related profiles": "Current profile",
   "Previous names": "Previous names",
   "Character overview": "Character overview",
   "Related characters": "Related characters",
@@ -785,8 +785,8 @@
   "Jointly operated": "Jointly operated",
   "Previously operated characters": "Previously operated characters",
   "Current operator unknown": "Current operator unknown",
-  "Previous individual performance profile": "Previous individual performance profile",
-  "Previous joint performance profile": "Previous joint performance profile",
+  "Previous individual performance profile": "Former individual profile",
+  "Previous joint performance profile": "Former team profile",
   "Other names recorded in AM events": "Other names recorded in AM events",
   "Date unknown": "Date unknown",
   "Taken over from {name}": "Taken over from {name}",
@@ -802,5 +802,6 @@
   "Current character name": "Current character name",
   "Team: {name}": "Team: {name}",
   "No recorded results": "No recorded results",
-  "Related main character": "Related main character"
+  "Related main character": "Related main character",
+  "Team profile": "Team profile"
 }
