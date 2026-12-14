@@ -3331,7 +3331,7 @@ html[data-theme="light"]{--progression-positive-mark:var(--positive-mark);--prog
 @media(max-width:680px){.topbar .brand-name{display:none}.topbar{gap:8px}}
 
 .language-system{display:block;width:100%;text-align:left;min-height:44px;padding:8px;border:0;border-radius:6px;background:transparent;color:var(--ui-primary);cursor:pointer}.language-system:hover{background:var(--ui-selected)}.language-system:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
-/* Legal information: a quiet second footer row and readable, standalone pages. */
+/* Shared F8 footer and readable standalone legal documents. */
 .site-footer-legal{display:flex;align-items:center;justify-content:flex-end;min-width:0;max-width:100%;margin:0;padding:0;border:0}
 .site-footer-links{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:0 var(--space-lg);min-width:0}
 .site-footer-links a,.legal-language a,.legal-back{display:inline-flex;align-items:center;min-height:44px;color:var(--ui-secondary);text-decoration:none}
@@ -3350,7 +3350,12 @@ html[data-theme="light"]{--progression-positive-mark:var(--positive-mark);--prog
 .legal-skip:focus{top:12px}
 
 
-.legal-page .language-control{margin-inline-start:auto}
+.legal-page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.legal-page .legal-content{flex:1 0 auto;min-width:0}
+.legal-page .topbar .appearance-control{margin-inline-start:auto}
+.legal-page .legal-back{text-decoration:none}
+.legal-page .legal-back:hover{text-decoration:none}
+.legal-page .site-footer-links a[aria-current="page"]{color:var(--ui-primary)}
 .legal-content [hidden]{display:none}
 .legal-fallback{color:var(--ui-secondary);font-size:12px}
 
