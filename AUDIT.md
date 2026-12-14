@@ -1,5 +1,9 @@
 # Website audit and improvement record
 
+## 14 December 2026 — post-release visual and search refinement (PR #382)
+
+Implemented approved B+C grouped search and scoped full results, G responsive Compare panel, K adaptive profile relationships, integrated primary page actions, accurate profile terminology and localization. Retained exact IDs and matching, original performance populations and calculations. Added regression expectations and legal-page captures across both themes and five languages. Desktop layout-shift root cause and manual contrast review remain investigations; no unsupported performance or legal-compliance claims. CI and rendered review pending.
+
 ## 14 December 2026 — cleanup, Compare open state and legal publication candidate
 
 Removed 26 retired standalone Compare score-card, difference and bar-presentation selector references after checking current runtime modules; negative regression assertions retained. Both Compare modes share a neutral focus/open state, popup stacking, wrapping and scroll treatment. Added open-state geometry and screenshot checks for A/B/C in both appearances and both modes. Existing legal staging and secret rendering are enabled by the operator's explicit publication instruction; notices retain outstanding factual/legal verification limitations. No analytical, identity or source data changes. CI, visual verification and production deployment pending. No broader deletion of migration, qualification, privacy or import safeguards.
