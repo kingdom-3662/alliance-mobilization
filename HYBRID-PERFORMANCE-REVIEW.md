@@ -1,0 +1,48 @@
+# Hybrid performance methodology — review proposal
+
+Status: review only, 14 December 2026. Leadership selected the hybrid model and retention of the existing main-and-farm ranking population. No production activation is authorized. This proposal does not supersede METHODOLOGY.md.
+
+## Data model and invariants
+- Preserve every raw account result and its exact observed name, rank, points, started/completed counts and event ID. Distinguish physical character, operator, ownership interval, role interval and analytical profile.
+- Principal performance follows confirmed main-character roles of the same operator across characters. Farm/secondary results remain individually assessed by character and operating period; no result may enter two analytical profiles. Physical-character history is a separate factual projection, not a second ranking population.
+- A role change partitions results by qualified event attribution. A transfer partitions ownership; never assign the prior owner's results to the successor. Uncertain intervals, role overlaps, joint operation and transfers during an event require explicit review; no inferred dates or ownership. Preserve the existing fallback for unresolved cases until qualified.
+- Existing six metric formulas, thresholds, raw event benchmarks, event placements and ranking population policy are unchanged. Recompute all-time, fixed recent window, Signals, classifications, coverage, leaders and ranks against the candidate population; compare all profiles including unchanged ones. A changed participation denominator requires event-specific eligibility evidence.
+- Stable IDs and redirects require separate review; never redirect an old owner to a new owner or a farm to a main if its link becomes ambiguous. Do not change published data, CI production paths or legal pages during review.
+
+## Inventory and initial recorded-result reconciliation
+Current public source has 10 events, 1,330 raw rows and 334 legacy profiles before the approved ownership overlay. Review the actual deployed overlay, including December append-only results, as the baseline. The family contract contains 219 cards and 76 distinct family-data groupings; 12 groupings have explicit transfers, role changes, multiple mains or joint operation. These are discovery counts, not a complete private ownership inventory.
+
+| Case | Review action |
+| --- | --- |
+| świoniu | Main continuity: 6 original + 4 new main results = 10 / 25,390 points. Farm: 2 / 4,810. Original physical character's same-owner history: 8 / 20,930. Later Andzia ownership separate. Four Ares transfers dated 8 Aug 2026. |
+| ANS / Urbisa | ANS main candidate: 4 old + 6 new main results = 10 / 19,550. Old main's subsequent farm results: 6 / 11,050. Urbisa: 4 / 17,430 separately. Exact role/transfer boundary requires event evidence. |
+| Ares / ms2 | Audit physical-character assignments behind legacy Ares name chain, both operators' main histories and all eight transferred farms. June and July Aresツ zero rows (ranks 118 and 134) have includeInPlayerStats=false. Leadership confirmed 14 December 2026 that Ares still operated this former main in both events, as a secondary from acquisition of the new main until transfer to świoniu on 8 August 2026. Treat both as candidate included results of a separate Ares secondary-role assessment, never as additional main results. The legacy collision rationale is superseded; propose removing these exact exclusions only after full impact review and explicit release approval. Secondary role started 1 June 2026, the confirmed acquisition date of the former ms2 main. Former ms2 farms were acquired together on that date. No inference of any other row or ownership period. |
+| MonkeyDbroutch / Zoro | Main candidate for MonkeyDbroutch: 2 former + 5 subsequent results = 7 / 16,790. Zoro's prior owner and any prior main history remain separate; check role/event boundaries. |
+| KaRa92 / Monkey D・Aby | Candidate main: February 920 + June 2,080 + July 4,450 = 3 / 7,450. MiniKaRa92 subsequent farm rows separate; former Aby results separate. Qualify gaps and role boundary. |
+| Andzia | 3Andzia3 ownership and event attribution separate from former operator. |
+| Donnata / Fireball / Symphony | Distinguish establishment of team from start of joint operation; qualify role/ownership dates for each joint character; no personal double counting. |
+| FarmFarm | Former swioniu vs June 2026 result 1,540 remains historical; attribution after rename unresolved. |
+| Other approved periods | Review Icefarm, BloodSweat, BloodSweat1, Dede Korkut F 1, Adrian, YeLLoW, benimaru/1ESCANOR and Symphony F3/F4; do not equate name continuity with operator continuity. |
+
+The counts above are exact-name raw-row reconciliations, not an approved score simulation. In particular the Ares legacy chain is not a qualified physical-character partition. Cross-check all public periods, private master and native observations; inventory unknown ownership and unresolved roles, even when no public family card exists.
+
+## Review workflow and release gates
+1. Locate latest private master revision and reconcile confirmed changes (Mr Chess, świoniu, FarmFarm, reciprocal transfers). Do not publish private workbook or evidence.
+2. Build an event-scoped manifest with one assignment per included row, explicit exclusion decisions, role/ownership and eligibility evidence. Include all existing overlay periods and December append-only data. Use source and analytics fingerprints. Keep unresolved rows in a documented fallback, never silently merge.
+3. Build a read-only shadow evaluator using the actual approved deployed baseline and existing analytics. Assert source invariance, no duplicate event per analytical profile, complete partition, exact row/points/quest conservation (except explicitly reviewed inclusion changes), unchanged raw event aggregates. Test synthetic transfers, role changes, unknown boundaries and joint operation. Run privately on actual data.
+4. Report before/after all-time/recent metrics, classification, signals, eligibility, rankings, coverage, all changed and unchanged profiles and exceptions. Show raw totals separately from normalized scores. Review URLs and character-history presentation.
+5. Present unresolved qualifications and actual scoring impact to leadership. Explicit approval required before production changes; validation and deployment are separate gates.
+
+Privacy architecture remains deferred. Legal publication remains separate. No populated private inputs or reports may be committed.
+
+## Leadership qualification — 14 December 2026
+
+- August świoniu main (1,860 points) and farm (2,850 points) attribution explicitly confirmed despite transfer during event.
+- Ares acquired former ms2 main and transferred farms together on 1 June 2026; original main secondary from then until 8 August transfer. June/July zero rows remain candidate reinstatements only.
+- MonkeyDbroutch September, November, December 2026 outside assessment. KaRa92 March eligible/missed; August, September, November and December outside assessment (November explicitly confirmed in follow-up).
+- ArthurDayne/Veto histories separate. Symphony: leadership approved Option B, separate historical individual and joint-operation assessments per character. Preserve historical joint results on dissolution; attribute subsequent individual operation separately. Distinguish team establishment, character-specific operation start and event responsibility.
+- Mandatory Excel checkpoint: explicitly instruct operator to remove exactly the two Ares scoring exceptions only after final impact approval and coordinated release readiness. No production changes authorized.
+
+## Final joint-operation qualification
+
+Leadership approved Option B and preservation of historical joint assessments on dissolution on 14 December 2026. A team is a distinct operating context, not an additional aggregate ranking entry. Each jointly operated character has a separate assessment; no individual receives duplicate credit for a joint result. Team formation alone does not establish a change of operator. Qualify effective operation dates and event responsibility per character. Upon dissolution retain the joint historical profile and attribute subsequent results to the confirmed operator under the hybrid role rules. Aggregate team analytics deferred. Production activation remains subject to final impact review and explicit approval.
