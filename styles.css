@@ -3461,7 +3461,8 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .character-family-exception{display:block;color:var(--muted);font-size:var(--type-support);margin-top:var(--space-xs);overflow-wrap:anywhere}
 .character-family-featured>.character-family-exception{margin-top:0}
 .character-family-table tbody tr:is(:hover,:focus-within){background:rgba(var(--ui-interaction-rgb),.055)}
-.character-family-table .player-link{white-space:normal;overflow-wrap:anywhere}
+.profile-character-family .player-link{display:inline-flex;align-items:center;min-height:44px;min-width:24px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.profile-character-family .player-link bdi{min-width:0;overflow-wrap:anywhere}
 .character-family-table .badge,.character-family-featured .badge{white-space:normal;text-align:center;max-width:100%;overflow-wrap:anywhere}
 .character-family-disclosure{min-width:0;border-top:1px solid var(--line)}
 .character-family-disclosure>.disclosure-row{padding:var(--space-xs) 0}
