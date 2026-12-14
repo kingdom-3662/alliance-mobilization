@@ -168,6 +168,12 @@ function appendApproved(data,release,baselineRaw,analyticsFingerprint){
    let name=r.displayName;
    requireThat(nonempty(name)&&r.playerId===name&&r.name===name,'Appended result requires exact observed name');
    requireThat(Number.isFinite(r.points)&&r.points>=0&&Number.isInteger(r.started)&&Number.isInteger(r.completed)&&r.completed>=0&&r.started>=r.completed&&Number.isFinite(r.ppq)&&r.ppq>=0,'Invalid appended result');
+   const corrections=qualification?.eventId===eid?qualification.transcriptionCorrections||{}:{};
+   if(Object.hasOwn(corrections,name)){
+    const corrected=corrections[name];
+    requireThat(nonempty(corrected)&&!output.has(corrected)&&!historicalNames.has(corrected)&&!reviewedNames.has(corrected),'Transcription correction conflicts with an existing identity');
+    name=corrected;r={...r,name,displayName:name};
+   }
    const assignment=qualification?.eventId===eid&&Object.hasOwn(qualification.assignments,name)?qualification.assignments[name]:null;
    if(assignment){
     requireThat(!applied.has(name)&&output.has(assignment.profileId)&&['continuity','rename','transcription'].includes(assignment.kind)&&r.includeInPlayerStats!==false,'Invalid or duplicate qualified result');
