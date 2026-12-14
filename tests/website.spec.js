@@ -3496,12 +3496,14 @@ test('results-first search, vector sorting and distribution help in all locales'
  for(const lang of ['en','de','es','fr','pl']){
   await page.goto('/?lang='+lang+'#search?q=Veto');
   await expect(page.locator('#app h1')).toHaveText(await page.evaluate(()=>uiText('Search results')));
-  await expect(page.locator('.search-result-list')).toContainText('Vɛƭơ');
+  await expect(page.locator('.search-result-list a strong bdi').filter({hasText:/^Vɛƭơ$/})).toBeVisible();
   await expect(page.locator('.players-assessment-section')).toHaveCount(0);
   await page.locator('#searchResultsQuery').fill('swioniu');
   await page.locator('#searchResultsForm button').click();
   await expect(page).toHaveURL(/#search\?q=swioniu$/);
-  await expect(page.locator('.search-result-list')).toContainText('świoniu');
+  await expect(page.locator('.search-result-list a strong bdi').filter({hasText:/^świoniu$/})).toBeVisible();
+  await expect(page.locator('.search-results-group')).toHaveCount(2);
+  await expect(page.locator('.search-results-group').filter({has:page.locator('a strong bdi').filter({hasText:/^świoniu$/})})).toHaveCount(1);
   await page.goto('/?lang='+lang+'#events');
   const help=page.locator('#eventInsights .attainment-distribution-info');
   await expect(help).toHaveCount(1);
