@@ -118,6 +118,10 @@
   if(target){
    target.outerHTML='<details class="language-control" id="languageControl"><summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="language-code"></span></summary><div class="language-menu" role="group" data-ui-label="Language preference"><span class="language-heading" data-ui-text="Language">Language</span>'+supported.map(code=>'<label class="language-option"><input type="radio" name="site-language" value="'+code+'"><span lang="'+code+'">'+escape(names[code])+'</span></label>').join('')+'<label class="language-remember"><input type="checkbox" name="remember-language"><span data-ui-text="Remember language on this device">Remember language on this device</span></label><button type="button" class="language-system" data-system-language data-ui-text="Follow device language">Follow device language</button></div></details>';
    const control=document.getElementById('languageControl');
+   const start=()=>{if(!control.open)document.dispatchEvent(new CustomEvent('am:languagecontrolstart'))};
+   control.querySelector('summary').addEventListener('pointerdown',start);
+   control.querySelector('summary').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')start()});
+   control.addEventListener('toggle',()=>{if(!control.open)document.dispatchEvent(new CustomEvent('am:languagecontrolend'))});
    control.addEventListener('click',e=>{if(e.target.closest('[data-system-language]')){choose(system(),false);control.open=false;control.querySelector('summary').focus({preventScroll:true})}});
    control.addEventListener('change',e=>{
     if(e.target.name==='site-language'){choose(e.target.value);control.open=false;control.querySelector('summary').focus({preventScroll:true})}
