@@ -596,6 +596,18 @@ function profileCharacterFamily(player,data=D){
  return wrap(summaryParts.join(' · '),content);
 }
 
+// Assessment context is explicit release metadata, never inferred from names or activity.
+function profileAssessmentContext(p){
+ const a=D.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id);
+ if(!a)return '';
+ const roles={main:'Main character',farm:'Farm character',secondary:'Secondary character',unqualified:'Unqualified role'};
+ const parts=[roles[a.role]||roles.unqualified];
+ if(a.operation==='joint')parts.push('Joint operation');
+ if(a.operation==='unqualified')parts.push('Unqualified operation');
+ if(a.period==='historical')parts.push('Historical assessment');
+ if(a.period==='unqualified')parts.push('Unqualified period');
+ return '<p class="profile-assessment-context muted">'+parts.map(t=>esc(uiText(t))).join(' · ')+'</p>';
+}
 function playerView(id){
  const p=playerById(id); if(!p){dashboard();return}
  nav("players");
@@ -604,7 +616,7 @@ function playerView(id){
  const requirementHistory=playerRequirementHistory(p);
  const signalReport=performanceSignalReport();
  app.innerHTML=`<section class="detail-head back-first">${detailBackButton('players')}<div><div class="eyebrow">${esc(uiText('Player profile'))}</div><div class="compare-detail-title"><h1>${esc(p.currentName)}</h1><div class="detail-title-actions">${compareEntryLink('players',p.id,period)}${pageShareAction()}</div></div>
- </div></section>
+ ${profileAssessmentContext(p)}</div></section>
  ${inPageNavigation([['profilePeriodHeading','Performance overview'],['profileDevelopmentHeading','Performance development'],['profileRecordedHeading','Recorded results'],['profileEventHistoryHeading','Event history'],['profileCharacterFamilyHeading','Character identity']])}
  <section id="profilePeriodOverview" class="card profile-period-overview" aria-labelledby="profilePeriodHeading">${profilePeriodContent(p,period)}</section>
  <section class="profile-development" aria-labelledby="profileDevelopmentHeading"><div class="section-heading"><h2 id="profileDevelopmentHeading" class="semantic-heading">${signalMetricIcon("signal")}${esc(uiText('Performance development'))}</h2><span class="muted" data-ui-text="Independent of selected assessment period">Independent of selected assessment period</span></div><div class="profile-development-grid">${profileSignalCard(p,signalReport.entries.find(e=>String(e.player.id)===String(p.id)),signalReport)}<div class="card">${profileRequirementHistory(requirementHistory)}</div></div></section>
