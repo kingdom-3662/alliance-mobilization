@@ -1184,6 +1184,21 @@ test('language changes preserve reading position, nested disclosure state and ch
  expect(expectedRows).toBeGreaterThan(0);
  const control=page.locator('#languageControl');
  const anchor=card.locator('#profileCharacterFamilyHeading');
+ // Playwright's locator.click/check automatically scroll a sticky/fixed
+ // element into view before pointer input, even when it is already visible.
+ // In Chromium this moved the underlying document 481 px before any event
+ // reached the language control. Exercise the visible control with real
+ // pointer coordinates instead, and assert hit-testing (never force a click).
+ async function clickVisible(locator){
+  await expect(locator).toBeVisible();
+  const point=await locator.evaluate(el=>{
+   const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+   const hit=document.elementFromPoint(x,y);
+   return {x,y,inside:x>=0&&y>=0&&x<innerWidth&&y<innerHeight,hit:hit===el||el.contains(hit)};
+  });
+  expect(point.inside&&point.hit,'Language control must be visible and unobstructed').toBe(true);
+  await page.mouse.click(point.x,point.y);
+ }
  const position=await anchor.evaluate(async el=>{
   // The search and native details toggles settle asynchronously in browsers.
   // Position the heading after both, then measure the actual clamped offset.
@@ -1195,7 +1210,7 @@ test('language changes preserve reading position, nested disclosure state and ch
  });
  expect(position.y).toBeGreaterThan(100);
  for(const lang of ['de','es','fr','pl','en']){
-  await control.locator('summary').click();
+  await clickVisible(control.locator('summary'));
   await expect(control).toHaveAttribute('open','');
   const picker=await page.evaluate(()=>({
    snapshot:localeMenuPosition?{y:localeMenuPosition.y,anchor:localeNodeAt(localeMenuPosition.anchor?.address)?.outerHTML.slice(0,220)}:null,
@@ -1203,7 +1218,7 @@ test('language changes preserve reading position, nested disclosure state and ch
   }));
   expect(picker.snapshot,'Reading snapshot must be retained while the picker is open').not.toBeNull();
   expect(Math.abs(picker.heading-position.top),'Opening the language menu must not move the reading position').toBeLessThanOrEqual(32);
-  await control.locator('input[value="'+lang+'"]').check();
+  await clickVisible(control.locator('label.language-option').filter({has:page.locator('input[value="'+lang+'"]')}));
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(control).not.toHaveAttribute('open','');
   await expect(card).toHaveAttribute('open','');
@@ -1222,17 +1237,17 @@ test('language changes preserve reading position, nested disclosure state and ch
  }
  // Changing remembrance alone must not replace the live disclosure nodes.
  const liveSummary=await summary.elementHandle();
- await control.locator('summary').click();
- await control.locator('[name="remember-language"]').check();
+ await clickVisible(control.locator('summary'));
+ await clickVisible(control.locator('.language-remember'));await expect(control.locator('[name="remember-language"]')).toBeChecked();
  expect(await liveSummary.evaluate(el=>el.isConnected)).toBe(true);
  await expect(search).toHaveValue('AndziaARCHmini9');
  await expect(more).toHaveAttribute('open','');
- await control.locator('[name="remember-language"]').uncheck();
+ await clickVisible(control.locator('.language-remember'));await expect(control.locator('[name="remember-language"]')).not.toBeChecked();
  expect(await liveSummary.evaluate(el=>el.isConnected)).toBe(true);
- await control.locator('summary').click();
+ await clickVisible(control.locator('summary'));
  await search.fill('');await expect(more).toHaveAttribute('open','');
  await more.locator(':scope > summary').click();
- await control.locator('summary').click();await control.locator('input[value="de"]').check();
+ await clickVisible(control.locator('summary'));await clickVisible(control.locator('label.language-option').filter({has:page.locator('input[value="de"]')}));
  await expect(more).not.toHaveAttribute('open','');
 });
 
