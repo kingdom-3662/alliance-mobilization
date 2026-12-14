@@ -3670,3 +3670,9 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
  .page-action-row>.detail-title-actions{gap:var(--space-sm)}
  .hero>.page-share-action,.detail-head>.page-share-action{margin-inline-start:auto}
 }
+
+/* Shared action rows remain aligned even on direct-entry comparison pages. */
+.page-action-row>.detail-back{flex:1 1 auto;justify-content:flex-start}
+.page-action-row>.detail-back:hover{color:var(--ui-primary)}
+.page-action-row>.detail-back:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.compare-setup-footer:empty{display:none}

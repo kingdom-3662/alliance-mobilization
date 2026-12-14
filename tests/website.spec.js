@@ -3622,10 +3622,27 @@ test('adaptive identity header uses a neutral role symbol and shared layout',asy
  for(const id of ids){
   await page.goto('/?lang=en#player/'+encodeURIComponent(id));
   const header=page.locator('.player-profile-header');
-  await expect(header.locator('.profile-role-symbol')).toHaveCount(1);
-  await expect(header.locator('.profile-role-symbol')).toHaveAttribute('aria-hidden','true');
+  await expect(header.locator('.profile-identity-heading > .profile-role-symbol')).toHaveCount(1);
+  await expect(header.locator('.profile-identity-heading > .profile-role-symbol')).toHaveAttribute('aria-hidden','true');
   await expect(header.locator('.profile-identity-copy h1')).toBeVisible();
   await expect(header.locator('.eyebrow')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
+});
+
+test('shared page actions and C3 relationship layout are consistent',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const examples=await page.evaluate(()=>{const a=D.assessmentRegistry.assessments,p=a.find(x=>x.period==='current'&&x.role==='main'&&x.operation==='individual'&&x.profileId!==null),f=a.find(x=>x.period==='current'&&x.role==='farm'&&x.operation==='individual'&&x.profileId!==null&&profileHeaderModel(x,D.players.find(y=>y.id===x.profileId),D).mainLink);return {p:p.id,f:f.id,e:D.events.at(-1).id}});
+ for(const [route,symbol] of [['player/'+encodeURIComponent(examples.p),'main'],['player/'+encodeURIComponent(examples.f),'farm'],['event/'+encodeURIComponent(examples.e),null]]){
+  await page.goto('/?lang=en#'+route);
+  const row=page.locator('.page-action-row');await expect(row).toHaveCount(1);
+  const cmp=row.getByRole('link',{name:'Compare',exact:true}),copy=row.getByRole('button',{name:'Copy page link',exact:true});
+  await expect(cmp).toBeVisible();await expect(copy).toBeVisible();
+  const dimensions=await row.evaluate(el=>[...el.querySelectorAll('.page-action-button')].map(x=>[x.getBoundingClientRect().width,x.getBoundingClientRect().height]));
+  expect(dimensions[0][1]).toBe(44);expect(dimensions[1]).toEqual([44,44]);
+  if(symbol)await expect(page.locator('.profile-identity-heading > .profile-role-symbol')).toHaveAttribute('data-profile-symbol',symbol);
+  if(symbol==='farm')await expect(page.locator('.profile-identity-relations .profile-main-link a')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
+ await page.goto('/?lang=en#compare');await expect(page.locator('.page-action-row #compareCopy')).toBeDisabled();
 });
