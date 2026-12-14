@@ -278,9 +278,9 @@ function buildRecentProfiles(data,eventWindow,historicalProfiles){
    return [String(p.id),h.count?{player:p,percent:h.attainment,category,count:h.count,recent,profile:{...profile,axes:axes.map(a=>({...a,score:eligible?a.score:null})),dnaScore:eligible?signalMean(axes.map(a=>a.score)):null,reliabilityScore:eligible?profile.reliabilityScore:null,contributionScore:eligible?profile.contributionScore:null,period:'recent',minimumEvents:2,eligible},reliabilityScore:eligible?profile.reliabilityScore:null,contributionScore:eligible?profile.contributionScore:null,dna:eligible?signalMean(axes.map(a=>a.score)):null}:null];
   }));
 }
-function signalMatches(entry,state){
+function signalMatches(entry,state,searchNames=p=>[p.currentName,...(p.names||[])]){
  const q=state.query.trim().toLowerCase();
- if(q&&![entry.player.currentName,...(entry.player.names||[])].some(n=>n.toLowerCase().includes(q)))return false;
+ if(q&&!searchNames(entry.player).some(n=>n.toLowerCase().includes(q)))return false;
  const matchesDirection=dir=>state.direction==='all'||dir===state.direction;
  const matchesMetric=key=>state.metric==='all'||state.metric===key;
  const aggregate=aggregateSignalDirection(entry);
@@ -290,9 +290,9 @@ function signalMatches(entry,state){
  const aggregateHit=state.metric==='all'&&(aggregate==='up'||aggregate==='down'||state.direction==='stable'&&aggregate==='stable')&&matchesDirection(aggregate);
  return metricHit||alertHit||aggregateHit||(state.scope==='assessed'&&state.metric==='all'&&state.direction==='all');
 }
-function performanceSignalRows(report,state){
+function performanceSignalRows(report,state,searchNames){
  const count=e=>signalDistinctCount(e);
- return report.entries.filter(e=>signalMatches(e,state)).sort((a,b)=>{
+ return report.entries.filter(e=>signalMatches(e,state,searchNames)).sort((a,b)=>{
   if(state.sort==='asc'||state.sort==='desc'){
    const av=performanceMomentum(a)?.value,bv=performanceMomentum(b)?.value;
    if(Number.isFinite(av)!==Number.isFinite(bv))return Number.isFinite(av)?-1:1;
@@ -320,7 +320,7 @@ function buildAttentionAssessment(report,recentPlayers){
 
 // Rank the complete period population before applying directory filters or alternative sorting.
 const transitionRanks={underperformer:0,developing:1,reliable:2,strong:3,elite:4};
-function rankPlayerDirectory(rows,query,categoryFilter,sort){
+function rankPlayerDirectory(rows,query,categoryFilter,sort,searchNames=p=>[p.currentName,...(p.names||[])]){
  const q=query.trim().toLowerCase();
  const byIdentity=(a,b)=>a.currentName.localeCompare(b.currentName)||String(a.id).localeCompare(String(b.id));
  const ranked=rows.filter(Boolean)
@@ -328,7 +328,7 @@ function rankPlayerDirectory(rows,query,categoryFilter,sort){
    if((a.overall===null)!==(b.overall===null))return a.overall===null?1:-1;
    return (b.overall-a.overall)||byIdentity(a,b);
   }).map((p,i)=>({...p,originalPosition:p.overall===null?null:i+1}));
- const list=ranked.filter(p=>(!q||p.currentName.toLowerCase().includes(q)||(p.names||[]).some(n=>n.toLowerCase().includes(q)))&&(categoryFilter==='all'||p.requirementScore.category===categoryFilter));
+ const list=ranked.filter(p=>(!q||searchNames(p).some(n=>n.toLowerCase().includes(q)))&&(categoryFilter==='all'||p.requirementScore.category===categoryFilter));
  const get=[p=>p.originalPosition,p=>p.currentName.toLowerCase(),p=>p.overall,p=>p.reliability,p=>p.contribution,p=>p.requirementScore.percent,p=>p.eventsParticipated,p=>transitionRanks[p.requirementScore.category]??null][sort.col];
  return list.sort((a,b)=>{
   const av=get(a),bv=get(b);
