@@ -72,6 +72,24 @@ if "Scoring exceptions" in wb.sheetnames:
             raise ValueError(f"Scoring exceptions row {r}: duplicate assignment for {key!r}")
         scoring_exceptions[key] = treatment == "include"
 
+# The hybrid stage replays the immutable ownership baseline before reinstating
+# these two qualified secondary results. After explicit activation only, allow
+# the operator to remove the old worksheet assignments without changing the
+# intermediate frozen baseline or dropping either row in the hybrid output.
+# The release stage independently verifies the exact source and analytics hashes.
+hybrid_release_path = Path("hybrid-release.json")
+if hybrid_release_path.is_file():
+    hybrid_release = json.loads(hybrid_release_path.read_text(encoding="utf-8"))
+    if (hybrid_release.get("schemaVersion") != 1 or
+            hybrid_release.get("publicationApproved") is not True or
+            hybrid_release.get("scoringApproved") is not True):
+        raise ValueError("Hybrid release is not explicitly approved")
+    for event_name in ("June 2026", "July 2026"):
+        key = (event_name, "Aresツ")
+        if scoring_exceptions.get(key, False) is not False:
+            raise ValueError("Conflicting historical Ares baseline assignment")
+        scoring_exceptions[key] = False
+
 # Also read inline "New Name (Old Name)" values from event sheets. This keeps
 # the workbook backward-compatible even if a new change has not yet been added
 # to the matching sheet.
