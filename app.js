@@ -684,33 +684,52 @@ globalSearch.addEventListener('keydown',e=>{
  }
  if(e.key==='Enter'){e.preventDefault();if(globalSearchPopup.hidden&&globalSearch.value.trim())renderGlobalSearch();chooseGlobalSearch(globalSearchActive<0?globalSearchMatches.length:globalSearchActive)}
 });
-// Keep the combobox open during a touch gesture, including the blur that
-// mobile browsers can dispatch before the corresponding click. Do not select
-// on pointerdown: a swipe through the results must remain a scroll gesture.
-let globalSearchPointer=null,globalSearchBlurTimer=null;
-function cancelGlobalSearchBlur(){clearTimeout(globalSearchBlurTimer);globalSearchBlurTimer=null}
-function finishGlobalSearchPointer(e){
- if(globalSearchPointer!==e.pointerId)return;
- globalSearchPointer=null;
- cancelGlobalSearchBlur();
- if(document.activeElement!==globalSearch)globalSearchBlurTimer=setTimeout(()=>{if(globalSearchPointer===null&&document.activeElement!==globalSearch)closeGlobalSearch()},500);
+// Activate a completed touch directly, not the optional synthetic click
+// that mobile browsers may discard when their virtual keyboard dismisses.
+let globalSearchGesture=null;
+function searchOptionAt(target){return target instanceof Element?target.closest('[data-global-option]'):null}
+function startSearchGesture(id,x,y,option){
+ if(!option||globalSearchPopup.hidden)return;
+ globalSearchGesture={id,x,y,index:Number(option.dataset.globalOption),scrollTop:globalSearchPopup.scrollTop,moved:false};
 }
+function moveSearchGesture(id,x,y){
+ const g=globalSearchGesture;
+ if(g&&g.id===id&&Math.hypot(x-g.x,y-g.y)>10)g.moved=true;
+}
+function finishSearchGesture(id,x,y,cancelled=false){
+ const g=globalSearchGesture;if(!g||g.id!==id)return false;
+ globalSearchGesture=null;
+ const hit=searchOptionAt(document.elementFromPoint(x,y));
+ const tapped=!cancelled&&!g.moved&&Math.hypot(x-g.x,y-g.y)<=10&&Math.abs(globalSearchPopup.scrollTop-g.scrollTop)<=2&&hit&&Number(hit.dataset.globalOption)===g.index&&!globalSearchPopup.hidden;
+ if(tapped){globalSearch.blur();chooseGlobalSearch(g.index);return true;}
+ return false;
+}
+// Touch events are the primary mobile path (including Safari). Keep pointer
+// handlers for mouse/pen, with native click as the accessibility fallback.
+globalSearchResults.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1){globalSearchGesture=null;return;}
+ const t=e.changedTouches[0];startSearchGesture(t.identifier,t.clientX,t.clientY,searchOptionAt(e.target));
+},{capture:true,passive:true});
+globalSearchResults.addEventListener('touchmove',e=>{
+ for(const t of e.changedTouches)moveSearchGesture(t.identifier,t.clientX,t.clientY);
+},{passive:true});
+globalSearchResults.addEventListener('touchend',e=>{
+ for(const t of e.changedTouches)if(finishSearchGesture(t.identifier,t.clientX,t.clientY)){if(e.cancelable)e.preventDefault();break;}
+},{capture:true,passive:false});
+globalSearchResults.addEventListener('touchcancel',()=>{globalSearchGesture=null});
 globalSearchResults.addEventListener('pointerdown',e=>{
- if(!e.target.closest('[data-global-option]'))return;
- cancelGlobalSearchBlur();globalSearchPointer=e.pointerId;
- if(e.pointerType==='mouse')e.preventDefault();
+ if(e.pointerType==='mouse'&&searchOptionAt(e.target))e.preventDefault();
 },true);
-document.addEventListener('pointerup',finishGlobalSearchPointer);
-document.addEventListener('pointercancel',finishGlobalSearchPointer);
 globalSearchResults.addEventListener('click',e=>{
- const option=e.target.closest('[data-global-option]');
- if(option&&!globalSearchPopup.hidden){cancelGlobalSearchBlur();globalSearchPointer=null;chooseGlobalSearch(Number(option.dataset.globalOption))}
+ const option=searchOptionAt(e.target);
+ if(option&&!globalSearchPopup.hidden)chooseGlobalSearch(Number(option.dataset.globalOption));
 });
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-wrap')){cancelGlobalSearchBlur();globalSearchPointer=null;closeGlobalSearch()}});
-globalSearch.addEventListener('blur',()=>{
- if(globalSearchPointer===null)closeGlobalSearch();
-});
-globalSearch.addEventListener('focus',cancelGlobalSearchBlur);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-wrap')){globalSearchGesture=null;closeGlobalSearch()}});
+document.addEventListener('touchstart',e=>{if(!e.target.closest('.search-wrap')){globalSearchGesture=null;closeGlobalSearch()}},{capture:true,passive:true});
+// Blur alone is not dismissal on touch devices. The keyboard can close before
+// touchend, and removing the hit target here would lose that selection.
+// Outside interaction, Escape, Tab and route changes still close the popup.
+globalSearch.addEventListener('blur',()=>{if(!matchMedia('(any-pointer:coarse)').matches&&!globalSearchGesture)closeGlobalSearch()});
 document.getElementById('skipToContent').addEventListener('click',()=>{focusRouteHeading();window.scrollTo(0,0)});
 function updateLocalizedFooter(){document.getElementById('footerUpdated').textContent=D.updatedFromWorkbook?uiEventName(D.updatedFromWorkbook):uiText('No recorded event')}
 updateLocalizedFooter();
