@@ -605,7 +605,7 @@ function profileIdentityOverview(identity,groupedHistory=new Set(),data=D){
   '</section>':'';
 
  const changes=ownHistory.filter(h=>h.kind!=='previous_name'&&!groupedHistory.has(h)).sort((a,b)=>(b.from||b.until||'').localeCompare(a.from||a.until||''));
- return '<section class="profile-identity-overview"><h3>'+esc(uiText('Character overview'))+'</h3><div class="profile-identity-subject">'+(selected?'<span class="muted">'+esc(uiText(roles[assessment?.role]||roles[selected.role]))+'</span>':'')+'<strong><bdi>'+esc(assessmentDisplayName(assessment,currentName))+'</bdi></strong>'+
+ return '<section class="profile-identity-overview"><h3>'+esc(uiText('Character overview'))+'</h3><div class="profile-identity-subject">'+(selected?'<span class="muted">'+esc(uiText(roles[assessment?.role]||roles[selected.role]))+(assessment?.operation==='joint'?' · '+esc(uiText('Jointly operated')):'')+'</span>':'')+'<strong><bdi>'+esc(assessmentDisplayName(assessment,currentName))+'</bdi></strong>'+
  (!knownNames&&names.physical&&names.physical!==displayed?line(uiText('Current character'),'<bdi>'+esc(names.physical)+'</bdi>'):'')+
  (selected?.relationshipStatus==='confirmed'?'<span class="character-family-status identity-ownership-exception">'+esc(uiText('Current operator unknown'))+'</span>':'')+
  nameHistory+
@@ -734,11 +734,26 @@ function profileCharacterFamily(player,data=D){
    const k=x.characterKey||x.governorId,c=k?family.characters.find(c=>key(c)===k&&status(c)==='current'):null;
    return c&&c.name!==x.name?'<span class="muted identity-history-current-name">'+esc(uiText('Current character'))+' · <bdi>'+esc(c.name)+'</bdi></span>':'';
   };
-  const characters=items.map(x=>'<li><bdi>'+esc(x.name)+'</bdi>'+currentNameNote(x)+'</li>').join('');
+  // A transfer date is not a rename date. Show related names under the
+  // transfer without dating the name change. Resolve only the exact key in
+  // the approved destination family; unkeyed transfers stay plain text.
+  const transferNameNote=x=>{
+   if(x.kind!=='transferred')return '';
+   const k=x.characterKey||x.governorId;if(!k)return '';
+   if(x.direction==='to'){
+    const a=identityPersonAssessment(x.counterparty,data),dest=a&&data.players.find(p=>p.id===a.profileId);
+    const target=dest&&approvedCharacterFamily(dest,data);
+    const c=target?.characters.find(c=>key(c)===k&&status(c)==='current');
+    return c&&c.name!==x.name?'<span class="muted identity-history-current-name">'+esc(uiText('Current character'))+' · <bdi>'+esc(c.name)+'</bdi></span>':'';
+   }
+   const c=family.characters.find(c=>key(c)===k),former=c?formerNames(c):[];
+   return former.length?'<span class="muted identity-history-current-name">'+esc(uiText('Previous names'))+' · '+former.map(n=>'<bdi>'+esc(n)+'</bdi>').join(' · ')+'</span>':'';
+  };
+  const characters=items.map(x=>'<li><bdi>'+esc(x.name)+'</bdi>'+currentNameNote(x)+transferNameNote(x)+'</li>').join('');
   const summary=esc(historyLabel(h))+(items.length>1?' · '+esc(uiMessage('Characters: {count}',{count:count(items.length)})):'');
   const icon=({previous_name:'history',previous_owner:'users',role_changed:'threshold',transferred:'compare',joined:'calendar',left:'calendar',rejoined:'calendar',operation_changed:'users',team_established:'users',team_dissolved:'users'})[h.kind]||'history';
   return '<li class="identity-history-item">'+signalMetricIcon(icon,'identity-history-icon')+'<div class="muted identity-history-date">'+esc(date||uiText('Date unknown'))+'</div>'+
-   (items.length>1?'<details class="identity-history-batch"><summary class="disclosure-row"><strong>'+summary+'</strong>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</summary><ul>'+characters+'</ul></details>':'<strong>'+summary+'</strong><span><bdi>'+esc(h.name)+'</bdi></span>'+currentNameNote(h))+
+   (items.length>1?'<details class="identity-history-batch"><summary class="disclosure-row"><strong>'+summary+'</strong>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</summary><ul>'+characters+'</ul></details>':'<strong>'+summary+'</strong><span><bdi>'+esc(h.name)+'</bdi></span>'+currentNameNote(h)+transferNameNote(h))+
    (h.counterparty?identityPersonLink(h.counterparty,data,player.id):'')+
    (h.operation?'<span class="muted">'+esc(operationLabel(h.operation))+'</span>':'')+'</li>';
  };
@@ -765,7 +780,7 @@ function profileCharacterFamily(player,data=D){
  }
  if(activeTeams.length)summaryParts.push(uiMessage('Active teams: {count}',{count:count(activeTeams.length)}));
  const formerTeams=(family.teams||[]).filter(t=>t.status==='former'||t.dissolved);
- const familyContent=(individual.length&&activeTeams.length?'<section class="identity-individual-section"><h3>'+esc(uiText('Individually operated'))+'</h3>'+roleLayout(individual)+'</section>':roleLayout(individual))+activeTeams.map(teamContent).join('')+group('Current operator unknown',list(unconfirmed),unconfirmed.length)+group('Previously operated characters',list(historical,'role'),historical.length)+formerTeams.map(teamContent).join('');
+ const familyContent=(individual.length&&activeTeams.length?'<section class="identity-individual-section"><h3>'+esc(uiText('Individually operated'))+'</h3>'+roleLayout(individual)+'</section>':roleLayout(individual))+activeTeams.map(teamContent).join('')+group('Current operator unknown',unconfirmed.length?'<p class="muted identity-explanation">'+esc(uiText('The relationship is confirmed, but the current operator is not established.'))+'</p>'+list(unconfirmed):'',unconfirmed.length)+group('Previously operated characters',list(historical,'role'),historical.length)+formerTeams.map(teamContent).join('');
  const content=overview+(family.characters.length>1||activeTeams.length||formerTeams.length||!projection.selected?'<div class="identity-family-section"><h3>'+esc(uiText('Related characters'))+'</h3>'+familyContent+'</div>':'')+(history?familyDisclosure('Character history',uiMessage('Changes: {count}',{count:count(historyGroups.flat().length)}),history,'history','character-family-history'):'')+'<p class="muted character-family-note">'+signalMetricIcon('info','identity-note-icon')+esc(uiText('Character relationships do not combine separate performance profiles.'))+'</p>';
  return wrap(summaryParts.join(' · '),content+assessmentHistory);
 }
