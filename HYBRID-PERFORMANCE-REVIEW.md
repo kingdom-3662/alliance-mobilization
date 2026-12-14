@@ -40,5 +40,9 @@ Privacy architecture remains deferred. Legal publication remains separate. No po
 - August świoniu main (1,860 points) and farm (2,850 points) attribution explicitly confirmed despite transfer during event.
 - Ares acquired former ms2 main and transferred farms together on 1 June 2026; original main secondary from then until 8 August transfer. June/July zero rows remain candidate reinstatements only.
 - MonkeyDbroutch September, November, December 2026 outside assessment. KaRa92 March eligible/missed; August, September, November and December outside assessment (November explicitly confirmed in follow-up).
-- ArthurDayne/Veto histories separate. Symphony joint operation methodology pending discussion; distinguish team establishment, character-specific operation start and event responsibility.
+- ArthurDayne/Veto histories separate. Symphony: leadership approved Option B, separate historical individual and joint-operation assessments per character. Preserve historical joint results on dissolution; attribute subsequent individual operation separately. Distinguish team establishment, character-specific operation start and event responsibility.
 - Mandatory Excel checkpoint: explicitly instruct operator to remove exactly the two Ares scoring exceptions only after final impact approval and coordinated release readiness. No production changes authorized.
+
+## Final joint-operation qualification
+
+Leadership approved Option B and preservation of historical joint assessments on dissolution on 14 December 2026. A team is a distinct operating context, not an additional aggregate ranking entry. Each jointly operated character has a separate assessment; no individual receives duplicate credit for a joint result. Team formation alone does not establish a change of operator. Qualify effective operation dates and event responsibility per character. Upon dissolution retain the joint historical profile and attribute subsequent results to the confirmed operator under the hybrid role rules. Aggregate team analytics deferred. Production activation remains subject to final impact review and explicit approval.
