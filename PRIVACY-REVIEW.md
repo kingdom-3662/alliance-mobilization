@@ -124,3 +124,22 @@ AM profile links. The operator previously confirmed notification/suppression
 checks; operational evidence remains private. This is not a determination of
 legal compliance. Legal notice publication and private-source migration remain
 separate gates.
+
+## Current published architecture and legal package — 14 December 2026
+
+The hybrid release (#369), identity architecture (#371) and Characters & history UX (#372) have been merged after required CI passed. The privacy and legal drafts now describe the implemented assessment model, previous/current profiles, exact name histories, team and transfer context, and the difference between the minimized Pages projection and existing public repository contents. This factual update does not close substantive privacy requirements or approve publication.
+
+Rechecked public references: GitHub Pages documentation confirms visitor IP logging for security; GitHub's general privacy statement describes retention by purpose/legal obligation and international transfers. Neither confirms the specific hosting arrangement or exact security-log retention of this project. §25 TDDDG remains relevant to storage/access; the legal treatment of the initial preference lookup must be assessed separately from the successful technical browser audit. Existing sources above remain the reference links.
+
+### Final outstanding decisions/evidence (record completion privately)
+
+| Requirement | Status / next action |
+| --- | --- |
+| Contact configuration | Five populated values and email syntax previously checked; confirm actual serviceable addresses, contact deliverability and operator's applicable notice duties. Do not copy secret values here. |
+| Hosting and transfer | Confirm actual GitHub account terms/role, applicable agreement and transfer safeguards; establish retention criteria without inventing a duration. |
+| Legal grounds and field necessity | Both controllers review documented balancing by processing activity, including global access, links/transfers and existing public repository/history exposure; consider alternatives, children, DPIA and Article 22. |
+| Transparency and individual rights | Operating procedure and notification scope approved; retain actual notice evidence privately, verify timely handling and source/export suppression, assess public history/copies. |
+| Preferences | Technical baseline previously passed; verify current deployed behavior and legal basis for storage/access. |
+| Final five-language texts | Updated drafts ready for review, not final approved notices. Preserve draft markers and deployment gate. Confirm final wording, approval, then staged rendering and production verification. |
+
+Private-source migration remains deferred, not waived. Do not conflate field publication approval or a green CI result with a final legal determination. No private evidence or contact values belong in this PR.
