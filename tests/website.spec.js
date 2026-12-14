@@ -1569,11 +1569,17 @@ test('shared in-page navigation focuses every section without changing route or 
    await items.evaluate(el=>el.scrollLeft=0);
    const alignment=await nav.evaluate(el=>{
     const scroller=el.querySelector('.in-page-nav-items'),first=scroller.querySelector('.in-page-nav-action');
-    const heading=document.querySelector('#app h1').getBoundingClientRect(),navBox=el.getBoundingClientRect(),itemsBox=scroller.getBoundingClientRect(),firstBox=first.getBoundingClientRect(),start=el.querySelector('.section-overflow-cue.start').getBoundingClientRect(),end=el.querySelector('.section-overflow-cue.end').getBoundingClientRect();
-    return {heading:heading.left,navLeft:navBox.left,itemsLeft:itemsBox.left,itemsRight:itemsBox.right,navRight:navBox.right,first:firstBox.left,startLeft:start.left,startRight:start.right,endLeft:end.left,endRight:end.right,viewport:innerWidth};
+    const headingNode=document.querySelector('#app h1'),identity=headingNode.closest('.profile-identity-heading'),heading=(identity||headingNode).getBoundingClientRect(),symbol=identity?.querySelector(':scope > .profile-role-symbol'),title=headingNode.getBoundingClientRect(),symbolBox=symbol?.getBoundingClientRect(),identityGap=identity?parseFloat(getComputedStyle(identity).columnGap):0,navBox=el.getBoundingClientRect(),itemsBox=scroller.getBoundingClientRect(),firstBox=first.getBoundingClientRect(),start=el.querySelector('.section-overflow-cue.start').getBoundingClientRect(),end=el.querySelector('.section-overflow-cue.end').getBoundingClientRect();
+    return {heading:heading.left,identity:!!identity,titleLeft:title.left,symbolLeft:symbolBox?.left,symbolRight:symbolBox?.right,identityGap,navLeft:navBox.left,itemsLeft:itemsBox.left,itemsRight:itemsBox.right,navRight:navBox.right,first:firstBox.left,startLeft:start.left,startRight:start.right,endLeft:end.left,endRight:end.right,viewport:innerWidth};
    });
    expect(Math.abs(alignment.first-alignment.navLeft)).toBeLessThanOrEqual(1);
    expect(Math.abs(alignment.first-alignment.heading)).toBeLessThanOrEqual(1);
+   // C3 deliberately places the title beside the role circle; the entire identity group, not its inner title, aligns to section navigation.
+   if(route.startsWith('player/')){
+    expect(alignment.identity).toBe(true);
+    expect(Math.abs(alignment.symbolLeft-alignment.first)).toBeLessThanOrEqual(1);
+    expect(Math.abs(alignment.titleLeft-alignment.symbolRight-alignment.identityGap)).toBeLessThanOrEqual(1);
+   }else expect(alignment.identity).toBe(false);
    expect(Math.abs(alignment.itemsLeft-alignment.navLeft)).toBeLessThanOrEqual(1);
    expect(Math.abs(alignment.itemsRight-alignment.navRight)).toBeLessThanOrEqual(1);
    expect(alignment.startLeft).toBeGreaterThanOrEqual(0);
