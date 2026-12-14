@@ -1177,3 +1177,46 @@ test('optional appearance storage can be withdrawn; pagination stays in memory',
  expect(await page.evaluate(()=>sessionStorage.getItem('playerPage'))).toBeNull();
  await page.reload();await expect(page.locator('html')).toHaveAttribute('data-appearance','system');
 });
+
+
+test('expanded real character families: both appearances, keyboard, 320px and accessibility',async({page},testInfo)=>{
+ test.setTimeout(150000);
+ const dir=path.join('screenshots',testInfo.project.name,'character-families');await fs.mkdir(dir,{recursive:true});
+ const original=page.viewportSize();
+ const findings=[];
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const [label,id] of [['large','AndziaCAV'],['uncertain','㋡MonkeyDbroutch'],['transferred','świoniu'],['joint','Symphоny']]){
+   await page.goto('/?lang=en#player/'+encodeURIComponent(id));
+   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+   const card=page.locator('.profile-character-family'),summary=card.locator(':scope > summary');
+   await expect(card).not.toHaveAttribute('open','');
+   await summary.press('Enter');await expect(card).toHaveAttribute('open','');
+   for(const disclosure of await card.locator('.character-family-disclosure > summary').all()){if(await disclosure.isVisible())await disclosure.press('Enter')}
+   const checkGeometry=async()=>{
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+    const geometry=await card.evaluate(el=>({width:innerWidth,pairs:[...el.querySelectorAll('.character-family-pair')].filter(n=>n.getClientRects().length).map(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),overflow:[...el.querySelectorAll('.character-family-table')].filter(n=>n.getClientRects().length).some(n=>n.scrollWidth-n.clientWidth>2),minSummary:Math.min(...[...el.querySelectorAll('summary')].filter(n=>n.getClientRects().length).map(n=>n.getBoundingClientRect().height))}));
+    expect(geometry.pairs.every(n=>n===(geometry.width>=768?2:1))).toBe(true);
+    expect(geometry.overflow).toBe(false);expect(geometry.minSummary).toBeGreaterThanOrEqual(44);
+   };
+   await checkGeometry();
+   // Keyboard traversal may scroll the outer summary behind the sticky navigation
+   // while a nested disclosure has focus. Verify focus visibility independently,
+   // then scan from a stable, unobscured family entry position in every viewport.
+   await expect.poll(()=>page.evaluate(()=>{const el=document.activeElement;if(!el?.closest('.profile-character-family'))return false;const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();const top=Math.max(header?.bottom||0,nav?.bottom||0);return r.top>=top-1&&r.bottom<=innerHeight+1;})).toBe(true);
+   await summary.evaluate(el=>el.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'}));
+   await expect.poll(()=>summary.evaluate(el=>{const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();return r.top>=Math.max(header?.bottom||0,nav?.bottom||0)-1&&r.bottom<=innerHeight+1;})).toBe(true);
+   await page.addScriptTag({content:axe.source});
+   const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
+   findings.push({theme,label,passes:result.passes.length,violations:result.violations.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)})),incomplete:result.incomplete.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)}))});
+   await fs.writeFile(path.join(dir,'axe-families.json'),JSON.stringify(findings,null,2));
+   expect.soft(result.violations.map(r=>({id:r.id,nodes:r.nodes.map(n=>({target:n.target,detail:n.failureSummary}))})),theme+' '+label+' axe').toEqual([]);
+   expect.soft(result.incomplete.filter(r=>r.id==='aria-prohibited-attr').map(r=>r.id)).toEqual([]);
+   expect(result.passes.length).toBeGreaterThan(0);
+   await card.screenshot({path:path.join(dir,theme+'-'+label+'.png'),animations:'disabled'});
+   if(label==='large'){await page.setViewportSize({width:320,height:800});await checkGeometry();await page.setViewportSize(original)}
+   await summary.press('Enter');await expect(card).not.toHaveAttribute('open','');await expect(summary).toBeFocused();
+  }
+ }
+ await testInfo.attach('character-family-accessibility',{path:path.join(dir,'axe-families.json'),contentType:'application/json'});
+});

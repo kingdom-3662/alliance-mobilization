@@ -3219,14 +3219,15 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  const card=page.locator('#app > .profile-character-family');
  await expect(card).toBeVisible();
  await expect(card).not.toHaveAttribute('open','');
- await expect(card.locator('summary').first()).toContainText('15 current');
- await expect(card.locator('summary').first()).toContainText('1 current status unknown');
- await expect(card.locator('summary').first()).toContainText('1 historical');
+ await expect(card.locator('summary').first()).toContainText('Characters: 17');
+ await expect(card.locator('summary').first()).toContainText('Unconfirmed current ownership: 1');
+ await expect(card.locator('summary').first()).toContainText('Historical: 1');
  await card.locator('summary').first().click();
  await expect(card.locator('.character-family-featured').filter({hasText:'Fictional main'})).toBeVisible();
  await expect(card.locator('.character-family-featured').filter({hasText:'Fictional secondary'})).toBeVisible();
  const farmGroup=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Farm characters',exact:true})});
- await expect(farmGroup.locator('table.character-family-table').first().getByRole('columnheader',{name:'Ownership',exact:true})).toBeVisible();
+ await expect(farmGroup.locator('table.character-family-table').first().getByRole('columnheader')).toHaveCount(1);
+ await expect(farmGroup.locator('table.character-family-table').first().getByRole('columnheader',{name:'Character',exact:true})).toBeVisible();
  await expect(farmGroup.locator('table.character-family-table').first().locator('tbody tr')).toHaveCount(6);
  const columns=await card.locator('.character-family-pair').first().evaluate(el=>({count:getComputedStyle(el).gridTemplateColumns.split(' ').length,width:innerWidth}));
  expect(columns.count).toBe(columns.width>=768?2:1);
@@ -3236,8 +3237,9 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(more).not.toHaveAttribute('open','');
  await more.locator('summary').click();
  await expect(more.getByText('Fictional non-AM farm',{exact:true})).toBeVisible();
- await expect(more.locator('tr[data-relationship-status="confirmed"]')).toContainText('Not established');
- await expect(card.locator('.character-family-section-note')).toBeVisible();
+ await expect(more.locator('tr[data-relationship-status="confirmed"] .character-family-exception')).toHaveText('Current ownership not established');
+ await expect(card.locator('.character-family-exception')).toHaveCount(1);
+ await expect(card.getByText('Current ownership',{exact:true})).toHaveCount(0);
  await expect(card.getByText('Historical relationships',{exact:true})).toBeVisible();
  const historicalGroup=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Historical relationships',exact:true})});
  await expect(historicalGroup.getByText('Fictional historical farm',{exact:true})).toBeVisible();
@@ -3369,4 +3371,35 @@ test('localized controls remain translated after toggles filters and comparison 
   await expectText('#app h1','Page not found');
  }
  expect(errors).toEqual([]);
+});
+
+
+test('real released character families are translated in all five locales and show uncertainty only when needed',async({page})=>{
+ test.setTimeout(120000);
+ for(const lang of ['en','de','es','fr','pl']){
+  await page.goto('/?lang='+lang+'#player/AndziaCAV');
+  const card=page.locator('.profile-character-family'),t=await page.evaluate(()=>({family:uiText('Character family'),main:uiText('Main and secondary characters'),farms:uiText('Farm characters'),count:uiMessage('Characters: {count}',{count:uiNumber(45)}),unknown:uiText('Current ownership not established'),more:uiMessage('More characters ({first}–{last})',{first:uiNumber(7),last:uiNumber(43)}),historical:uiText('Historical relationships'),history:uiText('Character history')}));
+  await expect(card.locator('.disclosure-title').first()).toHaveText(t.family);
+  await expect(card.locator('.disclosure-meta').first()).toHaveText(t.count);
+  await card.locator('summary').first().press('Enter');
+  await expect(card.getByRole('heading',{name:t.main,exact:true})).toBeVisible();
+  await expect(card.getByRole('heading',{name:t.farms,exact:true})).toBeVisible();
+  await expect(card.locator('.character-family-featured')).toHaveCount(2);
+  await expect(card.locator('.character-family-exception')).toHaveCount(0);
+  await expect(card.locator('.character-family-more summary .disclosure-title')).toHaveText(t.more);
+  await card.locator('.character-family-more summary').press('Enter');
+  await expect(card.locator('.character-family-name-table tbody tr')).toHaveCount(43);
+  await expect(card.locator('.character-family-name-table tbody tr').last()).toBeVisible();
+  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent('㋡MonkeyDbroutch'));
+  await card.locator('summary').first().press('Enter');
+  await expect(card.locator('.character-family-exception')).toHaveCount(8);
+  await expect(card.locator('.character-family-exception').first()).toHaveText(t.unknown);
+  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent('świoniu'));
+  await card.locator('summary').first().press('Enter');
+  await expect(card.getByRole('heading',{name:t.historical,exact:true})).toBeVisible();
+  await expect(card.locator('.character-family-history summary .disclosure-title')).toHaveText(t.history);
+  await card.locator('.character-family-history summary').press('Enter');
+  await expect(card.locator('.character-family-history-table')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
 });
