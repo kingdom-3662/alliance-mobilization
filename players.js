@@ -953,35 +953,34 @@ function profileRoleSymbol(a){
  return '<span class="profile-role-symbol" data-profile-symbol="'+esc(paths[kind]?kind:'unknown')+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" focusable="false">'+(paths[kind]||paths.unknown)+'</svg></span>';
 }
 function profileIdentityHeading(name,p,a=assessmentForPlayer(p)){
- const {copy,strip}=profileAssessmentContext(p,a);
- return '<div class="profile-identity-heading">'+profileRoleSymbol(a)+'<div class="profile-identity-copy"><h1><bdi>'+esc(name)+'</bdi></h1>'+copy+'</div>'+strip+'</div>';
+ return '<div class="profile-identity-heading">'+profileRoleSymbol(a)+'<div class="profile-identity-copy"><h1><bdi>'+esc(name)+'</bdi></h1>'+profileAssessmentContext(p,a)+'</div></div>';
 }
-// A full-row relationship is one navigation target. The displayed name and
-// accessible relationship caption remain separate from the selected identity.
+// Adaptive T: one compact inline relationship per qualified destination.
+// No full-width strip, no invented ownership and no duplicate current link.
 function profileHeaderRelationRow(label,name,assessment,physical=false){
- const copy='<span class="profile-relation-copy"><small class="muted">'+esc(uiText(label))+'</small><strong><bdi>'+esc(name)+'</bdi></strong>'+(assessment?.profileId===null?'<small class="muted">'+esc(uiText('No recorded results'))+'</small>':'')+'</span>';
+ const copy='<span class="profile-relation-copy"><small class="muted">'+esc(uiText(label))+'</small><strong><bdi>'+esc(name)+'</bdi></strong></span>';
  const icon='<span class="profile-relation-symbol">'+(assessment?profileRoleSymbol(assessment):signalMetricIcon('arrowRight'))+'</span>';
- return assessment?'<a class="player-link profile-related-link'+(physical?' current-character-name-link profile-current-name-link':'')+'" href="#player/'+encodeURIComponent(assessment.id)+'">'+icon+copy+signalMetricIcon('chevronRight','identity-person-chevron')+'</a>':'<div class="profile-relation-static">'+icon+copy+'</div>';
+ const note=assessment?.profileId===null?'No recorded results':assessment?.operation==='joint'?'Jointly operated':assessment?.operation==='unqualified'?'Character context not fully established':null;
+ const content=assessment?'<a class="player-link profile-related-link'+(physical?' current-character-name-link profile-current-name-link':'')+'" href="#player/'+encodeURIComponent(assessment.id)+'">'+icon+copy+signalMetricIcon('chevronRight','identity-person-chevron')+'</a>':'<div class="profile-relation-static">'+icon+copy+'</div>';
+ return '<div class="profile-relation-item">'+content+(note?'<span class="profile-relation-note muted">'+esc(uiText(note))+'</span>':'')+'</div>';
 }
 function profileAssessmentContext(p,a=assessmentForPlayer(p),data=D){
- if(!a)return {copy:'',strip:''};
+ if(!a)return '';
  const m=profileHeaderModel(a,p,data),parts=[m.role,m.status].filter(Boolean);
  if(m.uncertain)parts.push('Character context not fully established');
- const context=parts.length?'<p class="profile-assessment-context muted">'+parts.map(t=>esc(uiText(t))).join(' <span class="profile-context-separator" aria-hidden="true">·</span> ')+'</p>':'';
+ const previousInfo=m.previous?'<button type="button" class="profile-signals-info pp-info profile-context-help" '+chartTooltipAttributes(uiText(m.status||'Previous assessment'),'',uiText('This profile shows an earlier assessment context, not whether the player is still active.'))+'>'+signalMetricIcon('info')+'</button>':'';
+ const context=parts.length?'<div class="profile-context-line"><p class="profile-assessment-context muted">'+parts.map(t=>esc(uiText(t))).join(' <span class="profile-context-separator" aria-hidden="true">·</span> ')+'</p>'+previousInfo+'</div>':'';
  const main=m.mainLink?'<div class="profile-main-link"><a class="player-link" href="#player/'+encodeURIComponent(m.mainLink.id)+'">'+profileRoleSymbol(m.mainLink)+'<span class="muted">'+esc(uiText(m.mainLink.operation==='joint'?'Team profile':'Main character'))+'</span><bdi>'+esc(assessmentDisplayName(m.mainLink))+'</bdi>'+signalMetricIcon('chevronRight','identity-person-chevron')+'</a></div>':'';
- const previous=m.previous?'<p class="profile-assessment-explanation muted">'+signalMetricIcon('info','profile-context-icon')+esc(uiText('This profile shows an earlier assessment context, not whether the player is still active.'))+'</p>':'';
  const uncertain=m.uncertain?'<p class="profile-assessment-explanation muted">'+esc(uiText('Recorded results remain available. Some identity or operating-period details are not yet established.'))+'</p>':'';
  const unknown=m.operatorUnknown&&!m.uncertain?'<p class="profile-assessment-explanation muted">'+esc(uiText('Current operator unknown'))+'</p>':'';
- const team=m.team?'<div class="profile-header-team"><span class="profile-relation-symbol">'+signalMetricIcon('users','profile-context-icon')+'</span><span class="profile-relation-copy"><strong>'+esc(uiMessage('Team: {name}',{name:m.team}))+'</strong></span></div>':'';
+ const team=m.team?'<div class="profile-header-team"><span class="profile-relation-symbol">'+signalMetricIcon('users','profile-context-icon')+'</span><span class="profile-relation-copy"><span>'+esc(uiMessage('Team: {name}',{name:m.team}))+'</span></span></div>':'';
  const hasPhysical=m.previous&&m.physical&&m.physical!==assessmentDisplayName(a);
  const sameDestination=hasPhysical&&m.currentCharacter&&m.related.length===1&&m.related[0].id===m.currentCharacter.id;
  const physical=hasPhysical?'<div class="profile-header-current-name">'+profileHeaderRelationRow('Current character name',m.physical,m.currentCharacter,true)+'</div>':'';
  const related=sameDestination?'':m.related.map(x=>profileHeaderRelationRow('Current related profiles',assessmentDisplayName(x),x)).join('');
- const rich=m.previous||!!m.team;
- const inline=main&&!rich?'<div class="profile-identity-relations profile-identity-inline">'+main+'</div>':'';
  const links=physical||related?'<div class="profile-current-links">'+physical+related+'</div>':'';
- const strip=rich&&(team||main||links||previous)?'<div class="profile-identity-relations profile-identity-strip">'+team+main+links+previous+'</div>':'';
- return {copy:'<div class="profile-identity-context"><div class="profile-context-copy">'+context+uncertain+unknown+'</div>'+inline+'</div>',strip};
+ const relations=main||team||links?'<div class="profile-identity-relations profile-identity-inline">'+main+links+team+'</div>':'';
+ return '<div class="profile-identity-context"><div class="profile-context-copy">'+context+uncertain+unknown+'</div>'+relations+'</div>';
 }
 function assessmentMetadataInline(a){
  const context=assessmentMetadataText(a);
