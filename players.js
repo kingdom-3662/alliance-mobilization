@@ -470,10 +470,10 @@ function approvedCharacterFamily(player,data=D){
 const identityEvidenceCache=new WeakMap();
 function identityEvidence(data=D){
  const source=data.characterFamilies,registry=data.assessmentRegistry,players=data.players;
- if(!source||source.publicationApproved!==true||!Array.isArray(players))return {current:new Map(),former:new Map(),previous:new Map()};
+ if(!source||source.publicationApproved!==true||!Array.isArray(players))return {current:new Map(),former:new Map(),previous:new Map(),teams:new Map()};
  const cached=identityEvidenceCache.get(source);
  if(cached?.registry===registry&&cached.players===players)return cached;
- const current=new Map(),former=new Map(),previous=new Map(),byPlayer=new Map(players.map(p=>[p.id,p]));
+ const current=new Map(),former=new Map(),previous=new Map(),teams=new Map(),byPlayer=new Map(players.map(p=>[p.id,p]));
  const add=(map,key,value)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(value)};
  for(const player of players){
   const family=approvedCharacterFamily(player,data);if(!family)continue;
@@ -482,13 +482,14 @@ function identityEvidence(data=D){
    if((c.relationshipStatus||'current')==='current')add(current,key,c.name);
   }
   for(const h of family.history||[])if(h.kind==='previous_name'&&(h.characterKey||h.governorId))add(former,h.characterKey||h.governorId,h);
+  for(const team of family.teams||[])if(team.status==='current'&&!team.dissolved&&team.operation==='joint')for(const key of team.jointCharacters||[])add(teams,key,team);
  }
  for(const assessment of registry?.assessments||[]){
   if(assessment.period!=='historical'||assessment.characterKeys?.length!==1||assessment.profileId===null)continue;
   const name=assessmentDisplayName(assessment),player=byPlayer.get(assessment.profileId);
   if(player?.events?.some(r=>r.displayName===name||r.name===name))add(previous,assessment.characterKeys[0],name);
  }
- const index={current,former,previous,registry,players};identityEvidenceCache.set(source,index);return index;
+ const index={current,former,previous,teams,registry,players};identityEvidenceCache.set(source,index);return index;
 }
 function identityCurrentCharacter(character,data=D){
  const key=character?.characterKey||character?.governorId;if(!key)return null;
@@ -524,9 +525,15 @@ function identityPersonAssessment(label,data=D){
  const registry=data.assessmentRegistry;if(!registry)return null;
  const explicit=Object.hasOwn(reviewedIdentityPeople,label)?reviewedIdentityPeople[label]:null;
  const legacy=registry.legacyRoutes?.[label]||[];
- const candidates=registry.assessments.filter(a=>a.profileId!==null&&
-  (explicit?a.id===explicit:a.label===label||a.profileId===label||legacy.includes(a.id))&&
-  (a.role==='main'||a.role==='unqualified')&&data.players.some(p=>p.id===a.profileId));
+ const eligible=a=>a.profileId!==null&&(a.role==='main'||a.role==='unqualified')&&data.players.some(p=>p.id===a.profileId);
+ const candidates=registry.assessments.filter(a=>eligible(a)&&(a.label===label||a.profileId===label||legacy.includes(a.id)));
+ // A reviewed alias is not authority to override a newly conflicting exact
+ // registry entry. Fail closed if distinct candidates exist.
+ if(explicit){
+  const reviewed=registry.assessments.find(a=>eligible(a)&&a.id===explicit);
+  if(!reviewed||candidates.some(a=>a.id!==reviewed.id))return null;
+  return reviewed;
+ }
  return candidates.length===1?candidates[0]:null;
 }
 function identityPersonLink(label,data=D,selfId=null){
@@ -854,12 +861,25 @@ function profileHeaderModel(a,p=null,data=D){
  const identity=p?profileIdentity(p,data):null;
  const physical=identity?.physicalName||null;
  const selectedKey=identity?.selected?.characterKey||identity?.selected?.governorId;
- const teams=(identity?.family?.teams||[]).filter(t=>t.status==='current'&&!t.dissolved&&t.jointCharacters?.includes(selectedKey));
- const team=a?.period==='current'&&a?.operation==='joint'&&teams.length===1?teams[0].name:null;
+ const teamKeys=selectedKey?[selectedKey]:(a?.characterKeys||[]);
+ const teamRecords=teamKeys.flatMap(key=>identityEvidence(data).teams.get(key)||[]);
+ const teams=[...new Map(teamRecords.map(t=>[JSON.stringify([t.name,[...(t.members||[])].sort(),[...(t.jointCharacters||[])].sort(),t.established||'']),t])).values()];
+ const jointTeam=a?.period==='current'&&a?.operation==='joint'&&teams.length===1?teams[0]:null;
+ const team=jointTeam?.name||null;
+ // A related main character is contextual navigation, not a new assertion
+ // of ownership. Resolve only a unique qualified current main in the same
+ // explicitly approved family or joint team.
+ let mainLink=null;
+ if(a?.period==='current'&&['farm','secondary'].includes(a.role)){
+  const activeJoint=new Set((identity?.family?.teams||[]).filter(t=>t.status==='current'&&!t.dissolved).flatMap(t=>t.jointCharacters||[]));
+  const keys=jointTeam?jointTeam.jointCharacters||[]:a.operation==='individual'?(identity?.family?.characters||[]).filter(c=>c.role==='main'&&(c.relationshipStatus||'current')==='current'&&!activeJoint.has(c.characterKey||c.governorId)).map(c=>c.characterKey||c.governorId):[];
+  const candidates=(data.assessmentRegistry?.assessments||[]).filter(x=>x.id!==a.id&&x.role==='main'&&x.period==='current'&&x.operation===a.operation&&x.profileId!==null&&x.characterKeys.some(k=>keys.includes(k)));
+  if(candidates.length===1)mainLink=candidates[0];
+ }
  const status=previous?(a.operation==='individual'?'Previous individual performance profile':a.operation==='joint'?'Previous joint performance profile':'Previous assessment'):
   a?.operation==='joint'?'Jointly operated':null;
  const related=previous?relatedAssessmentHistory(a,data).filter(x=>x.period==='current'):[];
- return {role,status,previous,uncertain,team,related,physical,operatorUnknown:identity?.selected?.relationshipStatus==='confirmed',empty:a?.profileId===null};
+ return {role,status,previous,uncertain,team,mainLink,related,physical,operatorUnknown:identity?.selected?.relationshipStatus==='confirmed',empty:a?.profileId===null};
 }
 function profileAssessmentContext(p,a=assessmentForPlayer(p),data=D){
  if(!a)return '';
@@ -867,12 +887,13 @@ function profileAssessmentContext(p,a=assessmentForPlayer(p),data=D){
  if(m.uncertain)parts.push('Character context not fully established');
  const context=parts.length?'<p class="profile-assessment-context muted">'+parts.map(t=>esc(uiText(t))).join(' <span class="profile-context-separator" aria-hidden="true">·</span> ')+'</p>':'';
  const team=m.team?'<p class="profile-header-team muted">'+signalMetricIcon('users','profile-context-icon')+esc(uiMessage('Team: {name}',{name:m.team}))+'</p>':'';
+ const main=m.mainLink?'<div class="profile-main-link"><span class="muted">'+esc(uiText('Related main character'))+'</span><a class="player-link" href="#player/'+encodeURIComponent(m.mainLink.id)+'"><bdi>'+esc(assessmentDisplayName(m.mainLink))+'</bdi>'+signalMetricIcon('chevronRight','identity-person-chevron')+'</a></div>':'';
  const previous=m.previous?'<p class="profile-assessment-explanation muted">'+esc(uiText('This profile shows an earlier assessment context, not whether the player is still active.'))+'</p>':'';
  const uncertain=m.uncertain?'<p class="profile-assessment-explanation muted">'+esc(uiText('Recorded results remain available. Some identity or operating-period details are not yet established.'))+'</p>':'';
  const unknown=m.operatorUnknown&&!m.uncertain?'<p class="profile-assessment-explanation muted">'+esc(uiText('Current operator unknown'))+'</p>':'';
  const physical=m.previous&&m.physical&&m.physical!==assessmentDisplayName(a)?'<p class="profile-header-current-name muted">'+esc(uiText('Current character name'))+' · <strong><bdi>'+esc(m.physical)+'</bdi></strong></p>':'';
  const related=m.related.length?'<div class="profile-current-links"><span class="profile-related-label muted">'+esc(uiText('Current related profiles'))+'</span>'+m.related.map(x=>'<a class="player-link profile-related-link" href="#player/'+encodeURIComponent(x.id)+'"><span class="identity-person-copy"><strong><bdi>'+esc(assessmentDisplayName(x))+'</bdi></strong><small class="muted">'+esc(x.profileId===null?uiText('No recorded results'):assessmentMetadataText(x))+'</small></span>'+signalMetricIcon('chevronRight','identity-person-chevron')+'</a>').join('')+'</div>':'';
- return context+team+previous+uncertain+unknown+physical+related;
+ return context+team+main+previous+uncertain+unknown+physical+related;
 }
 function assessmentMetadataInline(a){
  const context=assessmentMetadataText(a);
