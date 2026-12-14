@@ -3484,3 +3484,8 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
  .topbar .search-wrap input{font-size:16px}
  :is(.table-scroll,.chart-viewport,.chart-axis-scroll,.event-results-scroll,.directory-listing-scroll,.signal-listing-scroll,.profile-history-scroll,.dashboard-history-scroll,.event-history-scroll,.compare-table-scroll,.compare-distribution-scroll,.in-page-nav-items){overscroll-behavior-x:contain}
 }
+
+/* Prevent automatic iOS focus zoom consistently, without disabling user zoom. */
+@media (max-width:900px),(any-pointer:coarse){
+ :is(input,textarea,select,[contenteditable="true"],[contenteditable="plaintext-only"]){font-size:max(16px,1em)!important}
+}

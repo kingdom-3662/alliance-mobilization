@@ -419,3 +419,5 @@ The December source transcription `Vɛfɗ` is corrected to `Vɛƭơ` during publ
 ### Mobile touch and viewport regression coverage
 
 The document root suppresses horizontal overflow and horizontal overscroll without disabling pinch zoom or intentional local scrolling. Search input uses a 16px font at mobile widths to avoid automatic iOS focus zoom. Search result activation survives input blur during a touch gesture; a swipe is not treated as selection. Touch-enabled Chromium and WebKit compatibility tests check tap navigation with intervening blur and root scrolling at 320, 390 and 430px across the main routes.
+
+Physical-device follow-up: global search now activates completed touch gestures directly, even if the virtual keyboard dismisses and no synthetic click follows. Movement, changed hit target or scrolling cancels activation. All input, select, textarea and editable fields use a minimum 16px font on mobile/coarse-pointer devices; native pinch zoom remains enabled. Regression suppresses the click and checks visible control font sizes across routes.

@@ -1242,7 +1242,11 @@ test('touch search opens profiles and the mobile document cannot pan horizontall
  await expect(option).toBeVisible();
  // Emulate the browser ordering which caused the real-device defect:
  // the focused input blurs after touch starts, but before activation.
- await option.evaluate(el=>el.addEventListener('pointerdown',()=>document.getElementById('globalSearch').blur(),{once:true}));
+ // Suppress the synthetic click entirely, as on the affected physical device.
+ await option.evaluate(el=>{
+  el.addEventListener('pointerdown',()=>document.getElementById('globalSearch').blur(),{once:true});
+  document.addEventListener('click',e=>{if(e.target.closest('[data-global-option]')){e.preventDefault();e.stopImmediatePropagation()}},true);
+ });
  await option.tap();
  await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#player/'+encodeURIComponent(player.id));
  await expect(page.locator('#app h1')).toHaveText(player.currentName);
@@ -1256,9 +1260,11 @@ test('touch search opens profiles and the mobile document cannot pan horizontall
     window.scrollTo({left:500,top:0,behavior:'instant'});
     await new Promise(resolve=>requestAnimationFrame(resolve));
     const root=document.documentElement;
-    const result={overflow:root.scrollWidth-root.clientWidth,x:window.scrollX,viewport:visualViewport?.width||innerWidth,layout:root.clientWidth};
+    const controls=[...document.querySelectorAll('input,textarea,select,[contenteditable=true]')].filter(el=>el.getClientRects().length).map(el=>({id:el.id||el.className,size:parseFloat(getComputedStyle(el).fontSize)}));
+    const result={overflow:root.scrollWidth-root.clientWidth,x:window.scrollX,viewport:visualViewport?.width||innerWidth,layout:root.clientWidth,controls};
     window.scrollTo({left:0,top:0,behavior:'instant'});return result;
    });
+   for(const c of geometry.controls)expect(c.size,route+' '+c.id+' focus font').toBeGreaterThanOrEqual(16);
    expect(geometry.overflow,route+' at '+width).toBeLessThanOrEqual(1);
    expect(Math.abs(geometry.x),route+' root horizontal scroll').toBeLessThanOrEqual(1);
    expect(Math.abs(geometry.viewport-geometry.layout),route+' viewport scale').toBeLessThanOrEqual(1);
