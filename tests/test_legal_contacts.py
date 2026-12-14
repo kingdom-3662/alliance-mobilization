@@ -66,6 +66,21 @@ class LegalContactsTests(unittest.TestCase):
             path.write_text(path.read_text(encoding="utf-8").replace("<html ", '<html data-legal-draft="true" ', 1), encoding="utf-8")
         self.assertNotEqual(self.invoke().returncode, 0)
 
+    def test_all_five_languages_keep_contacts_and_draft_scope(self):
+        for name in ("legal.html", "privacy.html"):
+            content = (ROOT / name).read_text(encoding="utf-8")
+            for language in ("en", "de", "es", "fr", "pl"):
+                self.assertEqual(content.count(f'data-legal-language="{language}"'), 1)
+            for key in ("OPERATOR_NAME", "OPERATOR_ADDRESS", "CONTACT_EMAIL"):
+                self.assertEqual(content.count("@@LEGAL_" + key + "@@"), 5)
+            if name == "privacy.html":
+                for language in ("en", "de", "es", "fr", "pl"):
+                    self.assertEqual(content.count(f'data-hybrid-privacy-scope="{language}"'), 1)
+                for key in ("JOINT_NAME", "JOINT_ADDRESS"):
+                    self.assertEqual(content.count("@@LEGAL_" + key + "@@"), 5)
+        # Publication may only be explicitly enabled by removing both markers;
+        # this structural check also protects later approved page revisions.
+
     def test_missing_secret_fails_without_writes(self):
         self.approve_fixture()
         before = (self.directory / "legal.html").read_bytes()
@@ -119,6 +134,20 @@ class LegalStagingTests(unittest.TestCase):
         self.assertFalse((self.site / "privacy.html").exists())
         self.assertNotIn('class="site-footer-legal"', (self.site / "index.html").read_text(encoding="utf-8"))
         self.assertIn('class="site-footer"', (self.site / "index.html").read_text(encoding="utf-8"))
+
+    def test_one_remaining_draft_blocks_both_pages(self):
+        for draft in ("legal.html", "privacy.html"):
+            with self.subTest(draft=draft):
+                for path in self.source.glob("*.html"):
+                    content = path.read_text(encoding="utf-8").replace('data-legal-draft="true"', '')
+                    if path.name == draft:
+                        content = content.replace("<html ", '<html data-legal-draft="true" ', 1)
+                    path.write_text(content, encoding="utf-8")
+                shutil.copyfile(ROOT / "index.html", self.site / "index.html")
+                self.invoke()
+                self.assertFalse((self.site / "legal.html").exists())
+                self.assertFalse((self.site / "privacy.html").exists())
+                self.assertNotIn('class="site-footer-legal"', (self.site / "index.html").read_text(encoding="utf-8"))
 
     def test_approved_pages_are_staged_with_links_and_version(self):
         for path in self.source.glob("*.html"):
