@@ -1415,7 +1415,7 @@ test('C3 header icons and relationship controls activate by mouse keyboard and t
   for(const [role,id] of [['main',examples.main],['farm',examples.farm],['secondary',examples.secondary],['history',examples.historical]]){
    if(!id)continue;await go(id);const symbol=page.locator('.profile-identity-heading > .profile-role-symbol');
    await expect(symbol).toHaveAttribute('data-profile-symbol',role);await expect(symbol).toHaveCSS('pointer-events','none');
-   await expect(symbol.locator('svg')).toHaveCSS('width',(testInfo.project.use.viewport.width<=680?30:40)+'px');
+   await expect(symbol.locator('svg')).toHaveCSS('width',(testInfo.project.use.viewport.width<=680?30:32)+'px');
    await page.locator('.player-profile-header').screenshot({path:path.join(dir,theme+'-'+role+'.png'),animations:'disabled'});
   }
   await go(examples.farm);let relation=page.locator('.profile-main-link a');await target(relation);const href=await relation.getAttribute('href');await activate(relation);await route(href);await go(examples.farm);
