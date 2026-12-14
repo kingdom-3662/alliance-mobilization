@@ -57,7 +57,7 @@ function signalTableRows(rows){
 function signalPagination(page,pages){return listingPagination(page,pages,'setSignalPage')}
 
 function signalTableContent(report,state){
- const rows=performanceSignalRows({...report,entries:report.entries.map(e=>({...e,player:{...e.player,names:profileSearchNames(e.player)}}))},state),pages=Math.max(1,Math.ceil(rows.length/signalPageSize)),page=Math.min(Math.max(0,state.page),pages-1);
+ const rows=performanceSignalRows(report,{...state,query:''}).filter(e=>profileMatchesQuery(e.player,state.query)),pages=Math.max(1,Math.ceil(rows.length/signalPageSize)),page=Math.min(Math.max(0,state.page),pages-1);
  return {rows:signalTableRows(rows.slice(page*signalPageSize,(page+1)*signalPageSize)),pagination:signalPagination(page,pages),count:uiMessage('{count} of {total} matching players',{count:uiNumber(rows.length),total:uiNumber(report.entries.length)}),info:listingPageInfo(page,signalPageSize,rows.length),page};
 }
 function signalControls(){
