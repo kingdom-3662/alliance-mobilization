@@ -3820,22 +3820,3 @@ test('F8 footer aligns shield and community typography with legal links in every
   }
  }
 });
-  for(const lang of ['en','de','es','fr','pl']){
-   await page.goto('/?lang='+lang+'#dashboard');
-   const footer=page.locator('.site-footer');
-   await expect(footer.locator('.site-footer-community')).toHaveText(await page.evaluate(()=>uiText('Built for our community.')));
-   await expect(footer.locator('#footerUpdated')).not.toBeEmpty();
-   const layout=await footer.evaluate(el=>{
-    const rect=s=>el.querySelector(s).getBoundingClientRect();
-    const textRect=s=>{const r=document.createRange();r.selectNodeContents(el.querySelector(s));return r.getBoundingClientRect()};
-    const title=textRect('.site-footer-name'),date=textRect('#footerUpdated'),community=textRect('.site-footer-community'),legal=textRect('.site-footer-links a'),brand=rect('.site-footer-brand'),context=rect('.site-footer-context');
-    const styles=s=>{const c=getComputedStyle(el.querySelector(s));return {font:c.fontSize,line:c.lineHeight,weight:c.fontWeight}};
-    return {small:innerWidth<=680,stacked:context.top>=brand.bottom-1,topAxis:Math.abs(title.bottom-date.bottom),lowerAxis:Math.abs(community.bottom-legal.bottom),sameTop:JSON.stringify(styles('.site-footer-name'))===JSON.stringify(styles('#footerUpdated')),sameBottom:styles('.site-footer-community').font===styles('.site-footer-links a').font&&styles('.site-footer-community').line===styles('.site-footer-links a').line,overflow:document.documentElement.scrollWidth-innerWidth,targets:[...el.querySelectorAll('.site-footer-links a')].map(a=>a.getBoundingClientRect().height)};
-   });
-   expect(layout.stacked).toBe(layout.small);expect(layout.sameTop).toBe(true);expect(layout.sameBottom).toBe(true);expect(layout.overflow).toBeLessThanOrEqual(2);
-   if(!layout.small){expect(layout.topAxis).toBeLessThanOrEqual(2);expect(layout.lowerAxis).toBeLessThanOrEqual(2);}
-   expect(layout.targets).toHaveLength(2);expect(layout.targets.every(h=>h>=44)).toBe(true);
-   await footer.screenshot({path:testInfo.outputPath('F3-footer-'+theme+'-'+lang+'.png'),animations:'disabled'});
-  }
- }
-});
