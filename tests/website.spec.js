@@ -3859,3 +3859,47 @@ test('mobile comparison sheet preserves focus, selection and explicit dismissal'
  await field.click();await backdrop.click({position:{x:4,y:4}});await expect(popup).toBeHidden();
  await field.click();await field.fill('Ares');await field.press('ArrowDown');await field.press('Enter');await expect(popup).toBeHidden();await expect(field).toHaveAttribute('data-compare-id',/.+/);
 });
+
+
+test('legal documents share F8 footer, responsive navigation and appearance',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ const geometry=()=>page.evaluate(()=>{
+  const footer=document.querySelector('.site-footer-inner'),brand=footer.querySelector('.site-footer-brand'),mark=brand.querySelector('.site-footer-mark'),links=[...footer.querySelectorAll('.site-footer-links a')],rect=el=>el.getBoundingClientRect(),s=getComputedStyle(footer);
+  return {padding:[s.paddingTop,s.paddingBottom,s.paddingLeft,s.paddingRight],shield:[rect(mark).width,rect(mark).height],brandLeft:rect(brand).left,linkRight:rect(links[1]).right,stacked:rect(links[1]).top>=rect(links[0]).bottom-1,overflow:document.documentElement.scrollWidth-innerWidth,visible:links.every(a=>rect(a).width>=44&&rect(a).height>=(innerWidth<=680?24:44)-1)};
+ });
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const lang of ['en','de','es','fr','pl']){
+   await page.goto('/?lang='+lang+'#dashboard');
+   const baseline=await geometry();
+   for(const route of ['legal.html','privacy.html']){
+    await page.goto('/'+route+'?lang='+lang);
+    await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+    await expect(page.locator('.site-footer-name')).toHaveText('Kingdom 3662');
+    await expect(page.locator('.site-footer-community')).toBeVisible();
+    await expect(page.locator('.site-footer-links a[aria-current="page"]')).toHaveAttribute('data-locale-link',route);
+    await expect(page.locator('#appearanceControl summary')).toBeVisible();
+    await expect(page.locator('#languageControl summary')).toBeVisible();
+    await expect(page.locator('#mainNavigation a')).toHaveCount(5);
+    const actual=await geometry();
+    expect(actual.padding).toEqual(baseline.padding);expect(actual.shield).toEqual([36,36]);
+    expect(Math.abs(actual.brandLeft-baseline.brandLeft)).toBeLessThanOrEqual(2);
+    expect(actual.stacked).toBe(baseline.stacked);expect(actual.overflow).toBeLessThanOrEqual(2);expect(actual.visible).toBe(true);
+    if(lang==='en'){
+     await page.locator('#appearanceControl summary').click();
+     await page.locator('#appearanceControl input[value="'+(theme==='dark'?'light':'dark')+'"]').check();
+     await expect(page.locator('html')).toHaveAttribute('data-theme',theme==='dark'?'light':'dark');
+     await page.locator('#appearanceControl input[value="system"]').check();
+     await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+     await page.locator('#appearanceControl summary').click();
+     if(testInfo.project.use.viewport.width<=900){
+      await page.locator('#mobileMenuButton').click();await expect(page.locator('#mainNavigation')).toBeVisible();
+      await page.locator('#mobileMenuButton').press('Escape');await expect(page.locator('#mainNavigation')).toBeHidden();
+     }else await expect(page.locator('#mainNavigation')).toBeVisible();
+     await page.locator('.site-footer').scrollIntoViewIfNeeded();
+     await page.screenshot({path:'screenshots/'+testInfo.project.name+'/'+route.replace('.html','')+'-footer-'+theme+'.png'});
+    }
+   }
+  }
+ }
+});
