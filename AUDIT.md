@@ -1072,3 +1072,6 @@ The operator confirmed ms2 F2 has left the kingdom and requested removal from th
 
 ### Confirmed Iceball and Icefarm histories
 Final operator confirmation: main profile RamONa → Aresツ → ✗ Ares ✗ → ・Iceball・ → ・Ares・; farm ms2 F1 → Aresfff1 → ・Icefarm・ → Aresf0. Main profile continuity spans the previously qualified transfer; attach name history to the correct physical keys without inventing a transfer date. Correct current farm label while preserving frozen scores, event observations and routes. Regression coverage added; validation pending.
+
+### Final C3 header and interaction review
+Source inspection found bespoke role drawings and visibility-only header-link assertions. Refine the same castle/swords/wheat/team/history/help vocabulary with clearer line shapes and larger glyphs, retain the approved circles and layout, and expand link target styling without introducing a card. Add actual route activation with click/Enter/tap across the five configured browser projects, plus representative light/dark header screenshots. Existing copy fallback remains interactive. CI and visual artifact review pending; no physical-device verification claimed.

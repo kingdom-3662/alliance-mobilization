@@ -885,14 +885,14 @@ function profileHeaderModel(a,p=null,data=D){
 function profileRoleSymbol(a){
  const kind=a?.period==='historical'?'history':a?.operation==='joint'&&a?.role==='main'?'team':a?.role||'unknown';
  const paths={
-  main:'<path d="M3 22V10h4V6l5 3 5-3v4h4v12H3Z"/><path d="M3 10V4h3v3h2V4M16 4v3h2V4h3v6M9 22v-5a3 3 0 0 1 6 0v5M7 13h1m8 0h1"/>',
-  farm:'<path d="M5 21 19 7M8 18c-4-1-5-4-4-7 4 0 6 2 6 5M12 14c-4-1-5-4-4-7 4 0 6 2 6 5M16 10c-1-4 1-7 5-7 1 4-1 7-5 7M10 16c3 0 6 1 7 4-4 1-7 0-9-2M14 12c3 0 6 1 7 4-4 1-7 0-9-2"/>',
-  secondary:'<path d="m4 20 8-8M3 16l5 5M20 4l-3 7-4 1-1-4 7-3ZM4 4l3 7 4 1 1-4-7-3ZM13 13l7 7M16 21l5-5"/>',
-  team:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M21 20v-3a6 6 0 0 0-4-5"/>',
-  history:'<path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7M12 7v5l3 2"/>',
-  unknown:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4m.1 3h.01"/>'
+  main:'<path d="M3 21V8h2V5h3v3h2V4h4v4h2V5h3v3h2v13H3Z"/><path d="M9 21v-4a3 3 0 0 1 6 0v4M6.5 11v2M12 8v3M17.5 11v2"/>',
+  farm:'<path d="M3 21 17 7M7 17c-4 0-5-3-5-6 3 0 6 1 6 5M11 13c-4 0-5-3-5-6 3 0 6 1 6 5M15 9c-2-4 0-7 4-7 1 4-1 7-4 7M8 16c3-1 6 1 7 4-4 1-7-1-7-4M12 12c3-1 6 1 7 4-4 1-7-1-7-4M16 8c3-1 6 1 6 4-3 1-6-1-6-4"/>',
+  secondary:'<path d="m14.5 17.5 3 3M13 19l6-6M3 3l7 2 9 10-4 4L5 10 3 3ZM9.5 17.5l-3 3M5 13l6 6M21 3l-2 7-3 3M14 5l7-2M5 15l4-4"/>',
+  team:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
+  history:'<path d="M3 12a9 9 0 1 1 2.64 6.36M3 4v8h8M12 7v5l4 2"/>',
+  unknown:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4m.1 3h.01"/>'
  };
- return '<span class="profile-role-symbol" data-profile-symbol="'+esc(paths[kind]?kind:'unknown')+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+(paths[kind]||paths.unknown)+'</svg></span>';
+ return '<span class="profile-role-symbol" data-profile-symbol="'+esc(paths[kind]?kind:'unknown')+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" focusable="false">'+(paths[kind]||paths.unknown)+'</svg></span>';
 }
 function profileIdentityHeading(name,p,a=assessmentForPlayer(p)){
  return '<div class="profile-identity-heading">'+profileRoleSymbol(a)+'<div class="profile-identity-copy"><h1><bdi>'+esc(name)+'</bdi></h1>'+profileAssessmentContext(p,a)+'</div></div>';

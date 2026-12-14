@@ -3676,3 +3676,21 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .page-action-row>.detail-back:hover{color:var(--ui-primary)}
 .page-action-row>.detail-back:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 .compare-setup-footer:empty{display:none}
+
+/* Final C3 icon and interaction polish: coherent line icons, not badges.
+   Decorative SVGs never intercept a link or button's hit target. */
+.profile-role-symbol{background:var(--surface-recessed);color:var(--ui-primary);box-sizing:border-box;pointer-events:none}
+.profile-role-symbol svg{display:block;width:40px;height:40px;stroke-width:var(--icon-stroke);overflow:visible;pointer-events:none}
+.profile-main-link .profile-role-symbol{background:transparent;color:currentColor}
+.profile-main-link .profile-role-symbol svg{width:20px;height:20px}
+.player-profile-header .profile-main-link a,.player-profile-header .profile-related-link{min-height:44px;min-width:44px;box-sizing:border-box;cursor:pointer;touch-action:manipulation;max-width:100%}
+.player-profile-header .profile-main-link a{padding:0 var(--space-sm);border-radius:var(--control-radius,8px);justify-content:flex-start}
+.player-profile-header .profile-main-link a:is(:hover,:focus-visible),.player-profile-header .profile-related-link:is(:hover,:focus-visible){color:var(--ui-primary);background:var(--ui-selected);text-decoration:underline;text-underline-offset:3px}
+.player-profile-header .profile-related-link{padding-inline:var(--space-sm)}
+.page-action-row>.detail-back,.page-action-row .page-action-button,.profile-character-family a.player-link,.profile-character-family summary,.profile-character-family button{touch-action:manipulation;cursor:pointer}
+.page-action-row .page-action-button:not(:disabled),.page-action-row>.detail-back{min-width:44px}
+.page-action-row .page-action-button svg,.page-action-row>.detail-back svg,.profile-character-family a.player-link svg,.profile-identity-relations a svg{pointer-events:none}
+.page-share-status:not(:has(input)){pointer-events:none}
+.profile-character-family a.player-link{min-width:44px;min-height:44px;box-sizing:border-box;border-radius:4px}
+.profile-character-family a.player-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+@media(max-width:680px){.profile-role-symbol svg{width:30px;height:30px}.profile-main-link .profile-role-symbol svg{width:20px;height:20px}.player-profile-header .profile-main-link{align-items:center}.player-profile-header .profile-main-link a{padding-inline:var(--space-xs)}}

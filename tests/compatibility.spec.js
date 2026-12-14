@@ -1400,3 +1400,30 @@ test('touch search opens profiles and the mobile document cannot pan horizontall
  });
  await page.touchscreen.tap(outside.x,outside.y);await expect(popup).toBeHidden();
 });
+
+
+test('C3 header icons and relationship controls activate by mouse keyboard and touch',async({page},testInfo)=>{
+ await page.goto('/?lang=en#players');
+ const examples=await page.evaluate(()=>{const list=D.assessmentRegistry.assessments.filter(a=>a.profileId!==null),model=a=>profileHeaderModel(a,D.players.find(p=>p.id===a.profileId),D),farm=list.find(a=>a.role==='farm'&&a.period==='current'&&model(a).mainLink),main=model(farm).mainLink,secondary=list.find(a=>a.role==='secondary'&&a.period==='current'),historical=list.find(a=>a.period==='historical'&&model(a).related.length);return {farm:farm.id,main:main.id,secondary:secondary?.id,historical:historical?.id}});
+ const touch=!!testInfo.project.use.hasTouch,activate=async el=>{if(touch)await el.tap();else await el.click()};
+ const go=async id=>{await page.goto('/?lang=en#player/'+encodeURIComponent(id));await expect(page.locator('.player-profile-header h1')).toBeVisible()};
+ const target=async el=>{await expect(el).toBeVisible();const size=await el.boundingBox();expect(size.width).toBeGreaterThanOrEqual(43.5);expect(size.height).toBeGreaterThanOrEqual(43.5)};
+ const route=async href=>await expect.poll(()=>page.evaluate(()=>location.hash)).toBe(href);
+ const dir=path.join('screenshots',testInfo.project.name,'identity-headers');await fs.mkdir(dir,{recursive:true});
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const [role,id] of [['main',examples.main],['farm',examples.farm],['secondary',examples.secondary],['history',examples.historical]]){
+   if(!id)continue;await go(id);const symbol=page.locator('.profile-identity-heading > .profile-role-symbol');
+   await expect(symbol).toHaveAttribute('data-profile-symbol',role);await expect(symbol).toHaveCSS('pointer-events','none');
+   await expect(symbol.locator('svg')).toHaveCSS('width',(testInfo.project.use.viewport.width<=680?30:40)+'px');
+   await page.locator('.player-profile-header').screenshot({path:path.join(dir,theme+'-'+role+'.png'),animations:'disabled'});
+  }
+  await go(examples.farm);let relation=page.locator('.profile-main-link a');await target(relation);const href=await relation.getAttribute('href');await activate(relation);await route(href);await go(examples.farm);
+  relation=page.locator('.profile-main-link a');await relation.focus();await relation.press('Enter');await route(href);
+  await go(examples.farm);const compare=page.locator('.page-action-row').getByRole('link',{name:'Compare',exact:true});await target(compare);await activate(compare);await expect.poll(()=>page.evaluate(()=>location.hash.startsWith('#compare?'))).toBe(true);
+  await go(examples.farm);const copy=page.locator('.page-action-row').getByRole('button',{name:'Copy page link',exact:true});await target(copy);await activate(copy);await expect(page.locator('.page-action-row .page-share-status')).not.toBeEmpty();
+  await go(examples.farm);const disclosure=page.locator('.profile-character-family > summary');await target(disclosure);await activate(disclosure);await expect(page.locator('.profile-character-family')).toHaveAttribute('open','');
+  const familyLink=page.locator('.profile-character-family a.player-link:visible').first();if(await familyLink.count()){await target(familyLink);const href=await familyLink.getAttribute('href');await activate(familyLink);await route(href);}
+  if(examples.historical){await go(examples.historical);const related=page.locator('.profile-related-link').first();await target(related);const href=await related.getAttribute('href');await activate(related);await route(href);}
+ }
+});
