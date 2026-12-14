@@ -3419,7 +3419,7 @@ test('real released character families are translated in all five locales and sh
   await card.locator('summary').first().press('Enter');
   await expect(card.getByRole('heading',{name:t.historical,exact:true})).toBeVisible();
   await expect(card.locator('.character-family-history summary .disclosure-title')).toHaveText(t.history);
-  await card.locator('.character-family-history summary').press('Enter');
+  await card.locator('.character-family-history > summary').press('Enter');
   await expect(card.locator('.identity-history-timeline').first()).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
@@ -3525,9 +3525,9 @@ test('results-first search, vector sorting and distribution help in all locales'
 test('character history UX: previous assessments, joint operation, transfer groups and large families',async({page})=>{
  test.setTimeout(120000);
  await page.goto('/?lang=en#players');
- const routes=await page.evaluate(()=>Object.fromEntries(['review-fireball-main','Symphоny','メDōɳɳata','・Ares・','świoniu','亗Andzia亗','profile-9704d9611f6743e2bfa79cabe6ad6b10','Urbisa','profile-ef205384fc0a4cf48201a2c528c9d199'].map(id=>[id,D.assessmentRegistry.assessments.find(a=>a.profileId===id)?.id])));
+ const routes=await page.evaluate(()=>Object.fromEntries(['review-fireball-main','Symphоny','メDōɳɳata','・Ares・','świoniu','亗Andzia亗','profile-9704d9611f6743e2bfa79cabe6ad6b10','profile-10c918e1c9704838b0612c3828091a33','profile-ef205384fc0a4cf48201a2c528c9d199'].map(id=>[id,D.assessmentRegistry.assessments.find(a=>a.profileId===id)?.id])));
  async function open(id){
-  expect(routes[id]).toBeTruthy();await page.goto('/?lang=en#player/'+encodeURIComponent(routes[id]));
+  expect(routes[id],'Missing approved assessment route: '+id).toBeTruthy();await page.goto('/?lang=en#player/'+encodeURIComponent(routes[id]));
   const card=page.locator('.profile-character-identity');await expect(card).toBeVisible();await card.locator('summary').first().click();return card;
  }
  const former=await open('review-fireball-main');
@@ -3551,7 +3551,7 @@ test('character history UX: previous assessments, joint operation, transfer grou
  await search.fill('');await expect(andzia.locator('.character-family-more')).not.toHaveAttribute('open','');
  const ans=await open('profile-9704d9611f6743e2bfa79cabe6ad6b10');await expect(ans.locator('.identity-former-name').getByText('Urbisa',{exact:true})).toBeVisible();
  await expect(ans.locator('.profile-identity-overview')).toContainText('Acquired from Urbisa');
- const urbisa=await open('Urbisa');await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual assessment');
+ const urbisa=await open('profile-10c918e1c9704838b0612c3828091a33');await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual assessment');
  const adrian=await open('profile-ef205384fc0a4cf48201a2c528c9d199');await expect(adrian.getByRole('searchbox')).toHaveCount(0);await expect(adrian.locator('.character-family-name-table tbody tr')).toHaveCount(6);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
