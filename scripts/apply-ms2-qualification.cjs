@@ -1,18 +1,22 @@
 // Approved physical name continuity only. Apply after immutable R07 scoring validation.
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const fs=require('node:fs'),path=require('node:path');
 const {validatePopulation}=require('./hybrid-assessment-identity.cjs');
 const assert=require('node:assert/strict');
 const keys=['character-a659f44b9703c2e6416029c03e6c72cd',null,'character-a84813be83dba70ab1879a450c981a68','character-e4a52da6ba1825cf37c0d57bfb47c2b1','character-65e5cab7a5367ba9555a69bcc76b19f1','character-8c90c3d99a6d0ad11cfc87a983c7b156','character-adb47621827539a49db5fb77a6437c29','character-894324fc7b8a8c8783b38d903d40d1b1'];
 const expected=['Aresf0','ms2 F2','Aresafarma1','Aresfffa2','Aresfffa3','Aresfafa','AresfffQ','Aresfar3'];
 function qualify(data,confirmation=JSON.parse(fs.readFileSync(path.join(__dirname,'../ms2-farm-qualification.json'),'utf8'))){
  assert.equal(confirmation.schemaVersion,1);assert.equal(confirmation.confirmedOn,'2026-12-14');
- assert.deepEqual(confirmation.mappings,expected.map((confirmedName,i)=>({formerName:'ms2 F'+(i+1),confirmedName})));
+ assert.deepEqual(confirmation.mappings,expected.flatMap((confirmedName,i)=>keys[i]?[{formerName:'ms2 F'+(i+1),confirmedName}]:[]));
  const out=structuredClone(data),families=out.characterFamilies.profiles,registry=out.assessmentRegistry;
  const ares=families['・Ares・'],ms2=families.ms2;
  assert.ok(ares&&ms2);
- // F2 has confirmed name continuity but no corroborating existing physical
- // key. Allocate no key and infer no current operator or period.
+ // F2 has left the kingdom and was explicitly removed from active identity
+ // qualification. Preserve its frozen November 2025 result, not a family link.
+ for(const family of Object.values(families)){
+  if(family.history)family.history=family.history.filter(h=>h.name!=='ms2 F2');
+ }
+ assert.ok(!families['ms2 F2'],'Unexpected active family for excluded character');
  for(const [i,key] of keys.entries()){
   if(!key)continue;
   const old='ms2 F'+(i+1),confirmed=expected[i],canonical=i===0?'・Icefarm・':confirmed;

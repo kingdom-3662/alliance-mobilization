@@ -1066,3 +1066,6 @@ Cool graphite refinement: consistent blue-undertone neutral surfaces (light canv
 
 
 PR #303 correction: analytical preflight 49007556457 detected a changed core digest from added graphical maximum fields. Restore the analytical core unchanged and derive graph-only references in the event presentation layer using matching valid populations. Keep parity checks intact. Synchronize fixed icon fields to #303945, browser/manifest dark panel #252C34 and canvas #191E24, generated assets through the existing generator; gold and geometry unchanged. Future palette changes must review all dependent assets and metadata. Revalidation pending.
+
+### Final rollout scope correction
+The operator confirmed ms2 F2 has left the kingdom and requested removal from the active identity records. Remove its two source-register relationships, omit it from the qualification file and remove unkeyed family-history references in the published overlay. No new key, ownership assignment or score change; preserve the frozen historical event row and historical assessment for result conservation. Seven mappings remain in scope.

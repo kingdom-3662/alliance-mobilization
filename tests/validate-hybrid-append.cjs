@@ -77,4 +77,8 @@ for(const {formerName,confirmedName} of ms2Mappings.mappings){
  if(previous){assert.equal(previous.period,'historical');assert.deepEqual(previous.characterKeys,[c.characterKey]);assert.equal(previous.role,'farm');}
 }
 assert.deepEqual(base.assessmentRegistry.assessments.find(a=>a.profileId==='ms2 F2').characterKeys,[]);
+assert.ok(!base.characterFamilies.profiles['ms2 F2']);
+assert.ok(Object.values(base.characterFamilies.profiles).every(f=>!(f.history||[]).some(h=>h.name==='ms2 F2')&&!f.characters.some(c=>c.name==='ms2 F2')));
+assert.equal(ms2Mappings.mappings.length,7);
+assert.ok(base.events.find(e=>e.id==='november-2025').rows.some(r=>r.displayName==='ms2 F2'),'Frozen historical event record must remain intact');
 assert.throws(()=>qualify(base,{...ms2Mappings,mappings:ms2Mappings.mappings.slice(1)}));
