@@ -828,8 +828,7 @@ document.addEventListener('touchstart',e=>{if(!e.target.closest('.search-wrap'))
 // Outside interaction, Escape, Tab and route changes still close the popup.
 globalSearch.addEventListener('blur',()=>{if(!matchMedia('(any-pointer:coarse)').matches&&!globalSearchGesture)closeGlobalSearch()});
 document.getElementById('skipToContent').addEventListener('click',()=>{focusRouteHeading();window.scrollTo(0,0)});
-function updateLocalizedFooter(){document.getElementById('footerUpdated').textContent=D.updatedFromWorkbook?uiEventName(D.updatedFromWorkbook):uiText('No recorded event')}
-updateLocalizedFooter();
+
 // Locale selection is a presentation change, not a navigation. Capture the
 // view before the localization notice/header can change its geometry.
 let pendingLocaleView=null,localeMenuPosition=null,localeViewRevision=0;
@@ -953,7 +952,7 @@ document.addEventListener('am:languagecontrolend',()=>{
 document.addEventListener('am:languagechange',()=>{
  const view=pendingLocaleView||captureLocaleView();pendingLocaleView=null;
  if(!routeState.has(currentRouteKey))saveRouteState();
- route();restoreRouteState(currentRouteKey,null);updateLocalizedFooter();restoreLocaleView(view);
+ route();restoreRouteState(currentRouteKey,null);restoreLocaleView(view);
 });
 document.addEventListener('click',e=>{
  const th=e.target.closest('th.sortable');

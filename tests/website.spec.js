@@ -2975,7 +2975,7 @@ test('progression outcome uses adjacent displayed observations and reverses plac
 });
 
 
-test('global footer uses adaptive branding and aligned event provenance',async({page})=>{
+test('global footer uses adaptive branding and aligned community identity',async({page})=>{
  for(const theme of ['dark','light']){
   for(const route of ['dashboard','events','players','signals','compare']){
    await page.goto('/#'+route);await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
@@ -2983,10 +2983,10 @@ test('global footer uses adaptive branding and aligned event provenance',async({
    await expect(footer).toHaveCount(1);
    await expect(footer.locator('.site-footer-brand')).toContainText('Kingdom 3662');
    await expect(footer.locator('.site-footer-brand')).toContainText('Built for our community.');
-   await expect(footer.locator('.site-footer-data')).toContainText('Latest recorded event');
-   await expect(footer.locator('#footerUpdated')).toHaveText(await page.evaluate(()=>D.updatedFromWorkbook||'No recorded event'));
+   await expect(footer.locator('.site-footer-data,#footerUpdated')).toHaveCount(0);
+   await expect(footer.locator('.site-footer-links a')).toHaveCount(2);
    await expect(footer).not.toContainText('alliance-mobilization.xlsx');
-   const geometry=await footer.evaluate(el=>{const inner=el.querySelector('.site-footer-inner'),main=document.querySelector('main'),brand=el.querySelector('.site-footer-brand'),data=el.querySelector('.site-footer-data'),s=getComputedStyle(main),m=main.getBoundingClientRect(),b=brand.getBoundingClientRect(),d=data.getBoundingClientRect(),i=getComputedStyle(inner),r=inner.getBoundingClientRect();return {left:Math.abs(b.left-m.left-parseFloat(s.paddingLeft)),right:Math.abs(r.right-parseFloat(i.paddingRight)-m.right+parseFloat(s.paddingRight)),stacked:d.top>=b.bottom,small:innerWidth<=680,mark:getComputedStyle(el.querySelector('.site-footer-mark'),'::before').backgroundColor,headerMark:getComputedStyle(document.querySelector('.topbar .brand-mark'),'::before').backgroundColor}});
+   const geometry=await footer.evaluate(el=>{const inner=el.querySelector('.site-footer-inner'),main=document.querySelector('main'),brand=el.querySelector('.site-footer-brand'),data=el.querySelector('.site-footer-legal'),s=getComputedStyle(main),m=main.getBoundingClientRect(),b=brand.getBoundingClientRect(),d=data.getBoundingClientRect(),i=getComputedStyle(inner),r=inner.getBoundingClientRect();return {left:Math.abs(b.left-m.left-parseFloat(s.paddingLeft)),right:Math.abs(r.right-parseFloat(i.paddingRight)-m.right+parseFloat(s.paddingRight)),stacked:d.top>=b.bottom,small:innerWidth<=680,mark:getComputedStyle(el.querySelector('.site-footer-mark'),'::before').backgroundColor,headerMark:getComputedStyle(document.querySelector('.topbar .brand-mark'),'::before').backgroundColor}});
    expect(geometry.left).toBeLessThanOrEqual(2);expect(geometry.right).toBeLessThanOrEqual(2);
    expect(geometry.stacked).toBe(geometry.small);
    expect(geometry.mark).toBe(geometry.headerMark);
@@ -3004,7 +3004,7 @@ test('Dashboard introduction describes the recorded event scope',async({page})=>
  await expect(scope.locator('svg')).toHaveCount(1);
  await expect(scope.locator('svg')).toHaveAttribute('aria-hidden','true');
  await expect(scope).not.toContainText('latest:');
- await expect(page.locator('#footerUpdated')).toHaveText(await page.evaluate(()=>D.updatedFromWorkbook||'No recorded event'));
+ await expect(page.locator('#footerUpdated')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
 
@@ -3795,10 +3795,31 @@ test('approved heading geometry, neutral copy action and compact footer',async({
  }
 });
 
-test('F3 footer aligns both typography axes and retains legal navigation in every locale',async({page},testInfo)=>{
+test('F8 footer aligns shield and community typography with legal links in every locale',async({page},testInfo)=>{
  test.setTimeout(120000);
  for(const theme of ['dark','light']){
   await page.emulateMedia({colorScheme:theme});
+  for(const lang of ['en','de','es','fr','pl']){
+   await page.goto('/?lang='+lang+'#dashboard');
+   const footer=page.locator('.site-footer');
+   await expect(footer.locator('.site-footer-community')).toHaveText(await page.evaluate(()=>uiText('Built for our community.')));
+   await expect(footer.locator('.site-footer-data,#footerUpdated')).toHaveCount(0);
+   const layout=await footer.evaluate(el=>{
+    const rect=s=>el.querySelector(s).getBoundingClientRect();
+    const textRect=s=>{const r=document.createRange();r.selectNodeContents(el.querySelector(s));return r.getBoundingClientRect()};
+    const title=rect('.site-footer-name'),community=rect('.site-footer-community'),logo=rect('.site-footer-mark'),brand=rect('.site-footer-brand'),legal=rect('.site-footer-legal');
+    const line=textRect('.site-footer-community'),links=[...el.querySelectorAll('.site-footer-links a')];
+    const c=getComputedStyle(el.querySelector('.site-footer-community'));
+    return {small:innerWidth<=680,stacked:legal.top>=brand.bottom-1,logoCenter:Math.abs((logo.top+logo.bottom-title.top-community.bottom)/2),titleAxis:Math.abs(title.left-community.left),legalIndent:Math.abs(legal.left-title.left),legalAxes:links.map(a=>{const r=document.createRange();r.selectNodeContents(a);return Math.abs(r.getBoundingClientRect().bottom-line.bottom)}),sameBottom:links.every(a=>{const s=getComputedStyle(a);return s.fontSize===c.fontSize&&s.lineHeight===c.lineHeight&&s.fontWeight===c.fontWeight}),overflow:document.documentElement.scrollWidth-innerWidth,targets:links.map(a=>a.getBoundingClientRect().height)};
+   });
+   expect(layout.stacked).toBe(layout.small);expect(layout.logoCenter).toBeLessThanOrEqual(1);expect(layout.titleAxis).toBeLessThanOrEqual(1);expect(layout.sameBottom).toBe(true);expect(layout.overflow).toBeLessThanOrEqual(2);
+   if(!layout.small)expect(layout.legalAxes.every(v=>v<=2)).toBe(true);
+   else expect(layout.legalIndent).toBeLessThanOrEqual(2);
+   expect(layout.targets).toHaveLength(2);expect(layout.targets.every(h=>h>=44)).toBe(true);
+   await footer.screenshot({path:testInfo.outputPath('F8-footer-'+theme+'-'+lang+'.png'),animations:'disabled'});
+  }
+ }
+});
   for(const lang of ['en','de','es','fr','pl']){
    await page.goto('/?lang='+lang+'#dashboard');
    const footer=page.locator('.site-footer');
