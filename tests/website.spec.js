@@ -78,8 +78,8 @@ test('navigation and shared event distribution controls', async ({ page }) => {
   await page.locator('[data-view="events"]').click();
   await expect(page.locator('#app h1')).toHaveText('Events');
   const distribution = page.locator('#eventInsights');
-  await distribution.getByRole('button', { name: 'Points', exact: true }).click();
-  await expect(distribution.getByRole('button', { name: 'Points', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await distribution.getByRole('button', { name: 'Point share', exact: true }).click();
+  await expect(distribution.getByRole('button', { name: 'Point share', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(distribution).toContainText('Share of reconstructed valid points');
   const eventId = await page.evaluate(() => window.ALLIANCE_DATA.events.at(-1).id);
   await page.goto('/#event/' + encodeURIComponent(eventId));
@@ -87,8 +87,8 @@ test('navigation and shared event distribution controls', async ({ page }) => {
   await analysis.locator('summary').click();
   const detail = page.locator('#eventDetailDistribution');
   await expect(detail).toBeVisible();
-  await expect(detail.getByRole('button', { name: 'Entries', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await detail.getByRole('button', { name: 'Points', exact: true }).click();
+  await expect(detail.getByRole('button', { name: 'Entry share', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await detail.getByRole('button', { name: 'Point share', exact: true }).click();
   await expect(detail).toContainText('Share of reconstructed valid points');
   await page.getByRole('button', { name: 'Below requirement', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Below requirement', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -99,14 +99,14 @@ test('navigation and shared event distribution controls', async ({ page }) => {
    await page.goto('/#event/'+encodeURIComponent(otherId));
    await expect(page.getByRole('button',{name:'All players',exact:true})).toHaveAttribute('aria-pressed','true');
    await analysis.locator('summary').click();
-   await expect(detail.getByRole('button',{name:'Entries',exact:true})).toHaveAttribute('aria-pressed','true');
+   await expect(detail.getByRole('button',{name:'Entry share',exact:true})).toHaveAttribute('aria-pressed','true');
   }
   await page.goto('/#events');
-  await expect(distribution.getByRole('button',{name:'Points',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(distribution.getByRole('button',{name:'Point share',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.goto('/#event/'+encodeURIComponent(eventId));
   await expect(page.getByRole('button',{name:'Below requirement',exact:true})).toHaveAttribute('aria-pressed','true');
   await analysis.locator('summary').click();
-  await expect(detail.getByRole('button',{name:'Points',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(detail.getByRole('button',{name:'Point share',exact:true})).toHaveAttribute('aria-pressed','true');
   expect(errors).toEqual([]);
 });
 
@@ -1164,15 +1164,26 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await input.fill('no-such-player-000000');
  await expect(page.locator('#globalSearchStatus')).toHaveText('No matching players');
  await input.press('Enter');
- await expect(page).toHaveURL(/#players$/);
- await expect(page.locator('#playerFilter')).toHaveValue('no-such-player-000000');
- await expect(page.locator('#playersPageInfo')).toHaveText('No results');
- await page.locator('.players-period-toggle [data-period="recent"]').click();
+ await expect(page).toHaveURL(/#search\?q=no-such-player-000000$/);
+ await expect(page.locator('#app h1')).toHaveText('Search results');
+ await expect(page.locator('#searchResultsQuery')).toHaveValue('no-such-player-000000');
+ await expect(page.locator('#searchResultsCount')).toHaveText('No matching players');
+ await expect(page.locator('.players-assessment-section')).toHaveCount(0);
  await input.fill(data.query);
  await popup.getByRole('option',{name:/View all matching players/}).click();
- await expect(page.locator('.players-period-toggle [data-period="all"]')).toHaveAttribute('aria-pressed','true');
- await expect(page.locator('#playerFilter')).toHaveValue(data.query);
- await expect(page.locator('#playersListingCount')).toContainText(data.matchCount+' of ');
+ await expect(page.locator('#app h1')).toHaveText('Search results');
+ await expect(page.locator('#searchResultsQuery')).toHaveValue(data.query);
+ await expect(page.locator('#searchResultsCount')).toContainText(data.matchCount+' matching player');
+ await expect(page.locator('.search-result-list a')).toHaveCount(data.matchCount);
+ await expect(page.locator('.search-result-list a').first()).toHaveAttribute('href','#player/'+encodeURIComponent(data.first));
+ const searchUrl=page.url();
+ await page.locator('.search-result-list a').first().click();
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.first)+'$'));
+ await page.getByRole('button',{name:'Back to Search results'}).click();
+ await expect(page).toHaveURL(searchUrl);
+ await expect(page.locator('#searchResultsQuery')).toHaveValue(data.query);
+ await page.reload();
+ await expect(page.locator('.search-result-list a')).toHaveCount(data.matchCount);
  await input.fill(data.name);
  await popup.getByRole('option').first().click();
  await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.id)+'$'));
@@ -3305,9 +3316,9 @@ test('localized controls remain translated after toggles filters and comparison 
   await expectText('[data-integrated-metric="questCompletion"] .kpi-label','Quest completion');
   await page.locator('[data-integrated-metric="questCompletion"]').click();
   await expectText('[data-integrated-metric="questCompletion"] .kpi-label','Quest completion');
-  await expectText('[data-event-insight="distributionMode-points"]','Points');
+  await expectText('[data-event-insight="distributionMode-points"]','Point share');
   await page.locator('[data-event-insight="distributionMode-points"]').click();
-  await expectText('[data-event-insight="distributionMode-entries"]','Entries');
+  await expectText('[data-event-insight="distributionMode-entries"]','Entry share');
   await page.goto('/?lang='+lang+'#event/'+encodeURIComponent(ids.events.at(-1)));
   await expectText('.compare-entry','Compare event');
   const reward=await page.evaluate(()=>window.ALLIANCE_DATA.events.at(-1).reward);
@@ -3454,4 +3465,43 @@ test('Unicode-aware identity search preserves exact names and distinct profiles'
  await page.goto('/?lang=en#compare');
  await page.locator('#compare-a').fill('Veto');
  await expect(page.locator('#compare-a-options')).toContainText('Vɛƭơ');
+});
+
+
+test('results-first search, vector sorting and distribution help in all locales',async({page})=>{
+ test.setTimeout(120000);
+ for(const lang of ['en','de','es','fr','pl']){
+  await page.goto('/?lang='+lang+'#search?q=Veto');
+  await expect(page.locator('#app h1')).toHaveText(await page.evaluate(()=>uiText('Search results')));
+  await expect(page.locator('.search-result-list')).toContainText('Vɛƭơ');
+  await expect(page.locator('.players-assessment-section')).toHaveCount(0);
+  await page.locator('#searchResultsQuery').fill('swioniu');
+  await page.locator('#searchResultsForm button').click();
+  await expect(page).toHaveURL(/#search\?q=swioniu$/);
+  await expect(page.locator('.search-result-list')).toContainText('świoniu');
+  await page.goto('/?lang='+lang+'#events');
+  const help=page.locator('#eventInsights .attainment-distribution-info');
+  await expect(help).toHaveCount(1);
+  const detail=await page.evaluate(()=>uiText('Entry share counts all recorded account entries in each attainment group. Point share measures the proportion of reconstructed valid points contributed by each group. 100% is the event minimum.'));
+  await expect(help).toHaveAttribute('data-tip-detail',detail);
+  await help.focus();
+  await expect(page.locator('.chart-hover-tooltip')).toBeVisible();
+  await expect(page.locator('.chart-hover-tooltip')).toContainText(detail);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-event-insight="distributionMode-entries"]')).toHaveText(await page.evaluate(()=>uiText('Entry share')));
+  await expect(page.locator('[data-event-insight="distributionMode-points"]')).toHaveText(await page.evaluate(()=>uiText('Point share')));
+ }
+ await page.goto('/?lang=en#players');
+ await enableFullMobileTable(page,'directory');
+ const header=page.locator('#playersTable th.sortable').nth(1);
+ const icon=header.locator('svg.sort-icon');
+ await expect(icon).toHaveAttribute('viewBox','0 0 16 16');
+ await expect(icon).toHaveCSS('width','12px');
+ await expect(icon).toHaveCSS('height','12px');
+ await header.locator('button').click();
+ await expect(header).toHaveAttribute('aria-sort','ascending');
+ await expect(icon.locator('.sort-single-up')).toHaveCSS('display','inline');
+ await header.locator('button').click();
+ await expect(header).toHaveAttribute('aria-sort','descending');
+ await expect(icon.locator('.sort-single-down')).toHaveCSS('display','inline');
 });
