@@ -81,8 +81,25 @@
   }
   crossDocumentLinks();
  }
+ // Legal documents switch between equivalent static language sections.
+ // Keep the same paragraph/heading in view when line wrapping changes.
+ function legalReadingPosition(){
+  const section=document.querySelector('[data-legal-language]:not([hidden])');
+  if(!section||window.scrollY<2)return null;
+  const top=document.querySelector('.topbar')?.getBoundingClientRect().bottom||0;
+  const children=[...section.children],index=children.findIndex(el=>el.getBoundingClientRect().bottom>top+8);
+  return {index,offset:index>=0?children[index].getBoundingClientRect().top:0,y:window.scrollY};
+ }
+ function restoreLegalReadingPosition(position){
+  if(!position)return;
+  const section=document.querySelector('[data-legal-language]:not([hidden])'),el=section?.children[position.index];
+  window.scrollTo({top:el?window.scrollY+el.getBoundingClientRect().top-position.offset:position.y,behavior:'instant'});
+ }
  function choose(next,remember=remembered){
-  language=normalize(next)||'en';remembered=Boolean(remember);
+  const chosen=normalize(next)||'en',changed=chosen!==language;
+  const legalPosition=changed?legalReadingPosition():null;
+  if(changed)document.dispatchEvent(new CustomEvent('am:beforelanguagechange',{detail:{language:chosen}}));
+  language=chosen;remembered=Boolean(remember);
   try{if(remembered)localStorage.setItem(key,language);else localStorage.removeItem(key)}catch{remembered=false}
   // The fragment and identity routes never depend on language. Remove a carried
   // preference when the visitor changes it explicitly.
@@ -90,7 +107,11 @@
   if(url.searchParams.has('lang')){
    url.searchParams.delete('lang');history.replaceState(history.state,'',url.pathname+url.search+url.hash);
   }
-  apply();document.dispatchEvent(new CustomEvent('am:languagechange',{detail:{language}}));
+  apply();
+  if(changed){
+   document.dispatchEvent(new CustomEvent('am:languagechange',{detail:{language}}));
+   restoreLegalReadingPosition(legalPosition);
+  }
  }
  function init(){
   const target=document.querySelector('[data-language-mount]');
