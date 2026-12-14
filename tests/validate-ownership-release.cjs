@@ -100,7 +100,31 @@ const root=path.join(__dirname,'..'),releasePath=path.join(root,'ownership-relea
 if(fs.existsSync(releasePath)){
  const publicRelease=JSON.parse(fs.readFileSync(releasePath,'utf8'));
  if(publicRelease.sourceFingerprint==='241f0d1342c535c4ba0d26f637ca5601e5f5e656b86b0b1ed9f8035fa223feba'){
-  const source=fs.readFileSync(path.join(root,'data.js')),actual=apply(require('../scripts/ownership-release.cjs').readSource(source),publicRelease,digest(source),af);
+  const {readSource,appendApproved}=require('../scripts/ownership-release.cjs');
+  const source=fs.readFileSync(path.join(root,'data.js')),baseline=fs.readFileSync(path.join(root,'approved-event-baseline.js'));
+  const historical=readSource(baseline),current=readSource(source);
+  const actual=apply(historical,publicRelease,digest(baseline),af);
+  const appended=appendApproved(current,publicRelease,baseline,af);
+  assert.deepEqual(appended.events.slice(0,actual.events.length),actual.events);
+  assert.deepEqual(appended.characterFamilies,actual.characterFamilies);
+  assert.deepEqual(appended.profileRedirects,actual.profileRedirects);
+  assert.deepEqual(appended.retiredProfileIds,actual.retiredProfileIds);
+  assert.equal(appended.events.length,current.events.length);
+  assert.equal(appended.players.reduce((n,p)=>n+p.events.length,0),current.events.reduce((n,e)=>n+e.rows.filter(r=>r.includeInPlayerStats!==false).length,0));
+  for(const p of actual.players){
+   const next=appended.players.find(q=>q.id===p.id);assert.ok(next,p.id);
+   assert.deepEqual(next.events.filter(r=>historical.events.some(e=>e.id===r.eventId)),p.events);
+   const prior=actual.eventMembership.profiles[p.id],after=appended.eventMembership.profiles[p.id];
+   if(prior!=='legacy'){for(const [id,status] of Object.entries(prior))assert.equal(after[id],status);assert.equal(next.events.length,p.events.length);}
+  }
+  for(const change of [d=>{d.events[0].rows[0].points++},d=>{d.events[0].minimumPoints++},d=>{d.nameChains.pop()},d=>{d.events.reverse()}]){
+   const bad=copy(current);change(bad);assert.throws(()=>appendApproved(bad,publicRelease,baseline,af));
+  }
+  for(const e of appended.events.slice(actual.events.length)){
+   const raw=current.events.find(x=>x.id===e.id);
+   assert.equal(e.rows.length,raw.rows.length);
+   e.rows.forEach((r,i)=>assert.deepEqual({...r,playerId:raw.rows[i].playerId},raw.rows[i]));
+  }
   const ares=actual.characterFamilies.profiles['・Ares・'],świoniu=actual.characterFamilies.profiles.świoniu;
   assert.ok(ares&&świoniu&&actual.characterFamilies.profiles.swioniu);
   assert.equal(actual.players.length,300);
