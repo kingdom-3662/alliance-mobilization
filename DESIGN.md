@@ -420,3 +420,6 @@ Use the actual Lucide 0.456.0 castle, swords, wheat, users, history and circle-h
 
 #### Social preview consistency
 Share previews use the canonical shield, fixed dark semantic canvas, current surface/text colors and neutral role iconography. Gold identifies the brand, while comparison marks use the current subject A/B/C tokens and shape vocabulary. Current character role, historical context and joint operation select the preview image and metadata, not performance or inferred ownership. Preserve exact assessment routes, avoid scores and avoid inventing subject-specific comparison graphics.
+
+#### Character-name links in the history disclosure
+All named character rows and explicitly keyed historical names use a native assessment link when an exact name and physical-character key resolve uniquely, including rows lacking an optional profileId. An explicit matching profileId may distinguish its own row. Never link to the current page itself or infer a destination from spelling similarity, raw historical coverage or unkeyed observations. Use the same neutral hover, chevron, visible keyboard focus and 44px target treatment. Keep ownership and scoring unchanged.

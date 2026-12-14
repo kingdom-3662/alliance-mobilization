@@ -1456,3 +1456,24 @@ test('current character link resolves selected physical character rather than ea
  if(!testInfo.project.use.hasTouch){await main.hover();await expect(main).toHaveCSS('text-decoration-line','none');}
  await page.goto('/?lang=en#player/'+encodeURIComponent('świoniu farm'));await page.locator('.profile-header-current-name a').press('Enter');await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#player/'+result.id);
 });
+
+
+test('character family names link to exact keyed assessment pages including missing profile references',async({page},testInfo)=>{
+ await page.goto('/?lang=en#players');
+ const examples=await page.evaluate(()=>{
+  const a=D.assessmentRegistry.assessments,main=a.find(x=>x.profileId==='Spelaktor'),farm=a.find(x=>x.profileId==='Spelaktorfarm2'),former=a.find(x=>x.profileId==='świoniu farm'),current=a.find(x=>x.profileId==='3Andzia3');
+  const key=farm.characterKeys[0],fake={characterKey:key},conflict={...farm,id:'assessment-fixture-conflict'};
+  const ambiguous={...D,assessmentRegistry:{...D.assessmentRegistry,assessments:[...a,conflict]}};
+  return {main:main.id,farm:farm.id,former:former.id,current:current.id,wrongKey:characterNameAssessment({characterKey:'character-'+'f'.repeat(32)},farm.label,D),ambiguous:characterNameAssessment(fake,farm.label,ambiguous)};
+ });
+ expect(examples.wrongKey).toBeNull();expect(examples.ambiguous).toBeNull();
+ const go=async id=>{await page.goto('/?lang=en#player/'+encodeURIComponent(id));await expect(page.locator('.player-profile-header h1')).toBeVisible();const disclosure=page.locator('.profile-character-family > summary');if(!await disclosure.evaluate(el=>el.parentElement.open))await disclosure.click()};
+ const activate=async el=>{if(testInfo.project.use.hasTouch)await el.tap();else await el.click()};
+ const route=async id=>await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#player/'+encodeURIComponent(id));
+ await go(examples.main);
+ const farm=page.locator('.character-family-identity a.character-name-link').filter({hasText:'Spelaktorfarm2'}).first();
+ await expect(farm).toHaveAttribute('href','#player/'+examples.farm);const size=await farm.boundingBox();expect(size.width).toBeGreaterThanOrEqual(43.5);expect(size.height).toBeGreaterThanOrEqual(43.5);await activate(farm);await route(examples.farm);
+ await go(examples.current);
+ const former=page.locator('.identity-former-name a.character-name-link').filter({hasText:'świoniu farm'});await expect(former).toHaveAttribute('href','#player/'+examples.former);await former.focus();await former.press('Enter');await route(examples.former);
+ await go(examples.current);await activate(page.locator('.identity-former-name a.character-name-link').filter({hasText:'świoniu farm'}));await route(examples.former);
+});

@@ -1091,3 +1091,6 @@ Inspect current CSS and the share generator; replace outdated neutral/gold icon 
 
 ### Compare display-name follow-up
 The Compare picker, selected inputs, radar labels and summary used raw analytical currentName instead of the shared assessment-aware display adapter. Use profileDisplayName consistently without mutating registry labels, exact IDs, history or scores. Test both Fireball farm assessments for clean names and the localized former-profile label, including selected input and summary. New commit also requests CI for the sharing candidate; prior draft/retarget had no recorded run.
+
+### Character-family navigation follow-up
+The original family-row renderer required an optional profileId, leaving some named characters with existing assessments noninteractive. Resolve exact names and physical keys against the public registry and reuse the resolver in former-name lists and keyed timeline records. The regression covers Spelaktorfarm2, historical świoniu farm, wrong-key and ambiguous-label controls, touch and keyboard. Validation pending.

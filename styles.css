@@ -3706,3 +3706,10 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .profile-role-symbol svg{stroke-width:2;overflow:hidden}
 
 .current-character-name-link{padding-inline:var(--space-sm)}
+
+/* Named character destinations use the same quiet, touch-safe navigation affordance. */
+.profile-character-family .character-name-link{display:inline-flex;align-items:center;gap:var(--space-xs);min-width:44px;min-height:44px;max-width:100%;padding-inline:var(--space-xs);box-sizing:border-box;border-radius:4px;text-decoration:none;touch-action:manipulation;cursor:pointer;overflow-wrap:anywhere;vertical-align:middle}
+.profile-character-family .character-name-link bdi{min-width:0;overflow-wrap:anywhere}
+.profile-character-family .character-name-link:is(:hover,:focus-visible){background:rgba(var(--ui-interaction-rgb),.07);color:var(--ui-primary);text-decoration:none}
+.profile-character-family .character-name-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.profile-character-family .character-name-link svg{pointer-events:none}
