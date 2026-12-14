@@ -684,10 +684,33 @@ globalSearch.addEventListener('keydown',e=>{
  }
  if(e.key==='Enter'){e.preventDefault();if(globalSearchPopup.hidden&&globalSearch.value.trim())renderGlobalSearch();chooseGlobalSearch(globalSearchActive<0?globalSearchMatches.length:globalSearchActive)}
 });
-globalSearchResults.addEventListener('pointerdown',e=>{if(e.target.closest('[data-global-option]'))e.preventDefault()});
-globalSearchResults.addEventListener('click',e=>{const option=e.target.closest('[data-global-option]');if(option)chooseGlobalSearch(Number(option.dataset.globalOption))});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-wrap'))closeGlobalSearch()});
-globalSearch.addEventListener('blur',closeGlobalSearch);
+// Keep the combobox open during a touch gesture, including the blur that
+// mobile browsers can dispatch before the corresponding click. Do not select
+// on pointerdown: a swipe through the results must remain a scroll gesture.
+let globalSearchPointer=null,globalSearchBlurTimer=null;
+function cancelGlobalSearchBlur(){clearTimeout(globalSearchBlurTimer);globalSearchBlurTimer=null}
+function finishGlobalSearchPointer(e){
+ if(globalSearchPointer!==e.pointerId)return;
+ globalSearchPointer=null;
+ cancelGlobalSearchBlur();
+ if(document.activeElement!==globalSearch)globalSearchBlurTimer=setTimeout(()=>{if(globalSearchPointer===null&&document.activeElement!==globalSearch)closeGlobalSearch()},500);
+}
+globalSearchResults.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('[data-global-option]'))return;
+ cancelGlobalSearchBlur();globalSearchPointer=e.pointerId;
+ if(e.pointerType==='mouse')e.preventDefault();
+},true);
+document.addEventListener('pointerup',finishGlobalSearchPointer);
+document.addEventListener('pointercancel',finishGlobalSearchPointer);
+globalSearchResults.addEventListener('click',e=>{
+ const option=e.target.closest('[data-global-option]');
+ if(option&&!globalSearchPopup.hidden){cancelGlobalSearchBlur();globalSearchPointer=null;chooseGlobalSearch(Number(option.dataset.globalOption))}
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search-wrap')){cancelGlobalSearchBlur();globalSearchPointer=null;closeGlobalSearch()}});
+globalSearch.addEventListener('blur',()=>{
+ if(globalSearchPointer===null)closeGlobalSearch();
+});
+globalSearch.addEventListener('focus',cancelGlobalSearchBlur);
 document.getElementById('skipToContent').addEventListener('click',()=>{focusRouteHeading();window.scrollTo(0,0)});
 function updateLocalizedFooter(){document.getElementById('footerUpdated').textContent=D.updatedFromWorkbook?uiEventName(D.updatedFromWorkbook):uiText('No recorded event')}
 updateLocalizedFooter();

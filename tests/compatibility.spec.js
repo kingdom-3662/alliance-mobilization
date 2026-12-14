@@ -1204,7 +1204,16 @@ test('expanded real character families: both appearances, keyboard, 320px and ac
    // while a nested disclosure has focus. Verify focus visibility independently,
    // then scan from a stable, unobscured family entry position in every viewport.
    await expect.poll(()=>page.evaluate(()=>{const el=document.activeElement;if(!el?.closest('.profile-character-family'))return false;const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();const top=Math.max(header?.bottom||0,nav?.bottom||0);return r.top>=top-1&&r.bottom<=innerHeight+1;})).toBe(true);
-   await summary.evaluate(el=>{el.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});const header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();const clearance=Math.max(header?.bottom||0,nav?.bottom||0)+12;window.scrollBy({top:el.getBoundingClientRect().top-clearance,behavior:'instant'});});
+   await summary.evaluate(async el=>{
+    // Avoid competing scrollIntoView/scrollBy operations on WebKit.
+    for(let i=0;i<5;i++){
+     const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();
+     const top=Math.max(header?.bottom||0,nav?.bottom||0)+8;
+     if(r.top>=top&&r.bottom<=innerHeight-4)break;
+     window.scrollTo({top:window.scrollY+r.top-top,left:0,behavior:'instant'});
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    }
+   });
    await expect.poll(()=>summary.evaluate(el=>{const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();return r.top>=Math.max(header?.bottom||0,nav?.bottom||0)-1&&r.bottom<=innerHeight+1;})).toBe(true);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
@@ -1219,4 +1228,51 @@ test('expanded real character families: both appearances, keyboard, 320px and ac
   }
  }
  await testInfo.attach('character-family-accessibility',{path:path.join(dir,'axe-families.json'),contentType:'application/json'});
+});
+
+
+test('touch search opens profiles and the mobile document cannot pan horizontally',async({page},testInfo)=>{
+ test.skip(!testInfo.project.use.hasTouch,'Touch-enabled browser projects only');
+ await page.goto('/?lang=en#dashboard');
+ const player=await page.evaluate(()=>ALLIANCE_DATA.players.find(p=>p.currentName&&p.events.length));
+ const input=page.locator('#globalSearch'),popup=page.locator('#globalSearchPopup');
+ await input.tap();await input.fill(player.currentName);
+ await expect(popup).toBeVisible();
+ const option=page.locator('#globalSearchResults [role="option"]').filter({has:page.locator('strong',{hasText:player.currentName})}).first();
+ await expect(option).toBeVisible();
+ // Emulate the browser ordering which caused the real-device defect:
+ // the focused input blurs after touch starts, but before activation.
+ await option.evaluate(el=>el.addEventListener('pointerdown',()=>document.getElementById('globalSearch').blur(),{once:true}));
+ await option.tap();
+ await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#player/'+encodeURIComponent(player.id));
+ await expect(page.locator('#app h1')).toHaveText(player.currentName);
+ await expect(popup).toBeHidden();
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  for(const route of ['dashboard','players','events','signals','compare','player/'+encodeURIComponent(player.id)]){
+   await page.goto('/?lang=en#'+route);
+   await expect(page.locator('#app h1')).toBeVisible();
+   const geometry=await page.evaluate(async()=>{
+    window.scrollTo({left:500,top:0,behavior:'instant'});
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    const root=document.documentElement;
+    const result={overflow:root.scrollWidth-root.clientWidth,x:window.scrollX,viewport:visualViewport?.width||innerWidth,layout:root.clientWidth};
+    window.scrollTo({left:0,top:0,behavior:'instant'});return result;
+   });
+   expect(geometry.overflow,route+' at '+width).toBeLessThanOrEqual(1);
+   expect(Math.abs(geometry.x),route+' root horizontal scroll').toBeLessThanOrEqual(1);
+   expect(Math.abs(geometry.viewport-geometry.layout),route+' viewport scale').toBeLessThanOrEqual(1);
+  }
+ }
+ await input.tap();await input.fill(player.currentName);await expect(popup).toBeVisible();
+ await expect(input).toHaveCSS('font-size','16px');
+ // Tap an exposed page point, not a heading legitimately covered by the popup.
+ const outside=await page.evaluate(()=>{
+  for(let y=innerHeight-30;y>100;y-=20)for(const x of [12,Math.floor(innerWidth/2),innerWidth-12]){
+   const el=document.elementFromPoint(x,y);
+   if(el&&el.closest('#app')&&!el.closest('a,button,input,select,summary,[role="button"],[onclick]')&&!el.closest('.search-wrap'))return {x,y};
+  }
+  throw Error('No exposed page point outside search');
+ });
+ await page.touchscreen.tap(outside.x,outside.y);await expect(popup).toBeHidden();
 });

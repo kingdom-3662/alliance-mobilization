@@ -415,3 +415,7 @@ Full review of 444 ownership rows, 446 role records, 818 character references, 2
 Nine confirmed physical-character transfers had former-name records missing from the receiving family cards (63 entries in total). The release now explicitly records those former names against the existing character keys, without inferring dates or joining scoring profiles. Validation checks every unambiguous two-sided keyed transfer for former-name coverage on every current-character family card and includes a negative control. Unkeyed ms2 F1–F5 transfers remain unresolved; do not infer their successor names.
 
 The December source transcription `Vɛfɗ` is corrected to `Vɛƭơ` during publication; the incorrect spelling is not a historical alias.
+
+### Mobile touch and viewport regression coverage
+
+The document root suppresses horizontal overflow and horizontal overscroll without disabling pinch zoom or intentional local scrolling. Search input uses a 16px font at mobile widths to avoid automatic iOS focus zoom. Search result activation survives input blur during a touch gesture; a swipe is not treated as selection. Touch-enabled Chromium and WebKit compatibility tests check tap navigation with intervening blur and root scrolling at 320, 390 and 430px across the main routes.
