@@ -3485,6 +3485,11 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
  :is(.table-scroll,.chart-viewport,.chart-axis-scroll,.event-results-scroll,.directory-listing-scroll,.signal-listing-scroll,.profile-history-scroll,.dashboard-history-scroll,.event-history-scroll,.compare-table-scroll,.compare-distribution-scroll,.in-page-nav-items){overscroll-behavior-x:contain}
 }
 
+/* Prevent automatic iOS focus zoom consistently, without disabling user zoom. */
+@media (max-width:900px),(any-pointer:coarse){
+ :is(input,textarea,select,[contenteditable="true"],[contenteditable="plaintext-only"]){font-size:max(16px,1em)!important}
+}
+
 /* Unified identity: profile character first, existing responsive family layout below. */
 .profile-identity-overview,.identity-family-section{display:grid;gap:var(--space-md);min-width:0}
 .profile-identity-overview>h3,.identity-family-section>h3{margin:0;font-size:var(--type-subheading)}

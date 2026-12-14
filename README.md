@@ -420,6 +420,8 @@ The December source transcription `Vɛfɗ` is corrected to `Vɛƭơ` during publ
 
 The document root suppresses horizontal overflow and horizontal overscroll without disabling pinch zoom or intentional local scrolling. Search input uses a 16px font at mobile widths to avoid automatic iOS focus zoom. Search result activation survives input blur during a touch gesture; a swipe is not treated as selection. Touch-enabled Chromium and WebKit compatibility tests check tap navigation with intervening blur and root scrolling at 320, 390 and 430px across the main routes.
 
+Physical-device follow-up: global search now activates completed touch gestures directly, even if the virtual keyboard dismisses and no synthetic click follows. Movement, changed hit target or scrolling cancels activation. All input, select, textarea and editable fields use a minimum 16px font on mobile/coarse-pointer devices; native pinch zoom remains enabled. Regression suppresses the click and checks visible control font sizes across routes.
+
 ### Unified character identity
 
 The bottom profile module combines keyed, confirmed previous names and ownership history for the selected character with historical AM names, explicitly labelled as observations. It preserves qualified family and team disclosures and renders a minimal name-history fallback for profiles without approved family data. Global search, comparison, directory and Signals use the same name projection; ambiguous names may match multiple distinct scoring profiles, never join them or create redirects. No scoring calculation or assignment changes. All five locales and responsive layouts are covered by regression tests.
