@@ -50,3 +50,23 @@ Leadership approved Option B and preservation of historical joint assessments on
 ## Final Symphony character qualification — 14 December 2026
 
 Leadership confirmed joint operation of the former Fireball main and F1/F2 from 28 October 2026. Former Donna2 and Donna3 transition on 12 December 2026. The December F4 result (2,520 points in the current provisional snapshot) is explicitly attributed to Donnata's individual historical operation, not the joint period. Preserve original event rows; do not infer result responsibility solely from the observed name or transfer date. November main and December main/F1/F2 results fall within the confirmed joint context. Keep missing-event eligibility unassessed unless independently qualified. No production activation or Excel exception removal is authorized by this qualification.
+
+
+## Approved hybrid presentation contract — 14 December 2026
+
+Leadership approved all ten UX decisions. This is a review-only specification, not authorization to activate scoring.
+
+- Players defaults to current assessments; offer a historical assessment filter. Historical status is independent of activity, rating and ownership confidence. Filtering must not change global all-time ranking positions. Do not infer historical status from a missing result.
+- Include eligible historical assessments in all-time rankings; retain existing Dashboard eligibility and qualification rules. No aggregate team entries or change to the agreed ranking population.
+- Every profile header displays its assessment context immediately below the player name, including main, farm, secondary, joint operation, historical period or explicitly unqualified role as applicable. Never manufacture a role. Use localized neutral treatments; no additional semantic color.
+- Not rated retains the performance overview and explains the recorded count and applicable all-time or recent eligibility requirements, including other missing metric evidence where relevant. No fabricated zero score.
+- Recorded results shows only the selected assessment's results. The existing collapsible character-family module near the bottom exposes related historical periods and links to their assessments, preserving physical character continuity. Show warnings only for genuinely unconfirmed ownership.
+- Search returns all relevant current and historical assessments with distinct context, prioritizing current where relevant. Preserve existing Unicode normalization and exact identity distinctions.
+- Stable assessment IDs underpin profile and comparison links. Preserve unambiguous legacy links; ambiguous links must offer a compact assessment selection rather than silently redirecting to a different operator or role. Preserve unrelated comparison selections, period and navigation state.
+- Compare supports historical and current assessments with explicit context and unchanged scoring eligibility. Signals never cross unrelated operator or role assessments. Event rows remain faithful to the recorded result and link to its qualified assessment.
+- Joint operation uses the neutral team icon and existing family design. Historical joint achievements survive team dissolution; no additional team aggregate scoring.
+- Release scoring and presentation together after definitive dataset reconciliation, full shadow impact review, explicit leadership approval and integrated validation. Keep the two Ares Excel scoring exceptions until the coordinated removal checkpoint.
+
+### Integrated acceptance criteria
+
+Validate all five language catalogs and rendered contexts, light/dark mode, desktop/tablet/mobile layouts, keyboard and screen-reader labels, no horizontal overflow, existing spacing and typography, sorting/filter persistence and back navigation. Verify KaRa92/MiniKaRa92, Ares secondary zero results, świoniu's main and farm periods, ANS and Urbisa, MonkeyDbroutch and Zoro, Symphony's joint versus individual histories, and ambiguous/unambiguous old profile and compare URLs. Preserve current ordinary profile appearance except for the approved context line. Verify the raw-row, scoring and benchmark invariants; no production activation from this documentation change.
