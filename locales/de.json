@@ -728,5 +728,9 @@
   "Character identity": "Charakteridentität",
   "Historical AM names": "Historische AM-Namen",
   "Historical AM names: {count}": "Historische AM-Namen: {count}",
-  "Family history": "Familienhistorie"
+  "Family history": "Familienhistorie",
+  "Search results": "Suchergebnisse",
+  "Entry share": "Anteil der Einträge",
+  "Point share": "Punkteanteil",
+  "Entry share counts all recorded account entries in each attainment group. Point share measures the proportion of reconstructed valid points contributed by each group. 100% is the event minimum.": "Der Anteil der Einträge zeigt, welcher Anteil aller erfassten Charaktereinträge in die jeweilige Erfüllungsgruppe fällt. Der Punkteanteil zeigt, welchen Anteil an den rekonstruierten gültigen Punkten diese Gruppe beigetragen hat. 100 % entspricht der Mindestanforderung des Events."
 }
