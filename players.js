@@ -467,18 +467,51 @@ function approvedCharacterFamily(player,data=D){
 // physical character. AM aliases retain their own provenance.
 // Exact keyed history and a single-character previous assessment corroborated
 // by its event records establish earlier character names, not rename dates.
+const identityEvidenceCache=new WeakMap();
+function identityEvidence(data=D){
+ const source=data.characterFamilies,registry=data.assessmentRegistry,players=data.players;
+ if(!source||source.publicationApproved!==true||!Array.isArray(players))return {current:new Map(),former:new Map(),previous:new Map()};
+ const cached=identityEvidenceCache.get(source);
+ if(cached?.registry===registry&&cached.players===players)return cached;
+ const current=new Map(),former=new Map(),previous=new Map(),byPlayer=new Map(players.map(p=>[p.id,p]));
+ const add=(map,key,value)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(value)};
+ for(const player of players){
+  const family=approvedCharacterFamily(player,data);if(!family)continue;
+  for(const c of family.characters){
+   const key=c.characterKey||c.governorId;
+   if((c.relationshipStatus||'current')==='current')add(current,key,c.name);
+  }
+  for(const h of family.history||[])if(h.kind==='previous_name'&&(h.characterKey||h.governorId))add(former,h.characterKey||h.governorId,h);
+ }
+ for(const assessment of registry?.assessments||[]){
+  if(assessment.period!=='historical'||assessment.characterKeys?.length!==1||assessment.profileId===null)continue;
+  const name=assessmentDisplayName(assessment),player=byPlayer.get(assessment.profileId);
+  if(player?.events?.some(r=>r.displayName===name||r.name===name))add(previous,assessment.characterKeys[0],name);
+ }
+ const index={current,former,previous,registry,players};identityEvidenceCache.set(source,index);return index;
+}
+function identityCurrentCharacter(character,data=D){
+ const key=character?.characterKey||character?.governorId;if(!key)return null;
+ const names=[...new Set(identityEvidence(data).current.get(key)||[])];
+ return names.length===1?names[0]:null;
+}
 function reviewedCharacterNameRecords(character,family,data=D){
  const key=character?.characterKey||character?.governorId;if(!key)return [];
- const records=(family.history||[]).filter(h=>h.kind==='previous_name'&&(h.characterKey||h.governorId)===key&&h.name!==character.name);
- const previous=(data.assessmentRegistry?.assessments||[]).filter(a=>a.period==='historical'&&a.characterKeys?.length===1&&a.characterKeys[0]===key&&a.profileId!==null);
- for(const a of previous){
-  const name=assessmentDisplayName(a),player=data.players.find(p=>p.id===a.profileId);
-  if(name===character.name||records.some(r=>r.name===name)||!player?.events?.some(r=>r.displayName===name||r.name===name))continue;
+ const index=identityEvidence(data),current=identityCurrentCharacter(character,data);
+ const local=(family.history||[]).filter(h=>h.kind==='previous_name'&&(h.characterKey||h.governorId)===key);
+ // Across contexts, only accept evidence attached to precisely this key.
+ // A former relationship has no authority to assign a current name.
+ const explicit=current?[...local,...(index.former.get(key)||[])]:local;
+ const records=[...new Map(explicit.filter(h=>h.name!==(current||character.name)).map(h=>[JSON.stringify([h.name,h.from||'',h.until||'']),h])).values()];
+ if(current)for(const name of index.previous.get(key)||[]){
+  if(name===current||records.some(r=>r.name===name))continue;
   records.push({kind:'previous_name',name,characterKey:key});
  }
  return records;
 }
-// Explicit reviewed public counterparty labels. No fuzzy identity inference.
+// Reviewed public label-to-assessment aliases are reference data only.
+ // All relationship, role and display decisions use the same generic resolver.
+ // New exact registry labels and unique legacy routes need no alias entry.
 const reviewedIdentityPeople=Object.freeze({
  Donnata:'assessment-0bd3ba9066ed66789e70f0dc85dce3bc',
  Fireball:'assessment-11b4a353467c89bcb5672e8fd99781a3',
@@ -509,11 +542,12 @@ function profileIdentity(player,data=D){
  const selectedKey=selected?key(selected):null;
  const ownHistory=selectedKey?[...(family.history||[]).filter(h=>(h.characterKey||h.governorId)===selectedKey&&h.kind!=='previous_name'),...reviewedCharacterNameRecords(selected,family,data)]:[];
  const currentName=String(player.currentName);
- const previousNames=[...new Set(ownHistory.filter(h=>h.kind==='previous_name').map(h=>h.name))].filter(n=>n!==selected?.name);
+ const physicalName=identityCurrentCharacter(selected,data);
+ const previousNames=[...new Set(ownHistory.filter(h=>h.kind==='previous_name').map(h=>h.name))].filter(n=>n!==(physicalName||selected?.name));
  const observedNames=[...new Set([...(player.names||[]),...(player.events||[]).map(r=>r.displayName).filter(Boolean)])].filter(n=>n!==currentName&&!previousNames.includes(n));
  const searchNames=[...new Set([currentName,...previousNames,...observedNames])];
  const assessment=data.assessmentRegistry?.assessments?.find(a=>a.profileId===player.id);
- return {family,selected,currentName,previousNames,observedNames,ownHistory,searchNames,assessment};
+ return {family,selected,currentName,physicalName,previousNames,observedNames,ownHistory,searchNames,assessment};
 }
 const profileIdentitySearchCache=new WeakMap();
 function profileSearchNames(player,data=D){
@@ -572,9 +606,9 @@ function profileMatchesQuery(player,query){return !String(query).trim()||profile
 // previous-name records establish a former character name. AM observations
 // alone do not establish a rename date, operator or a new identity.
 function identityNameHistory(identity){
- const {selected,currentName,previousNames,observedNames,ownHistory,assessment}=identity;
+ const {selected,currentName,physicalName,previousNames,observedNames,ownHistory,assessment}=identity;
  const display=assessmentDisplayName(assessment,currentName);
- const physical=selected&&(selected.relationshipStatus||'current')==='current'?selected.name:null;
+ const physical=physicalName||null;
  const records=previousNames.filter(n=>n!==physical).map(name=>({
   name,periods:ownHistory.filter(h=>h.kind==='previous_name'&&h.name===name)
    .map(h=>({from:h.from||'',until:h.until||''}))
@@ -812,10 +846,33 @@ function assessmentMetadataText(a){
  if(a.period==='unqualified')parts.push('Unqualified period');
  return parts.map(t=>uiText(t)).join(' · ');
 }
-function profileAssessmentContext(p){
- const a=assessmentForPlayer(p),context=assessmentMetadataText(a);
- const previous=a?.period==='historical',related=previous?relatedAssessmentHistory(a).filter(x=>x.period==='current'):[];
- return (context?'<p class="profile-assessment-context muted">'+esc(context)+'</p>':'')+(previous?'<p class="profile-assessment-explanation muted">'+esc(uiText('This profile shows an earlier assessment context, not whether the player is still active.'))+'</p>':'')+(related.length?'<div class="profile-current-links"><span class="muted">'+esc(uiText('Current related profiles'))+'</span>'+related.map(x=>'<a class="player-link" href="#player/'+encodeURIComponent(x.id)+'"><bdi>'+esc(assessmentDisplayName(x))+'</bdi></a>').join('')+'</div>':'');
+// Header semantics follow the assessment, not the physical character's
+// present role. No special-case layout for a particular player or team.
+function profileHeaderModel(a,p=null,data=D){
+ const previous=a?.period==='historical',uncertain=!!a&&(a.role==='unqualified'||a.operation==='unqualified'||a.period==='unqualified');
+ const role=({main:'Main character',farm:'Farm character',secondary:'Secondary character'})[a?.role]||null;
+ const identity=p?profileIdentity(p,data):null;
+ const physical=identity?.physicalName||null;
+ const selectedKey=identity?.selected?.characterKey||identity?.selected?.governorId;
+ const teams=(identity?.family?.teams||[]).filter(t=>t.status==='current'&&!t.dissolved&&t.jointCharacters?.includes(selectedKey));
+ const team=a?.period==='current'&&a?.operation==='joint'&&teams.length===1?teams[0].name:null;
+ const status=previous?(a.operation==='individual'?'Previous individual performance profile':a.operation==='joint'?'Previous joint performance profile':'Previous assessment'):
+  a?.operation==='joint'?'Jointly operated':null;
+ const related=previous?relatedAssessmentHistory(a,data).filter(x=>x.period==='current'):[];
+ return {role,status,previous,uncertain,team,related,physical,operatorUnknown:identity?.selected?.relationshipStatus==='confirmed',empty:a?.profileId===null};
+}
+function profileAssessmentContext(p,a=assessmentForPlayer(p),data=D){
+ if(!a)return '';
+ const m=profileHeaderModel(a,p,data),parts=[m.role,m.status].filter(Boolean);
+ if(m.uncertain)parts.push('Character context not fully established');
+ const context=parts.length?'<p class="profile-assessment-context muted">'+parts.map(t=>esc(uiText(t))).join(' <span class="profile-context-separator" aria-hidden="true">·</span> ')+'</p>':'';
+ const team=m.team?'<p class="profile-header-team muted">'+signalMetricIcon('users','profile-context-icon')+esc(uiMessage('Team: {name}',{name:m.team}))+'</p>':'';
+ const previous=m.previous?'<p class="profile-assessment-explanation muted">'+esc(uiText('This profile shows an earlier assessment context, not whether the player is still active.'))+'</p>':'';
+ const uncertain=m.uncertain?'<p class="profile-assessment-explanation muted">'+esc(uiText('Recorded results remain available. Some identity or operating-period details are not yet established.'))+'</p>':'';
+ const unknown=m.operatorUnknown&&!m.uncertain?'<p class="profile-assessment-explanation muted">'+esc(uiText('Current operator unknown'))+'</p>':'';
+ const physical=m.previous&&m.physical&&m.physical!==assessmentDisplayName(a)?'<p class="profile-header-current-name muted">'+esc(uiText('Current character name'))+' · <strong><bdi>'+esc(m.physical)+'</bdi></strong></p>':'';
+ const related=m.related.length?'<div class="profile-current-links"><span class="profile-related-label muted">'+esc(uiText('Current related profiles'))+'</span>'+m.related.map(x=>'<a class="player-link profile-related-link" href="#player/'+encodeURIComponent(x.id)+'"><span class="identity-person-copy"><strong><bdi>'+esc(assessmentDisplayName(x))+'</bdi></strong><small class="muted">'+esc(x.profileId===null?uiText('No recorded results'):assessmentMetadataText(x))+'</small></span>'+signalMetricIcon('chevronRight','identity-person-chevron')+'</a>').join('')+'</div>':'';
+ return context+team+previous+uncertain+unknown+physical+related;
 }
 function assessmentMetadataInline(a){
  const context=assessmentMetadataText(a);
@@ -832,7 +889,7 @@ function playerView(id){
  const period=profilePeriodByPlayer.get(String(p.id))||'all';
  const requirementHistory=playerRequirementHistory(p);
  const signalReport=performanceSignalReport();
- app.innerHTML=`<section class="detail-head back-first">${detailBackButton('players')}<div><div class="eyebrow">${esc(uiText('Player profile'))}</div><div class="compare-detail-title"><h1>${esc(profileDisplayName(p))}</h1><div class="detail-title-actions">${compareEntryLink('players',p.id,period)}${pageShareAction()}</div></div>
+ app.innerHTML=`<section class="detail-head back-first player-profile-header">${detailBackButton('players')}<div><div class="eyebrow">${esc(uiText('Player profile'))}</div><div class="compare-detail-title"><h1><bdi>${esc(profileDisplayName(p))}</bdi></h1><div class="detail-title-actions">${compareEntryLink('players',p.id,period)}${pageShareAction()}</div></div>
  ${profileAssessmentContext(p)}</div></section>
  ${inPageNavigation([['profilePeriodHeading','Performance overview'],['profileDevelopmentHeading','Performance development'],['profileRecordedHeading','Recorded results'],['profileEventHistoryHeading','Event history'],['profileCharacterFamilyHeading','Characters & history']])}
  <section id="profilePeriodOverview" class="card profile-period-overview" aria-labelledby="profilePeriodHeading">${profilePeriodContent(p,period)}</section>
