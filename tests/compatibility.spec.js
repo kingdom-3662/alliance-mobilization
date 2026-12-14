@@ -1204,7 +1204,16 @@ test('expanded real character families: both appearances, keyboard, 320px and ac
    // while a nested disclosure has focus. Verify focus visibility independently,
    // then scan from a stable, unobscured family entry position in every viewport.
    await expect.poll(()=>page.evaluate(()=>{const el=document.activeElement;if(!el?.closest('.profile-character-family'))return false;const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();const top=Math.max(header?.bottom||0,nav?.bottom||0);return r.top>=top-1&&r.bottom<=innerHeight+1;})).toBe(true);
-   await summary.evaluate(el=>{el.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});const header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();const clearance=Math.max(header?.bottom||0,nav?.bottom||0)+12;window.scrollBy({top:el.getBoundingClientRect().top-clearance,behavior:'instant'});});
+   await summary.evaluate(async el=>{
+    // Avoid competing scrollIntoView/scrollBy operations on WebKit.
+    for(let i=0;i<5;i++){
+     const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();
+     const top=Math.max(header?.bottom||0,nav?.bottom||0)+8;
+     if(r.top>=top&&r.bottom<=innerHeight-4)break;
+     window.scrollTo({top:window.scrollY+r.top-top,left:0,behavior:'instant'});
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    }
+   });
    await expect.poll(()=>summary.evaluate(el=>{const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();return r.top>=Math.max(header?.bottom||0,nav?.bottom||0)-1&&r.bottom<=innerHeight+1;})).toBe(true);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
