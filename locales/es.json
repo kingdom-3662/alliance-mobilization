@@ -741,5 +741,9 @@
   "Assessment scope": "Alcance de evaluación",
   "Current assessments": "Evaluaciones actuales",
   "Historical assessments": "Evaluaciones históricas",
-  "All assessments": "Todas las evaluaciones"
+  "All assessments": "Todas las evaluaciones",
+  "Choose an assessment": "Elegir una evaluación",
+  "This link refers to multiple assessments. Select the intended assessment.": "Este enlace hace referencia a varias evaluaciones. Selecciona la evaluación correspondiente.",
+  "No recorded results for this assessment.": "No hay resultados registrados para esta evaluación.",
+  "At least three eligible results and all six comparable metrics are required.": "Se requieren al menos tres resultados válidos y las seis métricas comparables."
 }

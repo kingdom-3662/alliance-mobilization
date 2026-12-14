@@ -226,8 +226,35 @@ function nav(view){
 }
 // Only explicitly approved, single-target aliases are resolved; split legacy
 // histories deliberately fall through to the existing neutral route recovery.
+// Exact registry routes take precedence over old analytical identifiers.
+function assessmentRouteCandidates(id,data=D){
+ const registry=data.assessmentRegistry,key=String(id);
+ if(registry?.schemaVersion!==1||!Array.isArray(registry.assessments))return null;
+ const direct=registry.assessments.find(a=>a.id===key);
+ if(direct)return [direct];
+ if(!registry.legacyRoutes||!Object.hasOwn(registry.legacyRoutes,key))return null;
+ return registry.legacyRoutes[key].map(id=>registry.assessments.find(a=>a.id===id)).filter(Boolean).sort((a,b)=>Number(b.period==='current')-Number(a.period==='current')||a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
+}
+function assessmentPublicId(p,data=D){
+ return data.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id)?.id||String(p.id);
+}
+function assessmentRouteChoice(candidates,href){
+ return '<ul class="search-result-list">'+candidates.map(a=>'<li><a class="search-result-link" href="'+esc(href(a.id))+'"><span class="global-search-identity"><strong><bdi>'+esc(a.label)+'</bdi></strong>'+assessmentMetadataInline(a)+'</span>'+signalMetricIcon('chevronRight')+'</a></li>').join('')+'</ul>';
+}
+function ambiguousAssessmentView(candidates){
+ nav('players');
+ app.innerHTML='<section class="hero"><h1>'+esc(uiText('Choose an assessment'))+'</h1></section><section class="card search-results-card"><p class="muted">'+esc(uiText('This link refers to multiple assessments. Select the intended assessment.'))+'</p>'+assessmentRouteChoice(candidates,id=>'#player/'+encodeURIComponent(id))+'</section>';
+ setPageTitle('Choose an assessment');
+}
+function emptyAssessmentView(a){
+ nav('players');
+ app.innerHTML='<section class="detail-head back-first">'+detailBackButton('players')+'<div><div class="eyebrow">'+esc(uiText('Player profile'))+'</div><h1>'+esc(a.label)+'</h1>'+assessmentMetadataInline(a)+'</div></section><section class="card"><h2>'+esc(uiText('Not rated'))+'</h2><p class="muted">'+esc(uiText('No recorded results for this assessment.'))+'</p><p class="muted">'+esc(uiText('At least three eligible results and all six comparable metrics are required.'))+'</p></section>';
+ setPageTitle(uiMessage('Player: {name}',{name:a.label}));
+}
 function playerForPublicId(id,data=D){
- const key=String(id),direct=data.players.find(p=>String(p.id)===key);
+ const key=String(id),candidates=assessmentRouteCandidates(key,data);
+ if(candidates!==null)return candidates.length===1&&candidates[0].profileId!==null?data.players.find(p=>p.id===candidates[0].profileId):undefined;
+ const direct=data.players.find(p=>String(p.id)===key);
  if(direct)return direct;
  const aliases=data.profileRedirects;
  if(data.eventMembership?.schemaVersion!==2||!aliases||!Object.hasOwn(aliases,key)||!reviewedParticipationProfile(data,aliases[key]))return undefined;
@@ -586,8 +613,11 @@ function route(){
  if(h==='search'||h.startsWith('search?')){searchResultsView(new URLSearchParams(h.split('?')[1]||'').get('q')||'');setPageTitle('Search results');}
  else if(h==='compare'||h.startsWith('compare?')){compareView();}
  else if(h.startsWith('player/')){
-  const id=h.slice(7),player=playerById(id);
-  if(player){playerView(id);setPageTitle(uiMessage('Player: {name}',{name:player.currentName}));}
+  const id=h.slice(7);let candidates=null;try{candidates=assessmentRouteCandidates(decodeURIComponent(id))}catch{}
+  const player=playerById(id);
+  if(candidates?.length>1)ambiguousAssessmentView(candidates);
+  else if(candidates?.length===1&&candidates[0].profileId===null)emptyAssessmentView(candidates[0]);
+  else if(player){playerView(id);setPageTitle(uiMessage('Player: {name}',{name:player.currentName}));}
   else missingRoute('Player','players');
  }else if(h.startsWith('event/')){
   const id=h.slice(6),event=eventById(id);
@@ -666,7 +696,7 @@ function submitPlayerSearch(query){
 function searchResultsView(query){
  nav('search');
  const matches=governorSearchMatches(query);
- const rows=matches.map(({player,former})=>'<li><a class="search-result-link" href="#player/'+encodeURIComponent(player.id)+'"><span class="global-search-identity"><strong><bdi>'+esc(player.currentName)+'</bdi></strong>'+assessmentContextInline(player)+(former?'<small>'+esc(uiText('Former name:'))+' <bdi>'+esc(former)+'</bdi></small>':'')+'</span>'+signalMetricIcon('chevronRight')+'</a></li>').join('');
+ const rows=matches.map(({player,former})=>'<li><a class="search-result-link" href="#player/'+encodeURIComponent(assessmentPublicId(player))+'"><span class="global-search-identity"><strong><bdi>'+esc(player.currentName)+'</bdi></strong>'+assessmentContextInline(player)+(former?'<small>'+esc(uiText('Former name:'))+' <bdi>'+esc(former)+'</bdi></small>':'')+'</span>'+signalMetricIcon('chevronRight')+'</a></li>').join('');
  app.innerHTML='<section class="hero"><div><h1>'+esc(uiText('Search results'))+'</h1></div>'+pageShareAction()+'</section>'+
  '<section class="card search-results-card" aria-label="'+esc(uiText('Search results'))+'"><form id="searchResultsForm" class="search-results-form"><label class="search-results-label" for="searchResultsQuery">'+esc(uiText('Search players'))+'</label><input id="searchResultsQuery" type="search" value="'+esc(query)+'" placeholder="'+esc(uiText('Search players…'))+'"><button type="submit" class="watchlist-filter">'+signalMetricIcon('search')+' '+esc(uiText('Search players'))+'</button></form><p class="muted" id="searchResultsCount" role="status">'+esc(matches.length?uiMessage('{count} matching players',{count:uiNumber(matches.length)}):uiText('No matching players'))+'</p>'+
  (matches.length?'<ul class="search-result-list">'+rows+'</ul>':'<p class="muted">'+esc(uiText('No matching players. Try a different name or clear the filters.'))+'</p>')+
@@ -677,7 +707,7 @@ function chooseGlobalSearch(index){
  const match=globalSearchMatches[index],query=globalSearch.value.trim();
  closeGlobalSearch();closeMobileMenu();saveRouteState();
  if(match){
-  const destination='#player/'+encodeURIComponent(match.player.id);
+  const destination='#player/'+encodeURIComponent(assessmentPublicId(match.player));
   if(location.hash===destination){focusRouteHeading();window.scrollTo(0,0)}
   else location.hash=destination;
  }else{

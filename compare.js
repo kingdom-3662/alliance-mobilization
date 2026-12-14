@@ -3,7 +3,7 @@
    event binding and route lifecycle remain in app.js. No initialization side effects. */
 function compareUrl(s){
  const q=new URLSearchParams({mode:s.mode==='events'?'events':'players'});
- for(const key of ['a','b','c'])if(s[key])q.set(key,String(s[key]));
+ for(const key of ['a','b','c'])if(s[key]){const p=s.mode==='events'?null:D.players.find(p=>String(p.id)===String(s[key]));q.set(key,p?assessmentPublicId(p):String(s[key]));}
  if(s.third&&!s.c)q.set('third','1');
  if(s.mode!=='events'&&s.period==='recent')q.set('period','recent');
  if(s.mode==='events'&&s.measure==='points')q.set('measure','points');
@@ -19,14 +19,16 @@ function compareSubject(mode,id){return mode==='players'?playerForPublicId(id):c
 function compareName(subject,mode){return mode==='events'?uiEventName(subject.name):subject.currentName;}
 function compareState(){
  const q=new URLSearchParams(location.hash.split('?').slice(1).join('?'));
- const mode=q.get('mode')==='events'?'events':'players',seen=new Set(),ids={};
+ const mode=q.get('mode')==='events'?'events':'players',seen=new Set(),ids={},ambiguities={};
  for(const side of ['a','b','c']){
   const requested=q.get(side)||'',subject=requested?compareSubject(mode,requested):null;
+  const candidates=mode==='players'&&requested?assessmentRouteCandidates(requested):null;
+  if(candidates?.length>1)ambiguities[side]=candidates;
   const id=subject?String(subject.id):'';
   ids[side]=id&&!seen.has(id)?id:'';
   if(ids[side])seen.add(id);
  }
- return {mode,...ids,third:q.get('third')==='1'||!!ids.c,period:q.get('period')==='recent'?'recent':'all',measure:q.get('measure')==='points'?'points':'entries'};
+ return {mode,...ids,ambiguities,third:q.get('third')==='1'||!!ids.c||!!ambiguities.c,period:q.get('period')==='recent'?'recent':'all',measure:q.get('measure')==='points'?'points':'entries'};
 }
 function compareSlotLabel(mode,side){
  return uiText(mode==='events'?'Event':'Player')+' '+side.toUpperCase();
@@ -38,9 +40,13 @@ function compareMatches(s,side,query=''){
   compareSubjects(s.mode).filter(x=>!q||compareName(x,s.mode).toLowerCase().includes(q)||(s.mode==='events'&&x.name.toLowerCase().includes(q))).map(subject=>({subject,former:null}));
  return matches.filter(x=>!others.includes(String(x.subject.id)));
 }
+function compareAmbiguityChoice(s,side){
+ const candidates=s.ambiguities?.[side];if(!candidates)return '';
+ return '<div class="compare-ambiguity"><p class="muted">'+esc(uiText('This link refers to multiple assessments. Select the intended assessment.'))+'</p>'+assessmentRouteChoice(candidates.filter(a=>a.profileId!==null&&!['a','b','c'].some(k=>k!==side&&s[k]===a.profileId)),id=>{const q=new URLSearchParams(location.hash.split('?').slice(1).join('?'));q.set(side,id);return '#compare?'+q.toString()})+'</div>';
+}
 function compareSelector(s,side){
  const role=compareSlotLabel(s.mode,side),kind=s.mode==='events'?'event':'player',id='compare-'+side,subject=compareSubject(s.mode,s[side]),name=subject?compareName(subject,s.mode):'';
- return '<div class="compare-selector '+side+'"><div class="compare-selector-heading"><label for="'+id+'">'+role+'</label>'+(side==='c'?'<button type="button" class="watchlist-filter compare-remove" id="compareRemove" aria-label="'+esc(uiMessage('Remove {subject}',{subject:role}))+'">'+signalMetricIcon('cross')+'</button>':'')+'</div><div class="compare-combobox-wrap"><input id="'+id+'" type="text" role="combobox" aria-autocomplete="list" aria-controls="'+id+'-options" aria-expanded="false" aria-describedby="'+id+'-status" placeholder="'+esc(uiText(kind==='event'?'Search or select event…':'Search or select player…'))+'" autocomplete="off" spellcheck="false" data-compare-search="'+side+'" data-compare-id="'+esc(s[side])+'" data-compare-name="'+esc(name)+'" value="'+esc(name)+'">'+signalMetricIcon('chevronDown','signal-metric-icon compare-combobox-chevron')+'<div class="compare-search-popup" hidden><p id="'+id+'-status" class="muted global-search-status" role="status"></p><div id="'+id+'-options" role="listbox" aria-label="'+esc(uiMessage('{subject} options',{subject:role}))+'" class="compare-search-options"></div></div></div></div>';
+ return '<div class="compare-selector '+side+'"><div class="compare-selector-heading"><label for="'+id+'">'+role+'</label>'+(side==='c'?'<button type="button" class="watchlist-filter compare-remove" id="compareRemove" aria-label="'+esc(uiMessage('Remove {subject}',{subject:role}))+'">'+signalMetricIcon('cross')+'</button>':'')+'</div><div class="compare-combobox-wrap"><input id="'+id+'" type="text" role="combobox" aria-autocomplete="list" aria-controls="'+id+'-options" aria-expanded="false" aria-describedby="'+id+'-status" placeholder="'+esc(uiText(kind==='event'?'Search or select event…':'Search or select player…'))+'" autocomplete="off" spellcheck="false" data-compare-search="'+side+'" data-compare-id="'+esc(s[side])+'" data-compare-name="'+esc(name)+'" value="'+esc(name)+'">'+signalMetricIcon('chevronDown','signal-metric-icon compare-combobox-chevron')+'<div class="compare-search-popup" hidden><p id="'+id+'-status" class="muted global-search-status" role="status"></p><div id="'+id+'-options" role="listbox" aria-label="'+esc(uiMessage('{subject} options',{subject:role}))+'" class="compare-search-options"></div></div></div>'+compareAmbiguityChoice(s,side)+'</div>';
 }
 function closeComparePicker(input){
  const popup=input.closest('.compare-combobox-wrap')?.querySelector('.compare-search-popup');if(!popup)return;
@@ -174,7 +180,7 @@ function comparePlayerContent(a,b,s,c){
   const profile=profiles[i],side=compareSides[i],category=s.period==='recent'?recentPlayerPerformance(p)?.category||'unavailable':playerRequirementScore(p).category;
   const score=compareFormat(profile.dnaScore,'score');
   const help=chartTooltipAttributes(uiText(period)+' · '+uiText('Classification'),uiText(performanceLabels[category]),assessmentInterpretationHelp()+' '+uiText(classificationMethod)+' · '+uiMessage('{count} eligible events',{count:profile.count}));
-  return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('players',side)+'</span><h3><a href="#player/'+encodeURIComponent(p.id)+'">'+esc(p.currentName)+'</a></h3>'+assessmentContextInline(p)+'<button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label" data-ui-text="Overall score">Overall score</span><strong class="compare-player-overall compare-summary-value" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+esc(uiMessage('{count} eligible events',{count:uiNumber(profile.count)}))+'</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="'+esc(uiMessage('Hide {name} on radar',{name:p.currentName}))+'">'+signalMetricIcon('attention')+'<span data-ui-text="Shown">Shown</span></button>':'')+'</div>';
+  return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('players',side)+'</span><h3><a href="#player/'+encodeURIComponent(assessmentPublicId(p))+'">'+esc(p.currentName)+'</a></h3>'+assessmentContextInline(p)+'<button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label" data-ui-text="Overall score">Overall score</span><strong class="compare-player-overall compare-summary-value" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+esc(uiMessage('{count} eligible events',{count:uiNumber(profile.count)}))+'</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="'+esc(uiMessage('Hide {name} on radar',{name:p.currentName}))+'">'+signalMetricIcon('attention')+'<span data-ui-text="Shown">Shown</span></button>':'')+'</div>';
  }).join('');
  const {raw,scores,spread}=buildPlayerComparison(players.map(p=>compareRecordedPlayerPeriod(p,s.period)),profiles,compareSides);
  const diff=three?'<div class="compare-inline-difference"><span class="muted" data-ui-text="Overall score spread · Highest minus lowest">Overall score spread · Highest minus lowest</span><strong data-compare-spread>'+ (spread===null?'—':spread.toFixed(1)+' pts')+'</strong></div>':'<div class="compare-inline-difference"><span class="muted" data-ui-text="Overall score difference · A − B">Overall score difference · A − B</span><strong data-compare-delta="overall">'+compareDelta(scores[0],scores[1],'score')+'</strong></div>';

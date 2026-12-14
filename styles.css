@@ -3526,3 +3526,5 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .players-assessment-scope{display:flex;flex-wrap:wrap;gap:var(--space-xs);margin:0 var(--space-md) var(--space-sm)}
 
 .assessment-context-inline{display:block;font-size:var(--type-support);font-weight:400;line-height:1.4;overflow-wrap:anywhere;white-space:normal}
+
+.compare-ambiguity{min-width:0;margin-top:var(--space-sm);overflow-wrap:anywhere}
