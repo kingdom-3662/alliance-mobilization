@@ -156,19 +156,29 @@ function appendApproved(data,release,baselineRaw,analyticsFingerprint){
   const keys=keysByName.get(c.name)||new Set();keys.add(c.characterKey||c.governorId);keysByName.set(c.name,keys);
  }
  const membership={...approved.eventMembership.profiles},events=approved.events.slice(),pending=new Set(),changed=new Set();
+ const qualificationPath=path.join(root,'december-2026-qualification.json');
+ const qualification=fs.existsSync(qualificationPath)?JSON.parse(fs.readFileSync(qualificationPath,'utf8')):null;
+ if(qualification)requireThat(qualification.schemaVersion===1&&qualification.publicationApproved===true&&object(qualification.assignments)&&Array.isArray(qualification.newFamilies)&&Array.isArray(qualification.existingFamilyLinks)&&Array.isArray(qualification.transfers),'Invalid appended-event qualification');
+ const applied=new Set(),renamed=new Map();
  const resultFields=['rank','points','started','completed','ppq','displayName'];
  for(const e of data.events.slice(baseline.events.length)){
   const eid=String(e.id);requireThat(!eventIds.has(eid),'Duplicate appended event');eventIds.add(eid);
   for(const [id,status] of Object.entries(membership))if(status!=='legacy')membership[id]={...status,[eid]:'uncertain'};
   const seen=new Set(),mapped=e.rows.map(r=>{
-   const name=r.displayName;
+   let name=r.displayName;
    requireThat(nonempty(name)&&r.playerId===name&&r.name===name,'Appended result requires exact observed name');
    requireThat(Number.isFinite(r.points)&&r.points>=0&&Number.isInteger(r.started)&&Number.isInteger(r.completed)&&r.completed>=0&&r.started>=r.completed&&Number.isFinite(r.ppq)&&r.ppq>=0,'Invalid appended result');
-   const uncertain=reviewedNames.has(name)||(!legacy.has(name)&&historicalNames.has(name))||(keysByName.get(name)?.size||0)>1;
-   // Keep ambiguous rows separately addressable, not joined to an older owner
-   // or even to another unreviewed event. No historical participation inferred.
-   const id=uncertain?'unreviewed-'+digest(JSON.stringify([eid,name])).slice(0,32):name;
+   const assignment=qualification?.eventId===eid&&Object.hasOwn(qualification.assignments,name)?qualification.assignments[name]:null;
+   if(assignment){
+    requireThat(!applied.has(name)&&output.has(assignment.profileId)&&['continuity','rename','transcription'].includes(assignment.kind)&&r.includeInPlayerStats!==false,'Invalid or duplicate qualified result');
+    applied.add(name);
+    if(assignment.name){requireThat(nonempty(assignment.name),'Invalid qualified name');if(assignment.kind==='transcription')r={...r,name:assignment.name,displayName:assignment.name};renamed.set(assignment.profileId,assignment.name);name=assignment.name;}
+   }
+   const uncertain=!assignment&&(reviewedNames.has(name)||(!legacy.has(name)&&historicalNames.has(name))||(keysByName.get(name)?.size||0)>1);
+   // Keep ambiguous rows separately addressable unless explicitly qualified.
+   const id=assignment?assignment.profileId:uncertain?'unreviewed-'+digest(JSON.stringify([eid,name])).slice(0,32):name;
    if(uncertain)pending.add(eid+': '+name);
+   if(assignment&&membership[id]!=='legacy')membership[id][eid]='observed_member';
    requireThat(r.includeInPlayerStats===false||!seen.has(id),'Duplicate included appended result');
    if(r.includeInPlayerStats!==false){
     seen.add(id);
@@ -188,16 +198,55 @@ function appendApproved(data,release,baselineRaw,analyticsFingerprint){
  }
  const players=[...output.values()].map(p=>{
   if(!changed.has(p.id))return p;
-  const rebuilt=makeProfile(p.id,p.currentName,p.events);
-  const names=[...new Set([...p.names,...rebuilt.names])].filter(n=>n!==p.currentName);names.push(p.currentName);
+  const label=renamed.get(p.id)||p.currentName,rebuilt=makeProfile(p.id,label,p.events);
+  const names=[...new Set([...p.names,...rebuilt.names])].filter(n=>n!==label);names.push(label);
   return {...rebuilt,names,nameHistory:names};
  }).sort((a,b)=>b.totalPoints-a.totalPoints||a.currentName.localeCompare(b.currentName));
  const included=events.reduce((n,e)=>n+e.rows.filter(r=>r.includeInPlayerStats!==false).length,0);
  requireThat(players.reduce((n,p)=>n+p.events.length,0)===included,'Appended included result count changed');
- familyContract(release.families,new Set(players.map(p=>String(p.id))));
+ const families=JSON.parse(JSON.stringify(release.families)),playerIds=new Set(players.map(p=>String(p.id)));
+ if(qualification&&eventIds.has(qualification.eventId)){
+  requireThat(applied.size===Object.keys(qualification.assignments).length,'Missing qualified December result');
+  const qrows=events.find(e=>e.id===qualification.eventId).rows,byName=new Map(qrows.map(r=>[r.displayName,r.playerId]));
+  // Update current character labels on all copies of the same physical family record.
+  for(const [id,label] of renamed){
+   const f=families[id],key=f?.currentCharacterKey;
+   if(!key)continue;
+   for(const family of Object.values(families))for(const c of family.characters)if(c.characterKey===key&&c.relationshipStatus!=='historical'&&c.name!==label){
+    if(qualification.assignments[label]?.kind==='rename'||id==='ᵂᴵMrChess'){
+     family.history=family.history||[];
+     if(!family.history.some(h=>h.kind==='previous_name'&&h.name===c.name&&h.characterKey===key))family.history.push({kind:'previous_name',name:c.name,characterKey:key});
+    }
+    c.name=label;c.profileId=id;
+   }
+  }
+  for(const name of qualification.existingFamilyLinks){
+   const id=byName.get(name);requireThat(id&&playerIds.has(id),'Missing newly recorded family character');
+   const matches=Object.values(families).flatMap(f=>f.characters.filter(c=>c.name===name&&c.relationshipStatus==='current'));
+   const keys=new Set(matches.map(c=>c.characterKey));requireThat(keys.size===1,'Existing family link is ambiguous');
+   const key=[...keys][0];let template;
+   for(const f of Object.values(families))for(const c of f.characters)if(c.characterKey===key&&c.relationshipStatus==='current'){c.profileId=id;template=f;}
+   requireThat(template&&!families[id],'Conflicting new family profile');
+   const linked=JSON.parse(JSON.stringify(template));delete linked.currentGovernorId;linked.currentCharacterKey=key;families[id]=linked;
+  }
+  // Existing family links added in sequence must be synchronized in every copy.
+  for(const name of qualification.existingFamilyLinks)for(const f of Object.values(families))for(const c of f.characters)if(c.name===name&&c.relationshipStatus==='current')c.profileId=byName.get(name);
+  for(const group of qualification.newFamilies){
+   requireThat(Array.isArray(group)&&group.filter(c=>c.role==='main').length===1,'Invalid new family');
+   const characters=group.map(c=>{const id=byName.get(c.name);requireThat(id&&playerIds.has(id)&&!families[id]&&['main','secondary','farm'].includes(c.role),'New family conflicts with existing profile');return {name:c.name,role:c.role,profileId:id,characterKey:'character-'+digest('qualified-december-family:'+id).slice(0,32),relationshipStatus:'current'};});
+   for(const c of characters)families[c.profileId]={characters:JSON.parse(JSON.stringify(characters)),currentCharacterKey:c.characterKey};
+  }
+  for(const t of qualification.transfers){
+   requireThat(playerIds.has(t.from)&&playerIds.has(t.to)&&t.from!==t.to&&!families[t.from]&&!families[t.to],'Transfer conflicts with existing profiles');
+   const key='character-'+digest('qualified-december-transfer:'+t.from).slice(0,32);
+   families[t.from]={characters:[{name:t.from,role:'main',characterKey:key,relationshipStatus:'historical',profileId:t.from}],history:[{kind:'transferred',name:t.from,characterKey:key,direction:'to',counterparty:t.to}]};
+   families[t.to]={characters:[{name:t.to,role:'main',characterKey:key,relationshipStatus:'current',profileId:t.to}],currentCharacterKey:key,history:[{kind:'previous_name',name:t.from,characterKey:key},{kind:'transferred',name:t.to,characterKey:key,direction:'from',counterparty:t.from}]};
+  }
+ }
+ familyContract(families,playerIds);
  console.log('Append-only publication: '+(events.length-baseline.events.length)+' new events; '+pending.size+' ownership/name conflicts kept separate for review.');
  for(const item of pending)console.log('Review unresolved result: '+item);
- return {...approved,events,players,updatedFromWorkbook:data.updatedFromWorkbook,averagePPQ:data.averagePPQ,eventMembership:{...approved.eventMembership,profiles:membership}};
+ return {...approved,events,players,updatedFromWorkbook:data.updatedFromWorkbook,averagePPQ:data.averagePPQ,eventMembership:{...approved.eventMembership,profiles:membership},characterFamilies:{...approved.characterFamilies,profiles:families}};
 }
 function privatePath(file){
  const p=path.resolve(file),parent=fs.realpathSync(path.dirname(p)),resolved=path.join(parent,path.basename(p)),rel=path.relative(fs.realpathSync(root),resolved);
