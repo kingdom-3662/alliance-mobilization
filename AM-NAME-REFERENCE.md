@@ -167,3 +167,17 @@ The following are confirmed genuine renames, effective 12 December 2026 (exact t
 | `Donna3` | `Symphony F4` | 2026-12-12 |
 
 Use these new names as transcription candidates on screenshots following the rename. Retain `Donna2` and `Donna3` on earlier screenshots and read the actual visible name for screenshots on the transition date. The new spellings above reproduce leadership's supplied text (Latin `o`, U+006F); the visually similar Cyrillic `о` (U+043E) in the existing native spellings `Symphоny`, `Symphоny F1`, `Symphоny F2` is a protected distinction. Do not infer the code point for F3/F4 from the other names. Verify against native observations when available and flag uncertainty rather than guessing. Never substitute one numbered farm for another. These name-only aids do not establish ownership, team relationships, or scoring assignments.
+
+## December AM qualification — 14 December 2026
+
+| Previously misread | Corrected transcription |
+| --- | --- |
+| `・ Ares ・` | `・Ares・` |
+
+Leadership confirmed the two extra spaces are a transcription error. Match the entire name only. The December screenshot name `Mr Chess` is correct as observed, and is a genuine subsequent name of the character previously observed as `ᵂᴵMrChess` and `亗Mr Chess亗`; do not restore decorative glyphs automatically. The names `SEMiHBZ14` and `SEMİHBZ14` represent distinct characters and both occur in December. Preserve both. `FIGHTIERメ62` remains the approved spelling; absence of an exact historical native candidate is not a correction. The current farm spellings `Symphоny F1` and `Symphоny F2` use Cyrillic о and are confirmed continuations of the existing AM farm profiles. Preserve historical event-date spellings. `Symphony F4` (Latin o) is the confirmed former Donna3 character. `Vɛƭơ` is a new operator of the former St ArthurDayne character: never merge their scoring histories. No further spelling correction is implied by family qualification.
+
+| Previously misread | Corrected transcription |
+| --- | --- |
+| `Vɛfɗ` | `Vɛƭơ` |
+
+Confirmed by leadership on 14 December 2026. Preserve exact Unicode: V (U+0056), ɛ (U+025B), ƭ (U+01AD), ơ (U+01A1). This is a transcription correction, not a genuine previous name; the former operator was St ArthurDayne and scoring must remain separate.
