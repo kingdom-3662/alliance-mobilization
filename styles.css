@@ -1174,7 +1174,7 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .classification-distribution-track{--bar-color:var(--chart-support-mark)}
 .classification-distribution-track.hatched{--bar-color:var(--neutral-chart)}
 .profile-dna-target .chart-marker-dot{fill:var(--performance-series-primary)}
-.performance-score-card:not(.positive):not(.negative):not(.dna):not(.reliability):not(.contribution) .performance-score-value{color:var(--muted)}
+.performance-score-card:where(:not(.positive):not(.negative):not(.dna):not(.reliability):not(.contribution)) .performance-score-value{color:var(--muted)}
 @media(max-width:680px){.classification-distribution-row{grid-template-columns:minmax(100px,1.3fr) minmax(35px,1fr) 30px 48px;gap:6px;font-size:11px}}
 
 /* Classification icon family: monochrome, level-specific geometry. */

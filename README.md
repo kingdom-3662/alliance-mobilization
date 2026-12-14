@@ -167,7 +167,7 @@ The source of truth is `alliance-mobilization.xlsx`. The Python builder converts
 
 ### Name matching
 
-The optional **Name changes** worksheet is the authoritative explicit identity map when present. Its header must contain **Current name** in column B; subsequent rows contain the current name in B and former names in C, D, E and following columns. Inline event names in the form `New Name (Old Name)` are also recognized; explicit mappings take precedence. Alias chains merge into one canonical player profile.
+The legacy **Name changes** worksheet is no longer required. The 20 approved historical chains are archived in `legacy-name-chains.json`; the old worksheet may be removed, or retained unchanged as a compatibility copy. Do not add new aliases or parenthesized former names to new event sheets. Record identity changes in the central identity review instead. The approved historical event prefix is verified against `approved-event-baseline.js` and its release fingerprint; historical edits still require explicit review. Append-only events use exact observed names. Existing ordinary legacy profiles retain their exact-name continuity policy; reviewed ownership periods, former-name collisions and shared physical-character labels do not receive new results by name alone. Conflicting new results remain separately addressable, with unreviewed prior participation, until explicitly qualified. CI logs the unresolved labels. Existing public family cards and profile redirects are preserved. A future approved historical release must update the baseline and legacy archive together as needed.
 
 Example: `RamONa → Aresツ → ✗ Ares ✗ → • Iceball •`.
 

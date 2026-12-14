@@ -640,7 +640,7 @@ async function checkProfileHierarchy(page,route){
    await expectSemanticColor(signal.locator(':scope > .performance-score-value'),'color',{'positive':'--outcome-positive','negative':'--outcome-negative','stable':'--ui-primary','unavailable':'--ui-secondary'}[tone]);
    for(const dimension of ['reliability','contribution']){
     const component=signal.locator('.profile-signal-dimension.'+dimension);
-    await expectSemanticColor(component.locator('strong'),'color','--ui-primary');
+    await expectSemanticColor(component.locator('strong'),'color',await component.locator('strong').textContent()==='—'?'--ui-secondary':'--ui-primary');
    }
   }
  }else{
@@ -1204,7 +1204,7 @@ test('expanded real character families: both appearances, keyboard, 320px and ac
    // while a nested disclosure has focus. Verify focus visibility independently,
    // then scan from a stable, unobscured family entry position in every viewport.
    await expect.poll(()=>page.evaluate(()=>{const el=document.activeElement;if(!el?.closest('.profile-character-family'))return false;const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();const top=Math.max(header?.bottom||0,nav?.bottom||0);return r.top>=top-1&&r.bottom<=innerHeight+1;})).toBe(true);
-   await summary.evaluate(el=>el.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'}));
+   await summary.evaluate(el=>{el.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});const header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();const clearance=Math.max(header?.bottom||0,nav?.bottom||0)+12;window.scrollBy({top:el.getBoundingClientRect().top-clearance,behavior:'instant'});});
    await expect.poll(()=>summary.evaluate(el=>{const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();return r.top>=Math.max(header?.bottom||0,nav?.bottom||0)-1&&r.bottom<=innerHeight+1;})).toBe(true);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
