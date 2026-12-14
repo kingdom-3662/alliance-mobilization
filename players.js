@@ -17,7 +17,7 @@ function playerPeriodStats(player,period){
  return row;
 }
 function sortedPlayers(query=''){
- return rankPlayerDirectory(D.players.map(p=>{const row=playerPeriodStats(p,playersPeriod);return row?{...row,names:profileSearchNames(p)}:null}),query,playersCategoryFilter,currentPlayersSort());
+ return rankPlayerDirectory(D.players.map(p=>playerPeriodStats(p,playersPeriod)),'',playersCategoryFilter,currentPlayersSort()).filter(p=>profileMatchesQuery(p,query));
 }
 function playerTableRow(p){
  const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
@@ -468,6 +468,45 @@ function profileSearchNames(player,data=D){
  if(!cache.has(id))cache.set(id,profileIdentity(player,data).searchNames);
  return cache.get(id);
 }
+// Search-only Unicode folding. Never use these keys as IDs, aliases,
+// transcription corrections, ownership evidence or scoring assignments.
+const nameSearchGlyphs=Object.create(null);
+for(const [latin,glyphs] of Object.entries({
+ a:'ɑɐаα',b:'ɓƀʙв',c:'ƈȼсϲ',d:'đðɗɖԁ',e:'ɛɜəеε',f:'ƒ',g:'ɠɢɡ',h:'ħɦһн',
+ i:'ıɨɪіι',j:'ʝј',k:'ƙкκ',l:'łƚɫʟ',m:'ɱм',n:'ŋɲɴ',o:'øɔɵоο',p:'ƥрρ',
+ q:'ɋ',r:'ɍɽʀ',s:'ʂѕ',t:'ƭŧтτ',u:'ʉʊ',v:'ʋν',w:'ᴡ',x:'хχ',y:'ƴɏу',z:'ƶʐᴢ',
+ ss:'ß',ae:'æ',oe:'œ',th:'þ'
+}))for(const glyph of glyphs)nameSearchGlyphs[glyph]=latin;
+function foldPlayerSearchName(value){
+ const normalized=String(value).normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'');
+ return [...normalized].map(c=>nameSearchGlyphs[c]||c).join('').replace(/[^\p{L}\p{N}]/gu,'');
+}
+function playerNameMatchRank(name,query,foldedQuery){
+ const raw=String(name),lower=raw.toLowerCase(),q=query.toLowerCase();
+ if(raw===query)return 0;
+ if(lower===q)return 1;
+ const folded=foldPlayerSearchName(raw);
+ if(foldedQuery&&folded===foldedQuery)return 2;
+ if(lower.startsWith(q))return 3;
+ if(foldedQuery&&folded.startsWith(foldedQuery))return 4;
+ if(lower.includes(q))return 5;
+ if(foldedQuery&&folded.includes(foldedQuery))return 6;
+ return null;
+}
+function profileNameSearchMatch(player,query,data=D){
+ const q=String(query).trim();if(!q)return null;
+ const foldedQuery=foldPlayerSearchName(q),current=String(player.currentName);
+ const currentRank=playerNameMatchRank(current,q,foldedQuery);
+ if(currentRank!==null)return {score:currentRank,former:null};
+ let best=null;
+ for(const name of profileSearchNames(player,data)){
+  if(name===current)continue;
+  const rank=playerNameMatchRank(name,q,foldedQuery);
+  if(rank!==null&&(!best||rank+7<best.score))best={score:rank+7,former:name};
+ }
+ return best;
+}
+function profileMatchesQuery(player,query){return !String(query).trim()||profileNameSearchMatch(player,query)!==null;}
 function profileIdentityOverview(identity){
  const {selected,currentName,previousNames,observedNames,ownHistory}=identity;
  const roles={main:'Main character',secondary:'Secondary character',farm:'Farm',unknown:'Unknown role'};
