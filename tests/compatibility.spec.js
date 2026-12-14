@@ -1207,11 +1207,14 @@ test('expanded real character families: both appearances, keyboard, 320px and ac
    const card=page.locator('.profile-character-family'),summary=card.locator(':scope > summary');
    await expect(card).not.toHaveAttribute('open','');
    await summary.press('Enter');await expect(card).toHaveAttribute('open','');
-   for(const disclosure of await card.locator('.character-family-disclosure > summary').all()){if(await disclosure.isVisible())await disclosure.press('Enter')}
+   // Current teams may already be open. Do not toggle them closed.
+   for(const disclosure of await card.locator('.character-family-disclosure > summary').all()){
+    if(await disclosure.isVisible()&&!(await disclosure.evaluate(el=>el.parentElement.open)))await disclosure.press('Enter');
+   }
    const checkGeometry=async()=>{
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
-    const geometry=await card.evaluate(el=>({width:innerWidth,pairs:[...el.querySelectorAll('.character-family-pair')].filter(n=>n.getClientRects().length).map(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),overflow:[...el.querySelectorAll('.character-family-table')].filter(n=>n.getClientRects().length).some(n=>n.scrollWidth-n.clientWidth>2),minSummary:Math.min(...[...el.querySelectorAll('summary')].filter(n=>n.getClientRects().length).map(n=>n.getBoundingClientRect().height))}));
-    expect(geometry.pairs.every(n=>n===(geometry.width>=768?2:1))).toBe(true);
+    const geometry=await card.evaluate(el=>({width:innerWidth,pairs:[...el.querySelectorAll('.character-family-pair')].filter(n=>n.checkVisibility()&&n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0).map(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),overflow:[...el.querySelectorAll('.character-family-table')].filter(n=>n.getClientRects().length).some(n=>n.scrollWidth-n.clientWidth>2),minSummary:Math.min(...[...el.querySelectorAll('summary')].filter(n=>n.getClientRects().length).map(n=>n.getBoundingClientRect().height))}));
+    expect(geometry.pairs,theme+' '+label+' visible column geometry').toEqual(geometry.pairs.map(()=>geometry.width>=768?2:1));
     expect(geometry.overflow).toBe(false);expect(geometry.minSummary).toBeGreaterThanOrEqual(44);
    };
    await checkGeometry();
@@ -1230,6 +1233,21 @@ test('expanded real character families: both appearances, keyboard, 320px and ac
     }
    });
    await expect.poll(()=>summary.evaluate(el=>{const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();return r.top>=Math.max(header?.bottom||0,nav?.bottom||0)-1&&r.bottom<=innerHeight+1;})).toBe(true);
+   // The participation links immediately above the family can be intersected
+   // by sticky navigation at this precise scroll offset. Verify their actual
+   // hit areas and move the scan to a stable position if needed; keep the
+   // full-document axe checks (including all expanded family descendants).
+   const links=await page.locator('.profile-participation-history .participation-event').evaluateAll(nodes=>nodes.filter(n=>n.checkVisibility()).map(n=>({id:n.dataset.eventId,width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})));
+   expect(links.every(n=>n.width>=24&&n.height>=24),JSON.stringify(links)).toBe(true);
+   await summary.evaluate(async el=>{
+    for(let i=0;i<5;i++){
+     const top=Math.max(document.querySelector('.topbar')?.getBoundingClientRect().bottom||0,document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect().bottom||0);
+     const clipped=[...document.querySelectorAll('.profile-participation-history .participation-event')].filter(n=>n.checkVisibility()).map(n=>n.getBoundingClientRect()).filter(r=>r.top<top&&r.bottom>0&&r.bottom>top);
+     if(!clipped.length)break;
+     window.scrollBy({top:Math.min(...clipped.map(r=>r.top))-top-8,left:0,behavior:'instant'});
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    }
+   });
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    findings.push({theme,label,passes:result.passes.length,violations:result.violations.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)})),incomplete:result.incomplete.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)}))});
