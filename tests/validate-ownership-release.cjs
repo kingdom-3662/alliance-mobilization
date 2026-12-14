@@ -106,7 +106,29 @@ if(fs.existsSync(releasePath)){
   const actual=apply(historical,publicRelease,digest(baseline),af);
   const appended=appendApproved(current,publicRelease,baseline,af);
   assert.deepEqual(appended.events.slice(0,actual.events.length),actual.events);
-  assert.deepEqual(appended.characterFamilies,actual.characterFamilies);
+  const qualification=JSON.parse(fs.readFileSync(path.join(root,'december-2026-qualification.json'),'utf8'));
+  const dec=appended.events.find(e=>e.id===qualification.eventId);
+  if(dec){
+   for(const [name,a] of Object.entries(qualification.assignments)){
+    const row=dec.rows.find(r=>r.displayName===(a.name||name));
+    assert.ok(row,name);assert.equal(row.playerId,a.profileId,name);
+    assert.ok(appended.players.find(p=>p.id===a.profileId).events.some(r=>r.eventId===dec.id));
+   }
+   for(const group of qualification.newFamilies)for(const c of group){
+    const family=appended.characterFamilies.profiles[c.name];
+    assert.equal(family.characters.length,group.length);
+    assert.equal(family.characters.find(x=>x.profileId===c.name).role,c.role);
+    assert.equal(appended.players.find(p=>p.id===c.name).events.filter(r=>r.eventId===dec.id).length,1);
+   }
+   for(const name of qualification.existingFamilyLinks)assert.ok(appended.characterFamilies.profiles[name].characters.some(c=>c.profileId===name));
+   for(const t of qualification.transfers){
+    assert.notEqual(t.from,t.to);assert.ok(appended.players.find(p=>p.id===t.from).events.every(r=>r.eventId!==dec.id));
+    assert.ok(appended.players.find(p=>p.id===t.to).events.some(r=>r.eventId===dec.id));
+    assert.equal(appended.characterFamilies.profiles[t.from].characters[0].characterKey,appended.characterFamilies.profiles[t.to].characters[0].characterKey);
+   }
+   for(const name of qualification.protectedNames)assert.ok(dec.rows.some(r=>r.displayName===name));
+   assert.ok(!dec.rows.some(r=>r.displayName==='・ Ares ・'));
+  }else assert.deepEqual(appended.characterFamilies,actual.characterFamilies);
   assert.deepEqual(appended.profileRedirects,actual.profileRedirects);
   assert.deepEqual(appended.retiredProfileIds,actual.retiredProfileIds);
   assert.equal(appended.events.length,current.events.length);
@@ -115,7 +137,7 @@ if(fs.existsSync(releasePath)){
    const next=appended.players.find(q=>q.id===p.id);assert.ok(next,p.id);
    assert.deepEqual(next.events.filter(r=>historical.events.some(e=>e.id===r.eventId)),p.events);
    const prior=actual.eventMembership.profiles[p.id],after=appended.eventMembership.profiles[p.id];
-   if(prior!=='legacy'){for(const [id,status] of Object.entries(prior))assert.equal(after[id],status);assert.equal(next.events.length,p.events.length);}
+   if(prior!=='legacy'){for(const [id,status] of Object.entries(prior))assert.equal(after[id],status);assert.equal(next.events.length,p.events.length+(dec?Object.values(qualification.assignments).filter(a=>a.profileId===p.id).length:0));}
   }
   for(const change of [d=>{d.events[0].rows[0].points++},d=>{d.events[0].minimumPoints++},d=>{d.nameChains.pop()},d=>{d.events.reverse()}]){
    const bad=copy(current);change(bad);assert.throws(()=>appendApproved(bad,publicRelease,baseline,af));
@@ -123,7 +145,7 @@ if(fs.existsSync(releasePath)){
   for(const e of appended.events.slice(actual.events.length)){
    const raw=current.events.find(x=>x.id===e.id);
    assert.equal(e.rows.length,raw.rows.length);
-   e.rows.forEach((r,i)=>assert.deepEqual({...r,playerId:raw.rows[i].playerId},raw.rows[i]));
+   e.rows.forEach((r,i)=>{const a=e.id===qualification.eventId?qualification.assignments[raw.rows[i].displayName]:null;const expected=a?.kind==='transcription'?{...raw.rows[i],name:a.name,displayName:a.name}:raw.rows[i];assert.deepEqual({...r,playerId:raw.rows[i].playerId},expected);});
   }
   const ares=actual.characterFamilies.profiles['・Ares・'],świoniu=actual.characterFamilies.profiles.świoniu;
   assert.ok(ares&&świoniu&&actual.characterFamilies.profiles.swioniu);
