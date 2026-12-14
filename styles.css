@@ -103,12 +103,12 @@ tr.clickable{cursor:pointer}tr.clickable:hover{background:rgba(var(--ui-interact
 th.sortable{cursor:pointer;user-select:none}
 th.sortable button{display:flex;align-items:center;gap:7px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;text-align:left}
 th.sortable:hover{color:var(--text)}
-.sort-icon{font-size:12px;opacity:1;color:var(--ui-secondary);line-height:1}
+.sort-icon{display:inline-block;width:12px;height:12px;flex:0 0 12px;color:var(--ui-secondary);vertical-align:middle}
 th.sortable:is(.sort-asc,.sort-desc) button{background:transparent;box-shadow:none;color:inherit;font-weight:750}
-th.sortable:is(.sort-asc,.sort-desc) .sort-icon{color:var(--ui-primary)}
-th.sortable.sort-asc .sort-icon::after{content:"↑";font-size:12px}
-th.sortable.sort-desc .sort-icon::after{content:"↓";font-size:12px}
-th.sortable.sort-asc .sort-icon,th.sortable.sort-desc .sort-icon{font-size:0;opacity:1}
+th:is([aria-sort="ascending"],[aria-sort="descending"]) .sort-icon{color:var(--ui-primary)}
+.sort-icon :is(.sort-single-up,.sort-single-down){display:none}
+th:is([aria-sort="ascending"],[aria-sort="descending"]) .sort-icon :is(.sort-up,.sort-down){display:none}
+th[aria-sort="ascending"] .sort-icon .sort-single-up,th[aria-sort="descending"] .sort-icon .sort-single-down{display:inline}
 
 /* Modular dashboard refinements inspired by the supplied references */
 
@@ -2266,7 +2266,7 @@ main{padding-top:var(--space-major)}
 
 /* Sorting is an ordering state, not a selected filter or a highlighted column. */
 th.sortable:is(.sort-asc,.sort-desc) button:is(:hover,:focus-visible){background:transparent;box-shadow:none}
-th.sortable:is(.sort-asc,.sort-desc) .sort-icon{opacity:1;color:var(--ui-primary)}
+th:is([aria-sort="ascending"],[aria-sort="descending"]) .sort-icon{opacity:1;color:var(--ui-primary)}
 th.sortable .sort-icon{flex-shrink:0}
 .signal-aggregate-sort{background:transparent;box-shadow:none}
 .aggregate-signal-heading:is([aria-sort="ascending"],[aria-sort="descending"]) .signal-aggregate-sort{font-weight:750}
@@ -3501,3 +3501,22 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .identity-detail-row>.muted,.identity-detail-value>.muted{font-size:var(--type-support)}
 .identity-family-section{gap:var(--space-lg)}
 @media(max-width:480px){.profile-identity-subject{padding:var(--space-md)}.identity-detail-row{grid-template-columns:minmax(0,1fr);gap:var(--space-xs)}}
+
+/* Search is a results-first workspace, independent from analytical directory state. */
+.search-results-card{max-width:760px;display:grid;gap:var(--space-md);min-width:0}
+.search-results-form{display:flex;align-items:stretch;gap:var(--space-sm);min-width:0}
+.search-results-form input{flex:1;min-width:0;min-height:44px;background:var(--surface-recessed);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit}
+.search-results-form button{min-height:44px;display:flex;align-items:center;gap:var(--space-xs);white-space:normal}
+.search-result-list{list-style:none;padding:0;margin:0;min-width:0}
+.search-result-list li+li{border-top:1px solid var(--line)}
+.search-result-link{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);min-height:52px;padding:var(--space-sm) var(--space-xs);color:var(--text);text-decoration:none;min-width:0;overflow-wrap:anywhere}
+.search-result-link:hover{background:rgba(var(--ui-interaction-rgb),.055)}
+.search-result-link:focus-visible,.search-directory-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.search-result-link>svg{flex-shrink:0;color:var(--muted)}
+.search-directory-link{justify-self:start;display:inline-flex;align-items:center;min-height:44px;color:var(--ui-secondary)}
+.attainment-distribution-heading{display:flex;align-items:center;gap:var(--space-xs);min-width:0}
+.attainment-distribution-heading .distribution-metric-info{flex-shrink:0}
+
+.search-results-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.signal-aggregate-sort{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px}
+.compare-evidence-chart .attainment-distribution-heading>.muted{font-size:var(--type-support)}

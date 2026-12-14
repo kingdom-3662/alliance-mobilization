@@ -35,9 +35,10 @@ function sortTable(tableId,col,type,options={}){
   table.dataset.sortCol=col; table.dataset.sortDir=direction;
   updateTableSortHeaders(table,col,direction);
 }
+function tableSortIcon(){return '<svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="sort-up" d="M5 12V3M2 6l3-3 3 3"/><path class="sort-down" d="M11 4v9m-3-3 3 3 3-3"/><path class="sort-single-up" d="M8 13V3M4 7l4-4 4 4"/><path class="sort-single-down" d="M8 3v10m-4-4 4 4 4-4"/></svg>'}
 function sortHead(label,table,col,type="text"){
  const alignRight=(table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===7) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
- const sortIcon='<span class="sort-icon" aria-hidden="true">↕</span>';
+ const sortIcon=tableSortIcon();
  const initial=table==='dashboardTopTable'?dashboardSort:table==='playerEventsTable'?{col:0,dir:'desc'}:null;
  const active=initial?.col===col;
  return `<th scope="col" class="sortable${active?' sort-'+initial.dir:''}${alignRight?' num':''}" aria-sort="${active?(initial.dir==='asc'?'ascending':'descending'):'none'}" data-table="${table}" data-col="${col}" data-type="${type}"><button type="button">${esc(uiText(label))}${sortIcon}</button></th>`;
@@ -413,6 +414,7 @@ function restoreRouteState(key,restoreScroll=true){
 function routeBackLabel(key){
  const name=String(key||'').replace(/^#/,'');
  if(name==='compare'||name.startsWith('compare?'))return 'Compare';
+ if(name==='search'||name.startsWith('search?'))return 'Search results';
  if(name.startsWith('event/'))return 'Event detail';
  if(name.startsWith('player/'))return 'Player profile';
  return ({dashboard:'Dashboard',events:'Events',players:'Players',signals:'Signals'})[name]||'Dashboard';
@@ -470,6 +472,7 @@ function pageShareUrl(){
  if(h.startsWith('event/')){
   const e=eventById(h.slice(6));if(e)return new URL('share/event/'+shareIdentity(e.id)+'/',location.href).href;
  }
+ if(h==='search'||h.startsWith('search?'))return new URL(location.href).href;
  if(['dashboard','events','players','signals'].includes(h))return new URL('share/'+h+'/',location.href).href;
  return null;
 }
@@ -580,7 +583,8 @@ app.addEventListener('click',async e=>{
 function route(){
  resetChartTooltip();closeGlobalSearch();
  const h=location.hash.replace(/^#/,'');
- if(h==='compare'||h.startsWith('compare?')){compareView();}
+ if(h==='search'||h.startsWith('search?')){searchResultsView(new URLSearchParams(h.split('?')[1]||'').get('q')||'');setPageTitle('Search results');}
+ else if(h==='compare'||h.startsWith('compare?')){compareView();}
  else if(h.startsWith('player/')){
   const id=h.slice(7),player=playerById(id);
   if(player){playerView(id);setPageTitle(uiMessage('Player: {name}',{name:player.currentName}));}
@@ -626,7 +630,7 @@ document.addEventListener('click',e=>{
 });
 // Search every canonical identity, independently of the directory's filters.
 const globalSearch=document.getElementById('globalSearch'),globalSearchPopup=document.getElementById('globalSearchPopup'),globalSearchResults=document.getElementById('globalSearchResults'),globalSearchStatus=document.getElementById('globalSearchStatus');
-let globalSearchMatches=[],globalSearchActive=-1,pendingGlobalQuery=null;
+let globalSearchMatches=[],globalSearchActive=-1;
 function governorSearchMatches(query){
  return D.players.flatMap(player=>{
   const match=profileNameSearchMatch(player,query);
@@ -652,9 +656,22 @@ function renderGlobalSearch(){
  globalSearchResults.innerHTML=globalSearchMatches.map(({player,former},i)=>'<div id="globalSearchOption-'+i+'" role="option" aria-selected="false" class="global-search-option" data-global-option="'+i+'"><span class="global-search-identity"><strong>'+esc(player.currentName)+'</strong>'+(former?'<small>'+esc(uiText('Former name:'))+' '+esc(former)+'</small>':'')+'</span><span aria-hidden="true">›</span></div>').join('')+'<div id="globalSearchOption-'+globalSearchMatches.length+'" role="option" aria-selected="false" class="global-search-option global-search-all" data-global-option="'+globalSearchMatches.length+'">'+esc(uiText('View all matching players'))+' <span aria-hidden="true">→</span></div>';
  globalSearchPopup.hidden=false;globalSearch.setAttribute('aria-expanded','true');setGlobalSearchActive(-1);
 }
-function showGlobalDirectory(query){
- playersPeriod='all';playersCategoryFilter='all';playerPageState='0';
- playerSort={col:2,dir:'desc'};playersView(query);setPageTitle('Players');window.scrollTo(0,0);focusRouteHeading();
+function searchResultsRoute(query){return '#search?'+new URLSearchParams({q:String(query).trim()}).toString()}
+function submitPlayerSearch(query){
+ const destination=searchResultsRoute(query);
+ closeGlobalSearch();
+ if(location.hash===destination){searchResultsView(String(query).trim());window.scrollTo(0,0);focusRouteHeading()}
+ else location.hash=destination;
+}
+function searchResultsView(query){
+ nav('search');
+ const matches=governorSearchMatches(query);
+ const rows=matches.map(({player,former})=>'<li><a class="search-result-link" href="#player/'+encodeURIComponent(player.id)+'"><span class="global-search-identity"><strong><bdi>'+esc(player.currentName)+'</bdi></strong>'+(former?'<small>'+esc(uiText('Former name:'))+' <bdi>'+esc(former)+'</bdi></small>':'')+'</span>'+signalMetricIcon('chevronRight')+'</a></li>').join('');
+ app.innerHTML='<section class="hero"><div><h1>'+esc(uiText('Search results'))+'</h1></div>'+pageShareAction()+'</section>'+
+ '<section class="card search-results-card" aria-label="'+esc(uiText('Search results'))+'"><form id="searchResultsForm" class="search-results-form"><label class="search-results-label" for="searchResultsQuery">'+esc(uiText('Search players'))+'</label><input id="searchResultsQuery" type="search" value="'+esc(query)+'" placeholder="'+esc(uiText('Search players…'))+'"><button type="submit" class="watchlist-filter">'+signalMetricIcon('search')+' '+esc(uiText('Search players'))+'</button></form><p class="muted" id="searchResultsCount" role="status">'+esc(matches.length?uiMessage('{count} matching players',{count:uiNumber(matches.length)}):uiText('No matching players'))+'</p>'+
+ (matches.length?'<ul class="search-result-list">'+rows+'</ul>':'<p class="muted">'+esc(uiText('No matching players. Try a different name or clear the filters.'))+'</p>')+
+ '<a class="search-directory-link" href="#players">'+esc(uiText('Player directory'))+'</a></section>';
+ document.getElementById('searchResultsForm').addEventListener('submit',e=>{e.preventDefault();submitPlayerSearch(document.getElementById('searchResultsQuery').value)});
 }
 function chooseGlobalSearch(index){
  const match=globalSearchMatches[index],query=globalSearch.value.trim();
@@ -664,8 +681,7 @@ function chooseGlobalSearch(index){
   if(location.hash===destination){focusRouteHeading();window.scrollTo(0,0)}
   else location.hash=destination;
  }else{
-  if(location.hash==='#players')showGlobalDirectory(query);
-  else{pendingGlobalQuery=query;location.hash='players'}
+  submitPlayerSearch(query);
  }
 }
 globalSearch.addEventListener('input',renderGlobalSearch);
@@ -755,8 +771,7 @@ window.addEventListener('hashchange',()=>{
  }
  markRouteHistory();
  currentRouteKey=key;route();
- if(key==='#players'&&pendingGlobalQuery!==null){const query=pendingGlobalQuery;pendingGlobalQuery=null;showGlobalDirectory(query)}
- else if(!redirected){
+ if(!redirected){
   restoreRouteState(key,historyTraversal);
   if(historyTraversal&&routeState.has(key)){routeInputModality='programmatic';app.focus({preventScroll:true});}
   else{window.scrollTo(0,0);focusRouteHeading()}

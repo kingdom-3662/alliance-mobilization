@@ -45,7 +45,7 @@ function aggregateSignalCell(entry){
 }
 function aggregateSignalHeading(){
  const sort=signalState.sort,dir=sort==='asc'?'ascending':sort==='desc'?'descending':'none';
- return '<th rowspan="2" scope="col" class="aggregate-signal-heading" aria-sort="'+dir+'"><button id="aggregateSignalSort" type="button" class="signal-aggregate-sort" onclick="sortAggregateSignal()">'+esc(uiText('Performance signal'))+' <span aria-hidden="true">'+(sort==='asc'?'↑':sort==='desc'?'↓':'↕')+'</span></button></th>';
+ return '<th rowspan="2" scope="col" class="aggregate-signal-heading" aria-sort="'+dir+'"><button id="aggregateSignalSort" type="button" class="signal-aggregate-sort" onclick="sortAggregateSignal()">'+esc(uiText('Performance signal'))+tableSortIcon()+'</button></th>';
 }
 function sortAggregateSignal(){
  signalState.sort=signalState.sort==='desc'?'asc':'desc';
