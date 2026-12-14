@@ -3616,3 +3616,63 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .profile-main-link{display:flex;align-items:center;gap:var(--space-sm) var(--space-md);flex-wrap:wrap;font-size:var(--type-support);min-width:0}
 .profile-main-link a{display:inline-flex;align-items:center;gap:var(--space-sm);min-height:44px;min-width:24px;max-width:100%;overflow-wrap:anywhere}
 .profile-main-link a bdi{min-width:0;overflow-wrap:anywhere}
+
+/* Balanced adaptive identity header — no extra card or analytical color. */
+.player-profile-header .profile-identity-heading{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:start;gap:var(--space-section);padding-block:var(--space-md) var(--space-lg);min-width:0}
+.profile-role-symbol{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--surface-recessed);color:var(--ui-secondary);flex:none}
+.profile-role-symbol svg{width:34px;height:34px;stroke-width:var(--icon-stroke)}
+.profile-identity-copy{min-width:0;overflow-wrap:anywhere;align-self:center}
+.player-profile-header .profile-assessment-context{margin:var(--space-xs) 0 0}
+.player-profile-header .profile-main-link{gap:var(--space-xs) var(--space-sm);margin-top:var(--space-xs)}
+.player-profile-header .profile-main-link a{text-decoration:none}
+.player-profile-header .profile-main-link a:hover{text-decoration:underline}
+.player-profile-header .profile-main-link a:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.player-profile-header .profile-current-links{max-width:100%;margin-top:var(--space-sm)}
+.player-profile-header .profile-related-link{background:transparent;border-color:transparent;padding-inline:0}
+@media(max-width:680px){
+ .player-profile-header .profile-identity-heading{grid-template-columns:56px minmax(0,1fr);gap:var(--space-md);padding-block:var(--space-sm) var(--space-md)}
+ .profile-role-symbol{width:56px;height:56px}
+ .profile-role-symbol svg{width:27px;height:27px}
+ .player-profile-header .compare-detail-title{align-items:flex-start}
+}
+
+/* C3: shared page actions, neutral identity and responsive relationship navigation. */
+.page-action-row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-sm);width:100%;min-width:0}
+.page-action-row>.detail-title-actions{margin-inline-start:auto;flex-shrink:0;justify-content:flex-end}
+.page-action-row>.detail-back{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 6px 0 0;background:transparent;border:0;border-radius:4px;color:var(--ui-secondary);font-size:13px;font-weight:600;text-align:left;min-width:0;overflow-wrap:anywhere}
+.page-action-row>.detail-back svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.page-action-button,.page-share-action>.page-action-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-sm);height:44px;min-height:44px;border:1px solid var(--line);border-radius:var(--control-radius,8px);background:transparent;color:var(--ui-primary);font-size:13px;font-weight:600;padding:0 var(--space-md);line-height:1.2}
+.page-share-action>.page-action-copy{width:44px;min-width:44px;padding:0}
+.page-action-button .signal-metric-icon,.page-share-action>.page-action-button .signal-metric-icon{width:18px;height:18px;flex:none}
+.page-action-button:not(:disabled):hover{background:var(--ui-selected);color:var(--ui-primary)}
+.page-action-button:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.page-share-action{position:relative;align-items:flex-end!important}
+.page-share-status:not(:empty){position:absolute;z-index:5;inset-inline-end:0;top:calc(100% + 4px);width:max-content;max-width:min(260px,80vw);padding:var(--space-sm);border:1px solid var(--line);border-radius:var(--control-radius,8px);background:var(--panel)}
+.player-profile-header .profile-identity-heading{grid-template-columns:80px minmax(0,1fr);gap:var(--space-section);padding-block:var(--space-lg) var(--space-section)}
+.profile-role-symbol{width:80px;height:80px}
+.profile-role-symbol svg{width:34px;height:34px}
+.profile-identity-copy h1{margin:0;overflow-wrap:anywhere}
+.profile-identity-context{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-lg);min-width:0}
+.profile-context-copy{min-width:0}
+.profile-identity-relations{min-width:0;max-width:48%;margin-inline-start:auto}
+.player-profile-header .profile-main-link{display:grid;gap:0;margin:0}
+.profile-main-link .profile-role-symbol{width:24px;height:24px;background:transparent}
+.profile-main-link .profile-role-symbol svg{width:18px;height:18px}
+.player-profile-header .profile-current-links{display:grid;grid-template-columns:minmax(0,1fr);margin:0}
+@media(min-width:681px){.player-profile-header .profile-identity-copy:has(.profile-identity-relations){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);column-gap:var(--space-lg);align-items:start}.player-profile-header .profile-identity-copy:has(.profile-identity-relations)>h1{grid-column:1;grid-row:1}.player-profile-header .profile-identity-copy:has(.profile-identity-relations)>.profile-identity-context{display:contents}.profile-identity-copy:has(.profile-identity-relations) .profile-context-copy{grid-column:1;grid-row:2}.profile-identity-copy:has(.profile-identity-relations) .profile-identity-relations{grid-column:2;grid-row:1/3;max-width:300px;align-self:center}}
+@media(max-width:680px){
+ .player-profile-header .profile-identity-heading{grid-template-columns:56px minmax(0,1fr);gap:var(--space-md);padding-block:var(--space-sm) var(--space-lg)}
+ .profile-role-symbol{width:56px;height:56px}
+ .profile-role-symbol svg{width:26px;height:26px}
+ .profile-identity-context{display:grid;gap:var(--space-xs)}
+ .profile-identity-relations{max-width:100%;margin:0}
+ .player-profile-header .profile-main-link{display:flex;gap:var(--space-sm)}
+ .page-action-row>.detail-title-actions{gap:var(--space-sm)}
+ .hero>.page-share-action,.detail-head>.page-share-action{margin-inline-start:auto}
+}
+
+/* Shared action rows remain aligned even on direct-entry comparison pages. */
+.page-action-row>.detail-back{flex:1 1 auto;justify-content:flex-start}
+.page-action-row>.detail-back:hover{color:var(--ui-primary)}
+.page-action-row>.detail-back:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.compare-setup-footer:empty{display:none}

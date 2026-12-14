@@ -758,7 +758,7 @@
   "Current profiles": "Aktuelle Profile",
   "Previous profiles": "Frühere Profile",
   "All profiles": "Alle Profile",
-  "Previous assessment": "Frühere Bewertung",
+  "Previous assessment": "Historisches Profil",
   "Previous individual assessment": "Frühere Einzelbewertung",
   "Previous joint assessment": "Frühere gemeinsame Bewertung",
   "Unconfirmed operators: {count}": "Unbestätigte Betreiber: {count}",
@@ -777,7 +777,7 @@
   "Date not recorded": "Datum nicht erfasst",
   "Individual characters": "Einzeln gespielte Charaktere",
   "This profile shows an earlier assessment context, not whether the player is still active.": "Dieses Profil zeigt einen früheren Bewertungskontext, nicht ob der Spieler noch aktiv ist.",
-  "Current related profiles": "Zugehörige aktuelle Profile",
+  "Current related profiles": "Aktuelles Profil",
   "Previous names": "Frühere Namen",
   "Character overview": "Charakterübersicht",
   "Related characters": "Zugeordnete Charaktere",
@@ -785,8 +785,8 @@
   "Jointly operated": "Gemeinsam gespielt",
   "Previously operated characters": "Früher gespielte Charaktere",
   "Current operator unknown": "Aktuell spielende Person unbekannt",
-  "Previous individual performance profile": "Früheres individuelles Leistungsprofil",
-  "Previous joint performance profile": "Früheres gemeinsames Leistungsprofil",
+  "Previous individual performance profile": "Früheres Einzelprofil",
+  "Previous joint performance profile": "Früheres Teamprofil",
   "Other names recorded in AM events": "Weitere in AM-Events erfasste Namen",
   "Date unknown": "Datum unbekannt",
   "Taken over from {name}": "Übernommen von {name}",
@@ -802,5 +802,6 @@
   "Current character name": "Aktueller Charaktername",
   "Team: {name}": "Team: {name}",
   "No recorded results": "Keine erfassten Ergebnisse",
-  "Related main character": "Zugehöriger Hauptcharakter"
+  "Related main character": "Zugehöriger Hauptcharakter",
+  "Team profile": "Teamprofil"
 }

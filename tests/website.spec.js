@@ -1569,11 +1569,17 @@ test('shared in-page navigation focuses every section without changing route or 
    await items.evaluate(el=>el.scrollLeft=0);
    const alignment=await nav.evaluate(el=>{
     const scroller=el.querySelector('.in-page-nav-items'),first=scroller.querySelector('.in-page-nav-action');
-    const heading=document.querySelector('#app h1').getBoundingClientRect(),navBox=el.getBoundingClientRect(),itemsBox=scroller.getBoundingClientRect(),firstBox=first.getBoundingClientRect(),start=el.querySelector('.section-overflow-cue.start').getBoundingClientRect(),end=el.querySelector('.section-overflow-cue.end').getBoundingClientRect();
-    return {heading:heading.left,navLeft:navBox.left,itemsLeft:itemsBox.left,itemsRight:itemsBox.right,navRight:navBox.right,first:firstBox.left,startLeft:start.left,startRight:start.right,endLeft:end.left,endRight:end.right,viewport:innerWidth};
+    const headingNode=document.querySelector('#app h1'),identity=headingNode.closest('.profile-identity-heading'),heading=(identity||headingNode).getBoundingClientRect(),symbol=identity?.querySelector(':scope > .profile-role-symbol'),title=headingNode.getBoundingClientRect(),symbolBox=symbol?.getBoundingClientRect(),identityGap=identity?parseFloat(getComputedStyle(identity).columnGap):0,navBox=el.getBoundingClientRect(),itemsBox=scroller.getBoundingClientRect(),firstBox=first.getBoundingClientRect(),start=el.querySelector('.section-overflow-cue.start').getBoundingClientRect(),end=el.querySelector('.section-overflow-cue.end').getBoundingClientRect();
+    return {heading:heading.left,identity:!!identity,titleLeft:title.left,symbolLeft:symbolBox?.left,symbolRight:symbolBox?.right,identityGap,navLeft:navBox.left,itemsLeft:itemsBox.left,itemsRight:itemsBox.right,navRight:navBox.right,first:firstBox.left,startLeft:start.left,startRight:start.right,endLeft:end.left,endRight:end.right,viewport:innerWidth};
    });
    expect(Math.abs(alignment.first-alignment.navLeft)).toBeLessThanOrEqual(1);
    expect(Math.abs(alignment.first-alignment.heading)).toBeLessThanOrEqual(1);
+   // C3 deliberately places the title beside the role circle; the entire identity group, not its inner title, aligns to section navigation.
+   if(route.startsWith('player/')){
+    expect(alignment.identity).toBe(true);
+    expect(Math.abs(alignment.symbolLeft-alignment.first)).toBeLessThanOrEqual(1);
+    expect(Math.abs(alignment.titleLeft-alignment.symbolRight-alignment.identityGap)).toBeLessThanOrEqual(1);
+   }else expect(alignment.identity).toBe(false);
    expect(Math.abs(alignment.itemsLeft-alignment.navLeft)).toBeLessThanOrEqual(1);
    expect(Math.abs(alignment.itemsRight-alignment.navRight)).toBeLessThanOrEqual(1);
    expect(alignment.startLeft).toBeGreaterThanOrEqual(0);
@@ -3329,7 +3335,7 @@ test('localized controls remain translated after toggles filters and comparison 
   await page.locator('[data-event-insight="distributionMode-points"]').click();
   await expectText('[data-event-insight="distributionMode-entries"]','Entry share');
   await page.goto('/?lang='+lang+'#event/'+encodeURIComponent(ids.events.at(-1)));
-  await expectText('.compare-entry','Compare event');
+  await expectText('.compare-entry','Compare');
   const reward=await page.evaluate(()=>window.ALLIANCE_DATA.events.at(-1).reward);
   if(reward){const expected=await page.evaluate(key=>uiText(key),reward);await expect(page.locator('.event-reward-copy strong')).toHaveText(expected);}
   await expectText('[data-requirement-period="below"]','Below requirement');
@@ -3343,7 +3349,7 @@ test('localized controls remain translated after toggles filters and comparison 
   await expectText('[data-period="all"]','All-time');
   await checkTable();
   await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(await publicAssessmentId(page,ids.players[0])));
-  await expectText('.compare-entry','Compare player');
+  await expectText('.compare-entry','Compare');
   await expectText('[data-profile-period="recent"]','Last 3 events');
   await page.locator('[data-profile-period="recent"]').click();
   await expectText('[data-profile-period="all"]','All-time');
@@ -3532,7 +3538,7 @@ test('character history UX: previous assessments, joint operation, transfer grou
  }
  const former=await open('review-fireball-main');
  await expect(page.locator('.detail-head h1')).toHaveText('Firebаll');
- await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual performance profile');
+ await expect(page.locator('.profile-assessment-context')).toContainText('Former individual profile');
  await expect(page.locator('.profile-current-links a')).toHaveAttribute('href','#player/'+routes['Symphоny']);
  const joint=former.locator('.character-family-active-team');
  await expect(joint).toHaveAttribute('open','');await expect(joint).toContainText('Symphony F4');
@@ -3562,7 +3568,7 @@ test('character history UX: previous assessments, joint operation, transfer grou
  const ans=await open('profile-9704d9611f6743e2bfa79cabe6ad6b10');await expect(ans.locator('.identity-former-name').getByText('Urbisa',{exact:true})).toBeVisible();
  await expect(ans.locator('.profile-identity-overview')).toContainText('Taken over from Urbisa');
  await expect(ans.locator('.profile-identity-overview .identity-person-link')).toHaveAttribute('href','#player/'+routes['profile-10c918e1c9704838b0612c3828091a33']);
- const urbisa=await open('profile-10c918e1c9704838b0612c3828091a33');await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual performance profile');
+ const urbisa=await open('profile-10c918e1c9704838b0612c3828091a33');await expect(page.locator('.profile-assessment-context')).toContainText('Former individual profile');
  const adrian=await open('profile-ef205384fc0a4cf48201a2c528c9d199');await expect(adrian.getByRole('searchbox')).toHaveCount(0);await expect(adrian.locator('.character-family-name-table tbody tr')).toHaveCount(6);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
@@ -3606,11 +3612,43 @@ test('identity rules and adaptive profile header cover all released assessment c
   const header=page.locator('.player-profile-header');
   await expect(header.locator('h1')).toBeVisible();
   if(example.role)await expect(header.locator('.profile-assessment-context')).toContainText(example.role);
-  if(example.status)await expect(header.locator('.profile-assessment-context')).toContainText(example.status);
+  if(example.status)await expect(header.locator('.profile-assessment-context')).toContainText(await page.evaluate(key=>uiText(key),example.status));
   if(example.uncertain)await expect(header.locator('.profile-assessment-context')).toContainText('Character context not fully established');
   if(example.team)await expect(header.locator('.profile-header-team')).toContainText(example.team);
   if(example.mainLink)await expect(header.locator('.profile-main-link a')).toHaveAttribute('href','#player/'+example.mainLink);
   if(example.empty)await expect(page.getByText('No recorded results for this assessment.',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
+});
+
+test('adaptive identity header uses a neutral role symbol and shared layout',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const ids=await page.evaluate(()=>{const a=D.assessmentRegistry.assessments;return [a.find(x=>x.period==='current'&&x.role==='main'&&x.profileId!==null),a.find(x=>x.period==='current'&&x.role==='farm'&&x.profileId!==null&&profileHeaderModel(x,D.players.find(p=>p.id===x.profileId),D).mainLink),a.find(x=>x.profileId===null),a.find(x=>x.period==='historical')].filter(Boolean).map(x=>x.id)});
+ expect(ids.length).toBe(4);
+ for(const id of ids){
+  await page.goto('/?lang=en#player/'+encodeURIComponent(id));
+  const header=page.locator('.player-profile-header');
+  await expect(header.locator('.profile-identity-heading > .profile-role-symbol')).toHaveCount(1);
+  await expect(header.locator('.profile-identity-heading > .profile-role-symbol')).toHaveAttribute('aria-hidden','true');
+  await expect(header.locator('.profile-identity-copy h1')).toBeVisible();
+  await expect(header.locator('.eyebrow')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
+});
+
+test('shared page actions and C3 relationship layout are consistent',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const examples=await page.evaluate(()=>{const a=D.assessmentRegistry.assessments,p=a.find(x=>x.period==='current'&&x.role==='main'&&x.operation==='individual'&&x.profileId!==null),f=a.find(x=>x.period==='current'&&x.role==='farm'&&x.operation==='individual'&&x.profileId!==null&&profileHeaderModel(x,D.players.find(y=>y.id===x.profileId),D).mainLink);return {p:p.id,f:f.id,e:D.events.at(-1).id}});
+ for(const [route,symbol] of [['player/'+encodeURIComponent(examples.p),'main'],['player/'+encodeURIComponent(examples.f),'farm'],['event/'+encodeURIComponent(examples.e),null]]){
+  await page.goto('/?lang=en#'+route);
+  const row=page.locator('.page-action-row');await expect(row).toHaveCount(1);
+  const cmp=row.getByRole('link',{name:'Compare',exact:true}),copy=row.getByRole('button',{name:'Copy page link',exact:true});
+  await expect(cmp).toBeVisible();await expect(copy).toBeVisible();
+  const dimensions=await row.evaluate(el=>[...el.querySelectorAll('.page-action-button')].map(x=>[x.getBoundingClientRect().width,x.getBoundingClientRect().height]));
+  expect(dimensions[0][1]).toBe(44);expect(dimensions[1]).toEqual([44,44]);
+  if(symbol)await expect(page.locator('.profile-identity-heading > .profile-role-symbol')).toHaveAttribute('data-profile-symbol',symbol);
+  if(symbol==='farm')await expect(page.locator('.profile-identity-relations .profile-main-link a')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
+ await page.goto('/?lang=en#compare');await expect(page.locator('.page-action-row #compareCopy')).toBeDisabled();
 });

@@ -249,7 +249,7 @@ function ambiguousAssessmentView(candidates){
 }
 function emptyAssessmentView(a){
  nav('players');
- app.innerHTML='<section class="detail-head back-first player-profile-header">'+detailBackButton('players')+'<div><div class="eyebrow">'+esc(uiText('Player profile'))+'</div><h1><bdi>'+esc(assessmentDisplayName(a))+'</bdi></h1>'+profileAssessmentContext(null,a)+'</div></section><section class="card"><h2>'+esc(uiText('Not rated'))+'</h2><p class="muted">'+esc(uiText('No recorded results for this assessment.'))+'</p><p class="muted">'+esc(uiText('At least three eligible results and all six comparable metrics are required.'))+'</p></section>';
+ app.innerHTML='<section class="detail-head back-first player-profile-header">'+pageActionRow(detailBackButton('players'))+'<div>'+profileIdentityHeading(assessmentDisplayName(a),null,a)+'</div></section><section class="card"><h2>'+esc(uiText('Not rated'))+'</h2><p class="muted">'+esc(uiText('No recorded results for this assessment.'))+'</p><p class="muted">'+esc(uiText('At least three eligible results and all six comparable metrics are required.'))+'</p></section>';
  const related=assessmentHistorySection(a);
  if(related)app.insertAdjacentHTML('beforeend','<details class="card profile-character-family"><summary class="disclosure-row">'+esc(uiText('Characters & history'))+'</summary><div class="character-family-content">'+related+'</div></details>');
  setPageTitle(uiMessage('Player: {name}',{name:assessmentDisplayName(a)}));
@@ -512,13 +512,20 @@ function pageShareUrl(){
  if(['dashboard','events','players','signals'].includes(h))return new URL('share/'+h+'/',location.href).href;
  return null;
 }
-function pageShareAction(){
- return '<div class="page-share-action"><button type="button" class="watchlist-filter" data-copy-page>'+signalMetricIcon('link')+'<span>'+esc(uiText('Copy page link'))+'</span></button><span class="muted page-share-status" role="status"></span></div>';
+function pageShareAction(comparison=false,disabled=false){
+ const label=esc(uiText(comparison?'Copy comparison link':'Copy page link'));
+ return '<div class="page-share-action"><button type="button" class="watchlist-filter page-action-button page-action-copy" '+(comparison?'id="compareCopy"':'data-copy-page')+(disabled?' disabled':'')+' aria-label="'+label+'" title="'+label+'">'+signalMetricIcon('link')+'</button><span class="muted page-share-status" '+(comparison?'id="compareStatus"':'')+' role="status"></span></div>';
+}
+function pageActionRow(back='',compare='',share=pageShareAction()){
+ return '<div class="page-action-row">'+back+'<div class="detail-title-actions">'+compare+share+'</div></div>';
 }
 async function copyShareLink(status,url){
  if(!status||!url)return;
  status.replaceChildren();
- try{await navigator.clipboard.writeText(url);status.textContent=uiText('Link copied');}
+ try{await navigator.clipboard.writeText(url);status.textContent=uiText('Link copied');
+  const button=status.parentElement.querySelector('.page-action-copy');
+  if(button){button.innerHTML=signalMetricIcon('check');clearTimeout(button.copyFeedbackTimer);button.copyFeedbackTimer=setTimeout(()=>{if(button.isConnected)button.innerHTML=signalMetricIcon('link');},1800);}
+ }
  catch{
   // Preserve the richer URL even when clipboard access is unavailable.
   const label=document.createElement('span');label.textContent=uiText('Copy this share link:')+' ';
