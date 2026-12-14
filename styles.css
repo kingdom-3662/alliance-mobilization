@@ -3694,3 +3694,13 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .profile-character-family a.player-link{min-width:44px;min-height:44px;box-sizing:border-box;border-radius:4px}
 .profile-character-family a.player-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 @media(max-width:680px){.profile-role-symbol svg{width:30px;height:30px}.profile-main-link .profile-role-symbol svg{width:20px;height:20px}.player-profile-header .profile-main-link{align-items:center}.player-profile-header .profile-main-link a{padding-inline:var(--space-xs)}}
+
+/* Header relationships are neutral navigation controls, not inline editorial links. */
+.player-profile-header .profile-main-link a:is(:hover,:focus-visible),.player-profile-header .profile-related-link:is(:hover,:focus-visible){text-decoration:none;background:rgba(var(--ui-interaction-rgb),.07)}
+.current-character-name-link{display:inline-flex;align-items:center;gap:var(--space-xs);min-width:44px;min-height:44px;max-width:100%;border-radius:4px;text-decoration:none;touch-action:manipulation;cursor:pointer;overflow-wrap:anywhere;box-sizing:border-box}
+.current-character-name-link bdi{min-width:0;overflow-wrap:anywhere}
+.current-character-name-link svg{pointer-events:none}
+.current-character-name-link:is(:hover,:focus-visible){color:var(--ui-primary);background:rgba(var(--ui-interaction-rgb),.07);text-decoration:none}
+.current-character-name-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+/* Use the exact Lucide outlines as shown in the approved mockups. */
+.profile-role-symbol svg{stroke-width:2;overflow:hidden}

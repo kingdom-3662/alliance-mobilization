@@ -1427,3 +1427,19 @@ test('C3 header icons and relationship controls activate by mouse keyboard and t
   if(examples.historical){await go(examples.historical);const related=page.locator('.profile-related-link').first();await target(related);const href=await related.getAttribute('href');await activate(related);await route(href);}
  }
 });
+
+
+test('current physical character links exclude former main coverage and activate on all devices',async({page},testInfo)=>{
+ await page.goto('/?lang=en#players');
+ const ids=await page.evaluate(()=>{const a=D.assessmentRegistry.assessments;return {former:a.find(x=>x.profileId==='świoniu farm').id,current:a.find(x=>x.profileId==='3Andzia3').id,main:a.find(x=>x.profileId==='świoniu').id}});
+ const href='#player/'+encodeURIComponent(ids.current),go=async()=>{await page.goto('/?lang=en#player/'+encodeURIComponent(ids.former));await expect(page.locator('.player-profile-header h1')).toBeVisible()};
+ const activate=async el=>{if(testInfo.project.use.hasTouch)await el.tap();else await el.click()};
+ await go();const links=page.locator('.profile-current-links .profile-related-link');await expect(links).toHaveCount(1);await expect(links).toHaveAttribute('href',href);
+ const current=page.locator('.profile-header-current-name a.current-character-name-link');await expect(current).toHaveAttribute('href',href);await expect(current).toContainText('3Andzia3');
+ const dimensions=await current.boundingBox();expect(dimensions.width).toBeGreaterThanOrEqual(43.5);expect(dimensions.height).toBeGreaterThanOrEqual(43.5);
+ if(!testInfo.project.use.hasTouch){await current.hover();await expect(current).toHaveCSS('text-decoration-line','none')}
+ await activate(current);await expect.poll(()=>page.evaluate(()=>location.hash)).toBe(href);
+ await go();await current.focus();await current.press('Enter');await expect.poll(()=>page.evaluate(()=>location.hash)).toBe(href);
+ await go();await activate(page.locator('.profile-character-family > summary'));const overview=page.locator('.profile-identity-overview a.current-character-name-link');await expect(overview).toHaveAttribute('href',href);await activate(overview);await expect.poll(()=>page.evaluate(()=>location.hash)).toBe(href);
+ await page.goto('/?lang=en'+href);const main=page.locator('.profile-main-link a');await expect(main).toBeVisible();if(!testInfo.project.use.hasTouch){await main.hover();await expect(main).toHaveCSS('text-decoration-line','none')}
+});
