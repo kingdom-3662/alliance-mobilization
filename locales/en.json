@@ -796,5 +796,10 @@
   "Team members have separate individual and joint performance profiles.": "Team members have separate individual and joint performance profiles.",
   "Earlier names belong to this character, not necessarily to the same player or performance profile.": "Earlier names belong to this character, not necessarily to the same player or performance profile.",
   "Character relationships do not combine separate performance profiles.": "Character relationships do not combine separate performance profiles.",
-  "The relationship is confirmed, but the current operator is not established.": "The relationship is confirmed, but the current operator is not established."
+  "The relationship is confirmed, but the current operator is not established.": "The relationship is confirmed, but the current operator is not established.",
+  "Character context not fully established": "Character context not fully established",
+  "Recorded results remain available. Some identity or operating-period details are not yet established.": "Recorded results remain available. Some identity or operating-period details are not yet established.",
+  "Current character name": "Current character name",
+  "Team: {name}": "Team: {name}",
+  "No recorded results": "No recorded results"
 }
