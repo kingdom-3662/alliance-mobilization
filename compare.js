@@ -3,7 +3,7 @@
    event binding and route lifecycle remain in app.js. No initialization side effects. */
 function compareUrl(s){
  const q=new URLSearchParams({mode:s.mode==='events'?'events':'players'});
- for(const key of ['a','b','c'])if(s[key]){const p=s.mode==='events'?null:D.players.find(p=>String(p.id)===String(s[key]));q.set(key,p?assessmentPublicId(p):String(s[key]));}
+ for(const key of ['a','b','c']){if(s[key])q.set(key,s.mode==='events'?String(s[key]):assessmentPublicId(s[key]));else if(s.mode!=='events'&&s.unresolvedRoutes?.[key])q.set(key,s.unresolvedRoutes[key]);}
  if(s.third&&!s.c)q.set('third','1');
  if(s.mode!=='events'&&s.period==='recent')q.set('period','recent');
  if(s.mode==='events'&&s.measure==='points')q.set('measure','points');
@@ -15,20 +15,20 @@ function compareEntryLink(mode,id,period='all'){
 function compareSubjects(mode){
  return mode==='events'?D.events.slice().reverse():D.players.slice().sort((a,b)=>a.currentName.localeCompare(b.currentName)||String(a.id).localeCompare(String(b.id)));
 }
-function compareSubject(mode,id){return mode==='players'?playerForPublicId(id):compareSubjects(mode).find(x=>String(x.id)===String(id));}
+function compareSubject(mode,id){return mode==='players'?(D.players.find(p=>String(p.id)===String(id))||playerForPublicId(id)):compareSubjects(mode).find(x=>String(x.id)===String(id));}
 function compareName(subject,mode){return mode==='events'?uiEventName(subject.name):subject.currentName;}
 function compareState(){
  const q=new URLSearchParams(location.hash.split('?').slice(1).join('?'));
- const mode=q.get('mode')==='events'?'events':'players',seen=new Set(),ids={},ambiguities={};
+ const mode=q.get('mode')==='events'?'events':'players',seen=new Set(),ids={},ambiguities={},unresolvedRoutes={};
  for(const side of ['a','b','c']){
-  const requested=q.get(side)||'',subject=requested?compareSubject(mode,requested):null;
+  const requested=q.get(side)||'',subject=requested?(mode==='players'?playerForPublicId(requested):compareSubject(mode,requested)):null;
   const candidates=mode==='players'&&requested?assessmentRouteCandidates(requested):null;
-  if(candidates?.length>1)ambiguities[side]=candidates;
+  if(candidates?.length>1){ambiguities[side]=candidates;unresolvedRoutes[side]=requested;}
   const id=subject?String(subject.id):'';
   ids[side]=id&&!seen.has(id)?id:'';
   if(ids[side])seen.add(id);
  }
- return {mode,...ids,ambiguities,third:q.get('third')==='1'||!!ids.c||!!ambiguities.c,period:q.get('period')==='recent'?'recent':'all',measure:q.get('measure')==='points'?'points':'entries'};
+ return {mode,...ids,ambiguities,unresolvedRoutes,third:q.get('third')==='1'||!!ids.c||!!ambiguities.c,period:q.get('period')==='recent'?'recent':'all',measure:q.get('measure')==='points'?'points':'entries'};
 }
 function compareSlotLabel(mode,side){
  return uiText(mode==='events'?'Event':'Player')+' '+side.toUpperCase();
@@ -36,7 +36,7 @@ function compareSlotLabel(mode,side){
 // Reuse the global search's ranked current/former-name matching for players.
 function compareMatches(s,side,query=''){
  const others=['a','b','c'].filter(k=>k!==side).map(k=>s[k]),q=query.trim().toLowerCase();
- const matches=s.mode==='players'&&q?governorSearchMatches(query).map(x=>({subject:x.player,former:x.former})):
+ const matches=s.mode==='players'&&q?governorSearchMatches(query,false).map(x=>({subject:x.player,former:x.former})):
   compareSubjects(s.mode).filter(x=>!q||compareName(x,s.mode).toLowerCase().includes(q)||(s.mode==='events'&&x.name.toLowerCase().includes(q))).map(subject=>({subject,former:null}));
  return matches.filter(x=>!others.includes(String(x.subject.id)));
 }

@@ -628,11 +628,12 @@ function profileCharacterFamily(player,data=D){
 }
 
 // Assessment context is explicit release metadata, never inferred from names or activity.
+function assessmentForPlayer(p){return D.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id||a.id===p.id);}
 function assessmentSearchPriority(p){
- return D.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id)?.period==='historical'?1:0;
+ return assessmentForPlayer(p)?.period==='historical'?1:0;
 }
 function assessmentContextText(p){
- return assessmentMetadataText(D.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id));
+ return assessmentMetadataText(assessmentForPlayer(p));
 }
 function assessmentMetadataText(a){
  if(!a)return '';

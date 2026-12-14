@@ -3,6 +3,12 @@ const { semanticColor, expectSemanticColor } = require('./semantic-colors.cjs');
 const axe = require('axe-core');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+
+// Independent fixture lookup from the published registry, not the application URL helper.
+async function publicAssessmentId(page,id){
+ return page.evaluate(id=>window.ALLIANCE_DATA.assessmentRegistry?.assessments.find(a=>a.profileId===String(id))?.id||String(id),id);
+}
+
 const { installContrastTools } = require('./contrast-tools.cjs');
 
 // Capture neutral overviews only after interaction assertions have completed.
@@ -1184,10 +1190,19 @@ test('expanded real character families: both appearances, keyboard, 320px and ac
  const dir=path.join('screenshots',testInfo.project.name,'character-families');await fs.mkdir(dir,{recursive:true});
  const original=page.viewportSize();
  const findings=[];
+ await page.goto('/?lang=en#dashboard');
+ // A former combined link must offer both histories rather than silently choose one.
+ const split=await page.evaluate(()=>window.ALLIANCE_DATA.assessmentRegistry?.legacyRoutes['Symphоny']||[]);
+ if(split.length>1){
+  await page.goto('/?lang=en#player/'+encodeURIComponent('Symphоny'));
+  await expect(page.locator('#app h1')).toHaveText('Choose an assessment');
+  await expect(page.locator('#app .search-result-list a')).toHaveCount(split.length);
+  for(const id of split)await expect(page.locator('#app a[href="#player/'+encodeURIComponent(id)+'"]')).toBeVisible();
+ }
  for(const theme of ['dark','light']){
   await page.emulateMedia({colorScheme:theme});
   for(const [label,id] of [['large','AndziaCAV'],['uncertain','㋡MonkeyDbroutch'],['transferred','świoniu'],['joint','Symphоny']]){
-   await page.goto('/?lang=en#player/'+encodeURIComponent(id));
+   await page.goto('/?lang=en#player/'+encodeURIComponent(await publicAssessmentId(page,id)));
    await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
    const card=page.locator('.profile-character-family'),summary=card.locator(':scope > summary');
    await expect(card).not.toHaveAttribute('open','');
@@ -1235,6 +1250,7 @@ test('touch search opens profiles and the mobile document cannot pan horizontall
  test.skip(!testInfo.project.use.hasTouch,'Touch-enabled browser projects only');
  await page.goto('/?lang=en#dashboard');
  const player=await page.evaluate(()=>ALLIANCE_DATA.players.find(p=>p.currentName&&p.events.length));
+ const publicId=await publicAssessmentId(page,player.id);
  const input=page.locator('#globalSearch'),popup=page.locator('#globalSearchPopup');
  await input.tap();await input.fill(player.currentName);
  await expect(popup).toBeVisible();
@@ -1248,12 +1264,12 @@ test('touch search opens profiles and the mobile document cannot pan horizontall
   document.addEventListener('click',e=>{if(e.target.closest('[data-global-option]')){e.preventDefault();e.stopImmediatePropagation()}},true);
  });
  await option.tap();
- await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#player/'+encodeURIComponent(player.id));
+ await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#player/'+encodeURIComponent(publicId));
  await expect(page.locator('#app h1')).toHaveText(player.currentName);
  await expect(popup).toBeHidden();
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:844});
-  for(const route of ['dashboard','players','events','signals','compare','player/'+encodeURIComponent(player.id)]){
+  for(const route of ['dashboard','players','events','signals','compare','player/'+encodeURIComponent(publicId)]){
    await page.goto('/?lang=en#'+route);
    await expect(page.locator('#app h1')).toBeVisible();
    const geometry=await page.evaluate(async()=>{

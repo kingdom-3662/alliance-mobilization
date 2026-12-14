@@ -9,6 +9,11 @@ on:
       - 'scripts/ownership-release.cjs'
       - 'scripts/review-ownership.cjs'
       - 'ownership-release.json'
+      - 'hybrid-release.json'
+      - 'scripts/stage-hybrid-release.cjs'
+      - 'scripts/review-hybrid.cjs'
+      - 'scripts/prepare-hybrid-assessments.cjs'
+      - 'scripts/hybrid-assessment-identity.cjs'
       - 'kingdom_evidence.py'
       - 'kingdom_identity.py'
       - 'kingdom_review.py'
@@ -88,6 +93,10 @@ jobs:
         run: |
           if test -f ownership-release.json; then
             node scripts/ownership-release.cjs apply data.js ownership-release.json "$RUNNER_TEMP/ownership-site-data.js"
+          fi
+          if test -f hybrid-release.json; then
+            node scripts/stage-hybrid-release.cjs "$RUNNER_TEMP/ownership-site-data.js" hybrid-release.json "$RUNNER_TEMP/hybrid-site-data.js"
+            mv "$RUNNER_TEMP/hybrid-site-data.js" "$RUNNER_TEMP/ownership-site-data.js"
           fi
       - name: Commit regenerated data.js to the repository
         # Commits created with GITHUB_TOKEN do not trigger another push workflow.

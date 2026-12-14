@@ -3,6 +3,12 @@ const { semanticColor, expectSemanticColor } = require('./semantic-colors.cjs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
+// Independent fixture lookup from the published registry, not the application URL helper.
+async function publicAssessmentId(page,id){
+ return page.evaluate(id=>window.ALLIANCE_DATA.assessmentRegistry?.assessments.find(a=>a.profileId===String(id))?.id||String(id),id);
+}
+
+
 // Neutral full-page evidence is separate from deliberate interaction-state captures.
 async function captureOverview(page, file){
  await page.evaluate(async()=>{
@@ -186,7 +192,7 @@ test('shared analytical components preserve layout and metric scope', async ({ p
     const d=window.ALLIANCE_DATA;
     return (d.players.find(p=>p.events?.length>=3)||d.players[0]).id;
   });
-  await page.goto('/#player/'+encodeURIComponent(player));
+  await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,player)));
   await expect(page.locator('.profile-recorded-strip .analytical-kpi')).toHaveCount(4);
   const scores=page.locator('.profile-score-strip .performance-score-value');
   await expect(scores).toHaveCount(3);
@@ -334,7 +340,7 @@ test('event results search, sorting, pagination and route state', async ({page},
 
 test('shared Players and Signals listing controls', async ({page},testInfo)=>{
  await page.goto('/#players');
- const data=await page.evaluate(()=>({total:window.ALLIANCE_DATA.players.length,former:window.ALLIANCE_DATA.players.find(p=>(p.names||[]).length>1)?.names[0]}));
+ const data=await page.evaluate(()=>({total:window.ALLIANCE_DATA.players.filter(p=>window.ALLIANCE_DATA.assessmentRegistry?.assessments.find(a=>a.profileId===p.id)?.period!=='historical').length,former:window.ALLIANCE_DATA.players.find(p=>(p.names||[]).length>1&&window.ALLIANCE_DATA.assessmentRegistry?.assessments.find(a=>a.profileId===p.id)?.period!=='historical')?.names[0]}));
  const directory=page.locator('.players-period-table-card'),search=directory.locator('#playerFilter'),rows=directory.locator('tbody tr.clickable');
  await expect(directory.locator('#playersListingCount')).toHaveText(data.total+' of '+data.total+' matching players');
  await expect(page.locator('.watchlist-mix-header .profile-signals-info')).toHaveAttribute('data-tip-detail',/can exceed 100%.*Classification is not determined by Overall alone.*Not rated means insufficient comparable evidence/);
@@ -533,7 +539,7 @@ test('shared performance report is built once per document and remains equivalen
  }
  const id=await page.evaluate(()=>D.players[0]?.id??null);
  if(id!==null){
-  await page.goto('/#player/'+encodeURIComponent(id));
+  await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,id)));
   await expect(page.locator('#profilePeriodOverview')).toBeVisible();
  }
  await page.goto('/#dashboard');
@@ -751,7 +757,7 @@ test('player profile prioritizes assessment and preserves independent developmen
   const format=v=>Number.isFinite(v)?signalSigned(v,' pp'):'—';
   return {id:player.id,historyCount:player.events.length,requirementHistory:playerRequirementHistory(player).map(e=>({event:e.event,value:performancePercent(e.percentage)})),overall:format(momentum?.value),components:[format(momentum?.reliability),format(momentum?.contribution)],events:report.events.map(e=>e.name),scores:['all','recent'].map(period=>{const p=profileSelectedPeriod(player,period);return [p.dnaScore,p.reliabilityScore,p.contributionScore].map(v=>Number.isFinite(v)?v.toFixed(1)+' / 100':'—')})};
  });
- await page.goto('/#player/'+encodeURIComponent(data.id));
+ await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,data.id)));
  const assessment=page.locator('#profilePeriodOverview'),development=page.locator('.profile-development'),recorded=page.locator('.profile-recorded-overview'),history=page.locator('.profile-event-history');
  const order=await page.evaluate(()=>['#profilePeriodOverview','.profile-development','.profile-recorded-overview','.profile-event-history'].map(s=>document.querySelector(s).getBoundingClientRect().top));
  for(let i=1;i<order.length;i++)expect(order[i]).toBeGreaterThan(order[i-1]);
@@ -807,9 +813,9 @@ test('player profile prioritizes assessment and preserves independent developmen
  // Each player retains a separate assessment period across same-document navigation.
  const other=await page.evaluate(id=>D.players.find(p=>String(p.id)!==String(id))?.id??null,data.id);
  if(other!==null){
-  await page.goto('/#player/'+encodeURIComponent(other));
+  await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,other)));
   await expect(assessment.locator('[data-profile-period="all"]')).toHaveAttribute('aria-pressed','true');
-  await page.goto('/#player/'+encodeURIComponent(data.id));
+  await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,data.id)));
   await expect(assessment.locator('[data-profile-period="recent"]')).toHaveAttribute('aria-pressed','true');
   await expect(assessment.locator('.profile-score-strip .performance-score-value')).toHaveText(data.scores[1]);
   await expect(page.locator('.compare-entry')).toHaveAttribute('href',/period=recent/);
@@ -886,7 +892,7 @@ test('percentage point help and semantic signal dimension icons', async ({page})
   await expect(page.locator('.signal-matrix .pp-info')).toHaveAttribute('data-tip-detail',/60% to 75% is \+15 pp/);
   await expect(page.locator('.attention-table .pp-info')).toBeVisible();
  }
- await page.goto('/#player/'+encodeURIComponent(data.id));
+ await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,data.id)));
  const card=page.locator('.profile-development-signal');
  const info=card.locator('.pp-info'),tooltip=page.locator('.chart-hover-tooltip');
  const geometry=await card.evaluate(el=>{
@@ -957,7 +963,7 @@ test('final review: readable radar, accessible sort state and compact table cont
   expect(await top.locator('tbody tr').allTextContents()).toEqual(before);
  }
  if(data.id){
-  await page.goto('/#player/'+encodeURIComponent(data.id));
+  await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,data.id)));
   const radar=page.locator('.profile-dna-chart');
   await expect(radar.locator('.profile-dna-label')).toHaveCount(6);
   await expect.poll(()=>radar.evaluate(svg=>{
@@ -1016,7 +1022,7 @@ test('analytical clarity: scope, attainment reference and coverage match existin
  await page.goto('/#players');
  await expect(page.locator('.watchlist-mix-card .assessment-coverage')).toContainText('not rated');
  await expect(page.locator('#playersTable th[data-col="5"]')).toContainText('Attainment (%)');
- await page.goto('/#player/'+encodeURIComponent(data.id));
+ await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,data.id)));
  const history=page.locator('.profile-requirement-history');
  await expect(history.locator('h3')).toHaveText('Requirement attainment');
  if(data.latest){
@@ -1158,7 +1164,7 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await expect(input).toBeFocused();
  await input.press('ArrowDown');
  await input.press('Enter');
- await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.first)+'$'));
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(await publicAssessmentId(page,data.first))+'$'));
  await expect(page.locator('#app h1')).toBeFocused();
  await expect(popup).toBeHidden();
  await input.fill('no-such-player-000000');
@@ -1175,10 +1181,10 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await expect(page.locator('#searchResultsQuery')).toHaveValue(data.query);
  await expect(page.locator('#searchResultsCount')).toContainText(data.matchCount+' matching player');
  await expect(page.locator('.search-result-list a')).toHaveCount(data.matchCount);
- await expect(page.locator('.search-result-list a').first()).toHaveAttribute('href','#player/'+encodeURIComponent(data.first));
+ await expect(page.locator('.search-result-list a').first()).toHaveAttribute('href','#player/'+encodeURIComponent(await publicAssessmentId(page,data.first)));
  const searchUrl=page.url();
  await page.locator('.search-result-list a').first().click();
- await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.first)+'$'));
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(await publicAssessmentId(page,data.first))+'$'));
  await page.getByRole('button',{name:'Back to Search results'}).click();
  await expect(page).toHaveURL(searchUrl);
  await expect(page.locator('#searchResultsQuery')).toHaveValue(data.query);
@@ -1186,7 +1192,7 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await expect(page.locator('.search-result-list a')).toHaveCount(data.matchCount);
  await input.fill(data.name);
  await popup.getByRole('option').first().click();
- await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.id)+'$'));
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(await publicAssessmentId(page,data.id))+'$'));
  await page.goto('/#player/%E0%A4%A');
  await expect(page.locator('#app h1')).toHaveText('Player not found');
  await page.getByRole('link',{name:'Go to Players'}).click();
@@ -1232,7 +1238,7 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
  await expect(page.locator('#app h1')).toHaveAttribute('data-route-focus','pointer');
  await expect(page.locator('#app h1')).toHaveCSS('outline-style','none');
  await expect(page.locator('.detail-head .sub')).toContainText(data.range);
- await page.goto('/#player/'+encodeURIComponent(data.playerId));
+ await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,data.playerId)));
  const profile=page.locator('.player-performance-profile');
  await expect(profile).toHaveCount(1);
  await expect(profile).toHaveAttribute('aria-labelledby','playerPerformanceProfileHeading');
@@ -1276,7 +1282,7 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
  // The profile was already visited above: a new search is not history traversal.
  const previousScroll=await page.evaluate(()=>window.scrollY);
  await input.press('Enter');
- await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.playerId)+'$'));
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(await publicAssessmentId(page,data.playerId))+'$'));
  await expect(page.locator('#app h1')).toBeFocused();
  await expect(page.locator('#app h1')).toHaveText(data.query);
  await expect(page.locator('#app h1')).toHaveAttribute('tabindex','-1');
@@ -1289,7 +1295,7 @@ test('premium polish: single pulse divider, concise dates, stable axis and keybo
  await expect(page.locator('#app')).toBeFocused();
  await expect.poll(async()=>Math.abs(await page.evaluate(()=>window.scrollY)-previousScroll)).toBeLessThanOrEqual(2);
  await page.goForward();
- await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(data.playerId)+'$'));
+ await expect(page).toHaveURL(new RegExp('#player/'+encodeURIComponent(await publicAssessmentId(page,data.playerId))+'$'));
  await expect(page.locator('#app')).toBeFocused();
  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
@@ -1833,7 +1839,7 @@ test('audit follow-up: descriptive headings and home-screen brand assets',async 
   await summary.press('Enter');
   await expect(summary.locator('..')).not.toHaveAttribute('open','');
  }
- await page.goto('/#player/'+encodeURIComponent(ids.player));
+ await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,ids.player)));
  await expect(page.getByRole('heading',{name:'Performance signal',exact:true,level:3})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Strengths',exact:true,level:4})).toBeVisible();
  await page.goto('/#players');
@@ -1981,9 +1987,10 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  // Fictional historical links: explicit same-owner alias only, no split redirect.
  const oldLinks=await page.evaluate(()=>{
   const id=String(D.players[0].id),other=String(D.players[1].id),old='fictional-old-link',retired='fictional-retired-link',hash=location.hash;
-  const previous={eventMembership:D.eventMembership,profileRedirects:D.profileRedirects};
+  const previous={eventMembership:D.eventMembership,profileRedirects:D.profileRedirects,assessmentRegistry:D.assessmentRegistry};
   try{
-   D.eventMembership={schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:Object.fromEntries(D.players.map(p=>[String(p.id),String(p.id)===id?Object.fromEntries(D.events.map(e=>[String(e.id),'uncertain'])):'legacy']))};
+   delete D.assessmentRegistry; // Exercise the pre-registry compatibility contract.
+    D.eventMembership={schemaVersion:2,publicationApproved:true,scoringApproved:true,profiles:Object.fromEntries(D.players.map(p=>[String(p.id),String(p.id)===id?Object.fromEntries(D.events.map(e=>[String(e.id),'uncertain'])):'legacy']))};
    D.profileRedirects={[old]:id};
    history.replaceState(history.state,'','#compare?'+new URLSearchParams({mode:'players',a:old,b:id,c:retired}));
    const duplicate=compareState(),resolved=playerById(encodeURIComponent(old))?.id,missing=playerById(retired);
@@ -1998,7 +2005,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  });
  expect(oldLinks.resolved).toBe(oldLinks.id);expect(oldLinks.missing).toBe(false);expect(oldLinks.duplicate).toEqual([oldLinks.id,'','']);expect(oldLinks.split).toEqual(['',oldLinks.other]);expect(oldLinks.unapproved).toBe(false);
 
- await page.goto('/#player/'+encodeURIComponent(a.id));
+ await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,a.id)));
  await page.locator('.compare-entry').click();
  await expect(page.locator('#app h1')).toHaveText('Compare players');
  await expect(page).toHaveTitle('Compare players · Alliance Mobilization · Kingdom 3662');
@@ -2128,7 +2135,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await page.getByRole('button',{name:'Back to Compare'}).click();
  await expect(page.locator('#compare-a')).toHaveAttribute('data-compare-id',b.id);
  await expect(page.locator('#compare-b')).toHaveAttribute('data-compare-id',a.id);
- await page.goto('/#compare?mode=players&a='+encodeURIComponent(a.id)+'&b='+encodeURIComponent(a.id));
+ await page.goto('/#compare?mode=players&a='+encodeURIComponent(await publicAssessmentId(page,a.id))+'&b='+encodeURIComponent(await publicAssessmentId(page,a.id)));
  await expect(page.locator('#compare-b')).toHaveValue('');
  await expect(page.locator('#compareResults')).toHaveCount(0);
 });
@@ -2214,7 +2221,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
   return [period,{score:profile.dnaScore,axes:profile.axes.map(axis=>({key:axis.key,score:axis.score})),category:performanceLabels[period==='recent'?(recentPlayerPerformance(p)?.category||'unavailable'):playerRequirementScore(p).category]}];
  }))})));
  expect(source.length).toBe(3);
- const [a,b,c]=source,params=new URLSearchParams({mode:'players',a:a.id,b:b.id});
+ const [a,b,c]=source,params=new URLSearchParams({mode:'players',a:await publicAssessmentId(page,a.id),b:await publicAssessmentId(page,b.id)});
  await page.goto('/#compare?'+params);
  const card=page.locator('.compare-player-radar-card');
  await expect(card.locator('.compare-player-summary')).toHaveCount(2);
@@ -2303,7 +2310,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await page.locator('#compareSwapBC').click();
  await check([b,a,c],'recent');
  const saved=page.url();
- expect(new URLSearchParams(new URL(saved).hash.split('?')[1]).get('c')).toBe(c.id);
+ expect(new URLSearchParams(new URL(saved).hash.split('?')[1]).get('c')).toBe(await publicAssessmentId(page,c.id));
  await page.reload();
  await check([b,a,c],'recent');
  const output=path.join('screenshots',testInfo.project.name);
@@ -2320,7 +2327,7 @@ test('Optional third player: two remain sufficient, three shareable, exact radar
  await expect(card.locator('[data-compare-delta="overall"]')).toBeVisible();
  await assertCompareRadarLayout(card,2);
  await expect(page.locator('#compareAdd')).toBeFocused();
- await page.goto('/#compare?'+params+'&c='+encodeURIComponent(a.id));
+ await page.goto('/#compare?'+params+'&c='+encodeURIComponent(await publicAssessmentId(page,a.id)));
  await expect(card.locator('.compare-player-summary')).toHaveCount(2);
 });
 
@@ -2530,12 +2537,13 @@ test('Share metadata: root, page-specific routes, exact player and event names a
  expect(root.title).toBe('Alliance Mobilization · Kingdom 3662');
  await checkShareCard(request,root);
  const hex=id=>Buffer.from(id,'utf8').toString('hex');
+ const publicPlayerId=await publicAssessmentId(page,data.player.id);
  const routes=[
   ['dashboard','Alliance Mobilization','Alliance Mobilization','dashboard'],
   ['events','Events','Alliance events','events'],
   ['players','Players','Player directory','players'],
   ['signals','Signals','Performance signals','signals'],
-  ['player/'+encodeURIComponent(data.player.id),data.player.name,'Player profile · '+data.player.name,'player/'+hex(data.player.id)],
+  ['player/'+encodeURIComponent(publicPlayerId),data.player.name,'Player profile · '+data.player.name,'player/'+hex(publicPlayerId)],
   ['event/'+encodeURIComponent(data.event.id),data.event.name,data.event.name+' · Event results','event/'+hex(data.event.id)]
  ];
  for(const [route,heading,title,relative] of routes){
@@ -2568,7 +2576,7 @@ test('Comparison share links: mode-specific metadata, Unicode selections, period
   return {players:players.map(p=>({id:String(p.id),name:p.currentName})),events:d.events.slice(-3).map(e=>({id:String(e.id),name:e.name}))};
  });
  for(const mode of ['players','events']){
-  const subjects=data[mode],query=new URLSearchParams({mode,a:subjects[0].id,b:subjects[1].id,c:subjects[2].id});
+  const subjects=data[mode],routeIds=mode==='players'?await Promise.all(subjects.map(p=>publicAssessmentId(page,p.id))):subjects.map(p=>p.id),query=new URLSearchParams({mode,a:routeIds[0],b:routeIds[1],c:routeIds[2]});
   query.set(mode==='players'?'period':'measure',mode==='players'?'recent':'points');
   await page.goto('/#compare?'+query);
   await expect(page.locator('#compareResults')).toBeVisible();
@@ -2712,7 +2720,7 @@ test('Dashboard section navigation and inset analytical divider geometry',async(
  }
  await page.goto('/#event/'+encodeURIComponent(data.events[1]));
  await checkRowJunction('.profile-recorded-strip');
- await page.goto('/#player/'+encodeURIComponent(data.players[0]));
+ await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,data.players[0])));
  await checkRowJunction('.profile-recorded-strip');
  const score=await geometry('.profile-score-strip',':scope>.performance-score-card');
  expect(score.parent.bt).toBe(1);expect(score.parent.bb).toBe(1);
@@ -2918,7 +2926,7 @@ test('restrained KPI icons preserve metric identity and outcome semantics',async
    if(expected)await expect(change.locator('.kpi-icon-'+expected)).toHaveCount(1);
   }
   const id=await page.evaluate(()=>D.players.find(p=>p.events.length>=4).id);
-  await page.goto('/#player/'+encodeURIComponent(id));await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+  await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,id)));await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
   const signal=page.locator('.profile-development-signal'),value=signal.locator('.performance-score-value');
   const expected=await signal.evaluate(el=>el.classList.contains('unavailable')?null:el.classList.contains('positive')?'outcomeUp':el.classList.contains('negative')?'outcomeDown':'outcomeStable');
   await expect(value.locator('.kpi-value-icon')).toHaveCount(expected?1:0);
@@ -3021,7 +3029,7 @@ test('five locale choices preserve player routes and remember only on request',a
  await expect(page.locator('html')).toHaveAttribute('lang','es');
  expect(await page.evaluate(()=>localStorage.getItem('am-language'))).toBe('es');
  const player=await page.evaluate(()=>({id:window.ALLIANCE_DATA.players[0].id,name:window.ALLIANCE_DATA.players[0].currentName}));
- await page.goto('/#player/'+encodeURIComponent(player.id));
+ await page.goto('/#player/'+encodeURIComponent(await publicAssessmentId(page,player.id)));
  await expect(page.locator('#app h1')).toHaveText(player.name);
  await expect(page.locator('html')).toHaveAttribute('lang','es');
  const hash=new URL(page.url()).hash;
@@ -3100,12 +3108,12 @@ test('player event history participation timeline preserves public row evidence 
   return {ids:[...new Set([partial.id,...(excluded?[excluded.id]:[])])]};
  });
  for(const id of data.ids){
-  await page.goto('/?lang=en#player/'+encodeURIComponent(id));
+  await page.goto('/?lang=en#player/'+encodeURIComponent(await publicAssessmentId(page,id)));
   const history=page.locator('.profile-participation-history');
   await expect(history).toBeVisible();
   const expected=await page.evaluate(id=>{
    const d=window.ALLIANCE_DATA,p=d.players.find(p=>String(p.id)===String(id)),a=assessParticipation(p,d),h=historicalProfileMetrics(p,d);
-   return {played:a.played,window:a.window,percent:h.raw.participation,events:p.events.length,ids:a.items.filter(x=>x.assessed).map(x=>String(x.event.id))};
+   return {reviewed:a.reviewed,played:a.played,window:a.window,percent:h.raw.participation,events:p.events.length,ids:a.items.filter(x=>x.assessed).map(x=>String(x.event.id))};
   },id);
   await expect(history.locator('.participation-overall-percent')).toHaveText(await page.evaluate(p=>p===null?'—':uiPercent(p,1),expected.percent));
   expect(await history.locator('.participation-event[data-assessed="true"]').evaluateAll(nodes=>nodes.map(el=>el.dataset.eventId).sort())).toEqual(expected.ids.sort());
@@ -3116,9 +3124,9 @@ test('player event history participation timeline preserves public row evidence 
   expect(await history.locator('.participation-event[data-assessed="true"]').evaluateAll(nodes=>nodes.map(el=>el.dataset.eventId).sort())).toEqual(expected.ids.sort());
   expect(await page.evaluate(()=>JSON.stringify(window.ALLIANCE_DATA))).toBe(original);
   for(const lang of ['de','es','fr','pl']){
-   await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(id));
+   await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(await publicAssessmentId(page,id)));
    await expect(page.locator('#profileParticipationHeading')).toHaveText(await page.evaluate(()=>uiText('Event participation')));
-   await expect(page.locator('.participation-note')).toContainText(await page.evaluate(()=>uiText('Current scoring uses the recorded event window until the reviewed kingdom and ownership data are approved.')));
+   await expect(page.locator('.participation-note')).toContainText(await page.evaluate(reviewed=>uiText(reviewed?'Estimates are based on dated observations; exact arrival and departure dates are not inferred.':'Current scoring uses the recorded event window until the reviewed kingdom and ownership data are approved.'),expected.reviewed));
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
   }
   const link=history.locator('.participation-event:visible').first(),href=await link.getAttribute('href');
@@ -3169,7 +3177,7 @@ test('localization audit: translated metric tooltips and dynamic findings on all
  await page.goto('/?lang=en#players');
  const data=await page.evaluate(()=>({player:window.ALLIANCE_DATA.players.find(p=>p.events.length>=3)?.id||window.ALLIANCE_DATA.players[0].id,events:window.ALLIANCE_DATA.events.length}));
  for(const lang of ['de','es','fr','pl']){
-  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(data.player));
+  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(await publicAssessmentId(page,data.player)));
   await expect(page.locator('#app h1')).toBeVisible();
   expect(await page.evaluate(()=>uiMetricLines(profileAxes[0]).join(' ').trim())).toBe(await page.evaluate(()=>uiText(profileAxes[0].label)));
   const evidence=await page.evaluate(()=>uiMetricEvidence('2 of 3 eligible requirements met'));
@@ -3196,7 +3204,7 @@ test('participation disclosure uses standard icons and compact legend; Option H 
   const p=window.ALLIANCE_DATA.players.find(p=>p.events.length>=3)||window.ALLIANCE_DATA.players[0];
   return {id:p.id};
  });
- await page.goto('/?lang=en#player/'+encodeURIComponent(data.id));
+ await page.goto('/?lang=en#player/'+encodeURIComponent(await publicAssessmentId(page,data.id)));
  const section=page.locator('.profile-participation-history');
  await expect(section.locator('.participation-year-summary .disclosure-chevron').first()).toBeVisible();
  await expect(section.locator('.participation-overall')).toBeVisible();
@@ -3242,7 +3250,7 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(farmGroup.locator('table.character-family-table').first().locator('tbody tr')).toHaveCount(6);
  const columns=await card.locator('.character-family-pair').first().evaluate(el=>({count:getComputedStyle(el).gridTemplateColumns.split(' ').length,width:innerWidth}));
  expect(columns.count).toBe(columns.width>=768?2:1);
- await expect(card.locator('a[href="#player/'+encodeURIComponent(results.other)+'"]')).toBeVisible();
+ await expect(card.locator('a[href="#player/'+encodeURIComponent(await publicAssessmentId(page,results.other))+'"]')).toBeVisible();
  const more=farmGroup.locator('.character-family-more');
  await expect(more).toHaveCount(1);
  await expect(more).not.toHaveAttribute('open','');
@@ -3333,7 +3341,7 @@ test('localized controls remain translated after toggles filters and comparison 
   await page.locator('[data-period="recent"]').click();
   await expectText('[data-period="all"]','All-time');
   await checkTable();
-  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(ids.players[0]));
+  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(await publicAssessmentId(page,ids.players[0])));
   await expectText('.compare-entry','Compare player');
   await expectText('[data-profile-period="recent"]','Last 3 events');
   await page.locator('[data-profile-period="recent"]').click();
@@ -3374,7 +3382,7 @@ test('localized controls remain translated after toggles filters and comparison 
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
   // Raw governor names are never localized or globally replaced.
   const sourceNames=await page.evaluate(()=>ALLIANCE_DATA.players.slice(0,3).map(p=>p.currentName));
-  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(ids.players[0]));
+  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(await publicAssessmentId(page,ids.players[0])));
   await expect(page.locator('#app h1')).toHaveText(sourceNames[0]);
   const title=await page.evaluate(name=>uiMessage('Player: {name}',{name})+' · '+uiText('Alliance Mobilization')+' · Kingdom 3662',sourceNames[0]);
   await expect(page).toHaveTitle(title);
@@ -3401,11 +3409,11 @@ test('real released character families are translated in all five locales and sh
   await card.locator('.character-family-more summary').press('Enter');
   await expect(card.locator('.character-family-name-table tbody tr')).toHaveCount(43);
   await expect(card.locator('.character-family-name-table tbody tr').last()).toBeVisible();
-  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent('㋡MonkeyDbroutch'));
+  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(await publicAssessmentId(page,'㋡MonkeyDbroutch')));
   await card.locator('summary').first().press('Enter');
   await expect(card.locator('.character-family-exception')).toHaveCount(8);
   await expect(card.locator('.character-family-exception').first()).toHaveText(t.unknown);
-  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent('świoniu'));
+  await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(await publicAssessmentId(page,'świoniu')));
   await card.locator('summary').first().press('Enter');
   await expect(card.getByRole('heading',{name:t.historical,exact:true})).toBeVisible();
   await expect(card.locator('.character-family-history summary .disclosure-title')).toHaveText(t.history);
@@ -3434,7 +3442,7 @@ test('unified identity retains physical history and separate scoring profiles',a
  });
  expect(names.former).toContain('świoniu farm');expect(names.search).toContain('3Andzia3');expect(names.directory).toContain('3Andzia3');expect(names.other).not.toContain('świoniu farm');expect(names.distinct).toBe(true);
  const fallback=await page.evaluate(()=>{const p=D.players.find(p=>!approvedCharacterFamily(p)&&p.names?.some(n=>n!==p.currentName));return p?{id:p.id,names:profileIdentity(p).observedNames}:null});
- if(fallback){await page.goto('/?lang=en#player/'+encodeURIComponent(fallback.id));await card.locator('summary').first().click();for(const n of fallback.names)await expect(card.locator('.profile-identity-overview')).toContainText(n);}
+ if(fallback){await page.goto('/?lang=en#player/'+encodeURIComponent(await publicAssessmentId(page,fallback.id)));await card.locator('summary').first().click();for(const n of fallback.names)await expect(card.locator('.profile-identity-overview')).toContainText(n);}
  await page.goto('/?lang=en#player/3Andzia3');
  await page.locator('.in-page-navigation').getByText('Character identity',{exact:true}).click();
  await expect(card.locator('summary').first()).toBeVisible();
@@ -3443,11 +3451,12 @@ test('unified identity retains physical history and separate scoring profiles',a
 
 test('Unicode-aware identity search preserves exact names and distinct profiles',async({page})=>{
  await page.goto('/?lang=en#players');
+ if(await page.locator('.players-assessment-scope').count())await page.locator('.players-assessment-scope [data-scope="all"]').click();
  const checks=await page.evaluate(()=>{
   const pairs=[['swioniu','świoniu'],['Donnata','メDōɳɳata'],['FIGHTIER62','FIGHTIERメ62'],['Adrian','メAdrianメ'],['Veto','Vɛƭơ'],['Wiedzmin','WiedźmiN'],['Symphony','Symphоny'],['Fireball','Firebаll'],['VTG','V T G'],['Lodz','Łódź'],['SEMİHBZ14','SEMiHBZ14']];
   const folds=pairs.map(([a,b])=>({a,b,equal:foldPlayerSearchName(a)===foldPlayerSearchName(b)}));
   const names=['Donnata','メDōɳɳata','swioniu','świoniu','Veto','Vɛƭơ','Andzia3','3Andzia3','乂Andzia3乂','świoniu farm'];
-  const searches=names.map(q=>({q,global:governorSearchMatches(q).map(m=>({id:m.player.id,name:m.player.currentName,former:m.former})),directory:sortedPlayers(q).map(p=>p.id)}));
+  const searches=names.map(q=>({q,global:governorSearchMatches(q,false).map(m=>({id:m.player.id,name:m.player.currentName,former:m.former})),directory:sortedPlayers(q).map(p=>p.id)}));
   return {folds,searches};
  });
  for(const pair of checks.folds)expect(pair.equal,pair.a+' / '+pair.b).toBe(true);

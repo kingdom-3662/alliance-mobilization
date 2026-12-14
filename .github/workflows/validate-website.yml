@@ -48,6 +48,7 @@ jobs:
           node --check scripts/prepare-hybrid-assessments.cjs
           node --check scripts/reconcile-hybrid-assessments.cjs
           node --check scripts/run-hybrid-reconciliation.cjs
+          node --check scripts/stage-hybrid-release.cjs
           node --check scripts/ownership-release.cjs
           node --check scripts/probe-production-privacy.cjs
           node --check app.js
@@ -103,6 +104,12 @@ jobs:
           if test -f ownership-release.json; then
             node scripts/ownership-release.cjs apply data.js ownership-release.json reviewed-data.js
             mv reviewed-data.js data.js
+            if test -f hybrid-release.json; then
+              node scripts/stage-hybrid-release.cjs data.js hybrid-release.json hybrid-data.js
+              mv hybrid-data.js data.js
+              # Exercise the actual approved populated candidate, not merely the legacy baseline.
+              node tests/validate-analytics.cjs
+            fi
             node tests/validate-data.cjs
             rm -rf share/
             python generate_share.py --version "$(git rev-parse HEAD)"
