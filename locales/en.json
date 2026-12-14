@@ -732,5 +732,10 @@
   "Search results": "Search results",
   "Entry share": "Entry share",
   "Point share": "Point share",
-  "Entry share counts all recorded account entries in each attainment group. Point share measures the proportion of reconstructed valid points contributed by each group. 100% is the event minimum.": "Entry share counts all recorded account entries in each attainment group. Point share measures the proportion of reconstructed valid points contributed by each group. 100% is the event minimum."
+  "Entry share counts all recorded account entries in each attainment group. Point share measures the proportion of reconstructed valid points contributed by each group. 100% is the event minimum.": "Entry share counts all recorded account entries in each attainment group. Point share measures the proportion of reconstructed valid points contributed by each group. 100% is the event minimum.",
+  "Farm character": "Farm character",
+  "Unqualified role": "Unqualified role",
+  "Unqualified operation": "Unqualified operation",
+  "Historical assessment": "Historical assessment",
+  "Unqualified period": "Unqualified period"
 }
