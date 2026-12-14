@@ -724,5 +724,9 @@
   "Historical: {count}": "Historical: {count}",
   "Active teams: {count}": "Active teams: {count}",
   "Changes: {count}": "Changes: {count}",
-  "Helmet": "Helmet"
+  "Helmet": "Helmet",
+  "Character identity": "Character identity",
+  "Historical AM names": "Historical AM names",
+  "Historical AM names: {count}": "Historical AM names: {count}",
+  "Family history": "Family history"
 }
