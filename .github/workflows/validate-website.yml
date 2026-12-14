@@ -47,6 +47,7 @@ jobs:
           node --check scripts/hybrid-assessment-identity.cjs
           node --check scripts/prepare-hybrid-assessments.cjs
           node --check scripts/reconcile-hybrid-assessments.cjs
+          node --check scripts/run-hybrid-reconciliation.cjs
           node --check scripts/ownership-release.cjs
           node --check scripts/probe-production-privacy.cjs
           node --check app.js
@@ -77,6 +78,7 @@ jobs:
           node tests/validate-hybrid-identity.cjs
           node tests/validate-hybrid-allocation.cjs
           node tests/validate-hybrid-crosswalk.cjs
+          node tests/validate-hybrid-runner.cjs
           python generate_share.py --version "$(git rev-parse HEAD)"
       - name: Upload Kingdom evidence for review
         if: always()
