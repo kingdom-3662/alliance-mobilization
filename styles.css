@@ -3528,3 +3528,36 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .assessment-context-inline{display:block;font-size:var(--type-support);font-weight:400;line-height:1.4;overflow-wrap:anywhere;white-space:normal}
 
 .compare-ambiguity{min-width:0;margin-top:var(--space-sm);overflow-wrap:anywhere}
+
+/* Characters & history: neutral, responsive disclosure and grouped timeline. */
+.identity-individual-section,.identity-character-list{display:grid;gap:var(--space-md);min-width:0}
+.identity-individual-section>h3{margin:0;font-size:var(--type-subheading)}
+.identity-search-label{display:grid;gap:var(--space-xs);font-size:var(--type-support);min-width:0}
+.identity-character-search{width:100%;min-width:0;box-sizing:border-box;min-height:44px}
+.identity-search-status{margin:0;font-size:var(--type-support)}
+.identity-search-status:empty{display:none}
+.identity-character-list [hidden]{display:none!important}
+.identity-history-timeline{display:grid;gap:var(--space-lg);list-style:none;padding:0 0 0 var(--space-lg);margin:0;border-left:1px solid var(--line);min-width:0}
+.identity-history-item{position:relative;display:grid;gap:var(--space-xs);min-width:0;overflow-wrap:anywhere}
+.identity-history-item:before{content:'';position:absolute;left:calc(-1 * var(--space-lg) - 4px);top:7px;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.identity-history-item>.muted{font-size:var(--type-support)}
+.identity-history-batch>summary{min-height:44px;padding:0;gap:var(--space-sm)}
+.identity-history-batch>ul{margin:var(--space-xs) 0 0;padding-inline-start:var(--space-lg)}
+.identity-undated-heading{font-size:var(--type-support);margin:var(--space-md) 0 0;color:var(--muted)}
+.identity-history-undated{border-left-style:dashed}
+.profile-assessment-explanation{font-size:var(--type-support);margin:var(--space-sm) 0 0;max-width:70ch}
+.profile-current-links{display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-md);align-items:baseline;margin-top:var(--space-sm);font-size:var(--type-support)}
+.profile-current-links a{overflow-wrap:anywhere}
+
+/* Names are distinct from ownership, team changes and assessment context. */
+.identity-name-history{display:grid;gap:var(--space-sm);min-width:0}
+.identity-name-history>h4{margin:0;font-size:var(--type-support);color:var(--muted)}
+.identity-name-list{list-style:none;padding:0;margin:0;display:grid;gap:var(--space-sm);min-width:0}
+.identity-name-list>li{display:grid;gap:var(--space-xs);overflow-wrap:anywhere;min-width:0}
+.identity-name-list>li .muted{font-size:var(--type-support)}
+.identity-former-name{padding-inline-start:var(--space-sm);border-inline-start:2px solid var(--line)}
+.identity-history-current-name{display:block;font-size:var(--type-support);overflow-wrap:anywhere}
+
+/* Keep identity navigation links comfortably operable at narrow widths. */
+.profile-current-links a,.character-family-identity a.player-link{display:inline-flex;align-items:center;min-height:44px;min-width:24px;max-width:100%;overflow-wrap:anywhere}
+.profile-current-links a bdi,.character-family-identity a.player-link bdi{min-width:0;overflow-wrap:anywhere}

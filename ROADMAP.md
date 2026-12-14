@@ -38,6 +38,16 @@ Foundation: local en/de/es/fr/pl catalogs, shared locale selector, optional reme
 
 Before publishing new character-family or team data, resolve the operator/controller, legal grounds, public disclosure necessity, transparency and retention, hosting/transfer arrangements, browser-storage review, data-subject request handling and access boundaries. Review public source data and Git history exposure before migration to a private source repository; publish only approved minimal fields. No destructive history rewrite or repository visibility change without a separate approved migration. Use the approved Option H character-family disclosure only after qualification and publication approval; current and historical player/team arrangements must remain distinct. See PRIVACY-REVIEW.md for the release checklist. Legal drafts must not be deployed.
 
+## Current rollout — identity UX and legal publication, 14 December 2026
+
+Legal pages are an explicit remaining release workstream, not a deferred future Performance Hub feature. The operator approved final preparation on 13 December and requested that the legal pages remain on the rollout plan on 14 December. This does not constitute final legal publication approval.
+
+1. Complete CI resilience (#370) and validate the separation of character relationships from previous assessment contexts (#371).
+2. Release the adaptive Characters & history UX after five-language, accessibility, responsive and approved-data regression verification; inspect actual player scenarios and record findings.
+3. In parallel with that quality review, reconcile the legal drafts with the actual public site, including previous/current assessment terminology, joint operation, transfer histories, approved identity disclosures, existing repository exposure and the browser preference implementation. Review `PRIVACY-REVIEW.md` and `JOINT-CONTROLLER-ARRANGEMENT.md`; do not repeat already recorded operating-policy decisions. Verify the remaining hosting/transfer, legal-basis and balancing, transparency/notification, rights/suppression, retention and serviceable-contact evidence privately; record only non-sensitive status.
+4. Finalize Legal notice and Privacy policy in English, German, Spanish, French and Polish. Confirm contact configuration through the existing secret-only check; validate direct links, language switching, long-text layout, accessibility, storage/network behavior and staged production output. Obtain explicit final notice approval before removing draft markers or the deployment safeguard. Do not publish unfinished notices or private evidence.
+5. Verify the production legal pages and close or explicitly document any unresolved release requirements. The legal publication and deferred private-source migration remain distinct; no repository visibility change or destructive history rewrite is authorized.
+
 ## Development cycle
 
 | Phase | Status | Exit criteria |
