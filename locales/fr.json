@@ -796,5 +796,10 @@
   "Team members have separate individual and joint performance profiles.": "Les profils de performance individuels et conjoints des membres de l’équipe restent distincts.",
   "Earlier names belong to this character, not necessarily to the same player or performance profile.": "Les anciens noms appartiennent à ce personnage, pas nécessairement au même joueur ni au même profil de performance.",
   "Character relationships do not combine separate performance profiles.": "Les relations entre personnages ne fusionnent pas les profils de performance distincts.",
-  "The relationship is confirmed, but the current operator is not established.": "La relation est confirmée, mais le gestionnaire actuel n’est pas établi."
+  "The relationship is confirmed, but the current operator is not established.": "La relation est confirmée, mais le gestionnaire actuel n’est pas établi.",
+  "Character context not fully established": "Contexte du personnage partiellement établi",
+  "Recorded results remain available. Some identity or operating-period details are not yet established.": "Les résultats enregistrés restent disponibles. Certains éléments d’identité ou de période de gestion ne sont pas encore établis.",
+  "Current character name": "Nom actuel du personnage",
+  "Team: {name}": "Équipe : {name}",
+  "No recorded results": "Aucun résultat enregistré"
 }
