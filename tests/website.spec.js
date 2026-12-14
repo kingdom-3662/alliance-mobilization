@@ -3255,13 +3255,13 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(more).toHaveCount(1);
  await expect(more).not.toHaveAttribute('open','');
  await more.locator('summary').click();
- const unresolved=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Current operator unconfirmed',exact:true})});
+ const unresolved=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Current operator unknown',exact:true})});
  await expect(unresolved.getByText('Fictional non-AM farm',{exact:true})).toBeVisible();
- await expect(unresolved.locator('tr[data-relationship-status="confirmed"] .character-family-exception')).toHaveText('Current operator unconfirmed');
+ await expect(unresolved.locator('tr[data-relationship-status="confirmed"] .character-family-exception')).toHaveText('Current operator unknown');
  await expect(card.locator('.character-family-exception')).toHaveCount(1);
  await expect(card.getByText('Current ownership',{exact:true})).toHaveCount(0);
- await expect(card.getByText('Former character relationships',{exact:true})).toBeVisible();
- const historicalGroup=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Former character relationships',exact:true})});
+ await expect(card.getByText('Previously operated characters',{exact:true})).toBeVisible();
+ const historicalGroup=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Previously operated characters',exact:true})});
  await expect(historicalGroup.getByText('Fictional historical farm',{exact:true})).toBeVisible();
  await expect(card.getByText('Current team',{exact:true})).toBeVisible();
  const activeTeam=card.locator('.character-family-disclosure').filter({has:page.getByText('Current team',{exact:true})});
@@ -3280,12 +3280,12 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(history.getByText('Operation changed',{exact:true})).toBeVisible();
  await expect(history.getByText('Transferred to Fictional recipient',{exact:true})).toBeVisible();
  await expect(history.locator('.identity-history-item').first()).toContainText('Operation changed');
- await expect(history.getByText('Joint operation',{exact:true})).toBeVisible();
+ await expect(history.getByText('Jointly operated',{exact:true})).toBeVisible();
  await expect(card.getByText('Former team',{exact:true})).toBeVisible();
  await card.locator('.character-family-disclosure').filter({hasText:'Former team'}).locator('summary').first().click();
  const formerTeam=card.locator('.character-family-former-team');
  await expect(formerTeam).toContainText('Team dissolved');
- await expect(formerTeam).toContainText('Dates not established');
+ await expect(formerTeam).toContainText('Date unknown');
  expect(await page.evaluate(()=>familyDate('2026-01-01'))).not.toBe('');
  expect(await page.evaluate(()=>familyDate('2026-02-31'))).toBe('');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
@@ -3398,7 +3398,7 @@ test('real released character families are translated in all five locales and sh
  test.setTimeout(120000);
  for(const lang of ['en','de','es','fr','pl']){
   await page.goto('/?lang='+lang+'#player/AndziaCAV');
-  const card=page.locator('.profile-character-family'),t=await page.evaluate(()=>({family:uiText('Characters & history'),main:uiText('Main and secondary characters'),farms:uiText('Farm characters'),count:uiMessage('Farms: {count}',{count:uiNumber(43)}),unknown:uiText('Current operator unconfirmed'),more:uiMessage('Show {count} more farms',{count:uiNumber(37)}),historical:uiText('Former character relationships'),history:uiText('Character history')}));
+  const card=page.locator('.profile-character-family'),t=await page.evaluate(()=>({family:uiText('Characters & history'),main:uiText('Main and secondary characters'),farms:uiText('Farm characters'),count:uiMessage('Farms: {count}',{count:uiNumber(43)}),unknown:uiText('Current operator unknown'),more:uiMessage('Show {count} more farms',{count:uiNumber(37)}),historical:uiText('Previously operated characters'),history:uiText('Character history')}));
   await expect(card.locator('.disclosure-title').first()).toHaveText(t.family);
   await expect(card.locator('.disclosure-meta').first()).toContainText(t.count);
   await card.locator('summary').first().press('Enter');
@@ -3438,7 +3438,7 @@ test('unified identity retains physical history and separate scoring profiles',a
  await expect(overview).toContainText('3Andzia3');
  await expect(overview.locator('.identity-name-history')).toBeVisible();
  await expect(overview.locator('.identity-former-name').getByText('świoniu farm',{exact:true})).toBeVisible();
- await expect(overview).toContainText('Acquired from swioniu');
+ await expect(overview).toContainText('Taken over from swioniu');
  const names=await page.evaluate(()=>{
   const p=D.players.find(p=>p.id==='3Andzia3'),i=profileIdentity(p),other=D.players.find(p=>p.id==='乂Andzia3乂');
   return {former:i.previousNames,search:governorSearchMatches('świoniu farm').map(x=>x.player.id),directory:sortedPlayers('świoniu farm').map(x=>x.id),other:profileIdentity(other).previousNames,distinct:p.id!==other.id};
@@ -3532,7 +3532,7 @@ test('character history UX: previous assessments, joint operation, transfer grou
  }
  const former=await open('review-fireball-main');
  await expect(page.locator('.detail-head h1')).toHaveText('Firebаll');
- await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual assessment');
+ await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual performance profile');
  await expect(page.locator('.profile-current-links a')).toHaveAttribute('href','#player/'+routes['Symphоny']);
  const joint=former.locator('.character-family-active-team');
  await expect(joint).toHaveAttribute('open','');await expect(joint).toContainText('Symphony F4');
@@ -3540,18 +3540,77 @@ test('character history UX: previous assessments, joint operation, transfer grou
  await expect(history).toContainText('Symphоny');
  await expect(joint.locator('.identity-related-former-names').filter({hasText:'Donna2'})).toHaveCount(1);
  const current=await open('Symphоny');await expect(current.locator('.character-family-active-team')).toHaveAttribute('open','');
+ await expect(current.locator('.identity-former-name').getByText('Firebаll',{exact:true})).toBeVisible();
+ const members=current.locator('.character-family-members');
+ await expect(members.getByRole('link',{name:/Donnata/})).toHaveAttribute('href','#player/'+routes['メDōɳɳata']);
+ await expect(members.getByRole('link',{name:/Fireball/})).toHaveAttribute('href','#player/'+routes['review-fireball-main']);
+ await expect(current.locator('.identity-related-former-names').filter({hasText:'Fireball F1'})).toHaveCount(1);
+ await expect(current.locator('.identity-related-former-names').filter({hasText:'Fireball F2'})).toHaveCount(1);
+ await expect(current.locator('.identity-former-name').filter({hasText:'Firebаll'}).locator('.muted')).toHaveCount(0);
  const don=await open('メDōɳɳata');await expect(don.locator('.identity-individual-section')).toContainText('DonnataFarm');await expect(don.locator('.character-family-active-team summary')).toContainText('Fireball');
- for(const [id,heading] of [['・Ares・','Transferred to świoniu'],['świoniu','Acquired from Ares']]){
+ for(const [id,heading] of [['・Ares・','Transferred to świoniu'],['świoniu','Taken over from Ares']]){
   const card=await open(id);await card.locator('.character-family-history summary').first().click();
   const batch=card.locator('.identity-history-batch').filter({hasText:heading});await expect(batch).toHaveCount(1);await expect(batch.locator('summary')).toContainText('Characters: 4');await batch.locator('summary').click();await expect(batch.locator('li')).toHaveCount(4);
+  await expect(batch.locator('li').filter({hasText:'Aresツ'})).toContainText('świoniu');
  }
  const andzia=await open('亗Andzia亗'),search=andzia.getByRole('searchbox');await expect(search).toHaveCount(1);
  await search.fill('AndziaARCHmini9');await expect(andzia.locator('tr[data-identity-search-name]:not([hidden])')).toHaveCount(1);await expect(andzia.locator('tr[data-identity-search-name]:not([hidden])')).toContainText('AndziaARCHmini9');
+ await search.fill('świoniu farm');await expect(andzia.locator('tr[data-identity-search-name]:not([hidden])')).toHaveCount(1);await expect(andzia.locator('tr[data-identity-search-name]:not([hidden])')).toContainText('3Andzia3');
+ await andzia.locator('.identity-search-clear').click();await expect(search).toHaveValue('');
  await search.fill('no-such-character');await expect(andzia.getByText('No matching characters',{exact:true})).toBeVisible();
  await search.fill('');await expect(andzia.locator('.character-family-more')).not.toHaveAttribute('open','');
  const ans=await open('profile-9704d9611f6743e2bfa79cabe6ad6b10');await expect(ans.locator('.identity-former-name').getByText('Urbisa',{exact:true})).toBeVisible();
- await expect(ans.locator('.profile-identity-overview')).toContainText('Acquired from Urbisa');
- const urbisa=await open('profile-10c918e1c9704838b0612c3828091a33');await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual assessment');
+ await expect(ans.locator('.profile-identity-overview')).toContainText('Taken over from Urbisa');
+ await expect(ans.locator('.profile-identity-overview .identity-person-link')).toHaveAttribute('href','#player/'+routes['profile-10c918e1c9704838b0612c3828091a33']);
+ const urbisa=await open('profile-10c918e1c9704838b0612c3828091a33');await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual performance profile');
  const adrian=await open('profile-ef205384fc0a4cf48201a2c528c9d199');await expect(adrian.getByRole('searchbox')).toHaveCount(0);await expect(adrian.locator('.character-family-name-table tbody tr')).toHaveCount(6);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+});
+
+
+// Validate the rules as rules, not as exceptions for the named examples.
+test('identity rules and adaptive profile header cover all released assessment contexts',async({page})=>{
+ test.setTimeout(120000);
+ await page.goto('/?lang=en#players');
+ const audit=await page.evaluate(()=>{
+  const registry=D.assessmentRegistry.assessments,seen=new Map(),failures=[];
+  for(const a of registry){
+   const p=D.players.find(x=>x.id===a.profileId)||null,m=profileHeaderModel(a,p,D);
+   const kind=[a.role,a.operation,a.period,a.profileId===null?'empty':'recorded'].join('/');
+   if(!seen.has(kind))seen.set(kind,{id:a.id,kind,role:m.role,status:m.status,uncertain:m.uncertain,empty:m.empty,team:m.team,mainLink:m.mainLink?.id||null});
+   if(m.previous!==(a.period==='historical')||m.empty!==(a.profileId===null)||m.uncertain!==(a.role==='unqualified'||a.operation==='unqualified'||a.period==='unqualified'))failures.push(a.id);
+   if(m.related.some(x=>x.period!=='current'||!x.characterKeys.some(k=>a.characterKeys.includes(k))))failures.push(a.id+' related');
+   if(m.mainLink&&(m.mainLink.role!=='main'||m.mainLink.period!=='current'||m.mainLink.operation!==a.operation||a.period!=='current'||!['farm','secondary'].includes(a.role)))failures.push(a.id+' main link');
+   if(m.team&&(a.operation!=='joint'||a.period!=='current'))failures.push(a.id+' team');
+   if(p){const identity=profileIdentity(p,D),key=identity.selected?.characterKey||identity.selected?.governorId;if(key&&identity.physicalName!==identityCurrentCharacter(identity.selected,D))failures.push(a.id+' name');}
+  }
+  // These names and IDs do not occur in the production data. This fixture
+  // proves that new relationships use the same exact-key evidence rules.
+  const key='character-'+'a'.repeat(32),other='character-'+'b'.repeat(32);
+  const old={id:'fixture-old',currentName:'Fictional former',events:[{displayName:'Fictional former'}]},now={id:'fixture-new',currentName:'Fictional current',events:[]},multi={id:'fixture-multi',currentName:'Not a character alias',events:[{displayName:'Not a character alias'}]};
+  const a={id:'fixture-a',label:'Fictional former',profileId:old.id,role:'main',operation:'individual',period:'historical',characterKeys:[key]};
+  const b={id:'fixture-b',label:'Fictional current',profileId:now.id,role:'main',operation:'joint',period:'current',characterKeys:[key]};
+  const c={id:'fixture-c',label:'Not a character alias',profileId:multi.id,role:'main',operation:'individual',period:'historical',characterKeys:[key,other]};
+  const current={characterKey:key,name:'Fictional current',role:'main',relationshipStatus:'current'},former={characterKey:key,name:'Fictional former',role:'main',relationshipStatus:'historical'};
+  const data={players:[old,now,multi],assessmentRegistry:{assessments:[a,b,c],legacyRoutes:{'Fictional exact alias':['fixture-b']}},characterFamilies:{schemaVersion:1,publicationApproved:true,profiles:{[old.id]:{characters:[former],currentCharacterKey:key},[now.id]:{characters:[current],currentCharacterKey:key}}}};
+  const names=reviewedCharacterNameRecords(current,data.characterFamilies.profiles[now.id],data);
+  const formerModel=profileHeaderModel(a,old,data);
+  const ambiguous={...data,assessmentRegistry:{...data.assessmentRegistry,legacyRoutes:{'Fictional exact alias':['fixture-a','fixture-b']}}};
+  const conflicting={...data,characterFamilies:{...data.characterFamilies,profiles:{...data.characterFamilies.profiles,[multi.id]:{characters:[{...current,name:'Conflicting current name'}],currentCharacterKey:key}}}};
+  return {count:registry.length,kinds:[...seen.values()],failures,synthetic:{names:names.map(h=>h.name),dates:names.some(h=>h.from||h.until),current:formerModel.physical,link:identityPersonAssessment('Fictional exact alias',data)?.id,ambiguous:identityPersonAssessment('Fictional exact alias',ambiguous),conflicting:identityCurrentCharacter(current,conflicting),unqualified:profileHeaderModel({...c,role:'unqualified',operation:'unqualified',period:'unqualified'},multi,data).uncertain}};
+ });
+ expect(audit.count).toBeGreaterThan(300);expect(audit.kinds.length).toBeGreaterThanOrEqual(10);expect(audit.failures).toEqual([]);
+ expect(audit.synthetic).toEqual({names:['Fictional former'],dates:false,current:'Fictional current',link:'fixture-b',ambiguous:null,conflicting:null,unqualified:true});
+ for(const example of audit.kinds){
+  await page.goto('/?lang=en#player/'+encodeURIComponent(example.id));
+  const header=page.locator('.player-profile-header');
+  await expect(header.locator('h1')).toBeVisible();
+  if(example.role)await expect(header.locator('.profile-assessment-context')).toContainText(example.role);
+  if(example.status)await expect(header.locator('.profile-assessment-context')).toContainText(example.status);
+  if(example.uncertain)await expect(header.locator('.profile-assessment-context')).toContainText('Character context not fully established');
+  if(example.team)await expect(header.locator('.profile-header-team')).toContainText(example.team);
+  if(example.mainLink)await expect(header.locator('.profile-main-link a')).toHaveAttribute('href','#player/'+example.mainLink);
+  if(example.empty)await expect(page.getByText('No recorded results for this assessment.',{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
 });

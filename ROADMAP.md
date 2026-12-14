@@ -356,3 +356,9 @@ not reasons to repeat the visual implementation in later PRs.
 ## Release decisions confirmed — 13 December 2026
 
 All eleven operator decisions provided: proceed with final legal preparation, complete the private full-population participation impact review before scoring activation, and assess proposed public character-family fields before any export. The Option H renderer and standardized participation controls are merged (#329). Legal notices remain gated until implementation/evidence and final approval; no new data publication authorized by the form. See PRIVACY-REVIEW.md and JOINT-CONTROLLER-ARRANGEMENT.md.
+
+### Identity refinement follow-up (PR #375)
+
+Approved 14 December: adaptive identity overview, plain-language terminology, compact chronological history with neutral event-type icons, context-rich profile links, short explanatory text, collapsed outer disclosure with relevant nested sections open, current and confirmed former-name search. Name continuity follows exact physical character keys and reviewed evidence; distinguish ordinary renames, changes of operation and transfers, without conflating performance attribution or assuming rename dates. No scoring, source data, public field expansion, storage or legal publication changes. Include in Package C verification.
+
+PR #375 additionally applies all identity display and search rules to the full approved population, using a generic keyed evidence projection and exact reviewed route aliases, and refines the player-profile header across current, previous, individual, joint, unqualified and no-results contexts. Preserve the same header controls and routes. Verify all metadata combinations and previously unseen synthetic cases before release.
