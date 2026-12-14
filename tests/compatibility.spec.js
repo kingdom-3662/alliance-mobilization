@@ -1184,9 +1184,13 @@ test('language changes preserve reading position, nested disclosure state and ch
  expect(expectedRows).toBeGreaterThan(0);
  const control=page.locator('#languageControl');
  const anchor=card.locator('#profileCharacterFamilyHeading');
- const position=await anchor.evaluate(el=>{
+ const position=await anchor.evaluate(async el=>{
+  // The search and native details toggles settle asynchronously in browsers.
+  // Position the heading after both, then measure the actual clamped offset.
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const sticky=Math.max(document.querySelector('.topbar').getBoundingClientRect().bottom,document.querySelector('#app > .in-page-navigation').getBoundingClientRect().bottom);
   window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-sticky-8,behavior:'instant'});
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   return {top:el.getBoundingClientRect().top,y:window.scrollY,hash:location.hash};
  });
  expect(position.y).toBeGreaterThan(100);
@@ -1200,7 +1204,11 @@ test('language changes preserve reading position, nested disclosure state and ch
   await expect(search).toHaveValue('AndziaARCHmini9');
   await expect(card.locator('tr[data-identity-search-name]:not([hidden])')).toHaveCount(expectedRows);
   await expect(summary.locator('.disclosure-title')).toHaveText(await page.evaluate(()=>uiText('Characters & history')));
-  await expect.poll(()=>anchor.evaluate((el,top)=>Math.abs(el.getBoundingClientRect().top-top),position.top)).toBeLessThanOrEqual(32);
+  await expect.poll(()=>anchor.evaluate((el,top)=>{
+   const actual=el.getBoundingClientRect().top,max=document.scrollingElement.scrollHeight-innerHeight;
+   const desired=window.scrollY+actual-top,clamped=Math.max(0,Math.min(max,desired));
+   return Math.abs(window.scrollY-clamped);
+  },position.top),{message:'Same character heading or nearest reachable scroll position after '+lang}).toBeLessThanOrEqual(32);
   expect(await page.evaluate(()=>location.hash)).toBe(position.hash);
   expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(100);
  }
