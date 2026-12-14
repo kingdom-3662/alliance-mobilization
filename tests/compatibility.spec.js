@@ -1204,6 +1204,16 @@ test('language changes preserve reading position, nested disclosure state and ch
   expect(await page.evaluate(()=>location.hash)).toBe(position.hash);
   expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(100);
  }
+ // Changing remembrance alone must not replace the live disclosure nodes.
+ const liveSummary=await summary.elementHandle();
+ await control.locator('summary').click();
+ await control.locator('[name="remember-language"]').check();
+ expect(await liveSummary.evaluate(el=>el.isConnected)).toBe(true);
+ await expect(search).toHaveValue('AndziaARCHmini9');
+ await expect(more).toHaveAttribute('open','');
+ await control.locator('[name="remember-language"]').uncheck();
+ expect(await liveSummary.evaluate(el=>el.isConnected)).toBe(true);
+ await control.locator('summary').click();
  await search.fill('');await expect(more).toHaveAttribute('open','');
  await more.locator(':scope > summary').click();
  await control.locator('summary').click();await control.locator('input[value="de"]').check();
