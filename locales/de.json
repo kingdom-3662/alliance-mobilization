@@ -801,5 +801,6 @@
   "Recorded results remain available. Some identity or operating-period details are not yet established.": "Erfasste Ergebnisse bleiben verfügbar. Einige Angaben zur Identität oder zum Nutzungszeitraum sind noch nicht geklärt.",
   "Current character name": "Aktueller Charaktername",
   "Team: {name}": "Team: {name}",
-  "No recorded results": "Keine erfassten Ergebnisse"
+  "No recorded results": "Keine erfassten Ergebnisse",
+  "Related main character": "Zugehöriger Hauptcharakter"
 }
