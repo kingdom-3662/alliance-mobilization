@@ -1069,3 +1069,6 @@ PR #303 correction: analytical preflight 49007556457 detected a changed core dig
 
 ### Final rollout scope correction
 The operator confirmed ms2 F2 has left the kingdom and requested removal from the active identity records. Remove its two source-register relationships, omit it from the qualification file and remove unkeyed family-history references in the published overlay. No new key, ownership assignment or score change; preserve the frozen historical event row and historical assessment for result conservation. Seven mappings remain in scope.
+
+### Confirmed Iceball and Icefarm histories
+Final operator confirmation: main profile RamONa → Aresツ → ✗ Ares ✗ → ・Iceball・ → ・Ares・; farm ms2 F1 → Aresfff1 → ・Icefarm・ → Aresf0. Main profile continuity spans the previously qualified transfer; attach name history to the correct physical keys without inventing a transfer date. Correct current farm label while preserving frozen scores, event observations and routes. Regression coverage added; validation pending.

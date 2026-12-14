@@ -71,7 +71,7 @@ const ms2Mappings=json('ms2-farm-qualification.json');
 for(const {formerName,confirmedName} of ms2Mappings.mappings){
  if(formerName===confirmedName)continue;
  const family=base.characterFamilies.profiles['・Ares・'];
- const c=family.characters.find(c=>c.name===(confirmedName==='Aresf0'?'・Icefarm・':confirmedName));
+ const c=family.characters.find(c=>c.name===confirmedName);
  assert.ok(c&&family.history.some(h=>h.kind==='previous_name'&&h.name===formerName&&h.characterKey===c.characterKey));
  const previous=base.assessmentRegistry.assessments.find(a=>a.profileId===formerName);
  if(previous){assert.equal(previous.period,'historical');assert.deepEqual(previous.characterKeys,[c.characterKey]);assert.equal(previous.role,'farm');}
@@ -82,3 +82,12 @@ assert.ok(Object.values(base.characterFamilies.profiles).every(f=>!(f.history||[
 assert.equal(ms2Mappings.mappings.length,7);
 assert.ok(base.events.find(e=>e.id==='november-2025').rows.some(r=>r.displayName==='ms2 F2'),'Frozen historical event record must remain intact');
 assert.throws(()=>qualify(base,{...ms2Mappings,mappings:ms2Mappings.mappings.slice(1)}));
+
+const farmId='profile-73bda701bee44c38be57ef601f3c40be',farmKey='character-a659f44b9703c2e6416029c03e6c72cd';
+const farmAssessment=base.assessmentRegistry.assessments.find(a=>a.profileId===farmId);
+assert.equal(farmAssessment.label,'Aresf0');assert.equal(base.players.find(p=>p.id===farmId).currentName,'Aresf0');
+for(const name of ['ms2 F1','Aresfff1','・Icefarm・'])assert.ok(base.characterFamilies.profiles[farmId].history.some(h=>h.kind==='previous_name'&&h.characterKey===farmKey&&h.name===name));
+const mainFamily=base.characterFamilies.profiles['・Ares・'];
+for(const name of ['RamONa','Aresツ'])assert.ok(mainFamily.characters.some(c=>c.name===name&&c.characterKey==='character-d7d07162a8ea1d4471e76457ebab6d0a')||mainFamily.history.some(h=>h.kind==='previous_name'&&h.name===name&&h.characterKey==='character-d7d07162a8ea1d4471e76457ebab6d0a'));
+for(const name of ['✗ Ares ✗','・Iceball・'])assert.ok(mainFamily.history.some(h=>h.kind==='previous_name'&&h.name===name&&h.characterKey==='character-bfa44a7c475c60f10dd37191bda08e1c'));
+assert.ok(!mainFamily.history.some(h=>h.kind==='previous_name'&&h.name==='RamONa'&&h.characterKey==='character-bfa44a7c475c60f10dd37191bda08e1c'));

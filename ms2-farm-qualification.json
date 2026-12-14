@@ -31,5 +31,28 @@
       "formerName": "ms2 F8",
       "confirmedName": "Aresfar3"
     }
-  ]
+  ],
+  "confirmedNameHistories": {
+    "main": {
+      "latestName": "・Ares・",
+      "names": [
+        "RamONa",
+        "Aresツ",
+        "✗ Ares ✗",
+        "・Iceball・",
+        "・Ares・"
+      ],
+      "scope": "continuous main performance context across confirmed physical-character transfer"
+    },
+    "farm": {
+      "latestName": "Aresf0",
+      "names": [
+        "ms2 F1",
+        "Aresfff1",
+        "・Icefarm・",
+        "Aresf0"
+      ],
+      "scope": "single physical character"
+    }
+  }
 }

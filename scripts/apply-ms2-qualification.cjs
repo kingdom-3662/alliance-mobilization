@@ -21,7 +21,7 @@ function qualify(data,confirmation=JSON.parse(fs.readFileSync(path.join(__dirnam
   if(!key)continue;
   const old='ms2 F'+(i+1),confirmed=expected[i],canonical=i===0?'・Icefarm・':confirmed;
   assert.equal(ares.characters.filter(c=>c.characterKey===key&&c.name===canonical).length,1,'Missing exact confirmed character');
-  const previous=i===0?[old,confirmed]:[old];
+  const previous=i===0?[old,'Aresfff1','・Icefarm・']:[old];
   for(const family of Object.values(families)){
    if(!family.characters.some(c=>c.characterKey===key))continue;
    family.history||=[];
@@ -44,8 +44,37 @@ function qualify(data,confirmation=JSON.parse(fs.readFileSync(path.join(__dirnam
    families[old]=source;
   }
  }
+ // The confirmed main display-name history spans two physical characters.
+ // Never copy the former main's names to the former ms2 character.
+ const mainOld='character-d7d07162a8ea1d4471e76457ebab6d0a',mainNow='character-bfa44a7c475c60f10dd37191bda08e1c';
+ const farmKey=keys[0],farmId='profile-73bda701bee44c38be57ef601f3c40be';
+ const histories=confirmation.confirmedNameHistories;
+ assert.deepEqual(histories.main.names,['RamONa','Aresツ','✗ Ares ✗','・Iceball・','・Ares・']);assert.equal(histories.main.latestName,'・Ares・');
+ assert.deepEqual(histories.farm.names,['ms2 F1','Aresfff1','・Icefarm・','Aresf0']);assert.equal(histories.farm.latestName,'Aresf0');
+ const main=registry.assessments.find(a=>a.profileId==='・Ares・');
+ assert.ok(main&&main.characterKeys.includes(mainOld)&&main.characterKeys.includes(mainNow));
+ for(const family of Object.values(families)){
+  for(const [key,names] of [[mainOld,['RamONa','Aresツ']],[mainNow,['✗ Ares ✗','・Iceball・']]]){
+   const c=family.characters.find(c=>c.characterKey===key);if(!c)continue;
+   family.history||=[];
+   for(const name of names)if(name!==c.name&&!family.history.some(h=>h.kind==='previous_name'&&h.name===name&&h.characterKey===key))family.history.push({kind:'previous_name',name,characterKey:key});
+  }
+  for(const c of family.characters)if(c.characterKey===farmKey&&c.relationshipStatus==='current'){
+   assert.equal(c.name,'・Icefarm・');c.name='Aresf0';
+  }
+ }
+ const farm=registry.assessments.find(a=>a.profileId===farmId);
+ assert.ok(farm&&farm.period==='current'&&farm.characterKeys.length===1&&farm.characterKeys[0]===farmKey);
+ assert.equal(farm.label,'・Icefarm・');farm.label='Aresf0';
+ const p=out.players.find(p=>p.id===farmId);assert.equal(p.currentName,'・Icefarm・');
+ p.currentName='Aresf0';
+ p.names=[...new Set([...histories.farm.names.slice(0,-1),...(p.names||[]).filter(n=>n!=='Aresf0'),'Aresf0'])];p.nameHistory=[...p.names];
+ // Keep the historical name's direct route and every established ID.
+ assert.ok(registry.legacyRoutes['Aresf0'].includes(farm.id)&&registry.legacyRoutes['・Icefarm・'].includes(farm.id));
  validatePopulation(registry,out.players);
- assert.deepEqual(out.players,data.players);assert.deepEqual(out.events,data.events);assert.deepEqual(out.eventMembership,data.eventMembership);assert.deepEqual(registry.legacyRoutes,data.assessmentRegistry.legacyRoutes);
+ const originalFarm=data.players.find(p=>p.id===farmId);
+ const restored=out.players.map(p=>p.id===farmId?{...p,currentName:originalFarm.currentName,names:originalFarm.names,nameHistory:originalFarm.nameHistory}:p);
+ assert.deepEqual(restored,data.players);assert.deepEqual(out.events,data.events);assert.deepEqual(out.eventMembership,data.eventMembership);assert.deepEqual(registry.legacyRoutes,data.assessmentRegistry.legacyRoutes);
  return out;
 }
 module.exports={qualify};
