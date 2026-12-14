@@ -63,6 +63,7 @@ const signalMetricIcons={
  database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
  chevronDown:'<path d="m6 9 6 6 6-6"/>',
+ chevronRight:'<path d="m9 6 6 6-6 6"/>',
  results:'<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>',
  users:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/>',
  history:'<path d="M3 12a9 9 0 1 0 3-7M3 4v6h6m3-4v6l4 2"/>',
