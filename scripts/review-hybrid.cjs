@@ -29,7 +29,8 @@ function validMembership(value,events){
 function rankings(report,period){
  return report.profiles.filter(p=>Number.isFinite(p[period]?.overall)).slice().sort((a,b)=>b[period].overall-a[period].overall||a.label.localeCompare(b.label)||a.id.localeCompare(b.id)).map((p,i)=>({id:p.id,label:p.label,rank:i+1,overall:p[period].overall}));
 }
-function review(data,manifest,analytics,sourceFingerprint,runAnalytics=evaluate){
+function review(data,manifest,analytics,sourceFingerprint,runAnalytics=evaluate,inspectCandidate=null){
+ requireThat(inspectCandidate===null||typeof inspectCandidate==='function','Invalid private candidate inspector');
  requireThat(exact(manifest,['schemaVersion','purpose','sourceFingerprint','analyticsFingerprint','groups','unresolved'])&&manifest.schemaVersion===1&&manifest.purpose==='private_hybrid_review_only'&&text(sourceFingerprint)&&manifest.sourceFingerprint===sourceFingerprint&&manifest.analyticsFingerprint===digest(analytics)&&Array.isArray(manifest.groups)&&manifest.groups.length&&Array.isArray(manifest.unresolved)&&manifest.unresolved.every(text),'Invalid or stale hybrid manifest');
  const sourceSnapshot=canonical(data);
  const players=new Map(data.players.map(p=>[String(p.id),p])),events=new Map(data.events.map(e=>[String(e.id),e]));
@@ -112,6 +113,8 @@ function review(data,manifest,analytics,sourceFingerprint,runAnalytics=evaluate)
   const before=rankings(baselineReport,period),after=rankings(candidateReport,period),a=new Map(after.map(r=>[r.id,r]));
   ranks[period]={before,after,commonChanges:before.filter(r=>a.has(r.id)&&a.get(r.id).rank!==r.rank).map(r=>({id:r.id,before:r.rank,after:a.get(r.id).rank}))};
  }
+ // Pass a detached snapshot only after all review invariants have passed.
+ if(inspectCandidate)inspectCandidate(JSON.parse(JSON.stringify(candidate)));
  requireThat(canonical(data)===sourceSnapshot,'Source data mutated');
  return {schemaVersion:1,purpose:'private_hybrid_impact_review_only',publicationApproved:false,scoringApproved:false,sourceFingerprint,analyticsFingerprint:manifest.analyticsFingerprint,unresolved:manifest.unresolved,
   summary:{events:events.size,rawRows:raw.size,before:measures(beforeRecords),after:measures(afterRecords),baselineProfiles:players.size,candidateProfiles:outputPlayers.length,touchedProfiles:touched.size,unchangedProfiles:retained.length,reinstatedRows:reinstated.length},
