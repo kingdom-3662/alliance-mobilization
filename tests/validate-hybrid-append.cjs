@@ -64,3 +64,17 @@ const tampered=structuredClone(next);tampered.events[0].rows[0].points++;assert.
 const altered=legacyStage(next);altered.events[9].rows[0].points++;assert.throws(()=>append(serialize(altered),release,analytics,frozen,legacy,old),/Historical event snapshot/);
 assert.throws(()=>append(serialize(legacyStage(next)),{...release,scoringApproved:false},analytics,frozen,legacy,old),/not explicitly approved/);
 console.log('Real hybrid snapshot, two appended events, exact routes, ambiguity isolation, historical score preservation and conservation passed.');
+
+// Confirmed ms2 names use existing physical keys; no score or route merge.
+const {qualify}=require('../scripts/apply-ms2-qualification.cjs');
+const ms2Mappings=json('ms2-farm-qualification.json');
+for(const {formerName,confirmedName} of ms2Mappings.mappings){
+ if(formerName===confirmedName)continue;
+ const family=base.characterFamilies.profiles['・Ares・'];
+ const c=family.characters.find(c=>c.name===(confirmedName==='Aresf0'?'・Icefarm・':confirmedName));
+ assert.ok(c&&family.history.some(h=>h.kind==='previous_name'&&h.name===formerName&&h.characterKey===c.characterKey));
+ const previous=base.assessmentRegistry.assessments.find(a=>a.profileId===formerName);
+ if(previous){assert.equal(previous.period,'historical');assert.deepEqual(previous.characterKeys,[c.characterKey]);assert.equal(previous.role,'farm');}
+}
+assert.deepEqual(base.assessmentRegistry.assessments.find(a=>a.profileId==='ms2 F2').characterKeys,[]);
+assert.throws(()=>qualify(base,{...ms2Mappings,mappings:ms2Mappings.mappings.slice(1)}));
