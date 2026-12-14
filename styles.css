@@ -3557,3 +3557,7 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .identity-name-list>li .muted{font-size:var(--type-support)}
 .identity-former-name{padding-inline-start:var(--space-sm);border-inline-start:2px solid var(--line)}
 .identity-history-current-name{display:block;font-size:var(--type-support);overflow-wrap:anywhere}
+
+/* Keep identity navigation links comfortably operable at narrow widths. */
+.profile-current-links a,.character-family-identity a.player-link{display:inline-flex;align-items:center;min-height:44px;min-width:24px;max-width:100%;overflow-wrap:anywhere}
+.profile-current-links a bdi,.character-family-identity a.player-link bdi{min-width:0;overflow-wrap:anywhere}
