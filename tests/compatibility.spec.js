@@ -1200,11 +1200,17 @@ test('expanded real character families: both appearances, keyboard, 320px and ac
     expect(geometry.overflow).toBe(false);expect(geometry.minSummary).toBeGreaterThanOrEqual(44);
    };
    await checkGeometry();
+   // Keyboard traversal may scroll the outer summary behind the sticky navigation
+   // while a nested disclosure has focus. Verify focus visibility independently,
+   // then scan from a stable, unobscured family entry position in every viewport.
+   await expect.poll(()=>page.evaluate(()=>{const el=document.activeElement;if(!el?.closest('.profile-character-family'))return false;const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();const top=Math.max(header?.bottom||0,nav?.bottom||0);return r.top>=top-1&&r.bottom<=innerHeight+1;})).toBe(true);
+   await summary.evaluate(el=>el.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'}));
+   await expect.poll(()=>summary.evaluate(el=>{const r=el.getBoundingClientRect(),header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=document.querySelector('#app > .in-page-navigation')?.getBoundingClientRect();return r.top>=Math.max(header?.bottom||0,nav?.bottom||0)-1&&r.bottom<=innerHeight+1;})).toBe(true);
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}}));
    findings.push({theme,label,passes:result.passes.length,violations:result.violations.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)})),incomplete:result.incomplete.map(r=>({id:r.id,nodes:r.nodes.map(n=>n.target)}))});
    await fs.writeFile(path.join(dir,'axe-families.json'),JSON.stringify(findings,null,2));
-   expect.soft(result.violations.map(r=>r.id),theme+' '+label+' axe').toEqual([]);
+   expect.soft(result.violations.map(r=>({id:r.id,nodes:r.nodes.map(n=>({target:n.target,detail:n.failureSummary}))})),theme+' '+label+' axe').toEqual([]);
    expect.soft(result.incomplete.filter(r=>r.id==='aria-prohibited-attr').map(r=>r.id)).toEqual([]);
    expect(result.passes.length).toBeGreaterThan(0);
    await card.screenshot({path:path.join(dir,theme+'-'+label+'.png'),animations:'disabled'});
