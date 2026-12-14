@@ -17,36 +17,35 @@ def parse_name_change(value):
         return None
     return m.group(1).strip(), m.group(2).strip()
 
-# The workbook's Name changes sheet is the authoritative identity map.
-# Column B = current name, C/D/E... = progressively older names.
+# Frozen legacy aliases preserve the previously approved historical interpretation.
+# The optional workbook sheet is accepted only as an identical compatibility copy.
 matching_sheet = wb["Name changes"] if "Name changes" in wb.sheetnames else None
-matching_rows = []
+name_chains = json.loads(Path("legacy-name-chains.json").read_text(encoding="utf-8"))
 explicit_aliases = {}
-name_chains = []
-
+for chain in name_chains:
+    for old in chain["formerNames"]:
+        explicit_aliases[old] = chain["currentName"]
 if matching_sheet:
-    header_row = None
-    for r in range(1, matching_sheet.max_row + 1):
-        if clean(matching_sheet.cell(r, 2).value).lower() == "current name":
-            header_row = r
-            break
-    if header_row:
-        for r in range(header_row + 1, matching_sheet.max_row + 1):
-            current = clean(matching_sheet.cell(r, 2).value)
-            if not current:
-                continue
-            olds = []
-            for c in range(3, matching_sheet.max_column + 1):
-                old = clean(matching_sheet.cell(r, c).value)
-                if old and old not in olds and old != current:
-                    olds.append(old)
-            # Ignore accidental duplicate rows for the same current name.
-            if current in [x["currentName"] for x in matching_rows]:
-                continue
-            matching_rows.append({"currentName": current, "formerNames": olds})
-            for old in olds:
-                explicit_aliases[old] = current
-            name_chains.append({"currentName": current, "formerNames": olds})
+    header_row = next((r for r in range(1, matching_sheet.max_row + 1)
+                       if clean(matching_sheet.cell(r, 2).value).lower() == "current name"), None)
+    if header_row is None:
+        raise ValueError("Name changes: expected Current name header")
+    workbook_chains = []
+    for r in range(header_row + 1, matching_sheet.max_row + 1):
+        current = clean(matching_sheet.cell(r, 2).value)
+        if not current or current in [x["currentName"] for x in workbook_chains]:
+            continue
+        olds = []
+        for c in range(3, matching_sheet.max_column + 1):
+            old = clean(matching_sheet.cell(r, c).value)
+            if old and old not in olds and old != current:
+                olds.append(old)
+        workbook_chains.append({"currentName": current, "formerNames": olds})
+    if workbook_chains != name_chains:
+        raise ValueError("Legacy name changes differ from approved archive; qualify centrally instead")
+baseline_text = Path("approved-event-baseline.js").read_text(encoding="utf-8")
+baseline = json.loads(baseline_text.removeprefix("window.ALLIANCE_DATA = ").rstrip().removesuffix(";"))
+approved_event_ids = {e["id"] for e in baseline["events"]}
 
 # Optional scoring overrides from the user's simplified workbook.
 # Columns B/C/D = Event / Player as displayed in that event / Include or Exclude.
@@ -105,6 +104,8 @@ for ws in wb.worksheets:
         parsed = parse_name_change(name)
         display_name = parsed[0] if parsed else name
         if parsed:
+            if ws.title.lower().replace(" ", "-") not in approved_event_ids:
+                raise ValueError("New event names must be exact observed names; qualify aliases centrally")
             new_name, old_name = parsed
             inline_aliases[old_name] = new_name
         rows.append({
@@ -161,7 +162,7 @@ def canonical(name):
 # Map every event row to its canonical/current identity.
 for event in events:
     for row in event["rows"]:
-        row["playerId"] = canonical(row["displayName"])
+        row["playerId"] = canonical(row["displayName"]) if event["id"] in approved_event_ids else row["displayName"]
 
 # Fail fast if two included account rows resolve to one player in the same event.
 # This guards against accidental double counting after a name change.
