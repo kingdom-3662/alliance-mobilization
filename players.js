@@ -458,7 +458,16 @@ function profileIdentity(player,data=D){
  const searchNames=[...new Set([currentName,...previousNames,...observedNames])];
  return {family,selected,currentName,previousNames,observedNames,ownHistory,searchNames};
 }
-function profileSearchNames(player,data=D){return profileIdentity(player,data).searchNames;}
+const profileIdentitySearchCache=new WeakMap();
+function profileSearchNames(player,data=D){
+ const source=data.characterFamilies;
+ if(!source||typeof source!=='object')return [...new Set([player.currentName,...(player.names||[]),...(player.events||[]).map(r=>r.displayName).filter(Boolean)])];
+ let cache=profileIdentitySearchCache.get(source);
+ if(!cache){cache=new Map();profileIdentitySearchCache.set(source,cache);}
+ const id=String(player.id);
+ if(!cache.has(id))cache.set(id,profileIdentity(player,data).searchNames);
+ return cache.get(id);
+}
 function profileIdentityOverview(identity){
  const {selected,currentName,previousNames,observedNames,ownHistory}=identity;
  const roles={main:'Main character',secondary:'Secondary character',farm:'Farm',unknown:'Unknown role'};
@@ -466,7 +475,7 @@ function profileIdentityOverview(identity){
  const names=items=>items.map(n=>'<bdi>'+esc(n)+'</bdi>').join('');
  const changes=ownHistory.filter(h=>h.kind!=='previous_name');
  return '<section class="profile-identity-overview"><h3>'+esc(uiText('Profile character'))+'</h3><div class="profile-identity-subject">'+(selected?'<span class="muted">'+esc(uiText(roles[selected.role]))+'</span>':'')+'<strong><bdi>'+esc(currentName)+'</bdi></strong>'+
- (selected?.relationshipStatus==='confirmed'?'<span class="character-family-status character-family-exception">'+esc(uiText('Current ownership not established'))+'</span>':'')+
+ (selected?.relationshipStatus==='confirmed'?'<span class="character-family-status identity-ownership-exception">'+esc(uiText('Current ownership not established'))+'</span>':'')+
  (previousNames.length?line(uiText('Previous name'),names(previousNames)):'')+
  (observedNames.length?line(uiText('Historical AM names'),names(observedNames)):'')+
  (!previousNames.length&&!observedNames.length?'<span class="muted">'+esc(uiText('No recorded name changes'))+'</span>':'')+
@@ -486,7 +495,7 @@ function familyDate(value){
 function profileCharacterFamily(player,data=D){
  const projection=profileIdentity(player,data),family=projection.family;
  const nameCount=projection.previousNames.length+projection.observedNames.length;
- const nameSummary=nameCount?uiMessage(nameCount===1?'{count} former name':'{count} former names',{count:uiNumber(nameCount)}):uiText('No recorded name changes');
+ const nameSummary=[projection.previousNames.length?uiMessage(projection.previousNames.length===1?'{count} former name':'{count} former names',{count:uiNumber(projection.previousNames.length)}):'',projection.observedNames.length?uiMessage('Historical AM names: {count}',{count:uiNumber(projection.observedNames.length)}):''].filter(Boolean).join(' · ')||uiText('No recorded name changes');
  const overview=profileIdentityOverview(projection);
  const wrap=(summary,content)=>'<details class="card profile-character-family profile-character-identity" aria-labelledby="profileCharacterFamilyHeading"><summary class="disclosure-row"><h2 class="disclosure-heading" id="profileCharacterFamilyHeading">'+signalMetricIcon('users','disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">'+esc(uiText('Character identity'))+'</span><span class="disclosure-meta">'+esc(summary)+'</span></span>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</h2></summary><div class="character-family-content">'+content+'</div></details>';
  if(!family)return wrap(nameSummary,overview);
