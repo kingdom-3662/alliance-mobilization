@@ -1196,8 +1196,16 @@ test('language changes preserve reading position, nested disclosure state and ch
  expect(position.y).toBeGreaterThan(100);
  for(const lang of ['de','es','fr','pl','en']){
   await control.locator('summary').click();
+  await expect(control).toHaveAttribute('open','');
+  const picker=await page.evaluate(()=>({
+   snapshot:localeMenuPosition?{y:localeMenuPosition.y,anchor:localeNodeAt(localeMenuPosition.anchor?.address)?.outerHTML.slice(0,220)}:null,
+   y:window.scrollY,heading:document.getElementById('profileCharacterFamilyHeading').getBoundingClientRect().top
+  }));
+  expect(picker.snapshot,'Reading snapshot must be retained while the picker is open').not.toBeNull();
+  expect(Math.abs(picker.heading-position.top),'Opening the language menu must not move the reading position').toBeLessThanOrEqual(32);
   await control.locator('input[value="'+lang+'"]').check();
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
+  await expect(control).not.toHaveAttribute('open','');
   await expect(card).toHaveAttribute('open','');
   await expect(more).toHaveAttribute('open','');
   await expect(year).not.toHaveAttribute('open','');
