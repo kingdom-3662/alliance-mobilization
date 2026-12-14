@@ -2462,7 +2462,7 @@ test('Comparison picker: former names, keyboard navigation, cancel and clear',as
  const former=await page.evaluate(()=>{
   for(const p of D.players){
    const alias=(p.names||[]).find(n=>n&&n!==p.currentName&&!p.currentName.toLowerCase().includes(n.toLowerCase()));
-   if(alias)return {id:String(p.id),name:p.currentName,alias};
+   if(alias)return {id:String(p.id),name:profileDisplayName(p),alias};
   }
   return null;
  });
@@ -2537,7 +2537,7 @@ test('Share metadata: root, page-specific routes, exact player and event names a
  const data=await page.evaluate(()=>{
   const d=window.ALLIANCE_DATA;
   const p=d.players.find(p=>/[^\x00-\x7F]/.test(String(p.id)))||d.players[0],e=d.events.at(-1);
-  return {player:{id:String(p.id),name:p.currentName},event:{id:String(e.id),name:e.name}};
+  const a=d.assessmentRegistry?.assessments.find(a=>a.profileId===p.id);return {player:{id:String(p.id),name:p.currentName,shareTitle:(a?.period==='historical'?'Historical profile':a?.operation==='joint'?'Joint profile':'Player profile')+' · '+p.currentName},event:{id:String(e.id),name:e.name}};
  });
  const root=await readShareMetadata(page,request,'/');
  expect(root.title).toBe('Alliance Mobilization · Kingdom 3662');
@@ -2549,7 +2549,7 @@ test('Share metadata: root, page-specific routes, exact player and event names a
   ['events','Events','Alliance events','events'],
   ['players','Players','Player directory','players'],
   ['signals','Signals','Performance signals','signals'],
-  ['player/'+encodeURIComponent(publicPlayerId),data.player.name,'Player profile · '+data.player.name,'player/'+hex(publicPlayerId)],
+  ['player/'+encodeURIComponent(publicPlayerId),data.player.name,data.player.shareTitle,'player/'+hex(publicPlayerId)],
   ['event/'+encodeURIComponent(data.event.id),data.event.name,data.event.name+' · Event results','event/'+hex(data.event.id)]
  ];
  for(const [route,heading,title,relative] of routes){
@@ -3220,7 +3220,10 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  // Exercise the real profile renderer, not a manually appended test card.
  const results=await page.evaluate(id=>{
   const player=playerForPublicId(id),other=D.players.find(p=>String(p.id)!==String(id));
-  const characters=[{governorId:'101',name:'Fictional main',role:'main',profileId:String(player.id)},{governorId:'102',name:'Fictional secondary',role:'secondary',profileId:String(other.id)},...Array.from({length:12},(_,i)=>({governorId:String(200+i),name:'Fictional farm '+(i+1),role:'farm'}))];
+  // Supply coherent fictional registry evidence for the explicitly linked secondary.
+   const secondaryKey='character-'+'b'.repeat(32);
+   D.assessmentRegistry={...D.assessmentRegistry,assessments:D.assessmentRegistry.assessments.map(a=>a.profileId===other.id?{...a,label:'Fictional secondary',characterKeys:[secondaryKey]}:a)};
+   const characters=[{governorId:'101',name:'Fictional main',role:'main',profileId:String(player.id)},{characterKey:secondaryKey,name:'Fictional secondary',role:'secondary',profileId:String(other.id)},...Array.from({length:12},(_,i)=>({governorId:String(200+i),name:'Fictional farm '+(i+1),role:'farm'}))];
   const k='character-'+'a'.repeat(32);
   characters.push({characterKey:k,name:'Fictional jointly operated farm',role:'farm'},{characterKey:'character-'+'c'.repeat(32),name:'Fictional historical farm',role:'farm',relationshipStatus:'historical',until:'2026-08-08'},{characterKey:'character-'+'d'.repeat(32),name:'Fictional non-AM farm',role:'farm',relationshipStatus:'confirmed'});
   const family={characters,currentGovernorId:'101',history:[{kind:'role_changed',name:'Fictional former role',governorId:'101',from:'2026-01-01'},{kind:'operation_changed',name:'Fictional jointly operated farm',characterKey:k,operation:'joint',from:'2026-12-12'},{kind:'transferred',name:'Fictional historical farm',characterKey:'character-'+'c'.repeat(32),direction:'to',counterparty:'Fictional recipient',from:'2026-08-08'}],teams:[{name:'Fictional active team',status:'current',operation:'joint',members:['Fictional member A','Fictional member B'],jointCharacters:[k],established:'2026-10-28'},{name:'Fictional team',status:'former',operation:'joint',dissolved:true}]};
@@ -3651,4 +3654,46 @@ test('shared page actions and C3 relationship layout are consistent',async({page
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
  await page.goto('/?lang=en#compare');await expect(page.locator('.page-action-row #compareCopy')).toBeDisabled();
+});
+
+
+test('Share metadata: all qualified role cards use current identity context',async({page,request})=>{
+ await page.goto('/?lang=en#players');
+ const cases=await page.evaluate(()=>{const seen=new Map();for(const a of D.assessmentRegistry.assessments){
+  const kind=a.period==='historical'?'history':a.operation==='joint'&&a.role==='main'?'team':['main','secondary','farm'].includes(a.role)?a.role:'unknown';
+  const key=[kind,a.period,a.operation,a.profileId===null].join(':');
+  if(!seen.has(key))seen.set(key,{...a,kind});
+ }return [...seen.values()]});
+ expect(new Set(cases.map(a=>a.kind)).size).toBeGreaterThanOrEqual(5);
+ for(const a of cases){
+  const id=Buffer.from(a.id,'utf8').toString('hex'),meta=await readShareMetadata(page,request,'/share/player/'+id+'/');
+  const label=a.period==='historical'?a.label.replace(/ \(historical\)$/,''):a.label;
+  expect(meta.title).toBe((a.period==='historical'?'Historical profile':a.operation==='joint'?'Joint profile':'Player profile')+' · '+label);
+  expect(new URL(meta.image).pathname).toContain('/player-'+a.kind+'.png');
+  expect(meta.description).toContain(a.profileId===null?'No recorded results':'Alliance Mobilization performance and event history');
+  await checkShareCard(request,meta);
+ }
+});
+
+
+test('Comparison picker: Fireball names omit technical historical suffix everywhere',async({page})=>{
+ await page.goto('/?lang=en#compare');
+ const field=page.locator('#compare-a');
+ await field.fill('Fireball');
+ const expected=await page.evaluate(()=>D.assessmentRegistry.assessments.filter(a=>a.period==='historical'&&/^Fireball F[12] \(historical\)$/.test(a.label)&&a.profileId!==null).map(a=>({id:a.id,profileId:a.profileId,name:a.label.replace(/ \(historical\)$/,'')})));
+ expect(expected.length).toBe(2);
+ for(const a of expected){
+  const option=page.locator('#compare-a-options [data-compare-option]').filter({has:page.locator('strong',{hasText:new RegExp('^'+a.name+'$')})});
+  await expect(option).toHaveCount(1);await expect(option).not.toContainText('(historical)');
+  await expect(option).toContainText('Former individual profile');
+  await option.click();await expect(field).toHaveValue(a.name);
+  await expect(field).toHaveAttribute('data-compare-id',a.profileId);
+  await field.fill('Fireball');
+ }
+ const second=await page.evaluate(()=>D.players.find(p=>p.id!==compareState().a)?.id);
+ await page.goto('/?lang=en#compare?'+new URLSearchParams({mode:'players',a:expected[0].id,b:second}));
+ await expect(page.locator('#compareResults')).toBeVisible();
+ await expect(page.locator('#compare-a')).toHaveValue(expected[0].name);
+ await expect(page.locator('.compare-player-summary.a h3')).toHaveText(expected[0].name);
+ await expect(page.locator('#compareResults')).not.toContainText('Fireball F1 (historical)');
 });

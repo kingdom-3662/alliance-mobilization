@@ -30,8 +30,33 @@ timed_install() {
   echo "Starting installation (limit ${seconds}s): $*"
   timeout --signal=TERM --kill-after=10s "${seconds}s" "$@"
 }
-if ! timed_install 120 npx playwright install-deps "$browser"; then
+# Run the dependency timeout with the same privileges as apt/dpkg. A
+# user-owned timeout around npx cannot reliably terminate elevated children.
+# Never delete package-manager locks or kill an unrelated package manager.
+install_os_deps() {
+  local seconds="$1"
+  echo "Starting privileged OS dependency installation (limit ${seconds}s)"
+  sudo -- env PATH="$PATH" timeout --signal=TERM --kill-after=10s "${seconds}s" ./node_modules/.bin/playwright install-deps "$browser"
+}
+wait_for_apt_locks() {
+  local deadline=$((SECONDS + 30))
+  local lock
+  while :; do
+    local busy=0
+    for lock in /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock /var/cache/apt/archives/lock; do
+      if sudo fuser "$lock" >/dev/null 2>&1; then busy=1; fi
+    done
+    (( busy )) || return 0
+    if (( SECONDS >= deadline )); then
+      echo "::error::Package manager still holds a lock after the bounded cleanup interval."
+      return 1
+    fi
+    sleep 2
+  done
+}
+if ! install_os_deps 120; then
   echo "::warning::Browser OS dependency installation exceeded its budget or failed; attempting alternate Ubuntu archive."
+  wait_for_apt_locks
   for file in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
     [[ -f "$file" ]] || continue
     if grep -Eq 'https?://azure\.archive\.ubuntu\.com/ubuntu' "$file"; then
@@ -39,7 +64,7 @@ if ! timed_install 120 npx playwright install-deps "$browser"; then
       sudo sed -i -E 's#(https?://)azure\.archive\.ubuntu\.com/ubuntu#\1archive.ubuntu.com/ubuntu#g' "$file"
     fi
   done
-  timed_install 150 npx playwright install-deps "$browser"
+  install_os_deps 145
 fi
 if ! timed_install 75 npx playwright install "$browser"; then
   echo "::warning::Pinned browser download failed or timed out; retrying once."

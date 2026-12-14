@@ -13,10 +13,10 @@ function compareEntryLink(mode,id,period='all'){
  return '<a class="watchlist-filter page-action-button compare-entry" href="'+esc(compareUrl({mode,a:id,period}))+'">'+signalMetricIcon('compare')+esc(uiText('Compare'))+'</a>';
 }
 function compareSubjects(mode){
- return mode==='events'?D.events.slice().reverse():D.players.slice().sort((a,b)=>a.currentName.localeCompare(b.currentName)||String(a.id).localeCompare(String(b.id)));
+ return mode==='events'?D.events.slice().reverse():D.players.slice().sort((a,b)=>profileDisplayName(a).localeCompare(profileDisplayName(b))||String(a.id).localeCompare(String(b.id)));
 }
 function compareSubject(mode,id){return mode==='players'?(D.players.find(p=>String(p.id)===String(id))||playerForPublicId(id)):compareSubjects(mode).find(x=>String(x.id)===String(id));}
-function compareName(subject,mode){return mode==='events'?uiEventName(subject.name):subject.currentName;}
+function compareName(subject,mode){return mode==='events'?uiEventName(subject.name):profileDisplayName(subject);}
 function compareState(){
  const q=new URLSearchParams(location.hash.split('?').slice(1).join('?'));
  const mode=q.get('mode')==='events'?'events':'players',seen=new Set(),ids={},ambiguities={},unresolvedRoutes={};
@@ -142,7 +142,7 @@ function compareRadar(profiles,a,b,c,visibleSides=compareSides){
   }).join('');
  }).join('');
  const fmtScore=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
- const names=players.map(p=>p.currentName);
+ const names=players.map(p=>compareName(p,'players'));
  const labelPositions=[[210,42],[357,147],[357,310],[210,390],[63,310],[63,147]];
  const labels=profileAxes.map((axis,i)=>{
   const [x,y]=labelPositions[i];
@@ -180,7 +180,7 @@ function comparePlayerContent(a,b,s,c){
   const profile=profiles[i],side=compareSides[i],category=s.period==='recent'?recentPlayerPerformance(p)?.category||'unavailable':playerRequirementScore(p).category;
   const score=compareFormat(profile.dnaScore,'score');
   const help=chartTooltipAttributes(uiText(period)+' · '+uiText('Classification'),uiText(performanceLabels[category]),assessmentInterpretationHelp()+' '+uiText(classificationMethod)+' · '+uiMessage('{count} eligible events',{count:profile.count}));
-  return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('players',side)+'</span><h3><a href="#player/'+encodeURIComponent(assessmentPublicId(p))+'">'+esc(p.currentName)+'</a></h3>'+assessmentContextInline(p)+'<button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label" data-ui-text="Overall score">Overall score</span><strong class="compare-player-overall compare-summary-value" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+esc(uiMessage('{count} eligible events',{count:uiNumber(profile.count)}))+'</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="'+esc(uiMessage('Hide {name} on radar',{name:p.currentName}))+'">'+signalMetricIcon('attention')+'<span data-ui-text="Shown">Shown</span></button>':'')+'</div>';
+  return '<div class="compare-player-summary '+side+'" data-compare-subject="'+side+'"><span class="compare-subject-label"><i class="compare-swatch '+side+'" aria-hidden="true"></i>'+compareSlotLabel('players',side)+'</span><h3><a href="#player/'+encodeURIComponent(assessmentPublicId(p))+'">'+esc(compareName(p,'players'))+'</a></h3>'+assessmentContextInline(p)+'<button type="button" class="compare-player-classification" data-compare-classification="'+side+'" '+help+'>'+classificationLabel(category)+'</button><span class="kpi-label" data-ui-text="Overall score">Overall score</span><strong class="compare-player-overall compare-summary-value" data-compare-score="'+side+'">'+score+(Number.isFinite(profile.dnaScore)?'<small> / 100</small>':'')+'</strong><span class="muted compare-coverage">'+esc(uiMessage('{count} eligible events',{count:uiNumber(profile.count)}))+'</span>'+(three?'<button type="button" class="watchlist-filter compare-series-toggle" data-compare-series-toggle="'+side+'" aria-pressed="true" aria-label="'+esc(uiMessage('Hide {name} on radar',{name:p.currentName}))+'">'+signalMetricIcon('attention')+'<span data-ui-text="Shown">Shown</span></button>':'')+'</div>';
  }).join('');
  const {raw,scores,spread}=buildPlayerComparison(players.map(p=>compareRecordedPlayerPeriod(p,s.period)),profiles,compareSides);
  const diff=three?'<div class="compare-inline-difference"><span class="muted" data-ui-text="Overall score spread · Highest minus lowest">Overall score spread · Highest minus lowest</span><strong data-compare-spread>'+ (spread===null?'—':spread.toFixed(1)+' pts')+'</strong></div>':'<div class="compare-inline-difference"><span class="muted" data-ui-text="Overall score difference · A − B">Overall score difference · A − B</span><strong data-compare-delta="overall">'+compareDelta(scores[0],scores[1],'score')+'</strong></div>';

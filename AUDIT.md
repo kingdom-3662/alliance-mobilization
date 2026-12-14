@@ -1085,3 +1085,15 @@ The approved registry intentionally includes both physical keys in the continuou
 
 ### PR #378/#379 reconciliation
 Both original branches passed validation independently. Preserve the exact upstream icons, header/overview/timeline current-name links and both navigation tests. The historical Related performance profiles section now applies the same unique current-character resolver as the header. Keep one upstream license file. Combined tree requires its own CI validation.
+
+### Role-aware sharing candidate
+Inspect current CSS and the share generator; replace outdated neutral/gold icon treatment with actual header role geometry and current semantic palette. Add representative published assessment metadata and PNG checks while retaining generic legacy recovery and parameter-preserving comparison navigation. English static previews remain a limitation. CI, rendered artifact inspection and live Discord cache behavior are not yet verified.
+
+### Compare display-name follow-up
+The Compare picker, selected inputs, radar labels and summary used raw analytical currentName instead of the shared assessment-aware display adapter. Use profileDisplayName consistently without mutating registry labels, exact IDs, history or scores. Test both Fireball farm assessments for clean names and the localized former-profile label, including selected input and summary. New commit also requests CI for the sharing candidate; prior draft/retarget had no recorded run.
+
+### Character-family navigation follow-up
+The original family-row renderer required an optional profileId, leaving some named characters with existing assessments noninteractive. Resolve exact names and physical keys against the public registry and reuse the resolver in former-name lists and keyed timeline records. The regression covers Spelaktorfarm2, historical świoniu farm, wrong-key and ambiguous-label controls, touch and keyboard. Validation pending.
+
+### PR #380 validation correction
+Run 49358431302 passed source/data preflight, serial runtime, Firefox, the new role-card/Fireball/character-navigation regressions in Chromium. The existing Option H fixture gave a fictional secondary an unrelated real assessment ID with no matching name/key; the stricter resolver correctly rejected it. Supply coherent fictional registry evidence only in the browser fixture and retain the original visibility assertion; add a wrong-key explicit-ID negative control. WebKit never reached browser tests because the timeout left a privileged apt process holding dpkg's lock. Bound OS installation with a privileged timeout, wait for lock release before switching archive, and never delete locks. No production identity or scoring changes. New validation required.
