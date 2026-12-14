@@ -3694,3 +3694,10 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .profile-character-family a.player-link{min-width:44px;min-height:44px;box-sizing:border-box;border-radius:4px}
 .profile-character-family a.player-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 @media(max-width:680px){.profile-role-symbol svg{width:30px;height:30px}.profile-main-link .profile-role-symbol svg{width:20px;height:20px}.player-profile-header .profile-main-link{align-items:center}.player-profile-header .profile-main-link a{padding-inline:var(--space-xs)}}
+
+/* Header relationships share the neutral hover surface, never text underlines. */
+.player-profile-header .profile-main-link a:is(:hover,:focus-visible),.player-profile-header .profile-related-link:is(:hover,:focus-visible),.profile-current-name-link:is(:hover,:focus-visible){text-decoration:none;background:var(--ui-selected);color:var(--ui-primary)}
+.profile-current-name-link{display:inline-flex;align-items:center;gap:var(--space-xs);padding-inline:var(--space-sm);min-width:44px;min-height:44px;max-width:100%;box-sizing:border-box;border-radius:var(--control-radius,8px);touch-action:manipulation;text-decoration:none;overflow-wrap:anywhere;cursor:pointer}
+.profile-current-name-link bdi{min-width:0;overflow-wrap:anywhere}
+.profile-current-name-link svg{pointer-events:none}
+.profile-current-name-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
