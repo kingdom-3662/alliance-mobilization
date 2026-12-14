@@ -70,3 +70,7 @@ Leadership approved all ten UX decisions. This is a review-only specification, n
 ### Integrated acceptance criteria
 
 Validate all five language catalogs and rendered contexts, light/dark mode, desktop/tablet/mobile layouts, keyboard and screen-reader labels, no horizontal overflow, existing spacing and typography, sorting/filter persistence and back navigation. Verify KaRa92/MiniKaRa92, Ares secondary zero results, świoniu's main and farm periods, ANS and Urbisa, MonkeyDbroutch and Zoro, Symphony's joint versus individual histories, and ambiguous/unambiguous old profile and compare URLs. Preserve current ordinary profile appearance except for the approved context line. Verify the raw-row, scoring and benchmark invariants; no production activation from this documentation change.
+
+## Deferred former ms2 farm identification — leadership decision, 14 December 2026
+
+Six known physical former ms2 farm characters cannot be reliably matched one-to-one with the five legacy AM farm identities. Leadership accepts this residual uncertainty for the current rollout. Preserve historical result identities and confirmed ownership boundaries; do not infer missing physical keys, combine profiles, or manufacture a character match. Use the explicitly unqualified assessment context where a physical assignment is not established. This deferred mapping is not a release blocker; reconsider only if reliable evidence becomes available. All other release gates and the coordinated Ares Excel exception removal remain unchanged.

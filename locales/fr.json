@@ -745,5 +745,6 @@
   "Choose an assessment": "Choisir une évaluation",
   "This link refers to multiple assessments. Select the intended assessment.": "Ce lien renvoie à plusieurs évaluations. Sélectionnez l’évaluation souhaitée.",
   "No recorded results for this assessment.": "Aucun résultat enregistré pour cette évaluation.",
-  "At least three eligible results and all six comparable metrics are required.": "Au moins trois résultats admissibles et les six indicateurs comparables sont requis."
+  "At least three eligible results and all six comparable metrics are required.": "Au moins trois résultats admissibles et les six indicateurs comparables sont requis.",
+  "Related assessments": "Évaluations associées"
 }
