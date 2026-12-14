@@ -3591,3 +3591,17 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .character-family-note{display:flex;align-items:flex-start;gap:var(--space-sm)}
 .identity-note-icon{margin-top:2px}
 @media(max-width:680px){.identity-character-search{font-size:16px}}
+
+/* Player profile header: quiet role/context, with extra detail only when needed. */
+.player-profile-header .compare-detail-title{align-items:flex-start}
+.player-profile-header .profile-assessment-context{font-size:var(--type-support);line-height:1.55;margin-top:var(--space-sm)}
+.player-profile-header .profile-context-separator{padding-inline:var(--space-xs);color:var(--ui-secondary)}
+.profile-header-team,.profile-header-current-name{margin:var(--space-xs) 0 0;font-size:var(--type-support);display:flex;align-items:center;gap:var(--space-sm);flex-wrap:wrap;overflow-wrap:anywhere}
+.profile-header-current-name strong{color:var(--ui-primary);min-width:0}
+.profile-context-icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.player-profile-header .profile-current-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:stretch;gap:var(--space-sm);max-width:760px;margin-top:var(--space-md)}
+.profile-related-label{grid-column:1/-1}
+.player-profile-header .profile-related-link{display:flex;justify-content:space-between;align-items:center;gap:var(--space-md);padding:var(--space-sm) var(--space-md);min-height:44px;background:var(--surface-recessed);border:1px solid var(--line);border-radius:var(--control-radius,8px);text-decoration:none;box-sizing:border-box}
+.player-profile-header .profile-related-link:hover{background:var(--ui-selected);border-color:var(--ui-focus)}
+.player-profile-header .profile-related-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+@media(max-width:480px){.player-profile-header .profile-current-links{grid-template-columns:1fr}}
