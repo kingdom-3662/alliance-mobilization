@@ -473,13 +473,17 @@ function profileSearchNames(player,data=D){
 const nameSearchGlyphs=Object.create(null);
 for(const [latin,glyphs] of Object.entries({
  a:'ɑɐаα',b:'ɓƀʙв',c:'ƈȼсϲ',d:'đðɗɖԁ',e:'ɛɜəеε',f:'ƒ',g:'ɠɢɡ',h:'ħɦһн',
- i:'ıɨɪіι',j:'ʝј',k:'ƙкκ',l:'łƚɫʟ',m:'ɱм',n:'ŋɲɴ',o:'øɔɵоο',p:'ƥрρ',
+ i:'ıɨɪіι',j:'ʝј',k:'ƙкκ',l:'łƚɫʟ',m:'ɱм',n:'ŋɲɳɴ',o:'øɔɵоο',p:'ƥрρ',
  q:'ɋ',r:'ɍɽʀ',s:'ʂѕ',t:'ƭŧтτ',u:'ʉʊ',v:'ʋν',w:'ᴡ',x:'хχ',y:'ƴɏу',z:'ƶʐᴢ',
  ss:'ß',ae:'æ',oe:'œ',th:'þ'
 }))for(const glyph of glyphs)nameSearchGlyphs[glyph]=latin;
 function foldPlayerSearchName(value){
  const normalized=String(value).normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'');
- return [...normalized].map(c=>nameSearchGlyphs[c]||c).join('').replace(/[^\p{L}\p{N}]/gu,'');
+ const folded=[...normalized].map(c=>nameSearchGlyphs[c]||c).join('').replace(/[^\p{L}\p{N}]/gu,'');
+ // These glyphs occur as ornamental name separators in the reviewed dataset.
+ // Strip them only alongside Latin letters or digits; preserve standalone
+ // non-Latin names and do not transliterate genuine words in other scripts.
+ return /[a-z0-9]/.test(folded)?folded.replace(/[メ乂亗忍ツッʚɞ乙ヤ侍义〤]/gu,''):folded;
 }
 function playerNameMatchRank(name,query,foldedQuery){
  const raw=String(name),lower=raw.toLowerCase(),q=query.toLowerCase();
