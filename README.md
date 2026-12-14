@@ -415,3 +415,7 @@ Full review of 444 ownership rows, 446 role records, 818 character references, 2
 Nine confirmed physical-character transfers had former-name records missing from the receiving family cards (63 entries in total). The release now explicitly records those former names against the existing character keys, without inferring dates or joining scoring profiles. Validation checks every unambiguous two-sided keyed transfer for former-name coverage on every current-character family card and includes a negative control. Unkeyed ms2 F1–F5 transfers remain unresolved; do not infer their successor names.
 
 The December source transcription `Vɛfɗ` is corrected to `Vɛƭơ` during publication; the incorrect spelling is not a historical alias.
+
+### Unified character identity
+
+The bottom profile module combines keyed, confirmed previous names and ownership history for the selected character with historical AM names, explicitly labelled as observations. It preserves qualified family and team disclosures and renders a minimal name-history fallback for profiles without approved family data. Global search, comparison, directory and Signals use the same name projection; ambiguous names may match multiple distinct scoring profiles, never join them or create redirects. No scoring calculation or assignment changes. All five locales and responsive layouts are covered by regression tests.
