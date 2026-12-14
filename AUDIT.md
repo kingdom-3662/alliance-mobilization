@@ -1,5 +1,9 @@
 # Website audit and improvement record
 
+## 14 December 2026 — cleanup, Compare open state and legal publication candidate
+
+Removed 26 retired standalone Compare score-card, difference and bar-presentation selector references after checking current runtime modules; negative regression assertions retained. Both Compare modes share a neutral focus/open state, popup stacking, wrapping and scroll treatment. Added open-state geometry and screenshot checks for A/B/C in both appearances and both modes. Existing legal staging and secret rendering are enabled by the operator's explicit publication instruction; notices retain outstanding factual/legal verification limitations. No analytical, identity or source data changes. CI, visual verification and production deployment pending. No broader deletion of migration, qualification, privacy or import safeguards.
+
 ## 14 December 2026 — final release consolidation (PR #377)
 
 PR #376 merged at `6a462bd` after successful validation 49341933162. The previous navigation test expected H1 to align with the page boundary; the corrected assertion validates the whole C3 identity group, circle position and title offset without changing non-profile alignment checks. Final operator approval recorded in PRIVACY-REVIEW.md. Eight ms2 name mappings confirmed; no rename dates or scoring merges inferred. Consolidated release remains a candidate until actual reconciliation, legal staging, CI and production evidence are complete. No new audit score or manual acceptance claimed.
