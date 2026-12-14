@@ -1,5 +1,7 @@
 # Design system · Alliance Mobilization
 
+**Current authority (14 December 2026):** F8 and Adaptive T are the approved baseline; the current focal Compare palette is A gold, B steel blue, C purple. Dated alternatives and migration entries below are historical where superseded. [Current audit](AUDIT.md) and [quality plan](QUALITY-AND-PRIVACY-PLAN.md) distinguish implementation from verification.
+
 This document owns current visual, interaction, responsive and accessibility standards. Functionality and operating procedures belong in README; calculation definitions in METHODOLOGY; dated decisions and validation evidence in AUDIT. Apply standards incrementally and verify the actual implementation; do not treat this reference as a claim of full migration or compliance.
 
 **Documentation:** [README](README.md) · [Design system](DESIGN.md) · [Calculation methodology](METHODOLOGY.md) · [Audit and improvement record](AUDIT.md)
@@ -41,7 +43,7 @@ These graphical variants are intended for opaque panel/canvas surfaces. Use sepa
 | Historical development | Steel-blue traces and historical markers; neutral axes, labels, grid and thresholds | Latest available endpoint indicates improvement, decline or unchanged development; non-comparable stays steel blue |
 | Progress bars | Steel blue for supporting quantitative measures, including measured frequency bands | Gold principal result; independent series only when differentiation adds meaning |
 | Individual radar | Single gold trace, neutral axes/labels/values | Grouping by labels and position, not permanent metric hues |
-| Equal-weight comparisons | Steel blue, purple, teal with established A circle/B square/C diamond | Gold for explicitly focal subject; maintain stable slot/subject encoding while hidden |
+| Current Compare (focal reference) | A gold circle / B steel-blue square / C purple diamond | Stable slot/shape encoding while hidden; equal-weight categorical alternatives are historical proposals, not the current runtime palette |
 | Multiple independent series | Distinct categorical colors, shapes/line styles and direct labels | Neutral benchmark/reference instead of another categorical color |
 | Distribution | Steel blue for measured single-population bands; neutral hatching for unavailable data | Independent subject colors for comparisons; semantic outcomes only when explicitly represented |
 | Benchmark/threshold | Neutral dashed line and key | No arbitrary accent |
@@ -431,3 +433,8 @@ B+C: one neutral identity-result row for global suggestions, full search results
 
 ### Header and footer fidelity follow-up (PR #383)
 Primary headings place the page action beside the actual H1, with eyebrow and supporting copy on their own full-width rows. Copy-link controls share a transparent neutral default surface, also while disabled; only the foreground communicates unavailability. Adaptive T supersedes K: retain the neutral role circle (64px desktop, 56px mobile), title and metadata on one axis. Place all qualified relationship links immediately beneath the title metadata, with compact role glyphs, label, name and adjacent chevron. No full-width strip or divider; a joint or unavailable-result note stays with its linked profile. Keep former-profile explanation accessible through the existing keyboard/touch tooltip control, explicit uncertainty visible, and the full history in Characters & history. Preserve stable exact routes, deduplicated current destinations, contextual navigation and 44px relationship targets. Use the approved F8 footer defined in Global footer, with centered shield, aligned typography and intact legal navigation.
+
+
+### Consolidated UX quality refinement (PR #385)
+
+Retain Adaptive T and F8 geometry. Relationship labels and notes are secondary regular-weight text; a note remains inside the destination link. The actual character name is the emphasis. Former-profile contextual help uses a 44px target and existing tooltip behavior. Mobile contextual Back uses a short visible translation and the full destination-specific accessible name. The Compare mobile sheet retains one native combobox with stable listbox relationship, integrated title/search/results, reserved original slot geometry, scrollable results and dismissible neutral backdrop; the desktop overlay remains unchanged. This is a nonmodal disclosure with Escape, Tab, explicit close and outside dismissal, not a claimed modal focus trap. Preserve exact identity matches, selection and share state. Startup language mount reserves the existing control width; empty main reserves the initial viewport, not a permanent fixed content height. Both themes, five locales, focus/touch and actual screenshots required before merge.

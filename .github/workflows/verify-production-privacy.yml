@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/verify-production-privacy.yml'
       - 'scripts/probe-production-privacy.cjs'
+      - 'scripts/install-ci-browser.sh'
   workflow_run:
     workflows: ["Build and deploy"]
     branches: [main]
@@ -30,5 +31,5 @@ jobs:
           node-version: '22'
       # Match the existing validation workflow; this repository has no npm lockfile.
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/install-ci-browser.sh chromium
       - run: node scripts/probe-production-privacy.cjs
