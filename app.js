@@ -332,7 +332,7 @@ function analyticalBarSegments(value){
 }
 function assessmentCoverage(rated,total,denominator,missingLabel,context=''){
  const unavailable=total-rated,share=total?100*rated/total:null;
- return '<div class="assessment-coverage"><div class="assessment-coverage-heading"><span class="kpi-label">'+esc(uiText('Assessment coverage'))+'</span><strong>'+(share===null?'—':performancePercent(share))+'</strong></div><div class="assessment-coverage-track segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(share)+'</div><p class="muted assessment-coverage-note">'+esc(uiMessage(denominator==='baseline-qualified players'?'{rated} of {total} baseline-qualified players assessed · {unavailable} unavailable':'{rated} of {total} players assessed · {unavailable} not rated',{rated:fmt(rated),total:fmt(total),unavailable:fmt(unavailable)}))+'</p>'+(context?'<p class="muted assessment-coverage-note">'+esc(uiText(context))+'</p>':'')+'</div>';
+ return '<div class="assessment-coverage"><div class="assessment-coverage-heading"><span class="kpi-label">'+esc(uiText('Assessment coverage'))+'</span><strong>'+(share===null?'—':performancePercent(share))+'</strong></div><div class="assessment-coverage-track segmented-analytical-bar" aria-hidden="true">'+analyticalBarSegments(share)+'</div><p class="muted assessment-coverage-note">'+esc(uiMessage(denominator==='baseline-qualified players'?'{rated} of {total} baseline-qualified players assessed · {unavailable} unavailable':denominator==='profiles'?'{rated} of {total} profiles assessed · {unavailable} not rated':'{rated} of {total} players assessed · {unavailable} not rated',{rated:fmt(rated),total:fmt(total),unavailable:fmt(unavailable)}))+'</p>'+(context?'<p class="muted assessment-coverage-note">'+esc(uiText(context))+'</p>':'')+'</div>';
 }
 // Dashboard and Signals present the same assessment population and thresholds.
 function performanceSignalSummary(report,variant,coverageContext){
@@ -570,10 +570,11 @@ app.addEventListener('click',e=>{
  if(input&&input.getAttribute('aria-expanded')!=='true'){
   renderComparePicker(input,'');input.select();return;
  }
+ const close=e.target.closest('[data-compare-close]');if(close){const field=close.closest('.compare-combobox-wrap').querySelector('[data-compare-search]');closeComparePicker(field);field.focus({preventScroll:true});return;}
  const option=e.target.closest('[data-compare-option]');
  if(option){const field=option.closest('.compare-combobox-wrap').querySelector('[data-compare-search]');chooseCompareOption(field,option.dataset.compareOption)}
 });
-app.addEventListener('pointerdown',e=>{if(e.target.closest('[data-compare-option]'))e.preventDefault()});
+app.addEventListener('pointerdown',e=>{if(e.target.closest('[data-compare-option],[data-compare-close]'))e.preventDefault()});
 app.addEventListener('keydown',e=>{
  const input=e.target.closest('[data-compare-search]');if(!input||e.isComposing)return;
  const open=input.getAttribute('aria-expanded')==='true';
@@ -585,7 +586,7 @@ app.addEventListener('keydown',e=>{
  if(e.key==='Enter'){
   e.preventDefault();if(!open){renderComparePicker(input,'');return}
   const active=document.getElementById(input.getAttribute('aria-activedescendant')),list=document.getElementById(input.getAttribute('aria-controls'));
-  const options=[...list.querySelectorAll('[data-compare-option]:not(.compare-option-clear)')],exact=options.find(o=>o.querySelector('strong')?.textContent.toLowerCase()===input.value.trim().toLowerCase());
+  const options=[...list.querySelectorAll('[data-compare-option]:not(.compare-option-clear)')],exactMatches=options.filter(o=>o.querySelector('strong')?.textContent===input.value.trim()),exact=exactMatches.length===1?exactMatches[0]:null;
   const choice=active||exact||(options.length===1?options[0]:null);
   if(choice)chooseCompareOption(input,choice.dataset.compareOption);
  }
@@ -594,6 +595,8 @@ app.addEventListener('focusout',e=>{
  const input=e.target.closest('[data-compare-search]');if(input&&input.getAttribute('aria-expanded')==='true'&&!input.closest('.compare-combobox-wrap').contains(e.relatedTarget))closeComparePicker(input);
 });
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.compare-combobox-wrap'))closeComparePickers()});
+function refreshOpenComparePicker(){syncComparePickerGeometry(app.querySelector('[data-compare-search][aria-expanded="true"]'));}
+window.addEventListener('resize',refreshOpenComparePicker);window.visualViewport?.addEventListener('resize',refreshOpenComparePicker);window.visualViewport?.addEventListener('scroll',refreshOpenComparePicker);
 app.addEventListener('click',async e=>{
  const button=e.target.closest('[data-compare-key],[data-compare-swap],#compareCopy,#compareAdd,#compareRemove,[data-compare-series-toggle]');if(!button||button.disabled)return;
  const key=button.dataset.compareKey,value=button.dataset.compareValue;
@@ -627,7 +630,7 @@ app.addEventListener('click',async e=>{
 function route(){
  resetChartTooltip();closeGlobalSearch();
  const h=location.hash.replace(/^#/,'');
- if(h==='search'||h.startsWith('search?')){searchResultsView(new URLSearchParams(h.split('?')[1]||'').get('q')||'');setPageTitle('Search results');}
+ if(h==='search'||h.startsWith('search?')){const q=new URLSearchParams(h.split('?')[1]||'');searchResultsView(q.get('q')||'',q.get('scope')||'all');setPageTitle('Search results');}
  else if(h==='compare'||h.startsWith('compare?')){compareView();}
  else if(h.startsWith('player/')){
   const id=h.slice(7);let candidates=null;try{candidates=assessmentRouteCandidates(decodeURIComponent(id))}catch{}
@@ -685,6 +688,29 @@ function governorSearchMatches(query,includeEmpty=true){
   return match?[{player,...match}]:[];
  }).sort((a,b)=>a.score-b.score||assessmentSearchPriority(a.player)-assessmentSearchPriority(b.player)||a.player.currentName.localeCompare(b.player.currentName)||String(a.player.id).localeCompare(String(b.player.id)));
 }
+// Group without combining identities. The group containing the highest-ranked match comes first.
+function identityMatchGroups(matches, getPlayer=x=>x.player){
+ const groups=new Map();
+ for(const match of matches){
+  const a=assessmentForPlayer(getPlayer(match)),key=a?.period==='historical'?'historical':a?.period==='current'?'current':'unqualified';
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(match);
+ }
+ return [...groups].map(([key,items])=>({key,label:key==='historical'?'Previous profiles':key==='current'?'Current profiles':'Unqualified profiles',items}));
+}
+function identityResultContent(player,former=null){
+ const a=assessmentForPlayer(player),role=({main:'Main character',farm:'Farm character',secondary:'Secondary character'})[a?.role]||'Character role not established';
+ const detail=[uiText(role)];
+ // A group identifies the period; a previous row must also preserve the operation context.
+ if(a?.period==='historical')detail.push(uiText(a.operation==='individual'?'Previous individual performance profile':a.operation==='joint'?'Previous joint performance profile':'Previous assessment'));
+ else if(a?.operation==='joint')detail.push(uiText('Jointly operated'));
+ if(a?.operation==='unqualified')detail.push(uiText('Unqualified operation'));
+ if(a?.profileId===null)detail.push(uiText('No recorded results'));
+ return '<span class="identity-result-symbol">'+profileRoleSymbol(a)+'</span><span class="global-search-identity"><strong><bdi>'+esc(profileDisplayName(player))+'</bdi></strong><small>'+esc(detail.join(' · '))+'</small>'+(former?'<small>'+esc(uiText('Matched former name:'))+' <bdi>'+esc(former)+'</bdi></small>':'')+'</span>';
+}
+function identityResultGroupHeading(label,count){
+ return '<span class="identity-result-group-heading"><span>'+esc(uiText(label))+'</span><span>'+esc(uiNumber(count))+'</span></span>';
+}
 function closeGlobalSearch(){
  globalSearchPopup.hidden=true;globalSearch.setAttribute('aria-expanded','false');globalSearch.removeAttribute('aria-activedescendant');globalSearchActive=-1;
 }
@@ -699,27 +725,36 @@ function setGlobalSearchActive(index){
 }
 function renderGlobalSearch(){
  const query=globalSearch.value.trim();if(!query){closeGlobalSearch();return}
- const matches=governorSearchMatches(query);globalSearchMatches=matches.slice(0,6);
- globalSearchStatus.textContent=matches.length?uiMessage('{count} matching players',{count:uiNumber(matches.length)}):uiText('No matching players');
- globalSearchResults.innerHTML=globalSearchMatches.map(({player,former},i)=>'<div id="globalSearchOption-'+i+'" role="option" aria-selected="false" class="global-search-option" data-global-option="'+i+'"><span class="global-search-identity"><strong>'+esc(profileDisplayName(player))+'</strong>'+assessmentContextInline(player)+(former?'<small>'+esc(uiText('Former name:'))+' '+esc(former)+'</small>':'')+'</span><span aria-hidden="true">›</span></div>').join('')+'<div id="globalSearchOption-'+globalSearchMatches.length+'" role="option" aria-selected="false" class="global-search-option global-search-all" data-global-option="'+globalSearchMatches.length+'">'+esc(uiText('View all matching players'))+' <span aria-hidden="true">→</span></div>';
+ const matches=governorSearchMatches(query),groups=identityMatchGroups(matches.slice(0,6));
+ globalSearchMatches=groups.flatMap(g=>g.items);
+ globalSearchStatus.textContent=matches.length?uiMessage('{count} matching profiles',{count:uiNumber(matches.length)}):uiText('No matching profiles');
+ let i=0;
+ globalSearchResults.innerHTML=groups.map(g=>'<div class="identity-result-group" role="group" aria-label="'+esc(uiText(g.label))+'">'+identityResultGroupHeading(g.label,g.items.length)+g.items.map(({player,former})=>'<div id="globalSearchOption-'+i+'" role="option" aria-selected="false" class="global-search-option identity-result-row" data-global-option="'+i+++'">'+identityResultContent(player,former)+signalMetricIcon('chevronRight')+'</div>').join('')+'</div>').join('')+'<div id="globalSearchOption-'+globalSearchMatches.length+'" role="option" aria-selected="false" class="global-search-option global-search-all" data-global-option="'+globalSearchMatches.length+'">'+esc(uiText('View all matching profiles'))+' <span aria-hidden="true">→</span></div>';
  globalSearchPopup.hidden=false;globalSearch.setAttribute('aria-expanded','true');setGlobalSearchActive(-1);
 }
-function searchResultsRoute(query){return '#search?'+new URLSearchParams({q:String(query).trim()}).toString()}
-function submitPlayerSearch(query){
- const destination=searchResultsRoute(query);
+function searchResultsRoute(query,scope='all'){
+ const q=new URLSearchParams({q:String(query).trim()});if(['current','historical','unqualified'].includes(scope))q.set('scope',scope);
+ return '#search?'+q.toString();
+}
+function submitPlayerSearch(query,scope='all'){
+ const destination=searchResultsRoute(query,scope);
  closeGlobalSearch();
- if(location.hash===destination){searchResultsView(String(query).trim());window.scrollTo(0,0);focusRouteHeading()}
+ if(location.hash===destination){searchResultsView(String(query).trim(),scope);window.scrollTo(0,0);focusRouteHeading()}
  else location.hash=destination;
 }
-function searchResultsView(query){
+function searchResultsView(query,scope='all'){
  nav('search');
- const matches=governorSearchMatches(query);
- const rows=matches.map(({player,former})=>'<li><a class="search-result-link" href="#player/'+encodeURIComponent(assessmentPublicId(player))+'"><span class="global-search-identity"><strong><bdi>'+esc(profileDisplayName(player))+'</bdi></strong>'+assessmentContextInline(player)+(former?'<small>'+esc(uiText('Former name:'))+' <bdi>'+esc(former)+'</bdi></small>':'')+'</span>'+signalMetricIcon('chevronRight')+'</a></li>').join('');
- app.innerHTML='<section class="hero"><div><h1>'+esc(uiText('Search results'))+'</h1></div>'+pageShareAction()+'</section>'+
- '<section class="card search-results-card" aria-label="'+esc(uiText('Search results'))+'"><form id="searchResultsForm" class="search-results-form"><label class="search-results-label" for="searchResultsQuery">'+esc(uiText('Search players'))+'</label><input id="searchResultsQuery" type="search" value="'+esc(query)+'" placeholder="'+esc(uiText('Search players…'))+'"><button type="submit" class="watchlist-filter">'+signalMetricIcon('search')+' '+esc(uiText('Search players'))+'</button></form><p class="muted" id="searchResultsCount" role="status">'+esc(matches.length?uiMessage('{count} matching players',{count:uiNumber(matches.length)}):uiText('No matching players'))+'</p>'+
- (matches.length?'<ul class="search-result-list">'+rows+'</ul>':'<p class="muted">'+esc(uiText('No matching players. Try a different name or clear the filters.'))+'</p>')+
+ const all=governorSearchMatches(query),groups=identityMatchGroups(all),valid=['current','historical','unqualified'];
+ if(!valid.includes(scope))scope='all';
+ const shown=groups.filter(g=>scope==='all'||g.key===scope),matches=shown.flatMap(g=>g.items);
+ const rows=shown.map(g=>'<section class="search-results-group" aria-label="'+esc(uiText(g.label))+'"><h2 class="search-group-title">'+identityResultGroupHeading(g.label,g.items.length)+'</h2><ul class="search-result-list">'+g.items.map(({player,former})=>'<li><a class="search-result-link identity-result-row" href="#player/'+encodeURIComponent(assessmentPublicId(player))+'">'+identityResultContent(player,former)+signalMetricIcon('chevronRight')+'</a></li>').join('')+'</ul></section>').join('');
+ const scopes=[['all','All profiles'],['current','Current profiles'],['historical','Previous profiles'],['unqualified','Unqualified profiles']];
+ const filters=scopes.filter(([key])=>key!=='unqualified'||groups.some(g=>g.key===key)||scope===key).map(([key,label])=>'<a class="watchlist-filter'+(scope===key?' active':'')+'" '+(scope===key?'aria-current="true"':'')+' href="'+esc(searchResultsRoute(query,key))+'">'+esc(uiText(label))+'</a>').join('');
+ app.innerHTML='<section class="hero"><div><div class="eyebrow">'+esc(uiText('Player index'))+'</div><h1>'+esc(uiText('Search results'))+'</h1><p class="sub">'+esc(uiMessage('Matching profiles for “{query}”',{query}))+'</p></div>'+pageShareAction()+'</section>'+
+ '<section class="card search-results-card" aria-label="'+esc(uiText('Search results'))+'"><form id="searchResultsForm" class="search-results-form"><label class="search-results-label" for="searchResultsQuery">'+esc(uiText('Search players'))+'</label><input id="searchResultsQuery" type="search" value="'+esc(query)+'" placeholder="'+esc(uiText('Search…'))+'"><button type="submit" class="watchlist-filter">'+signalMetricIcon('search')+' '+esc(uiText('Search players'))+'</button></form><div class="watchlist-filters search-results-scopes" role="group" aria-label="'+esc(uiText('Assessment scope'))+'">'+filters+'</div><p class="muted" id="searchResultsCount" role="status">'+esc(matches.length?uiMessage('{count} matching profiles',{count:uiNumber(matches.length)}):uiText('No matching profiles'))+'</p>'+
+ (matches.length?rows:'<p class="muted">'+esc(uiText('No matching profiles. Try a different name or clear the filters.'))+'</p>')+
  '<a class="search-directory-link" href="#players">'+esc(uiText('Player directory'))+'</a></section>';
- document.getElementById('searchResultsForm').addEventListener('submit',e=>{e.preventDefault();submitPlayerSearch(document.getElementById('searchResultsQuery').value)});
+ document.getElementById('searchResultsForm').addEventListener('submit',e=>{e.preventDefault();submitPlayerSearch(document.getElementById('searchResultsQuery').value,scope)});
 }
 function chooseGlobalSearch(index){
  const match=globalSearchMatches[index],query=globalSearch.value.trim();

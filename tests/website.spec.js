@@ -342,7 +342,7 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
  await page.goto('/#players');
  const data=await page.evaluate(()=>({total:window.ALLIANCE_DATA.players.filter(p=>window.ALLIANCE_DATA.assessmentRegistry?.assessments.find(a=>a.profileId===p.id)?.period!=='historical').length,former:window.ALLIANCE_DATA.players.find(p=>(p.names||[]).length>1&&window.ALLIANCE_DATA.assessmentRegistry?.assessments.find(a=>a.profileId===p.id)?.period!=='historical')?.names[0]}));
  const directory=page.locator('.players-period-table-card'),search=directory.locator('#playerFilter'),rows=directory.locator('tbody tr.clickable');
- await expect(directory.locator('#playersListingCount')).toHaveText(data.total+' of '+data.total+' matching players');
+ await expect(directory.locator('#playersListingCount')).toHaveText(data.total+' of '+data.total+' matching profiles');
  await expect(page.locator('.watchlist-mix-header .profile-signals-info')).toHaveAttribute('data-tip-detail',/can exceed 100%.*Classification is not determined by Overall alone.*Not rated means insufficient comparable evidence/);
  await expect(rows).toHaveCount(Math.min(25,data.total));
  if(data.total>25){
@@ -366,7 +366,7 @@ test('shared Players and Signals listing controls', async ({page},testInfo)=>{
  await expect(category).toHaveAttribute('aria-pressed','false');
  await expect(directory.locator('#playersListingReset')).toBeDisabled();
  await page.locator('.players-period-toggle [data-period="recent"]').click();
- await expect(directory.locator('#playersListingCount')).toContainText('matching players');
+ await expect(directory.locator('#playersListingCount')).toContainText('matching profiles');
  await expect(page.locator('.watchlist-mix-header .profile-signals-info')).toHaveAttribute('data-tip-detail',/latest three recorded events, not a player’s last three participations/);
  await page.locator('.players-period-toggle [data-period="all"]').click();
  if(testInfo.project.name!=='desktop'){await enableFullMobileTable(page,'directory');await checkListingSticky(directory.locator('.directory-listing-scroll'),'th:nth-child(2)','tbody tr.clickable td:nth-child(2)');}
@@ -1151,9 +1151,9 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await input.fill(data.query);
  await expect(popup).toBeVisible();
  await expect(input).toHaveAttribute('aria-expanded','true');
- await expect(page.locator('#globalSearchStatus')).toContainText(data.matchCount+' matching player');
+ await expect(page.locator('#globalSearchStatus')).toContainText(data.matchCount+' matching profile');
  if(data.former){
-  const option=popup.locator('[role="option"]').filter({hasText:'Former name: '+data.former});
+  const option=popup.locator('[role="option"]').filter({hasText:'Matched former name: '+data.former});
   if(await option.count())await expect(option.first()).toBeVisible();
  }
  await input.press('ArrowDown');
@@ -1168,18 +1168,18 @@ test('accessible search, keyboard navigation and meaningful recovery',async ({pa
  await expect(page.locator('#app h1')).toBeFocused();
  await expect(popup).toBeHidden();
  await input.fill('no-such-player-000000');
- await expect(page.locator('#globalSearchStatus')).toHaveText('No matching players');
+ await expect(page.locator('#globalSearchStatus')).toHaveText('No matching profiles');
  await input.press('Enter');
  await expect(page).toHaveURL(/#search\?q=no-such-player-000000$/);
  await expect(page.locator('#app h1')).toHaveText('Search results');
  await expect(page.locator('#searchResultsQuery')).toHaveValue('no-such-player-000000');
- await expect(page.locator('#searchResultsCount')).toHaveText('No matching players');
+ await expect(page.locator('#searchResultsCount')).toHaveText('No matching profiles');
  await expect(page.locator('.players-assessment-section')).toHaveCount(0);
  await input.fill(data.query);
- await popup.getByRole('option',{name:/View all matching players/}).click();
+ await popup.getByRole('option',{name:/View all matching profiles/}).click();
  await expect(page.locator('#app h1')).toHaveText('Search results');
  await expect(page.locator('#searchResultsQuery')).toHaveValue(data.query);
- await expect(page.locator('#searchResultsCount')).toContainText(data.matchCount+' matching player');
+ await expect(page.locator('#searchResultsCount')).toContainText(data.matchCount+' matching profile');
  await expect(page.locator('.search-result-list a')).toHaveCount(data.matchCount);
  await expect(page.locator('.search-result-list a').first()).toHaveAttribute('href','#player/'+encodeURIComponent(await publicAssessmentId(page,data.first)));
  const searchUrl=page.url();
@@ -2024,7 +2024,7 @@ test('Compare workspace: contextual links, profile parity, swap, period and shar
  await expect(page.locator('#compare-b-options [data-compare-option="'+a.id+'"]')).toHaveCount(0);
  await expect(page.locator('#compare-b-options [data-compare-option="'+b.id+'"]')).toBeVisible();
  await page.locator('#compare-b').fill('zz-no-match-98765');
- await expect(page.locator('#compare-b-status')).toHaveText('No matching players');
+ await expect(page.locator('#compare-b-status')).toHaveText('No matching profiles');
  await expect(page.locator('#compare-b-options [role="option"]')).toHaveCount(0);
  await page.locator('#compare-b').press('Escape');
  await expect(page.locator('#compare-b')).toHaveValue('');
@@ -2471,7 +2471,7 @@ test('Comparison picker: former names, keyboard navigation, cancel and clear',as
  await field.fill(former.alias);
  const option=page.locator('#compare-a-options [data-compare-option="'+former.id+'"]');
  await expect(option).toContainText(former.name);
- await expect(option).toContainText('Former name:');
+ await expect(option).toContainText('Matched former name:');
  await option.click();
  await expect(field).toHaveValue(former.name);
  await field.click();
@@ -3496,12 +3496,14 @@ test('results-first search, vector sorting and distribution help in all locales'
  for(const lang of ['en','de','es','fr','pl']){
   await page.goto('/?lang='+lang+'#search?q=Veto');
   await expect(page.locator('#app h1')).toHaveText(await page.evaluate(()=>uiText('Search results')));
-  await expect(page.locator('.search-result-list')).toContainText('Vɛƭơ');
+  await expect(page.locator('.search-result-list a strong bdi').filter({hasText:/^Vɛƭơ$/})).toBeVisible();
   await expect(page.locator('.players-assessment-section')).toHaveCount(0);
   await page.locator('#searchResultsQuery').fill('swioniu');
   await page.locator('#searchResultsForm button').click();
   await expect(page).toHaveURL(/#search\?q=swioniu$/);
-  await expect(page.locator('.search-result-list')).toContainText('świoniu');
+  await expect(page.locator('.search-result-list a strong bdi').filter({hasText:/^świoniu$/})).toBeVisible();
+  await expect(page.locator('.search-results-group')).toHaveCount(2);
+  await expect(page.locator('.search-results-group').filter({has:page.locator('a strong bdi').filter({hasText:/^świoniu$/})})).toHaveCount(1);
   await page.goto('/?lang='+lang+'#events');
   const help=page.locator('#eventInsights .attainment-distribution-info');
   await expect(help).toHaveCount(1);
@@ -3714,13 +3716,45 @@ test('Compare selectors retain the neutral open popup in both appearances and mo
     await expect(popup).toBeVisible();
     await expect(page.locator('.compare-search-popup:visible')).toHaveCount(1);
     const geometry=await input.evaluate(el=>{
-     const p=el.parentElement.querySelector('.compare-search-popup'),r=el.getBoundingClientRect(),b=p.getBoundingClientRect(),s=getComputedStyle(p),option=p.querySelector('[role="option"]');
-     return {aligned:Math.abs(r.left-b.left)<=2&&Math.abs(r.right-b.right)<=2,below:b.top>=r.bottom,within:b.left>=-1&&b.right<=innerWidth+1,scroll:s.overflowY,background:s.backgroundColor,optionMin:option?parseFloat(getComputedStyle(option).minHeight):0};
+     const p=el.parentElement.querySelector('.compare-search-popup'),r=el.getBoundingClientRect(),b=p.getBoundingClientRect(),g=el.closest('.compare-selector-grid').getBoundingClientRect(),s=getComputedStyle(p),option=p.querySelector('[role="option"]'),mobile=matchMedia('(max-width:680px)').matches;
+     return {aligned:mobile?Math.abs(b.left)<=2&&Math.abs(b.right-innerWidth)<=2:Math.abs(g.left-b.left)<=2&&Math.abs(g.right-b.right)<=2,below:b.top>=r.bottom,within:b.left>=-1&&b.right<=innerWidth+1,scroll:s.overflowY,background:s.backgroundColor,optionMin:option?parseFloat(getComputedStyle(option).minHeight):0};
     });
     expect(geometry.aligned).toBe(true);expect(geometry.below).toBe(true);expect(geometry.within).toBe(true);
     expect(geometry.scroll).toBe('auto');expect(geometry.background).not.toBe('rgba(0, 0, 0, 0)');expect(geometry.optionMin).toBeGreaterThanOrEqual(44);
     if(side==='a')await page.screenshot({path:testInfo.outputPath('compare-picker-'+theme+'-'+mode+'.png'),animations:'disabled'});
     await input.press('Escape');await expect(popup).toBeHidden();
+   }
+  }
+ }
+});
+
+test('Search workspace groups distinct assessment routes and preserves scope in the URL',async({page})=>{
+ await page.goto('/?lang=en#search?q=Ares');
+ const results=page.locator('.search-result-list a');
+ await expect(results.first()).toBeVisible();
+ const ids=await results.evaluateAll(links=>links.map(a=>a.getAttribute('href')));
+ expect(new Set(ids).size).toBe(ids.length);
+ await expect(page.locator('.search-results-group').first()).toBeVisible();
+ await page.locator('.search-results-scopes').getByRole('link',{name:'Previous profiles',exact:true}).click();
+ await expect(page).toHaveURL(/scope=historical/);
+ await expect(page.locator('.search-results-scopes [aria-current="true"]')).toHaveText('Previous profiles');
+ const previous=await results.evaluateAll(links=>links.map(a=>a.getAttribute('href')));
+ expect(previous.every(id=>ids.includes(id))).toBe(true);
+ await page.reload();await expect(page.locator('.search-results-scopes [aria-current="true"]')).toHaveText('Previous profiles');
+ await page.locator('.search-results-scopes').getByRole('link',{name:'All profiles',exact:true}).click();
+ await expect(results).toHaveCount(ids.length);
+});
+test('Legal notice and privacy visual coverage in five languages and both appearances',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const locale of ['en','de','es','fr','pl']){
+   for(const name of ['legal','privacy']){
+    await page.goto('/'+name+'.html?lang='+locale);
+    await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+    await expect(page.locator('[data-legal-language="'+locale+'"]')).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+    await page.screenshot({path:testInfo.outputPath(name+'-'+theme+'-'+locale+'.png'),fullPage:true,animations:'disabled'});
    }
   }
  }
