@@ -741,5 +741,9 @@
   "Assessment scope": "Assessment scope",
   "Current assessments": "Current assessments",
   "Historical assessments": "Historical assessments",
-  "All assessments": "All assessments"
+  "All assessments": "All assessments",
+  "Choose an assessment": "Choose an assessment",
+  "This link refers to multiple assessments. Select the intended assessment.": "This link refers to multiple assessments. Select the intended assessment.",
+  "No recorded results for this assessment.": "No recorded results for this assessment.",
+  "At least three eligible results and all six comparable metrics are required.": "At least three eligible results and all six comparable metrics are required."
 }
