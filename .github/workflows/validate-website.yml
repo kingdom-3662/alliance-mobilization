@@ -107,6 +107,8 @@ jobs:
             if test -f hybrid-release.json; then
               node scripts/stage-hybrid-release.cjs data.js hybrid-release.json hybrid-data.js
               mv hybrid-data.js data.js
+              # Exercise the actual approved populated candidate, not merely the legacy baseline.
+              node tests/validate-analytics.cjs
             fi
             node tests/validate-data.cjs
             rm -rf share/
