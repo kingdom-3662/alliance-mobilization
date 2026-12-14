@@ -3577,9 +3577,11 @@ test('identity rules and adaptive profile header cover all released assessment c
   for(const a of registry){
    const p=D.players.find(x=>x.id===a.profileId)||null,m=profileHeaderModel(a,p,D);
    const kind=[a.role,a.operation,a.period,a.profileId===null?'empty':'recorded'].join('/');
-   if(!seen.has(kind))seen.set(kind,{id:a.id,kind,role:m.role,status:m.status,uncertain:m.uncertain,empty:m.empty});
+   if(!seen.has(kind))seen.set(kind,{id:a.id,kind,role:m.role,status:m.status,uncertain:m.uncertain,empty:m.empty,team:m.team,mainLink:m.mainLink?.id||null});
    if(m.previous!==(a.period==='historical')||m.empty!==(a.profileId===null)||m.uncertain!==(a.role==='unqualified'||a.operation==='unqualified'||a.period==='unqualified'))failures.push(a.id);
    if(m.related.some(x=>x.period!=='current'||!x.characterKeys.some(k=>a.characterKeys.includes(k))))failures.push(a.id+' related');
+   if(m.mainLink&&(m.mainLink.role!=='main'||m.mainLink.period!=='current'||m.mainLink.operation!==a.operation||a.period!=='current'||!['farm','secondary'].includes(a.role)))failures.push(a.id+' main link');
+   if(m.team&&(a.operation!=='joint'||a.period!=='current'))failures.push(a.id+' team');
    if(p){const identity=profileIdentity(p,D),key=identity.selected?.characterKey||identity.selected?.governorId;if(key&&identity.physicalName!==identityCurrentCharacter(identity.selected,D))failures.push(a.id+' name');}
   }
   // These names and IDs do not occur in the production data. This fixture
@@ -3606,6 +3608,8 @@ test('identity rules and adaptive profile header cover all released assessment c
   if(example.role)await expect(header.locator('.profile-assessment-context')).toContainText(example.role);
   if(example.status)await expect(header.locator('.profile-assessment-context')).toContainText(example.status);
   if(example.uncertain)await expect(header.locator('.profile-assessment-context')).toContainText('Character context not fully established');
+  if(example.team)await expect(header.locator('.profile-header-team')).toContainText(example.team);
+  if(example.mainLink)await expect(header.locator('.profile-main-link a')).toHaveAttribute('href','#player/'+example.mainLink);
   if(example.empty)await expect(page.getByText('No recorded results for this assessment.',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
