@@ -19,7 +19,7 @@ jobs:
   build:
     name: Source and data preflight
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -151,7 +151,7 @@ jobs:
     name: Browser validation (${{ matrix.project }})
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
@@ -199,8 +199,10 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ matrix.browser }}-${{ hashFiles('package.json') }}
       - name: Install browser and OS dependencies
+        timeout-minutes: 8
         run: bash scripts/install-ci-browser.sh "${{ matrix.browser }}"
       - name: Run staged browser validation
+        timeout-minutes: 9
         run: |
           if git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
             export VALIDATION_CHANGED_FILES="$(git diff --name-only HEAD^1 HEAD)"
@@ -241,7 +243,7 @@ jobs:
     name: Serial runtime performance
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       VALIDATION_PREBUILT: '1'
     steps:
@@ -274,8 +276,10 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-chromium-${{ hashFiles('package.json') }}
       - name: Install browser and OS dependencies
+        timeout-minutes: 8
         run: bash scripts/install-ci-browser.sh chromium
       - name: Measure runtime performance (serial baseline)
+        timeout-minutes: 5
         run: npm run test:performance
       - name: Upload performance-baseline
         if: always()
