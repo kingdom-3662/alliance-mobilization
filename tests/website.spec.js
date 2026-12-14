@@ -2988,7 +2988,7 @@ test('global footer uses adaptive branding and aligned community identity',async
    await expect(footer).not.toContainText('alliance-mobilization.xlsx');
    const geometry=await footer.evaluate(el=>{const inner=el.querySelector('.site-footer-inner'),main=document.querySelector('main'),brand=el.querySelector('.site-footer-brand'),data=el.querySelector('.site-footer-legal'),s=getComputedStyle(main),m=main.getBoundingClientRect(),b=brand.getBoundingClientRect(),d=data.getBoundingClientRect(),i=getComputedStyle(inner),r=inner.getBoundingClientRect();return {left:Math.abs(b.left-m.left-parseFloat(s.paddingLeft)),right:Math.abs(r.right-parseFloat(i.paddingRight)-m.right+parseFloat(s.paddingRight)),stacked:d.top>=b.bottom,small:innerWidth<=680,mark:getComputedStyle(el.querySelector('.site-footer-mark'),'::before').backgroundColor,headerMark:getComputedStyle(document.querySelector('.topbar .brand-mark'),'::before').backgroundColor}});
    expect(geometry.left).toBeLessThanOrEqual(2);expect(geometry.right).toBeLessThanOrEqual(2);
-   expect(geometry.stacked).toBe(geometry.small);
+   expect(geometry.stacked).toBe(false);
    expect(geometry.mark).toBe(geometry.headerMark);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
   }
@@ -3789,7 +3789,7 @@ test('approved heading geometry, neutral copy action and compact footer',async({
   }
   await page.goto('/?lang=en#dashboard');
   const footer=page.locator('.site-footer');const bounds=await footer.boundingBox();
-  expect(bounds.height).toBeLessThanOrEqual((await page.evaluate(()=>innerWidth))<=680?165:112);
+  expect(bounds.height).toBeLessThanOrEqual((await page.evaluate(()=>innerWidth))<=680?145:112);
   for(const link of await footer.locator('.site-footer-links a').all()){await expect(link).toBeVisible();expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);}
   await footer.screenshot({path:testInfo.outputPath('compact-footer-'+theme+'.png'),animations:'disabled'});
  }
@@ -3807,14 +3807,14 @@ test('F8 footer aligns shield and community typography with legal links in every
    const layout=await footer.evaluate(el=>{
     const rect=s=>el.querySelector(s).getBoundingClientRect();
     const textRect=s=>{const r=document.createRange();r.selectNodeContents(el.querySelector(s));return r.getBoundingClientRect()};
-    const title=rect('.site-footer-name'),community=rect('.site-footer-community'),logo=rect('.site-footer-mark'),brand=rect('.site-footer-brand'),legal=rect('.site-footer-legal');
+    const title=rect('.site-footer-name'),community=rect('.site-footer-community'),logo=rect('.site-footer-mark'),brand=rect('.site-footer-brand'),legal=rect('.site-footer-legal'),inner=rect('.site-footer-inner');
     const line=textRect('.site-footer-community'),links=[...el.querySelectorAll('.site-footer-links a')];
     const c=getComputedStyle(el.querySelector('.site-footer-community'));
-    return {small:innerWidth<=680,stacked:legal.top>=brand.bottom-1,logoCenter:Math.abs((logo.top+logo.bottom-title.top-community.bottom)/2),titleAxis:Math.abs(title.left-community.left),legalIndent:Math.abs(legal.left-title.left),legalAxes:links.map(a=>{const r=document.createRange();r.selectNodeContents(a);return Math.abs(r.getBoundingClientRect().bottom-line.bottom)}),sameBottom:links.every(a=>{const s=getComputedStyle(a);return s.fontSize===c.fontSize&&s.lineHeight===c.lineHeight&&s.fontWeight===c.fontWeight}),overflow:document.documentElement.scrollWidth-innerWidth,targets:links.map(a=>a.getBoundingClientRect().height)};
+    return {small:innerWidth<=680,stacked:legal.top>=brand.bottom-1,logoCenter:Math.abs((logo.top+logo.bottom-title.top-community.bottom)/2),titleAxis:Math.abs(title.left-community.left),groupsGap:legal.left-brand.right,groupCenter:Math.abs((legal.top+legal.bottom-brand.top-brand.bottom)/2),paddingTop:parseFloat(getComputedStyle(el.querySelector('.site-footer-inner')).paddingTop),paddingBottom:parseFloat(getComputedStyle(el.querySelector('.site-footer-inner')).paddingBottom),rightAlign:Math.abs(legal.right-(inner.right-parseFloat(getComputedStyle(el.querySelector('.site-footer-inner')).paddingRight))),linksStacked:links[1].getBoundingClientRect().top>=links[0].getBoundingClientRect().bottom-1,linksRight:Math.abs(links[0].getBoundingClientRect().right-links[1].getBoundingClientRect().right),legalAxes:links.map(a=>{const r=document.createRange();r.selectNodeContents(a);return Math.abs(r.getBoundingClientRect().bottom-line.bottom)}),sameBottom:links.every(a=>{const s=getComputedStyle(a);return s.fontSize===c.fontSize&&s.lineHeight===c.lineHeight&&s.fontWeight===c.fontWeight}),overflow:document.documentElement.scrollWidth-innerWidth,targets:links.map(a=>a.getBoundingClientRect().height)};
    });
-   expect(layout.stacked).toBe(layout.small);expect(layout.logoCenter).toBeLessThanOrEqual(1);expect(layout.titleAxis).toBeLessThanOrEqual(1);expect(layout.sameBottom).toBe(true);expect(layout.overflow).toBeLessThanOrEqual(2);
+   expect(layout.stacked).toBe(false);expect(layout.groupsGap).toBeGreaterThanOrEqual(0);expect(layout.groupCenter).toBeLessThanOrEqual(2);expect(layout.rightAlign).toBeLessThanOrEqual(2);expect(layout.paddingTop).toBeGreaterThanOrEqual(16);expect(layout.paddingBottom).toBeGreaterThanOrEqual(16);expect(layout.logoCenter).toBeLessThanOrEqual(1);expect(layout.titleAxis).toBeLessThanOrEqual(1);expect(layout.sameBottom).toBe(true);expect(layout.overflow).toBeLessThanOrEqual(2);
    if(!layout.small)expect(layout.legalAxes.every(v=>v<=2)).toBe(true);
-   else expect(layout.legalIndent).toBeLessThanOrEqual(2);
+   else {expect(layout.linksStacked).toBe(true);expect(layout.linksRight).toBeLessThanOrEqual(2);}
    expect(layout.targets).toHaveLength(2);expect(layout.targets.every(h=>h>=44)).toBe(true);
    await footer.screenshot({path:testInfo.outputPath('F8-footer-'+theme+'-'+lang+'.png'),animations:'disabled'});
   }
