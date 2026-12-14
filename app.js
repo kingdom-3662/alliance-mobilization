@@ -434,6 +434,9 @@ function restoreRouteState(key,restoreScroll=true){
   // Restore the saved direction explicitly, rather than toggling the current sort.
   sortTable(sort.id,sort.col,sort.type,{direction:sort.dir})
  }
+ // Locale changes restore their own viewport anchor after rebuilding the
+ // current route. Do not schedule a competing navigation-to-top in that case.
+ if(restoreScroll===null)return;
  // Only actual history traversal restores the old scroll position. Guard the
  // deferred scroll against a newer navigation occurring before the next frame.
  const position=routeTrailPosition;
@@ -785,10 +788,89 @@ globalSearch.addEventListener('blur',()=>{if(!matchMedia('(any-pointer:coarse)')
 document.getElementById('skipToContent').addEventListener('click',()=>{focusRouteHeading();window.scrollTo(0,0)});
 function updateLocalizedFooter(){document.getElementById('footerUpdated').textContent=D.updatedFromWorkbook?uiEventName(D.updatedFromWorkbook):uiText('No recorded event')}
 updateLocalizedFooter();
+// Locale selection is a presentation change, not a navigation. Capture the
+// view before the localization notice/header can change its geometry.
+let pendingLocaleView=null,localeViewRevision=0;
+function localeNodeAddress(el){
+ if(!el||!app.contains(el))return null;
+ const path=[];let node=el;
+ while(node!==app&&!node.id){
+  const parent=node.parentElement;if(!parent)return null;
+  path.unshift({index:[...parent.children].indexOf(node),tag:node.tagName});
+  node=parent;
+ }
+ return {id:node===app?null:node.id,path,tag:el.tagName};
+}
+function localeNodeAt(address){
+ if(!address)return null;
+ let node=address.id?document.getElementById(address.id):app;
+ if(!node||!app.contains(node))return null;
+ for(const step of address.path){
+  node=node.children[step.index];
+  if(!node||node.tagName!==step.tag)return null;
+ }
+ return node.tagName===address.tag?node:null;
+}
+function localeViewportAnchor(){
+ if(window.scrollY<2)return null;
+ const rect=app.getBoundingClientRect();
+ const sticky=Math.max(0,document.querySelector('.topbar')?.getBoundingClientRect().bottom||0,app.querySelector(':scope > .in-page-navigation')?.getBoundingClientRect().bottom||0);
+ const y=Math.min(innerHeight-1,sticky+12);
+ const left=Math.max(0,rect.left),right=Math.min(innerWidth,rect.right);
+ // Use a real visible content block near the reading edge. The structural
+ // address and stable IDs are language independent, unlike rendered labels.
+ for(const x of [left+(right-left)*.3,left+(right-left)*.6,left+12]){
+  if(x<0||x>=innerWidth)continue;
+  const hit=document.elementsFromPoint(x,y).find(n=>app.contains(n)&&!n.closest('.in-page-navigation'));
+  const anchor=hit?.closest('summary,tr,li,h1,h2,h3,h4,p,.character-family-featured,.identity-history-item,section');
+  if(anchor&&app.contains(anchor)&&anchor.checkVisibility()){
+   const address=localeNodeAddress(anchor);
+   if(address)return {address,top:anchor.getBoundingClientRect().top};
+  }
+ }
+ return null;
+}
+function captureLocaleView(){
+ const nodes=selector=>[...app.querySelectorAll(selector)];
+ return {key:currentRouteKey,trail:routeTrailPosition,y:window.scrollY,x:window.scrollX,anchor:localeViewportAnchor(),focus:document.activeElement,
+  disclosures:nodes('details').map(el=>({address:localeNodeAddress(el),open:el.open})),
+  characterQueries:nodes('.identity-character-search').map(el=>({address:localeNodeAddress(el),value:el.value,preSearchOpen:el.closest('.identity-character-list')?.dataset.preSearchOpen})),
+  scrollers:nodes('*').filter(el=>el.scrollLeft||el.scrollTop).map(el=>({address:localeNodeAddress(el),left:el.scrollLeft,top:el.scrollTop}))};
+}
+function restoreLocaleView(view){
+ // Restore exact open AND closed states, even for nested hidden disclosures.
+ for(const item of view.disclosures){const el=localeNodeAt(item.address);if(el?.tagName==='DETAILS')el.open=item.open;}
+ for(const item of view.characterQueries){
+  const el=localeNodeAt(item.address);if(!el?.matches('.identity-character-search'))continue;
+  const root=el.closest('.identity-character-list');
+  if(item.preSearchOpen!==undefined)root.dataset.preSearchOpen=item.preSearchOpen;
+  el.value=item.value;filterCharacterList(el);
+ }
+ // Search restoration may open a nested batch; retain the user's exact state.
+ for(const item of view.disclosures){const el=localeNodeAt(item.address);if(el?.tagName==='DETAILS')el.open=item.open;}
+ for(const el of app.querySelectorAll('.character-family-more'))syncCharacterMore(el);
+ for(const el of app.querySelectorAll('.profile-participation-history'))syncParticipationYears(el);
+ for(const item of view.scrollers){const el=localeNodeAt(item.address);if(el){el.scrollLeft=item.left;el.scrollTop=item.top;}}
+ const place=()=>{
+  const el=localeNodeAt(view.anchor?.address);
+  const target=el?.checkVisibility()?window.scrollY+el.getBoundingClientRect().top-view.anchor.top:view.y;
+  window.scrollTo({top:target,left:view.x,behavior:'instant'});
+ };
+ place();
+ if(view.focus?.isConnected)view.focus.focus({preventScroll:true});
+ // Chart binding and localized layout may settle on the following frame.
+ // Guard against a newer language choice or actual route navigation.
+ const revision=++localeViewRevision;
+ requestAnimationFrame(()=>{
+  if(revision!==localeViewRevision||view.key!==currentRouteKey||view.trail!==routeTrailPosition)return;
+  place();scheduleSectionNavigation();
+ });
+}
+document.addEventListener('am:beforelanguagechange',()=>{pendingLocaleView=captureLocaleView();saveRouteState()});
 document.addEventListener('am:languagechange',()=>{
- const y=window.scrollY,focus=document.activeElement;
- saveRouteState();route();restoreRouteState(currentRouteKey,false);updateLocalizedFooter();
- requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});if(focus?.isConnected)focus.focus({preventScroll:true})});
+ const view=pendingLocaleView||captureLocaleView();pendingLocaleView=null;
+ if(!routeState.has(currentRouteKey))saveRouteState();
+ route();restoreRouteState(currentRouteKey,null);updateLocalizedFooter();restoreLocaleView(view);
 });
 document.addEventListener('click',e=>{
  const th=e.target.closest('th.sortable');
