@@ -3238,9 +3238,9 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  const card=page.locator('#app > .profile-character-family');
  await expect(card).toBeVisible();
  await expect(card).not.toHaveAttribute('open','');
- await expect(card.locator('summary').first()).toContainText('Characters: 17');
- await expect(card.locator('summary').first()).toContainText('Unconfirmed current ownership: 1');
- await expect(card.locator('summary').first()).toContainText('Historical: 1');
+ await expect(card.locator('summary').first()).toContainText('Farms: 12');
+ await expect(card.locator('summary').first()).toContainText('Unconfirmed operators: 1');
+ await expect(card.locator('summary').first()).toContainText('Former relationships: 1');
  await card.locator('summary').first().click();
  await expect(card.locator('.character-family-featured').filter({hasText:'Fictional main'})).toBeVisible();
  await expect(card.locator('.character-family-featured').filter({hasText:'Fictional secondary'})).toBeVisible();
@@ -3255,12 +3255,13 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(more).toHaveCount(1);
  await expect(more).not.toHaveAttribute('open','');
  await more.locator('summary').click();
- await expect(more.getByText('Fictional non-AM farm',{exact:true})).toBeVisible();
- await expect(more.locator('tr[data-relationship-status="confirmed"] .character-family-exception')).toHaveText('Current ownership not established');
+ const unresolved=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Current operator unconfirmed',exact:true})});
+ await expect(unresolved.getByText('Fictional non-AM farm',{exact:true})).toBeVisible();
+ await expect(unresolved.locator('tr[data-relationship-status="confirmed"] .character-family-exception')).toHaveText('Current operator unconfirmed');
  await expect(card.locator('.character-family-exception')).toHaveCount(1);
  await expect(card.getByText('Current ownership',{exact:true})).toHaveCount(0);
- await expect(card.getByText('Historical relationships',{exact:true})).toBeVisible();
- const historicalGroup=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Historical relationships',exact:true})});
+ await expect(card.getByText('Former character relationships',{exact:true})).toBeVisible();
+ const historicalGroup=card.locator('.character-family-group').filter({has:page.getByRole('heading',{name:'Former character relationships',exact:true})});
  await expect(historicalGroup.getByText('Fictional historical farm',{exact:true})).toBeVisible();
  await expect(card.getByText('Current team',{exact:true})).toBeVisible();
  const activeTeam=card.locator('.character-family-disclosure').filter({has:page.getByText('Current team',{exact:true})});
@@ -3273,12 +3274,12 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(jointRow).toBeVisible();
  await expect(jointRow.getByText('Governor ID',{exact:false})).toHaveCount(0);
  await expect(farmGroup.getByText('Fictional jointly operated farm',{exact:true})).toHaveCount(0);
- const history=card.locator('.character-family-disclosure').filter({has:page.getByText('Family history',{exact:true})});
+ const history=card.locator('.character-family-disclosure').filter({has:page.getByText('Character history',{exact:true})});
  await history.locator('summary').first().click();
- await expect(history.locator('table.character-family-history-table').getByRole('columnheader',{name:'Date',exact:true})).toBeVisible();
+ await expect(history.locator('.identity-history-timeline').first()).toBeVisible();
  await expect(history.getByText('Operation changed',{exact:true})).toBeVisible();
  await expect(history.getByText('Transferred to Fictional recipient',{exact:true})).toBeVisible();
- await expect(history.locator('tbody tr').first()).toContainText('Operation changed');
+ await expect(history.locator('.identity-history-item').first()).toContainText('Operation changed');
  await expect(history.getByText('Joint operation',{exact:true})).toBeVisible();
  await expect(card.getByText('Former team',{exact:true})).toBeVisible();
  await card.locator('.character-family-disclosure').filter({hasText:'Former team'}).locator('summary').first().click();
@@ -3397,7 +3398,7 @@ test('real released character families are translated in all five locales and sh
  test.setTimeout(120000);
  for(const lang of ['en','de','es','fr','pl']){
   await page.goto('/?lang='+lang+'#player/AndziaCAV');
-  const card=page.locator('.profile-character-family'),t=await page.evaluate(()=>({family:uiText('Character identity'),main:uiText('Main and secondary characters'),farms:uiText('Farm characters'),count:uiMessage('Characters: {count}',{count:uiNumber(45)}),unknown:uiText('Current ownership not established'),more:uiMessage('More characters ({first}–{last})',{first:uiNumber(7),last:uiNumber(43)}),historical:uiText('Historical relationships'),history:uiText('Family history')}));
+  const card=page.locator('.profile-character-family'),t=await page.evaluate(()=>({family:uiText('Characters & history'),main:uiText('Main and secondary characters'),farms:uiText('Farm characters'),count:uiMessage('Farms: {count}',{count:uiNumber(43)}),unknown:uiText('Current operator unconfirmed'),more:uiMessage('Show {count} more farms',{count:uiNumber(37)}),historical:uiText('Former character relationships'),history:uiText('Character history')}));
   await expect(card.locator('.disclosure-title').first()).toHaveText(t.family);
   await expect(card.locator('.disclosure-meta').first()).toContainText(t.count);
   await card.locator('summary').first().press('Enter');
@@ -3418,7 +3419,7 @@ test('real released character families are translated in all five locales and sh
   await expect(card.getByRole('heading',{name:t.historical,exact:true})).toBeVisible();
   await expect(card.locator('.character-family-history summary .disclosure-title')).toHaveText(t.history);
   await card.locator('.character-family-history summary').press('Enter');
-  await expect(card.locator('.character-family-history-table')).toBeVisible();
+  await expect(card.locator('.identity-history-timeline').first()).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
 });
@@ -3430,7 +3431,7 @@ test('unified identity retains physical history and separate scoring profiles',a
  await expect(card).toHaveCount(1);
  await expect(page.locator('.detail-head')).not.toContainText('No recorded name changes');
  await expect(page.locator('.profile-name-history')).toHaveCount(0);
- await expect(card.locator('summary').first()).toContainText('Character identity');
+ await expect(card.locator('summary').first()).toContainText('Characters & history');
  await card.locator('summary').first().click();
  const overview=card.locator('.profile-identity-overview');
  await expect(overview).toContainText('3Andzia3');
@@ -3444,7 +3445,7 @@ test('unified identity retains physical history and separate scoring profiles',a
  const fallback=await page.evaluate(()=>{const p=D.players.find(p=>!approvedCharacterFamily(p)&&p.names?.some(n=>n!==p.currentName));return p?{id:p.id,names:profileIdentity(p).observedNames}:null});
  if(fallback){await page.goto('/?lang=en#player/'+encodeURIComponent(await publicAssessmentId(page,fallback.id)));await card.locator('summary').first().click();for(const n of fallback.names)await expect(card.locator('.profile-identity-overview')).toContainText(n);}
  await page.goto('/?lang=en#player/3Andzia3');
- await page.locator('.in-page-navigation').getByText('Character identity',{exact:true}).click();
+ await page.locator('.in-page-navigation').getByText('Characters & history',{exact:true}).click();
  await expect(card.locator('summary').first()).toBeVisible();
 });
 
@@ -3515,4 +3516,36 @@ test('results-first search, vector sorting and distribution help in all locales'
  await header.locator('button').click();
  await expect(header).toHaveAttribute('aria-sort','descending');
  await expect(icon.locator('.sort-single-down')).toHaveCSS('display','inline');
+});
+
+// Actual approved identities: earlier assessment context must not alter current
+// team composition, grouped transfers or navigability on small screens.
+test('character history UX: previous assessments, joint operation, transfer groups and large families',async({page})=>{
+ test.setTimeout(120000);
+ await page.goto('/?lang=en#players');
+ const routes=await page.evaluate(()=>Object.fromEntries(['review-fireball-main','Symphоny','メDōɳɳata','・Ares・','świoniu','亗Andzia亗','profile-9704d9611f6743e2bfa79cabe6ad6b10','Urbisa','profile-ef205384fc0a4cf48201a2c528c9d199'].map(id=>[id,D.assessmentRegistry.assessments.find(a=>a.profileId===id)?.id])));
+ async function open(id){
+  expect(routes[id]).toBeTruthy();await page.goto('/?lang=en#player/'+encodeURIComponent(routes[id]));
+  const card=page.locator('.profile-character-identity');await expect(card).toBeVisible();await card.locator('summary').first().click();return card;
+ }
+ const former=await open('review-fireball-main');
+ await expect(page.locator('.detail-head h1')).toHaveText('Firebаll');
+ await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual assessment');
+ await expect(page.locator('.profile-current-links a')).toHaveAttribute('href','#player/'+routes['Symphоny']);
+ const joint=former.locator('.character-family-active-team');
+ await expect(joint).toHaveAttribute('open','');await expect(joint).toContainText('Symphony F4');
+ const current=await open('Symphоny');await expect(current.locator('.character-family-active-team')).toHaveAttribute('open','');
+ const don=await open('メDōɳɳata');await expect(don.locator('.identity-individual-section')).toContainText('DonnataFarm');await expect(don.locator('.character-family-active-team summary')).toContainText('Fireball');
+ for(const [id,heading] of [['・Ares・','Transferred to świoniu'],['świoniu','Acquired from Ares']]){
+  const card=await open(id);await card.locator('.character-family-history summary').first().click();
+  const batch=card.locator('.identity-history-batch').filter({hasText:heading});await expect(batch).toHaveCount(1);await expect(batch.locator('summary')).toContainText('Characters: 4');await batch.locator('summary').click();await expect(batch.locator('li')).toHaveCount(4);
+ }
+ const andzia=await open('亗Andzia亗'),search=andzia.getByRole('searchbox');await expect(search).toHaveCount(1);
+ await search.fill('AndziaARCHmini9');await expect(andzia.locator('tr[data-identity-search-name]:not([hidden])')).toHaveCount(1);await expect(andzia.locator('tr[data-identity-search-name]:not([hidden])')).toContainText('AndziaARCHmini9');
+ await search.fill('no-such-character');await expect(andzia.getByText('No matching characters',{exact:true})).toBeVisible();
+ await search.fill('');await expect(andzia.locator('.character-family-more')).not.toHaveAttribute('open','');
+ const ans=await open('profile-9704d9611f6743e2bfa79cabe6ad6b10');await expect(ans.locator('.profile-identity-overview')).toContainText('Urbisa');
+ const urbisa=await open('Urbisa');await expect(page.locator('.profile-assessment-context')).toContainText('Previous individual assessment');
+ const adrian=await open('profile-ef205384fc0a4cf48201a2c528c9d199');await expect(adrian.getByRole('searchbox')).toHaveCount(0);await expect(adrian.locator('.character-family-name-table tbody tr')).toHaveCount(6);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
