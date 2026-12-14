@@ -1094,3 +1094,6 @@ The Compare picker, selected inputs, radar labels and summary used raw analytica
 
 ### Character-family navigation follow-up
 The original family-row renderer required an optional profileId, leaving some named characters with existing assessments noninteractive. Resolve exact names and physical keys against the public registry and reuse the resolver in former-name lists and keyed timeline records. The regression covers Spelaktorfarm2, historical świoniu farm, wrong-key and ambiguous-label controls, touch and keyboard. Validation pending.
+
+### PR #380 validation correction
+Run 49358431302 passed source/data preflight, serial runtime, Firefox, the new role-card/Fireball/character-navigation regressions in Chromium. The existing Option H fixture gave a fictional secondary an unrelated real assessment ID with no matching name/key; the stricter resolver correctly rejected it. Supply coherent fictional registry evidence only in the browser fixture and retain the original visibility assertion; add a wrong-key explicit-ID negative control. WebKit never reached browser tests because the timeout left a privileged apt process holding dpkg's lock. Bound OS installation with a privileged timeout, wait for lock release before switching archive, and never delete locks. No production identity or scoring changes. New validation required.
