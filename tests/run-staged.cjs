@@ -1,5 +1,7 @@
 const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const cli = require.resolve('@playwright/test/cli');
 const smoke = 'appearance: system default|all current routes render without runtime errors|responsive visual foundations';
@@ -27,11 +29,41 @@ const projects=['desktop','tablet','mobile','firefox-desktop','webkit-mobile'];
 const project=process.env.VALIDATION_PROJECT;
 if(project&&!projects.includes(project))throw new Error('Unknown validation project: '+project);
 const args=['test',...(project?['--project='+project]:[])];
-function run(label, extra, env = {}) {
+function run(label, extra, env = {}, budget = 0, output = 'test-results') {
   console.log('\n=== ' + label + ' ===');
   const start = Date.now();
-  const result = spawnSync(process.execPath,[cli,...args,...extra],{stdio:'inherit',env:{...process.env,...env}});
-  console.log(label + ' elapsed seconds: ' + ((Date.now()-start)/1000).toFixed(1));
+  const ci = !!process.env.CI;
+  const report = path.resolve(output, 'validation-timings.json');
+  const timingArgs = ci ? ['--reporter=list,html,json','--global-timeout='+budget] : [];
+  const result = spawnSync(process.execPath,[cli,...args,...extra,...timingArgs],{
+    stdio:'inherit',
+    env:{...process.env,...env,...(ci?{PLAYWRIGHT_JSON_OUTPUT_FILE:report}:{})},
+    ...(ci?{timeout:budget+20000,killSignal:'SIGTERM'}:{})
+  });
+  const elapsed = ((Date.now()-start)/1000).toFixed(1);
+  console.log(label + ' elapsed seconds: ' + elapsed);
+  if(ci){
+    const summary = ['### '+label+' ('+(project||'all projects')+')', '', 'Elapsed: '+elapsed+' s', ''];
+    try {
+      const parsed = JSON.parse(fs.readFileSync(report,'utf8'));
+      const timings = [];
+      function visit(suites) {
+        for(const suite of suites || []) {
+          for(const spec of suite.specs || []) for(const test of spec.tests || []) for(const attempt of test.results || [])
+            if(Number.isFinite(attempt.duration)) timings.push({title:spec.title,duration:attempt.duration,status:attempt.status});
+          visit(suite.suites);
+        }
+      }
+      visit(parsed.suites);
+      timings.sort((a,b)=>b.duration-a.duration);
+      for(const test of timings.slice(0,5)) summary.push('- '+(test.duration/1000).toFixed(1)+' s — '+test.title+' ('+test.status+')');
+    } catch (error) {
+      summary.push('Timing report unavailable: '+error.message);
+    }
+    if(result.error || result.status!==0) summary.push('', 'Stage did not complete successfully; inspect logs and available artifacts.');
+    console.log(summary.join('\n'));
+    if(process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\n')+'\n\n');
+  }
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status || 1);
 }
@@ -64,5 +96,5 @@ if(process.env.VALIDATION_VERIFY_MATRIX==='1'){
   process.exit(0);
 }
 console.log('Categories: '+([...categories].join(', ') || 'baseline')+'; preflight '+first.length+'; remaining '+remaining.length+'; total '+all.length);
-run('Targeted browser preflight',['--grep-invert',excluded,'--grep',pattern,'--max-failures=1','--output=preflight-test-results'],{PLAYWRIGHT_HTML_OUTPUT_DIR:'preflight-playwright-report'});
-if(remaining.length)run('Remaining full browser regression',['--grep-invert',excluded+'|'+pattern]);
+run('Targeted browser preflight',['--grep-invert',excluded,'--grep',pattern,'--max-failures=1','--output=preflight-test-results'],{PLAYWRIGHT_HTML_OUTPUT_DIR:'preflight-playwright-report'},120000,'preflight-test-results');
+if(remaining.length)run('Remaining full browser regression',['--grep-invert',excluded+'|'+pattern,...(process.env.CI?['--max-failures=3']:[])],{},360000);
