@@ -959,7 +959,7 @@ function profileIdentityHeading(name,p,a=assessmentForPlayer(p)){
 // A full-row relationship is one navigation target. The displayed name and
 // accessible relationship caption remain separate from the selected identity.
 function profileHeaderRelationRow(label,name,assessment,physical=false){
- const copy='<span class="profile-relation-copy"><small class="muted">'+esc(uiText(label))+'</small><strong><bdi>'+esc(name)+'</bdi></strong></span>';
+ const copy='<span class="profile-relation-copy"><small class="muted">'+esc(uiText(label))+'</small><strong><bdi>'+esc(name)+'</bdi></strong>'+(assessment?.profileId===null?'<small class="muted">'+esc(uiText('No recorded results'))+'</small>':'')+'</span>';
  const icon='<span class="profile-relation-symbol">'+(assessment?profileRoleSymbol(assessment):signalMetricIcon('arrowRight'))+'</span>';
  return assessment?'<a class="player-link profile-related-link'+(physical?' current-character-name-link profile-current-name-link':'')+'" href="#player/'+encodeURIComponent(assessment.id)+'">'+icon+copy+signalMetricIcon('chevronRight','identity-person-chevron')+'</a>':'<div class="profile-relation-static">'+icon+copy+'</div>';
 }
