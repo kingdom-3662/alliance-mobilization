@@ -3614,3 +3614,18 @@ test('identity rules and adaptive profile header cover all released assessment c
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
 });
+
+test('adaptive identity header uses a neutral role symbol and shared layout',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const ids=await page.evaluate(()=>{const a=D.assessmentRegistry.assessments;return [a.find(x=>x.period==='current'&&x.role==='main'&&x.profileId!==null),a.find(x=>x.period==='current'&&x.role==='farm'&&x.profileId!==null&&profileHeaderModel(x,D.players.find(p=>p.id===x.profileId),D).mainLink),a.find(x=>x.profileId===null),a.find(x=>x.period==='historical')].filter(Boolean).map(x=>x.id)});
+ expect(ids.length).toBe(4);
+ for(const id of ids){
+  await page.goto('/?lang=en#player/'+encodeURIComponent(id));
+  const header=page.locator('.player-profile-header');
+  await expect(header.locator('.profile-role-symbol')).toHaveCount(1);
+  await expect(header.locator('.profile-role-symbol')).toHaveAttribute('aria-hidden','true');
+  await expect(header.locator('.profile-identity-copy h1')).toBeVisible();
+  await expect(header.locator('.eyebrow')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
+});

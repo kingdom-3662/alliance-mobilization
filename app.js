@@ -249,7 +249,7 @@ function ambiguousAssessmentView(candidates){
 }
 function emptyAssessmentView(a){
  nav('players');
- app.innerHTML='<section class="detail-head back-first player-profile-header">'+detailBackButton('players')+'<div><div class="eyebrow">'+esc(uiText('Player profile'))+'</div><h1><bdi>'+esc(assessmentDisplayName(a))+'</bdi></h1>'+profileAssessmentContext(null,a)+'</div></section><section class="card"><h2>'+esc(uiText('Not rated'))+'</h2><p class="muted">'+esc(uiText('No recorded results for this assessment.'))+'</p><p class="muted">'+esc(uiText('At least three eligible results and all six comparable metrics are required.'))+'</p></section>';
+ app.innerHTML='<section class="detail-head back-first player-profile-header">'+detailBackButton('players')+'<div>'+profileIdentityHeading(assessmentDisplayName(a),null,a)+'</div></section><section class="card"><h2>'+esc(uiText('Not rated'))+'</h2><p class="muted">'+esc(uiText('No recorded results for this assessment.'))+'</p><p class="muted">'+esc(uiText('At least three eligible results and all six comparable metrics are required.'))+'</p></section>';
  const related=assessmentHistorySection(a);
  if(related)app.insertAdjacentHTML('beforeend','<details class="card profile-character-family"><summary class="disclosure-row">'+esc(uiText('Characters & history'))+'</summary><div class="character-family-content">'+related+'</div></details>');
  setPageTitle(uiMessage('Player: {name}',{name:assessmentDisplayName(a)}));

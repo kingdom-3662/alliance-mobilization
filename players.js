@@ -881,6 +881,22 @@ function profileHeaderModel(a,p=null,data=D){
  const related=previous?relatedAssessmentHistory(a,data).filter(x=>x.period==='current'):[];
  return {role,status,previous,uncertain,team,mainLink,related,physical,operatorUnknown:identity?.selected?.relationshipStatus==='confirmed',empty:a?.profileId===null};
 }
+// Neutral role symbol; never encodes performance, rank or ownership certainty.
+function profileRoleSymbol(a){
+ const kind=a?.period==='historical'?'history':a?.operation==='joint'?'team':a?.role||'unknown';
+ const paths={
+  main:'<path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+  farm:'<path d="M5 21 19 7M8 18c-4-1-5-4-4-7 4 0 6 2 6 5M12 14c-4-1-5-4-4-7 4 0 6 2 6 5M16 10c-1-4 1-7 5-7 1 4-1 7-5 7M10 16c3 0 6 1 7 4-4 1-7 0-9-2M14 12c3 0 6 1 7 4-4 1-7 0-9-2"/>',
+  secondary:'<path d="m4 20 8-8M3 16l5 5M20 4l-3 7-4 1-1-4 7-3ZM4 4l3 7 4 1 1-4-7-3ZM13 13l7 7M16 21l5-5"/>',
+  team:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M21 20v-3a6 6 0 0 0-4-5"/>',
+  history:'<path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7M12 7v5l3 2"/>',
+  unknown:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'
+ };
+ return '<span class="profile-role-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+(paths[kind]||paths.unknown)+'</svg></span>';
+}
+function profileIdentityHeading(name,p,a=assessmentForPlayer(p),actions=''){
+ return '<div class="profile-identity-heading">'+profileRoleSymbol(a)+'<div class="profile-identity-copy"><div class="compare-detail-title"><h1><bdi>'+esc(name)+'</bdi></h1>'+actions+'</div>'+profileAssessmentContext(p,a)+'</div></div>';
+}
 function profileAssessmentContext(p,a=assessmentForPlayer(p),data=D){
  if(!a)return '';
  const m=profileHeaderModel(a,p,data),parts=[m.role,m.status].filter(Boolean);
@@ -910,8 +926,7 @@ function playerView(id){
  const period=profilePeriodByPlayer.get(String(p.id))||'all';
  const requirementHistory=playerRequirementHistory(p);
  const signalReport=performanceSignalReport();
- app.innerHTML=`<section class="detail-head back-first player-profile-header">${detailBackButton('players')}<div><div class="eyebrow">${esc(uiText('Player profile'))}</div><div class="compare-detail-title"><h1><bdi>${esc(profileDisplayName(p))}</bdi></h1><div class="detail-title-actions">${compareEntryLink('players',p.id,period)}${pageShareAction()}</div></div>
- ${profileAssessmentContext(p)}</div></section>
+ app.innerHTML=`<section class="detail-head back-first player-profile-header">${detailBackButton('players')}<div>${profileIdentityHeading(profileDisplayName(p),p,assessmentForPlayer(p),'<div class="detail-title-actions">'+compareEntryLink('players',p.id,period)+pageShareAction()+'</div>')}</div></section>
  ${inPageNavigation([['profilePeriodHeading','Performance overview'],['profileDevelopmentHeading','Performance development'],['profileRecordedHeading','Recorded results'],['profileEventHistoryHeading','Event history'],['profileCharacterFamilyHeading','Characters & history']])}
  <section id="profilePeriodOverview" class="card profile-period-overview" aria-labelledby="profilePeriodHeading">${profilePeriodContent(p,period)}</section>
  <section class="profile-development" aria-labelledby="profileDevelopmentHeading"><div class="section-heading"><h2 id="profileDevelopmentHeading" class="semantic-heading">${signalMetricIcon("signal")}${esc(uiText('Performance development'))}</h2><span class="muted" data-ui-text="Independent of selected assessment period">Independent of selected assessment period</span></div><div class="profile-development-grid">${profileSignalCard(p,signalReport.entries.find(e=>String(e.player.id)===String(p.id)),signalReport)}<div class="card">${profileRequirementHistory(requirementHistory)}</div></div></section>
