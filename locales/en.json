@@ -821,5 +821,6 @@
   "Current and previous recorded profiles are included. At least three eligible results and all six comparable metrics are required.": "Current and previous recorded profiles are included. At least three eligible results and all six comparable metrics are required.",
   "Each performance profile is counted once.": "Each performance profile is counted once.",
   "Select {subject}": "Select {subject}",
-  "Close": "Close"
+  "Close": "Close",
+  "Back": "Back"
 }

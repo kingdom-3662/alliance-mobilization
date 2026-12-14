@@ -51,9 +51,9 @@ test('runtime performance baseline @performance',async({browser,browserName},tes
    const page=await context.newPage();
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(()=>{
-    window.__lab={lcp:null,cls:0};
+    window.__lab={lcp:null,cls:0,shifts:[]};
     try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__lab.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true})}catch{}
-    try{new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__lab.cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch{}
+    try{new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput){window.__lab.cls+=e.value;if(window.__lab.shifts.length<30){const rect=r=>({x:r.x,y:r.y,width:r.width,height:r.height});window.__lab.shifts.push({value:e.value,startTime:e.startTime,sources:(e.sources||[]).slice(0,5).map(s=>({tag:s.node?.nodeName||null,classes:typeof s.node?.className==='string'?s.node.className.split(/\s+/).slice(0,5):[],previous:rect(s.previousRect),current:rect(s.currentRect)}))});}}}).observe({type:'layout-shift',buffered:true})}catch{}
    });
    const cdp=await context.newCDPSession(page);
    await cdp.send('Performance.enable');
@@ -68,12 +68,15 @@ test('runtime performance baseline @performance',async({browser,browserName},tes
     const resources=[nav,...performance.getEntriesByType('resource')].filter(Boolean).map(e=>({path:new URL(e.name).pathname,type:e.entryType,initiator:e.initiatorType||'navigation',transferBytes:e.transferSize,encodedBytes:e.encodedBodySize,decodedBytes:e.decodedBodySize,durationMs:e.duration}));
     const paint=performance.getEntriesByType('paint').find(e=>e.name==='first-contentful-paint');
     const sum=key=>resources.reduce((n,r)=>n+(r[key]||0),0);
-    return {responseStartMs:nav.responseStart,domContentLoadedMs:nav.domContentLoadedEventEnd,loadMs:nav.loadEventEnd,firstContentfulPaintMs:paint?.startTime??null,observedLcpMs:window.__lab.lcp,observedCls:window.__lab.cls,transferBytes:sum('transferBytes'),encodedBytes:sum('encodedBytes'),decodedBytes:sum('decodedBytes'),resources};
+    return {responseStartMs:nav.responseStart,domContentLoadedMs:nav.domContentLoadedEventEnd,loadMs:nav.loadEventEnd,firstContentfulPaintMs:paint?.startTime??null,observedLcpMs:window.__lab.lcp,observedCls:window.__lab.cls,layoutShiftSources:window.__lab.shifts,transferBytes:sum('transferBytes'),encodedBytes:sum('encodedBytes'),decodedBytes:sum('decodedBytes'),resources};
    });
    const end=await cdpMetrics(cdp);
    cold.taskMs=deltaMs(start,end,'TaskDuration');
    cold.scriptMs=deltaMs(start,end,'ScriptDuration');
    expect(cold.loadMs).toBeGreaterThan(0);
+   expect(Number.isFinite(cold.observedCls)).toBe(true);
+   expect(cold.layoutShiftSources.length).toBeLessThanOrEqual(30);
+   if(cold.observedCls>0.1)console.warn('CLS above lab reference (not a field metric): '+JSON.stringify(cold.layoutShiftSources));
    expect(cold.decodedBytes).toBeGreaterThan(0);
    expect(cold.resources.some(r=>r.path.endsWith('/shared-ui.js'))).toBeTruthy();
    expect(cold.resources.some(r=>r.path.endsWith('/chart-ui.js'))).toBeTruthy();

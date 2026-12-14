@@ -1,6 +1,6 @@
 # Privacy and legal review · Release checklist
 
-Status: technical verification passed; substantive release gates remain open, 13 December 2026. Not legal advice, not a completed compliance assessment. Do not put personal contact details, private qualification evidence, or individual requests in this public checklist. The operator/controller must approve the actual notices and procedures before release.
+Status: both notices published at operator request; latest deployed browser technical scenario passed 14 December 2026. Substantive privacy requirements remain open. Historical dated entries below are not current publication instructions. Not legal advice, not a completed compliance assessment. Do not put personal contact details, private qualification evidence, or individual requests in this public checklist. The operator/controller must approve the actual notices and procedures before release.
 
 ## Confirmed working requirements (13 December 2026)
 
@@ -155,3 +155,8 @@ The physical name qualification is now integrated after the immutable hybrid sco
 ## Publication request — 14 December 2026 (cleanup release candidate)
 
 The operator explicitly requested publication of both five-language notices following recorded final approval. This candidate enables the existing production staging path, retains both-page draft rejection and secret-only contact rendering, and keeps noindex/nofollow. The notice reports the bounded 13 December deployed browser observation and describes the approved player notification procedure, without claiming verified individual delivery. Field-specific balancing, hosting contract/transfer/log-retention verification, initial preference access treatment, actual rights/notification evidence, existing public-source exposure and suppression remain open; the proposed player-data basis is not represented as a completed legal assessment. Publication of an interim transparency notice does not establish GDPR compliance or close the separate privacy migration. Production activation depends on required validation, configured contacts and a successful deployment; verify both direct routes, five languages and footer links after deployment. Earlier draft-hold entries record historical checkpoints, not the current operator publication instruction.
+
+
+## Post-#384 current verification and migration preparation
+
+Production deployment and delivery verification succeeded; [isolated deployed browser check](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/49392343065) passed, covering fresh browsing, temporary preferences, explicit remembrance and withdrawal, with no cookies or third-party network origins observed in that tested scenario. It does not establish server-side facts, the legal treatment of initial access or operational notification/suppression evidence. Both notices are published in five languages; source files remain public. The [controlled separation plan](QUALITY-AND-PRIVACY-PLAN.md) specifies private-source inventory, explicit export field approval, reproducibility, staging, access control, publication/rollback and separate historic exposure review. Do not include private evidence or contact values in this repository. No visibility change, destructive rewrite or migration is performed by #385.

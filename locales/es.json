@@ -27,7 +27,7 @@
   "Alliance Mobilization": "Movilización de la alianza",
   "Latest recorded event": "Último evento registrado",
   "No recorded event": "Ningún evento registrado",
-  "Built for our community.": "Creado para nuestra comunidad.",
+  "Built for our community.": "Hecho para nuestra comunidad.",
   "Legal notice": "Aviso legal",
   "Privacy policy": "Política de privacidad",
   "Legal information": "Información legal",
@@ -821,5 +821,6 @@
   "Current and previous recorded profiles are included. At least three eligible results and all six comparable metrics are required.": "Se incluyen los perfiles actuales y anteriores con resultados registrados. Se requieren al menos tres resultados aptos y las seis métricas comparables.",
   "Each performance profile is counted once.": "Cada perfil de rendimiento se cuenta una vez.",
   "Select {subject}": "Seleccionar {subject}",
-  "Close": "Cerrar"
+  "Close": "Cerrar",
+  "Back": "Volver"
 }

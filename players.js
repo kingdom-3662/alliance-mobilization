@@ -958,11 +958,11 @@ function profileIdentityHeading(name,p,a=assessmentForPlayer(p)){
 // Adaptive T: one compact inline relationship per qualified destination.
 // No full-width strip, no invented ownership and no duplicate current link.
 function profileHeaderRelationRow(label,name,assessment,physical=false){
- const copy='<span class="profile-relation-copy"><small class="muted">'+esc(uiText(label))+'</small><strong><bdi>'+esc(name)+'</bdi></strong></span>';
- const icon='<span class="profile-relation-symbol">'+(assessment?profileRoleSymbol(assessment):signalMetricIcon('arrowRight'))+'</span>';
  const note=assessment?.profileId===null?'No recorded results':assessment?.operation==='joint'?'Jointly operated':assessment?.operation==='unqualified'?'Character context not fully established':null;
+ const copy='<span class="profile-relation-copy"><small class="muted">'+esc(uiText(label))+'</small><strong><bdi>'+esc(name)+'</bdi></strong>'+(note?'<span class="profile-relation-note muted">'+esc(uiText(note))+'</span>':'')+'</span>';
+ const icon='<span class="profile-relation-symbol">'+(assessment?profileRoleSymbol(assessment):signalMetricIcon('arrowRight'))+'</span>';
  const content=assessment?'<a class="player-link profile-related-link'+(physical?' current-character-name-link profile-current-name-link':'')+'" href="#player/'+encodeURIComponent(assessment.id)+'">'+icon+copy+signalMetricIcon('chevronRight','identity-person-chevron')+'</a>':'<div class="profile-relation-static">'+icon+copy+'</div>';
- return '<div class="profile-relation-item">'+content+(note?'<span class="profile-relation-note muted">'+esc(uiText(note))+'</span>':'')+'</div>';
+ return '<div class="profile-relation-item">'+content+'</div>';
 }
 function profileAssessmentContext(p,a=assessmentForPlayer(p),data=D){
  if(!a)return '';
