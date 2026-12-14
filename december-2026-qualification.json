@@ -118,18 +118,21 @@
   "transfers": [
     {
       "from": "St ArthurDayne",
-      "to": "Vɛfɗ"
+      "to": "Vɛƭơ"
     }
   ],
   "independent": [
     "Tiamat 乂",
     "CineK",
-    "Vɛfɗ",
+    "Vɛƭơ",
     "ᵂᶠLocksley"
   ],
   "protectedNames": [
     "SEMiHBZ14",
     "SEMİHBZ14",
     "FIGHTIERメ62"
-  ]
+  ],
+  "transcriptionCorrections": {
+    "Vɛfɗ": "Vɛƭơ"
+  }
 }
