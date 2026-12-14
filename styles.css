@@ -3644,14 +3644,13 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .profile-role-symbol{width:80px;height:80px}
 .profile-role-symbol svg{width:34px;height:34px}
 .profile-identity-copy h1{margin:0;overflow-wrap:anywhere}
-.profile-identity-context{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-lg);min-width:0}
+.profile-identity-context{display:grid;gap:var(--space-xs);min-width:0}
 .profile-context-copy{min-width:0}
-.profile-identity-relations{min-width:0;max-width:48%;margin-inline-start:auto}
-.player-profile-header .profile-main-link{display:grid;gap:0;margin:0}
+.profile-identity-relations{min-width:0;max-width:100%;margin:0}
+.player-profile-header .profile-main-link{display:flex;gap:var(--space-sm);margin:0}
 .profile-main-link .profile-role-symbol{width:24px;height:24px;background:transparent}
 .profile-main-link .profile-role-symbol svg{width:18px;height:18px}
 .player-profile-header .profile-current-links{display:grid;grid-template-columns:minmax(0,1fr);margin:0}
-@media(min-width:681px){.player-profile-header .profile-identity-copy:has(.profile-identity-relations){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);column-gap:var(--space-lg);align-items:start}.player-profile-header .profile-identity-copy:has(.profile-identity-relations)>h1{grid-column:1;grid-row:1}.player-profile-header .profile-identity-copy:has(.profile-identity-relations)>.profile-identity-context{display:contents}.profile-identity-copy:has(.profile-identity-relations) .profile-context-copy{grid-column:1;grid-row:2}.profile-identity-copy:has(.profile-identity-relations) .profile-identity-relations{grid-column:2;grid-row:1/3;max-width:300px;align-self:center}}
 @media(max-width:680px){
  .player-profile-header .profile-identity-heading{grid-template-columns:56px minmax(0,1fr);gap:var(--space-md);padding-block:var(--space-sm) var(--space-lg)}
  .profile-role-symbol{width:56px;height:56px}
@@ -3707,10 +3706,18 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .profile-character-family .character-name-link svg{pointer-events:none}
 
 /* PR 382 — shared heading, identity result rows and adaptive Compare picker. */
-#app>:is(.hero,.detail-head):not(.back-first):has(>.page-share-action),#app>.compare-primary-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--space-md)}
-#app>:is(.hero,.detail-head):not(.back-first)>.page-share-action{margin:0;align-self:start}
-#app>.compare-primary-heading>.page-action-row{width:auto;margin:0}
+/* Primary actions share the actual title row, not the eyebrow or a separate row. */
+#app>:is(.hero,.detail-head):not(.back-first):has(>.page-share-action),#app>.compare-primary-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"eyebrow eyebrow" "title action" "sub sub";align-items:center;column-gap:var(--space-md);row-gap:0}
+#app>:is(.hero,.detail-head):not(.back-first):has(>.page-share-action)>div:first-child,#app>.compare-primary-heading>div:first-child{display:contents}
+#app>:is(.hero,.detail-head):not(.back-first):has(>.page-share-action)>.page-share-action,#app>.compare-primary-heading>.page-action-row{grid-area:action;margin:0;align-self:center;width:auto}
+#app>:is(.hero,.detail-head):not(.back-first):has(>.page-share-action) .eyebrow,#app>.compare-primary-heading .eyebrow{grid-area:eyebrow}
+#app>:is(.hero,.detail-head):not(.back-first):has(>.page-share-action) h1,#app>.compare-primary-heading h1{grid-area:title;margin:0;min-width:0}
+#app>:is(.hero,.detail-head):not(.back-first):has(>.page-share-action) .sub,#app>.compare-primary-heading .sub{grid-area:sub;margin-top:var(--space-xs)}
 #app>.compare-primary-heading>.page-action-row>.detail-title-actions{margin:0}
+/* The same neutral surface for every copy-link action, including disabled Compare. */
+.page-share-action>.page-action-copy,.page-share-action>.page-action-copy:disabled,.page-share-action>.page-action-copy:disabled:hover{background:transparent;border-color:var(--line);box-shadow:none}
+.page-share-action>.page-action-copy:not(:disabled):hover{background:var(--ui-selected)}
+.page-share-action>.page-action-copy:disabled{color:var(--ui-secondary);cursor:default}
 .identity-result-group-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);color:var(--ui-secondary);font-size:var(--type-support);font-weight:600;line-height:1.4;padding:var(--space-sm)}
 .identity-result-group+.identity-result-group{border-top:1px solid var(--line);margin-top:var(--space-xs)}
 .identity-result-row{display:flex;align-items:center;justify-content:flex-start;gap:var(--space-md);min-width:0;min-height:44px}
@@ -3729,16 +3736,49 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .search-result-link{min-height:60px;border-radius:var(--control-radius,8px);padding-inline:var(--space-sm)}
 .search-result-link .global-search-identity strong{font-size:var(--type-body)}
 .search-results-group{min-width:0}
-.player-profile-header .profile-identity-copy:has(.profile-identity-relations){display:block}
-.player-profile-header .profile-identity-copy:has(.profile-identity-relations)>.profile-identity-context{display:grid;gap:var(--space-xs)}
-.player-profile-header .profile-identity-relations{max-width:100%;margin:0;min-width:0;align-self:auto}
-.player-profile-header .profile-main-link{display:flex;align-items:center;gap:var(--space-sm);flex-wrap:wrap}
-.player-profile-header .profile-main-link a{padding-inline:var(--space-xs);text-decoration:none}
-.player-profile-header :is(.profile-context-previous,.profile-context-joint) .profile-identity-relations{border-top:1px solid var(--line);padding-top:var(--space-sm);margin-top:var(--space-sm);display:grid;gap:var(--space-sm)}
-.player-profile-header .profile-header-current-name{display:flex;align-items:center;gap:var(--space-sm);flex-wrap:wrap;margin:0}
-.player-profile-header .profile-header-current-name .profile-related-label{flex:0 0 100%}
-.player-profile-header .profile-current-links .profile-related-link{justify-content:flex-start;text-decoration:none}
-.player-profile-header .profile-current-links .profile-related-link:is(:hover,:focus-visible){text-decoration:none;background:var(--ui-selected)}
+/* K: the compact main identity and simple inline references share one column;
+   complex previous/joint relationships are a full-width strip below the identity. */
+.player-profile-header .profile-identity-heading{align-items:center;row-gap:var(--space-md);padding-block:var(--space-md) var(--space-lg)}
+.player-profile-header .profile-identity-heading>.profile-role-symbol{align-self:start;margin-top:0}
+.player-profile-header .profile-identity-copy{display:block;min-width:0;align-self:center}
+.player-profile-header .profile-identity-context{display:grid;gap:var(--space-xs)}
+.player-profile-header .profile-identity-relations{min-width:0;max-width:100%;margin:0}
+.player-profile-header .profile-identity-inline{justify-self:start}
+.player-profile-header .profile-main-link{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.player-profile-header .profile-main-link a{padding-inline:var(--space-xs);gap:var(--space-sm);text-decoration:none;flex-wrap:wrap;justify-content:flex-start}
+.player-profile-header .profile-main-link a>bdi{font-size:var(--type-subheading);font-weight:650;color:var(--ui-primary)}
+.player-profile-header .profile-identity-strip{grid-column:1/-1;border-top:1px solid var(--line);padding-top:var(--space-sm);display:grid;gap:var(--space-xs)}
+.player-profile-header .profile-identity-strip .profile-current-links{max-width:100%;display:grid;gap:var(--space-xs);margin:0}
+.player-profile-header .profile-header-current-name{display:block;margin:0;min-width:0}
+.player-profile-header .profile-identity-strip .profile-related-link,.player-profile-header .profile-relation-static,.player-profile-header .profile-header-team{display:flex;align-items:center;justify-content:flex-start;gap:var(--space-md);width:100%;min-height:44px;padding:var(--space-xs) var(--space-sm);margin:0;box-sizing:border-box;border:0;border-radius:var(--control-radius,8px);background:transparent;text-decoration:none}
+.player-profile-header .profile-relation-symbol{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:var(--control-radius,8px);background:var(--surface-recessed);color:var(--ui-secondary)}
+.player-profile-header .profile-relation-symbol .profile-role-symbol{width:36px;height:36px;border-radius:inherit;background:transparent;color:inherit}
+.player-profile-header .profile-relation-symbol svg{width:20px;height:20px;stroke-width:1.75}
+.player-profile-header .profile-relation-copy{display:grid;gap:2px;min-width:0;flex:1;text-align:start;overflow-wrap:anywhere;line-height:1.35}
+.player-profile-header .profile-relation-copy strong{font-size:var(--type-subheading);font-weight:650;color:var(--ui-primary)}
+.player-profile-header .profile-identity-strip .profile-related-link:is(:hover,:focus-visible){text-decoration:none;background:var(--ui-selected)}
+.player-profile-header .profile-identity-strip .profile-related-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+.player-profile-header .profile-identity-strip .profile-assessment-explanation{display:flex;align-items:flex-start;gap:var(--space-sm);margin:var(--space-xs) var(--space-sm) 0}
+.player-profile-header .profile-identity-strip .profile-assessment-explanation svg{flex:none}
+@media(max-width:680px){
+ .player-profile-header .profile-identity-heading{row-gap:var(--space-sm);padding-block:var(--space-sm) var(--space-md)}
+ .player-profile-header .profile-main-link a{gap:var(--space-xs)}
+ .player-profile-header .profile-identity-strip .profile-related-link,.player-profile-header .profile-relation-static,.player-profile-header .profile-header-team{padding-inline:0;gap:var(--space-sm)}
+ .player-profile-header .profile-identity-strip .profile-assessment-explanation{margin-inline:0}
+}
+/* Compact footer: preserve content, main gutters and 44px legal targets. */
+.site-footer-inner{padding-block:var(--space-md);gap:var(--space-lg)}
+.site-footer-brand,.site-footer-data{gap:var(--space-sm)}
+.site-footer-mark{width:28px;height:28px;flex-basis:28px}
+.site-footer-data-icon{width:20px;height:20px;flex-basis:20px;margin-inline:4px}
+.site-footer-copy{gap:0;line-height:1.35}
+.site-footer-legal{padding-block:0;gap:var(--space-sm)}
+.site-footer-links{gap:var(--space-md)}
+@media(max-width:600px){
+ .site-footer-inner{padding-block:var(--space-sm);gap:var(--space-sm)}
+ .site-footer-data{padding-inline-start:0}
+ .site-footer-legal{padding-top:var(--space-xs);gap:0}
+}
 .compare-selector-grid{position:relative;align-items:stretch}
 .compare-selector{align-content:start}
 .compare-selected-context{min-height:1.4em;font-size:var(--type-support);margin:0;overflow-wrap:anywhere}
@@ -3757,7 +3797,7 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
  .compare-search-popup{left:0;right:0;top:calc(100% + 8px);max-height:min(340px,50dvh);padding:var(--space-sm)}
 }
 @media(max-width:680px){
- #app>:is(.hero,.detail-head):not(.back-first):has(>.page-share-action),#app>.compare-primary-heading{gap:var(--space-sm)}
+ #app>:is(.hero,.detail-head):not(.back-first):has(>.page-share-action),#app>.compare-primary-heading{column-gap:var(--space-sm);row-gap:0}
  .compare-selected-context:empty{display:none}
  .compare-selector:has(input[aria-expanded="true"]){z-index:81}
  .compare-combobox-wrap>input[aria-expanded="true"]{position:fixed;left:12px;right:12px;width:calc(100% - 24px);max-width:none;bottom:calc(var(--compare-sheet-bottom,0px) + var(--compare-sheet-height,240px) + 10px);z-index:83;font-size:16px;background:var(--panel)}

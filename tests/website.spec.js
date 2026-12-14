@@ -3759,3 +3759,38 @@ test('Legal notice and privacy visual coverage in five languages and both appear
   }
  }
 });
+
+// Regression: compare actions use the same surface; approved K must be an actual layout, not merely present markup.
+test('approved heading geometry, neutral copy action and compact footer',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ await page.goto('/?lang=en#players');
+ const data=await page.evaluate(()=>{const a=D.assessmentRegistry.assessments,p=x=>D.players.find(y=>y.id===x.profileId),m=x=>profileHeaderModel(x,p(x),D);return {simple:a.find(x=>x.period==='current'&&x.role==='main'&&x.operation==='individual'&&x.profileId!==null).id,farm:a.find(x=>x.period==='current'&&x.role==='farm'&&x.profileId!==null&&m(x).mainLink).id,secondary:a.find(x=>x.period==='current'&&x.role==='secondary'&&x.profileId!==null&&m(x).mainLink).id,previous:a.find(x=>x.period==='historical'&&x.profileId!==null&&m(x).related.length).id,joint:a.find(x=>x.period==='current'&&x.operation==='joint'&&x.profileId!==null&&m(x).team)?.id,compare:D.players.slice(0,2).map(p=>assessmentPublicId(p))}});
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  let normal;
+  for(const route of ['dashboard','players','events','signals','search?q=Ares','compare','compare?'+new URLSearchParams({mode:'players',a:data.compare[0],b:data.compare[1]})]){
+   await page.goto('/?lang=en#'+route);
+   const button=page.locator('.page-share-action>.page-action-copy');await expect(button).toBeVisible();
+   const style=await button.evaluate(el=>{const s=getComputedStyle(el),b=el.getBoundingClientRect(),h=document.querySelector('#app h1').getBoundingClientRect();return {background:s.backgroundColor,border:s.borderColor,width:b.width,height:b.height,center:Math.abs((b.top+b.bottom-h.top-h.bottom)/2)}});
+   if(!normal)normal={background:style.background,border:style.border};
+   expect(style.background).toBe(normal.background);expect(style.border).toBe(normal.border);expect(style.width).toBeCloseTo(44,0);expect(style.height).toBeCloseTo(44,0);expect(style.center).toBeLessThanOrEqual(2);
+   if(route==='compare')await expect(button).toBeDisabled();
+   if(route.startsWith('compare?'))await expect(button).toBeEnabled();
+  }
+  for(const [kind,id] of Object.entries({main:data.simple,farm:data.farm,secondary:data.secondary,previous:data.previous,joint:data.joint})){
+   if(!id)continue;
+   await page.goto('/?lang=en#player/'+encodeURIComponent(id));
+   const header=page.locator('.player-profile-header');await expect(header.locator('h1')).toBeVisible();
+   const geometry=await header.evaluate(el=>{const b=x=>x?.getBoundingClientRect(),h=b(el.querySelector('h1')),role=b(el.querySelector('.profile-assessment-context')),main=b(el.querySelector('.profile-main-link')),strip=b(el.querySelector('.profile-identity-strip')),identity=b(el.querySelector('.profile-identity-heading')),icon=b(el.querySelector('.profile-identity-heading>.profile-role-symbol'));return {hLeft:h.left,roleBottom:role?.bottom,mainLeft:main?.left,mainTop:main?.top,stripLeft:strip?.left,stripRight:strip?.right,stripTop:strip?.top,identityLeft:identity.left,identityRight:identity.right,iconBottom:icon.bottom,mainCount:el.querySelectorAll('.profile-main-link').length,stripCount:el.querySelectorAll('.profile-identity-strip').length}});
+   if(kind==='main'){expect(geometry.mainCount).toBe(0);expect(geometry.stripCount).toBe(0)}
+   if(kind==='farm'||kind==='secondary'){expect(geometry.stripCount).toBe(0);expect(Math.abs(geometry.mainLeft-geometry.hLeft)).toBeLessThanOrEqual(2);expect(geometry.mainTop).toBeGreaterThanOrEqual(geometry.roleBottom-1)}
+   if(kind==='previous'||kind==='joint'){expect(geometry.stripCount).toBe(1);expect(Math.abs(geometry.stripLeft-geometry.identityLeft)).toBeLessThanOrEqual(2);expect(Math.abs(geometry.stripRight-geometry.identityRight)).toBeLessThanOrEqual(2);expect(geometry.stripTop).toBeGreaterThanOrEqual(geometry.iconBottom-1)}
+   await header.screenshot({path:testInfo.outputPath('corrected-header-'+theme+'-'+kind+'.png'),animations:'disabled'});
+  }
+  await page.goto('/?lang=en#dashboard');
+  const footer=page.locator('.site-footer');const bounds=await footer.boundingBox();
+  expect(bounds.height).toBeLessThanOrEqual((await page.evaluate(()=>innerWidth))<=600?165:112);
+  for(const link of await footer.locator('.site-footer-links a').all()){await expect(link).toBeVisible();expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);}
+  await footer.screenshot({path:testInfo.outputPath('compact-footer-'+theme+'.png'),animations:'disabled'});
+ }
+});
