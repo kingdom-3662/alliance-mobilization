@@ -12,6 +12,34 @@ const run=d=>append(serialize(legacyStage(d)),release,analytics,frozen,legacy,ol
 const original=readSource(frozen),base=run(original),snapshot=serialize(base);
 assert.equal(base.assessmentRegistry.assessments.length,325);assert.equal(base.events.length,10);
 assert.equal(base.players.length,323);assert.equal(base.events.flatMap(e=>e.rows).length,1330);
+// A previous assessment must never overwrite the selected physical
+// character's approved name, role, current relationship or team membership.
+const families=base.characterFamilies.profiles, registry=base.assessmentRegistry.assessments;
+const character=(id,key)=>families[id]?.characters.find(c=>c.characterKey===key);
+const facts=c=>{assert.ok(c,'Expected approved character');const {profileId,...rest}=c;return {...rest,relationshipStatus:rest.relationshipStatus||'current'};};
+for(const [former,current] of [['review-fireball-main','Symphоny'],['review-fireball-f1','Symphony F1'],['review-fireball-f2','Symphony F2']]){
+ const a=registry.find(a=>a.profileId===former), b=registry.find(a=>a.profileId===current),k=a.characterKeys[0];
+ assert.equal(b.characterKeys[0],k);
+ const before=character(former,k),now=character(current,k);
+ assert.deepEqual(facts(before),facts(now),'Previous assessment changes current character facts');
+ assert.equal(before.profileId,current);
+ assert.equal(before.relationshipStatus||'current','current');
+ assert.equal(families[former].currentCharacterKey,k);
+ assert.deepEqual(families[former].teams,families[current].teams);
+ assert.ok(families[former].teams.some(t=>t.jointCharacters.includes(k)));
+}
+for(const label of ['Symphony F3','Symphony F4']){
+ const a=registry.find(a=>a.label===label), k=a.characterKeys[0], c=character('Symphоny',k);
+ assert.equal(a.profileId,null);assert.equal(c.relationshipStatus||'current','current');assert.equal(c.name,label);
+ assert.equal(c.profileId,undefined,'Unrecorded current farm must not link to previous individual results');
+ const prev=registry.find(x=>x.period==='historical'&&x.characterKeys.includes(k));
+ assert.deepEqual(facts(character(prev.profileId,k)),facts(c));
+ assert.equal(character(prev.profileId,k).profileId,undefined);
+}
+const andzia=families['亗Andzia亗'];assert.equal(andzia.characters.length,45);
+assert.equal(andzia.characters.filter(c=>c.role==='farm'&&(c.relationshipStatus||'current')==='current').length,43);
+const ares=families['・Ares・'];assert.equal(ares.characters.filter(c=>c.relationshipStatus==='historical').length,11);
+const swioniu=families['świoniu'];assert.equal(swioniu.characters.filter(c=>(c.relationshipStatus||'current')==='current').length,4);
 const active=base.assessmentRegistry.assessments.find(a=>a.profileId==='Dede Korkut 1');
 const historical=base.assessmentRegistry.assessments.find(a=>a.profileId==='St ArthurDayne');
 assert.ok(active&&historical&&historical.period==='historical');
