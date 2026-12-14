@@ -790,7 +790,7 @@ function updateLocalizedFooter(){document.getElementById('footerUpdated').textCo
 updateLocalizedFooter();
 // Locale selection is a presentation change, not a navigation. Capture the
 // view before the localization notice/header can change its geometry.
-let pendingLocaleView=null,localeViewRevision=0;
+let pendingLocaleView=null,localeMenuPosition=null,localeViewRevision=0;
 function localeNodeAddress(el){
  if(!el||!app.contains(el))return null;
  const path=[];let node=el;
@@ -814,9 +814,17 @@ function localeNodeAt(address){
 function localeViewportAnchor(){
  if(window.scrollY<2)return null;
  const rect=app.getBoundingClientRect();
- const sticky=Math.max(0,document.querySelector('.topbar')?.getBoundingClientRect().bottom||0,app.querySelector(':scope > .in-page-navigation')?.getBoundingClientRect().bottom||0);
+ const header=document.querySelector('.topbar')?.getBoundingClientRect(),nav=app.querySelector(':scope > .in-page-navigation')?.getBoundingClientRect();
+ const sticky=Math.max(0,header?.bottom||0,nav&&nav.top<=(header?.bottom||0)+2?nav.bottom:0);
  const y=Math.min(innerHeight-1,sticky+12);
  const left=Math.max(0,rect.left),right=Math.min(innerWidth,rect.right);
+ // Prefer an actual visible heading or disclosure header at the reading
+ // edge over a giant enclosing section or an obscured hit-test result.
+ const visible=[...app.querySelectorAll('h1,h2,h3,h4,summary')].filter(el=>!el.closest('.in-page-navigation')&&el.checkVisibility()).map(el=>({el,rect:el.getBoundingClientRect()})).filter(x=>x.rect.bottom>sticky&&x.rect.top<innerHeight&&x.rect.height>0);
+ const nearest=visible.sort((a,b)=>Math.abs(a.rect.top-y)-Math.abs(b.rect.top-y))[0];
+ if(nearest&&Math.abs(nearest.rect.top-y)<=Math.min(96,innerHeight*.18)){
+  const address=localeNodeAddress(nearest.el);if(address)return {address,top:nearest.rect.top};
+ }
  // Use a real visible content block near the reading edge. The structural
  // address and stable IDs are language independent, unlike rendered labels.
  for(const x of [left+(right-left)*.3,left+(right-left)*.6,left+12]){
@@ -857,16 +865,30 @@ function restoreLocaleView(view){
   window.scrollTo({top:target,left:view.x,behavior:'instant'});
  };
  place();
- if(view.focus?.isConnected)view.focus.focus({preventScroll:true});
+ // The language control owns focus after selection; refocusing its radio
+ // while the popup is still open can cause native scroll in some engines.
+ if(view.focus?.isConnected&&!view.focus.closest('#languageControl'))view.focus.focus({preventScroll:true});
  // Chart binding and localized layout may settle on the following frame.
  // Guard against a newer language choice or actual route navigation.
  const revision=++localeViewRevision;
- requestAnimationFrame(()=>{
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(revision!==localeViewRevision||view.key!==currentRouteKey||view.trail!==routeTrailPosition)return;
   place();scheduleSectionNavigation();
- });
+ }));
 }
-document.addEventListener('am:beforelanguagechange',()=>{pendingLocaleView=captureLocaleView();saveRouteState()});
+document.addEventListener('am:languagecontrolstart',()=>{
+ localeMenuPosition={key:currentRouteKey,trail:routeTrailPosition,y:window.scrollY,x:window.scrollX,anchor:localeViewportAnchor()};
+});
+document.addEventListener('am:beforelanguagechange',()=>{
+ pendingLocaleView=captureLocaleView();
+ // Opening or focusing the sticky language popup may cause browser-native
+ // scrolling before the change event. Preserve the pre-picker reading view.
+ if(localeMenuPosition?.key===currentRouteKey&&localeMenuPosition.trail===routeTrailPosition){
+  Object.assign(pendingLocaleView,{y:localeMenuPosition.y,x:localeMenuPosition.x,anchor:localeMenuPosition.anchor});
+ }
+ localeMenuPosition=null;saveRouteState();
+});
+document.addEventListener('am:languagecontrolend',()=>{localeMenuPosition=null});
 document.addEventListener('am:languagechange',()=>{
  const view=pendingLocaleView||captureLocaleView();pendingLocaleView=null;
  if(!routeState.has(currentRouteKey))saveRouteState();
