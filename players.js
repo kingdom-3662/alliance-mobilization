@@ -616,6 +616,9 @@ function profileCharacterFamily(player,data=D){
 }
 
 // Assessment context is explicit release metadata, never inferred from names or activity.
+function assessmentSearchPriority(p){
+ return D.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id)?.period==='historical'?1:0;
+}
 function assessmentContextText(p){
  const a=D.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id);
  if(!a)return '';
