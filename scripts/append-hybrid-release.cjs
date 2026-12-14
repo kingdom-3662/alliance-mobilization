@@ -2,6 +2,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {stage}=require('./stage-hybrid-release.cjs');
+const {qualify}=require('./apply-ms2-qualification.cjs');
 const {readSource,appendApproved}=require('./ownership-release.cjs');
 const {makeProfile}=require('./review-hybrid.cjs');
 const {fingerprint}=require('./prepare-hybrid-assessments.cjs');
@@ -14,9 +15,9 @@ const fields=['rank','points','started','completed','ppq','displayName'];
 const monthOrder=id=>{const m=/^([a-z]+)-(\d{4})$/.exec(id),i=m?['january','february','march','april','may','june','july','august','september','october','november','december'].indexOf(m[1]):-1;requireThat(i>=0,'Invalid AM event identity');return Number(m[2])*12+i;};
 function append(raw,release,analytics,frozenRaw,legacy,legacyFrozen){
  // The exact approved path stays byte-for-byte unchanged.
- if(digest(raw)===release.sourceFingerprint)return stage(raw,release,analytics);
+ if(digest(raw)===release.sourceFingerprint)return qualify(stage(raw,release,analytics));
  const source=readSource(raw),frozen=appendApproved(readSource(frozenRaw),legacy,legacyFrozen,digest(analytics));
- const baseline=stage(serialize(frozen),release,analytics),n=baseline.events.length;
+ const baseline=qualify(stage(serialize(frozen),release,analytics)),n=baseline.events.length;
  requireThat(source.events.length>n&&same(source.events.slice(0,n),frozen.events),'Historical event snapshot changed; explicit review required');
  for(const field of ['kingdom','nameChains','nameChanges','profileRedirects','retiredProfileIds','characterFamilies'])requireThat(same(source[field],frozen[field]),'Historical identity snapshot changed: '+field);
  const out=structuredClone(baseline),registry=out.assessmentRegistry,index=validatePopulation(registry,out.players);

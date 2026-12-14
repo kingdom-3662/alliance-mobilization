@@ -1064,16 +1064,6 @@
       "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Latest affirmative clarification interpreted as all five ms2 farms subsequently transferred to Ares. Character ID, later name and transfer dates unresolved."
     },
     {
-      "relationshipId": "r-000103",
-      "playerId": "p-000008",
-      "characterId": null,
-      "observedName": "ms2 F2",
-      "role": "farm",
-      "from": null,
-      "until": null,
-      "evidence": "Kingdom leadership confirmed 2026-12-12: historical farm belonging to ms2, recorded in November 2025 AM. Latest affirmative clarification interpreted as all five ms2 farms subsequently transferred to Ares. Character ID, later name and transfer dates unresolved."
-    },
-    {
       "relationshipId": "r-000104",
       "playerId": "p-000008",
       "characterId": null,
@@ -1112,16 +1102,6 @@
       "from": null,
       "until": null,
       "evidence": "Kingdom leadership affirmative clarification 2026-12-12 interpreted as acquisition of all five ms2 farms. Same unresolved historical character as r-000102; observedName is former ms2-era name, not an observed post-transfer name. Character ID, subsequent name and transfer date unknown. May correspond to already registered Ares farm; do not count as a new distinct character."
-    },
-    {
-      "relationshipId": "r-000108",
-      "playerId": "p-000007",
-      "characterId": null,
-      "observedName": "ms2 F2",
-      "role": "farm",
-      "from": null,
-      "until": null,
-      "evidence": "Kingdom leadership affirmative clarification 2026-12-12 interpreted as acquisition of all five ms2 farms. Same unresolved historical character as r-000103; observedName is former ms2-era name, not an observed post-transfer name. Character ID, subsequent name and transfer date unknown. May correspond to already registered Ares farm; do not count as a new distinct character."
     },
     {
       "relationshipId": "r-000109",
