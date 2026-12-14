@@ -723,5 +723,6 @@
   "Unconfirmed current ownership: {count}": "Niepotwierdzona obecna własność: {count}",
   "Historical: {count}": "Dawne postacie: {count}",
   "Active teams: {count}": "Aktywne zespoły: {count}",
-  "Changes: {count}": "Zmiany: {count}"
+  "Changes: {count}": "Zmiany: {count}",
+  "Helmet": "Hełm"
 }
