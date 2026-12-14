@@ -1075,3 +1075,6 @@ Final operator confirmation: main profile RamONa → Aresツ → ✗ Ares ✗ �
 
 ### Final C3 header and interaction review
 Source inspection found bespoke role drawings and visibility-only header-link assertions. Refine the same castle/swords/wheat/team/history/help vocabulary with clearer line shapes and larger glyphs, retain the approved circles and layout, and expand link target styling without introducing a card. Add actual route activation with click/Enter/tap across the five configured browser projects, plus representative light/dark header screenshots. Existing copy fallback remains interactive. CI and visual artifact review pending; no physical-device verification claimed.
+
+### Follow-up: header icons and current-character links
+The świoniu farm historical assessment shared a physical key with both 3Andzia3 and the continuous świoniu main assessment, whose selected current key is different. Correct the generic current relationship resolver to compare selected physical keys rather than all historical keys; current-character name links use the same unique evidence and no ownership/score changes. Use exact Lucide geometry with license, remove underline on relationship hover/focus, test actual mouse/tap/Enter navigation on all configured browsers. CI and rendered review pending.
