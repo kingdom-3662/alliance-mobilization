@@ -723,5 +723,6 @@
   "Unconfirmed current ownership: {count}": "Unconfirmed current ownership: {count}",
   "Historical: {count}": "Historical: {count}",
   "Active teams: {count}": "Active teams: {count}",
-  "Changes: {count}": "Changes: {count}"
+  "Changes: {count}": "Changes: {count}",
+  "Helmet": "Helmet"
 }
