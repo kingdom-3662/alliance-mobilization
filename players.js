@@ -723,12 +723,19 @@ function currentAssessmentForCharacter(character,data=D,excludeId=null){
 function currentCharacterNameLink(character,name,data=D,excludeId=null){
  const a=currentAssessmentForCharacter(character,data,excludeId);
  const label='<bdi>'+esc(name)+'</bdi>';
- return a?'<a class="player-link current-character-name-link" href="#player/'+encodeURIComponent(a.id)+'">'+label+signalMetricIcon('chevronRight','identity-person-chevron')+'</a>':label;
+ return a?'<a class="player-link current-character-name-link profile-current-name-link" href="#player/'+encodeURIComponent(a.id)+'">'+label+signalMetricIcon('chevronRight','identity-person-chevron')+'</a>':label;
 }
 function relatedAssessmentHistory(assessment,data=D){
  if(!assessment||!Array.isArray(assessment.characterKeys)||!assessment.characterKeys.length)return [];
  const keys=new Set(assessment.characterKeys);
- return (data.assessmentRegistry?.assessments||[]).filter(a=>a.id!==assessment.id&&Array.isArray(a.characterKeys)&&a.characterKeys.some(k=>keys.has(k))).sort((a,b)=>Number(b.period==='current')-Number(a.period==='current')||a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
+ const player=assessment.profileId===null?null:data.players.find(p=>p.id===assessment.profileId);
+ const selected=player?profileIdentity(player,data).selected:null;
+ const current=assessment.period==='historical'?currentAssessmentForCharacter(selected,data,assessment.id):null;
+ return (data.assessmentRegistry?.assessments||[]).filter(a=>{
+  if(a.id===assessment.id||!Array.isArray(a.characterKeys)||!a.characterKeys.some(k=>keys.has(k)))return false;
+  if(assessment.period==='historical'&&a.period==='current')return a.id===current?.id;
+  return true;
+ }).sort((a,b)=>Number(b.period==='current')-Number(a.period==='current')||a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
 }
 function assessmentHistorySection(assessment,data=D){
  const related=relatedAssessmentHistory(assessment,data);
@@ -907,7 +914,7 @@ function profileHeaderModel(a,p=null,data=D){
 // Neutral role symbol; never encodes performance, rank or ownership certainty.
 function profileRoleSymbol(a){
  const kind=a?.period==='historical'?'history':a?.operation==='joint'&&a?.role==='main'?'team':a?.role||'unknown';
- // Lucide 0.456.0, exact upstream geometry; see LICENSE-LUCIDE.txt.
+ // Lucide 0.456.0, exact upstream geometry; see THIRD-PARTY-LUCIDE-LICENSE.txt.
  const paths={
    "main": "<path d=\"M22 20v-9H2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2Z\"/><path d=\"M18 11V4H6v7\"/><path d=\"M15 22v-4a3 3 0 0 0-3-3a3 3 0 0 0-3 3v4\"/><path d=\"M22 11V9\"/><path d=\"M2 11V9\"/><path d=\"M6 4V2\"/><path d=\"M18 4V2\"/><path d=\"M10 4V2\"/><path d=\"M14 4V2\"/>",
    "secondary": "<polyline points=\"14.5 17.5 3 6 3 3 6 3 17.5 14.5\"/><line x1=\"13\" x2=\"19\" y1=\"19\" y2=\"13\"/><line x1=\"16\" x2=\"20\" y1=\"16\" y2=\"20\"/><line x1=\"19\" x2=\"21\" y1=\"21\" y2=\"19\"/><polyline points=\"14.5 6.5 18 3 21 3 21 6 17.5 9.5\"/><line x1=\"5\" x2=\"9\" y1=\"14\" y2=\"18\"/><line x1=\"7\" x2=\"4\" y1=\"17\" y2=\"20\"/><line x1=\"3\" x2=\"5\" y1=\"19\" y2=\"21\"/>",

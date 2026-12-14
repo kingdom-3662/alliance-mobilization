@@ -1443,3 +1443,16 @@ test('current physical character links exclude former main coverage and activate
  await go();await activate(page.locator('.profile-character-family > summary'));const overview=page.locator('.profile-identity-overview a.current-character-name-link');await expect(overview).toHaveAttribute('href',href);await activate(overview);await expect.poll(()=>page.evaluate(()=>location.hash)).toBe(href);
  await page.goto('/?lang=en'+href);const main=page.locator('.profile-main-link a');await expect(main).toBeVisible();if(!testInfo.project.use.hasTouch){await main.hover();await expect(main).toHaveCSS('text-decoration-line','none')}
 });
+
+test('current character link resolves selected physical character rather than earlier main assessment keys',async({page},testInfo)=>{
+ await page.goto('/?lang=en#player/'+encodeURIComponent('świoniu farm'));
+ const result=await page.evaluate(()=>{const a=D.assessmentRegistry.assessments.find(a=>a.profileId==='świoniu farm'),p=D.players.find(p=>p.id===a.profileId),m=profileHeaderModel(a,p,D),current=D.assessmentRegistry.assessments.find(a=>a.profileId==='3Andzia3');return {name:m.physical,related:m.related.map(x=>x.profileId),id:current.id}});
+ expect(result.name).toBe('3Andzia3');expect(result.related).toEqual(['3Andzia3']);
+ const header=page.locator('.player-profile-header'),link=header.locator('.profile-header-current-name a');
+ await expect(link).toHaveText('3Andzia3');await expect(link).toHaveAttribute('href','#player/'+result.id);await expect(header.locator('.profile-related-link')).toHaveCount(1);
+ if(testInfo.project.use.hasTouch)await link.tap();else await link.click();
+ await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#player/'+result.id);await expect(page.locator('#app h1')).toHaveText('3Andzia3');
+ const main=page.locator('.profile-main-link a');await expect(main).toBeVisible();await main.focus();await expect(main).toHaveCSS('text-decoration-line','none');
+ if(!testInfo.project.use.hasTouch){await main.hover();await expect(main).toHaveCSS('text-decoration-line','none');}
+ await page.goto('/?lang=en#player/'+encodeURIComponent('świoniu farm'));await page.locator('.profile-header-current-name a').press('Enter');await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#player/'+result.id);
+});

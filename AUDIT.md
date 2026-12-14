@@ -1076,5 +1076,12 @@ Final operator confirmation: main profile RamONa → Aresツ → ✗ Ares ✗ �
 ### Final C3 header and interaction review
 Source inspection found bespoke role drawings and visibility-only header-link assertions. Refine the same castle/swords/wheat/team/history/help vocabulary with clearer line shapes and larger glyphs, retain the approved circles and layout, and expand link target styling without introducing a card. Add actual route activation with click/Enter/tap across the five configured browser projects, plus representative light/dark header screenshots. Existing copy fallback remains interactive. CI and visual artifact review pending; no physical-device verification claimed.
 
+### Follow-up: header icons and current-character links
+The świoniu farm historical assessment shared a physical key with both 3Andzia3 and the continuous świoniu main assessment, whose selected current key is different. Correct the generic current relationship resolver to compare selected physical keys rather than all historical keys; current-character name links use the same unique evidence and no ownership/score changes. Use exact Lucide geometry with license, remove underline on relationship hover/focus, test actual mouse/tap/Enter navigation on all configured browsers. CI and rendered review pending.
+
+
 ### Header follow-up and former świoniu farm
 The approved registry intentionally includes both physical keys in the continuous świoniu main assessment. A header filter formerly confused historical coverage with present character selection, yielding two current-profile destinations for the historical farm. Require an exact selected current character in the destination family and a unique candidate. The existing source establishes 3Andzia3 as the successor; no scoring or ownership change. Apply the same current-name linking rule to overview and timeline, remove header-link hover underlines, and substitute the actual Lucide outlines used in mockups. Regression covers mouse, keyboard and touch for the reported case. CI and actual visual review pending.
+
+### PR #378/#379 reconciliation
+Both original branches passed validation independently. Preserve the exact upstream icons, header/overview/timeline current-name links and both navigation tests. The historical Related performance profiles section now applies the same unique current-character resolver as the header. Keep one upstream license file. Combined tree requires its own CI validation.

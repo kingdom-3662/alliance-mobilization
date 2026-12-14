@@ -3704,3 +3704,5 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .current-character-name-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 /* Use the exact Lucide outlines as shown in the approved mockups. */
 .profile-role-symbol svg{stroke-width:2;overflow:hidden}
+
+.current-character-name-link{padding-inline:var(--space-sm)}
