@@ -2490,7 +2490,11 @@ test('Comparison picker: former names, keyboard navigation, cancel and clear',as
  await expect(field).not.toHaveValue('');
  await expect(field).toHaveAttribute('aria-expanded','false');
  await field.click();
- await page.locator('#compareSelection').click();
+ if(await page.evaluate(()=>matchMedia('(max-width:680px)').matches)){
+  const backdrop=field.locator('..').locator('.compare-picker-backdrop');
+  await expect(backdrop).toBeVisible();
+  await backdrop.click({position:{x:4,y:4}});
+ }else await page.locator('#compareSelection').click();
  await expect(field).toHaveAttribute('aria-expanded','false');
 });
 
