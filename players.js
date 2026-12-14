@@ -407,12 +407,6 @@ function setProfilePeriod(period){
  requestAnimationFrame(bindSvgChartMarkers);
 }
 
-function profileNameHistory(player){
- const names=player.names||[];
- if(names.length<=1)return '<p class="sub" data-ui-text="No recorded name changes">No recorded name changes</p>';
- return '<details class="profile-name-history"><summary class="disclosure-row disclosure-compact"><svg class="disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 1 2.64 6.36M3 12V5m0 7h7"/><path d="M12 7v5l3 2"/></svg><span class="disclosure-copy"><span class="disclosure-title">'+esc(uiText('Name history'))+'</span><span class="disclosure-meta">' +esc(uiMessage(names.length===2?'{count} former name':'{count} former names',{count:uiNumber(names.length-1)}))+'</span></span><svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="disclosure-content">'+names.slice().reverse().map((n,i)=>'<div class="name-history-row"><span class="badge '+(i===0?'current-name-badge':'former-name-badge')+'">' +esc(uiText(i===0?'Current':'Former'))+'</span><strong>'+esc(n)+'</strong></div>').join('')+'</div></details>';
-}
-
 function approvedCharacterFamily(player,data=D){
  const source=data.characterFamilies,profileId=String(player.id);
  if(!source||source.schemaVersion!==1||source.publicationApproved!==true||!source.profiles||!Object.hasOwn(source.profiles,profileId)||!Array.isArray(data.players))return null;
@@ -449,6 +443,36 @@ function approvedCharacterFamily(player,data=D){
  }
  return family;
 }
+// One identity projection for display and name search. Scoring profiles remain
+// independent, and only explicitly keyed history is attributed to the selected
+// physical character. AM aliases retain their own provenance.
+function profileIdentity(player,data=D){
+ const family=approvedCharacterFamily(player,data);
+ const key=c=>c.characterKey||c.governorId;
+ const selected=family?.characters.find(c=>key(c)===(family.currentCharacterKey||family.currentGovernorId))||family?.characters.find(c=>String(c.profileId)===String(player.id))||null;
+ const selectedKey=selected?key(selected):null;
+ const ownHistory=selectedKey?(family.history||[]).filter(h=>(h.characterKey||h.governorId)===selectedKey):[];
+ const currentName=String(player.currentName);
+ const previousNames=[...new Set(ownHistory.filter(h=>h.kind==='previous_name').map(h=>h.name))].filter(n=>n!==currentName);
+ const observedNames=[...new Set([...(player.names||[]),...(player.events||[]).map(r=>r.displayName).filter(Boolean)])].filter(n=>n!==currentName&&!previousNames.includes(n));
+ const searchNames=[...new Set([currentName,...previousNames,...observedNames])];
+ return {family,selected,currentName,previousNames,observedNames,ownHistory,searchNames};
+}
+function profileSearchNames(player,data=D){return profileIdentity(player,data).searchNames;}
+function profileIdentityOverview(identity){
+ const {selected,currentName,previousNames,observedNames,ownHistory}=identity;
+ const roles={main:'Main character',secondary:'Secondary character',farm:'Farm',unknown:'Unknown role'};
+ const line=(label,content)=>'<div class="identity-detail-row"><span class="muted">'+esc(label)+'</span><div class="identity-detail-value">'+content+'</div></div>';
+ const names=items=>items.map(n=>'<bdi>'+esc(n)+'</bdi>').join('');
+ const changes=ownHistory.filter(h=>h.kind!=='previous_name');
+ return '<section class="profile-identity-overview"><h3>'+esc(uiText('Profile character'))+'</h3><div class="profile-identity-subject">'+(selected?'<span class="muted">'+esc(uiText(roles[selected.role]))+'</span>':'')+'<strong><bdi>'+esc(currentName)+'</bdi></strong>'+
+ (selected?.relationshipStatus==='confirmed'?'<span class="character-family-status character-family-exception">'+esc(uiText('Current ownership not established'))+'</span>':'')+
+ (previousNames.length?line(uiText('Previous name'),names(previousNames)):'')+
+ (observedNames.length?line(uiText('Historical AM names'),names(observedNames)):'')+
+ (!previousNames.length&&!observedNames.length?'<span class="muted">'+esc(uiText('No recorded name changes'))+'</span>':'')+
+ changes.map(h=>line(h.direction?uiMessage(h.direction==='to'?'Transferred to {name}':'Acquired from {name}',{name:h.counterparty}):uiText(({previous_owner:'Previous owner',role_changed:'Role changed',joined:'Joined kingdom',left:'Left kingdom',rejoined:'Rejoined kingdom',operation_changed:'Operation changed',transferred:'Character transferred'})[h.kind]),'<bdi>'+esc(h.name)+'</bdi>'+([familyDate(h.from),familyDate(h.until)].filter(Boolean).length?'<span class="muted">'+esc([familyDate(h.from),familyDate(h.until)].filter(Boolean).join(' – '))+'</span>':''))).join('')+
+ '</div></section>';
+}
 function familyDisclosure(title,meta,body,icon='history',extra='',values=null){
  return '<details class="character-family-disclosure '+extra+'"><summary class="disclosure-row">'+signalMetricIcon(icon,'disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">'+esc(values?uiMessage(title,values):uiText(title))+'</span>'+(meta?'<span class="disclosure-meta">'+esc(meta)+'</span>':'')+'</span>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</summary><div class="character-family-content">'+body+'</div></details>';
 }
@@ -460,8 +484,12 @@ function familyDate(value){
  return date.toISOString().slice(0,10)===value?new Intl.DateTimeFormat(uiLanguage(),{dateStyle:'medium',timeZone:'UTC'}).format(date):'';
 }
 function profileCharacterFamily(player,data=D){
- const family=approvedCharacterFamily(player,data);
- if(!family)return '';
+ const projection=profileIdentity(player,data),family=projection.family;
+ const nameCount=projection.previousNames.length+projection.observedNames.length;
+ const nameSummary=nameCount?uiMessage(nameCount===1?'{count} former name':'{count} former names',{count:uiNumber(nameCount)}):uiText('No recorded name changes');
+ const overview=profileIdentityOverview(projection);
+ const wrap=(summary,content)=>'<details class="card profile-character-family profile-character-identity" aria-labelledby="profileCharacterFamilyHeading"><summary class="disclosure-row"><h2 class="disclosure-heading" id="profileCharacterFamilyHeading">'+signalMetricIcon('users','disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">'+esc(uiText('Character identity'))+'</span><span class="disclosure-meta">'+esc(summary)+'</span></span>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</h2></summary><div class="character-family-content">'+content+'</div></details>';
+ if(!family)return wrap(nameSummary,overview);
  const roleLabels={main:'Main character',secondary:'Secondary character',farm:'Farm',unknown:'Unknown role'};
  const role=c=>esc(uiText(roleLabels[c.role]));
  const name=c=>c.profileId!=null&&String(c.profileId)!==String(player.id)?'<a class="player-link" href="#player/'+encodeURIComponent(c.profileId)+'"><bdi>'+esc(c.name)+'</bdi></a>':'<bdi>'+esc(c.name)+'</bdi>';
@@ -493,7 +521,7 @@ function profileCharacterFamily(player,data=D){
  const historical=family.characters.filter(c=>status(c)==='historical');
  const historyLabels={previous_name:'Previous name',previous_owner:'Previous owner',role_changed:'Role changed',transferred:'Character transferred',joined:'Joined kingdom',left:'Left kingdom',rejoined:'Rejoined kingdom',operation_changed:'Operation changed'};
  const operationLabel=operation=>uiText(operation==='joint'?'Joint operation':'Individual operation');
- const orderedHistory=(family.history||[]).slice().sort((a,b)=>(b.from||b.until||'').localeCompare(a.from||a.until||''));
+ const orderedHistory=(family.history||[]).filter(h=>!projection.ownHistory.includes(h)).slice().sort((a,b)=>(b.from||b.until||'').localeCompare(a.from||a.until||''));
  const history=orderedHistory.length?'<table class="character-family-table character-family-history-table"><thead><tr><th scope="col">'+esc(uiText('Relationship change'))+'</th><th scope="col">'+esc(uiText('Date'))+'</th></tr></thead><tbody>'+orderedHistory.map(h=>'<tr class="character-family-row"><td><div class="character-family-identity"><strong>'+esc(h.direction?uiMessage(h.direction==='to'?'Transferred to {name}':'Acquired from {name}',{name:h.counterparty}):uiText(historyLabels[h.kind]))+'</strong><span><bdi>'+esc(h.name)+'</bdi></span>'+(h.operation?'<span class="muted">'+esc(operationLabel(h.operation))+'</span>':'')+'</div></td><td class="muted">'+esc([familyDate(h.from),familyDate(h.until)].filter(Boolean).join(' – ')||uiText('Not established'))+'</td></tr>').join('')+'</tbody></table>':'';
  const teamContent=t=>{
   const former=t.status==='former'||t.dissolved;
@@ -503,14 +531,17 @@ function profileCharacterFamily(player,data=D){
   const joint=joined.length?(former?group('Jointly operated characters',list(joined,'role'),joined.length):roleLayout(joined,true)):'';
   return familyDisclosure(former?'Former team':'Current team',t.name,'<div class="character-family-team"><strong><bdi>'+esc(t.name)+'</bdi></strong>'+(dates?'<span class="muted">'+esc(dates)+'</span>':'')+'</div>'+members+joint,'users',former?'character-family-former-team':'character-family-active-team');
  };
- const summaryParts=[uiMessage('Characters: {count}',{count:count(family.characters.length)})];
+ const summaryParts=[];
+ if(family.characters.length>1)summaryParts.push(uiMessage('Characters: {count}',{count:count(family.characters.length)}));
+ if(nameCount||!summaryParts.length)summaryParts.push(nameSummary);
  for(const [state,label] of [['confirmed','Unconfirmed current ownership: {count}'],['historical','Historical: {count}']]){
   const n=family.characters.filter(c=>status(c)===state).length;if(n)summaryParts.push(uiMessage(label,{count:count(n)}));
  }
  if(activeTeams.length)summaryParts.push(uiMessage('Active teams: {count}',{count:count(activeTeams.length)}));
  const formerTeams=(family.teams||[]).filter(t=>t.status==='former'||t.dissolved);
- const content=roleLayout(individual)+activeTeams.map(teamContent).join('')+group('Historical relationships',list(historical,'role'),historical.length)+formerTeams.map(teamContent).join('')+(history?familyDisclosure('Character history',uiMessage('Changes: {count}',{count:count(orderedHistory.length)}),history,'history','character-family-history'):'')+'<p class="muted character-family-note">'+esc(uiText('Character scores remain separate.'))+'</p>';
- return '<details class="card profile-character-family" aria-labelledby="profileCharacterFamilyHeading"><summary class="disclosure-row"><h2 class="disclosure-heading" id="profileCharacterFamilyHeading">'+signalMetricIcon('users','disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">'+esc(uiText('Character family'))+'</span><span class="disclosure-meta">'+esc(summaryParts.join(' · '))+'</span></span>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</h2></summary><div class="character-family-content">'+content+'</div></details>';
+ const familyContent=roleLayout(individual)+activeTeams.map(teamContent).join('')+group('Historical relationships',list(historical,'role'),historical.length)+formerTeams.map(teamContent).join('');
+ const content=overview+(family.characters.length>1||activeTeams.length||formerTeams.length?'<div class="identity-family-section"><h3>'+esc(uiText('Character family'))+'</h3>'+familyContent+'</div>':'')+(history?familyDisclosure('Family history',uiMessage('Changes: {count}',{count:count(orderedHistory.length)}),history,'history','character-family-history'):'')+'<p class="muted character-family-note">'+esc(uiText('Character scores remain separate.'))+'</p>';
+ return wrap(summaryParts.join(' · '),content);
 }
 
 function playerView(id){
@@ -521,8 +552,8 @@ function playerView(id){
  const requirementHistory=playerRequirementHistory(p);
  const signalReport=performanceSignalReport();
  app.innerHTML=`<section class="detail-head back-first">${detailBackButton('players')}<div><div class="eyebrow">${esc(uiText('Player profile'))}</div><div class="compare-detail-title"><h1>${esc(p.currentName)}</h1><div class="detail-title-actions">${compareEntryLink('players',p.id,period)}${pageShareAction()}</div></div>
- ${profileNameHistory(p)}</div></section>
- ${inPageNavigation([['profilePeriodHeading','Performance overview'],['profileDevelopmentHeading','Performance development'],['profileRecordedHeading','Recorded results'],['profileEventHistoryHeading','Event history']])}
+ </div></section>
+ ${inPageNavigation([['profilePeriodHeading','Performance overview'],['profileDevelopmentHeading','Performance development'],['profileRecordedHeading','Recorded results'],['profileEventHistoryHeading','Event history'],['profileCharacterFamilyHeading','Character identity']])}
  <section id="profilePeriodOverview" class="card profile-period-overview" aria-labelledby="profilePeriodHeading">${profilePeriodContent(p,period)}</section>
  <section class="profile-development" aria-labelledby="profileDevelopmentHeading"><div class="section-heading"><h2 id="profileDevelopmentHeading" class="semantic-heading">${signalMetricIcon("signal")}${esc(uiText('Performance development'))}</h2><span class="muted" data-ui-text="Independent of selected assessment period">Independent of selected assessment period</span></div><div class="profile-development-grid">${profileSignalCard(p,signalReport.entries.find(e=>String(e.player.id)===String(p.id)),signalReport)}<div class="card">${profileRequirementHistory(requirementHistory)}</div></div></section>
  ${profileRawOverview(p)}
