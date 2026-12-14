@@ -1525,7 +1525,7 @@ test('shared in-page navigation focuses every section without changing route or 
  const routes=[
   ['dashboard',3],['events',5],['players',2],
   ['signals',data.hasSignals?3:0],
-  ['player/'+encodeURIComponent(data.playerId),4],
+  ['player/'+encodeURIComponent(data.playerId),5],
   ['event/'+encodeURIComponent(data.eventId),5]
  ];
  const output=path.join('screenshots',testInfo.project.name);
