@@ -1220,3 +1220,42 @@ test('expanded real character families: both appearances, keyboard, 320px and ac
  }
  await testInfo.attach('character-family-accessibility',{path:path.join(dir,'axe-families.json'),contentType:'application/json'});
 });
+
+
+test('touch search opens profiles and the mobile document cannot pan horizontally',async({page},testInfo)=>{
+ test.skip(!testInfo.project.use.hasTouch,'Touch-enabled browser projects only');
+ await page.goto('/?lang=en#dashboard');
+ const player=await page.evaluate(()=>ALLIANCE_DATA.players.find(p=>p.currentName&&p.events.length));
+ const input=page.locator('#globalSearch'),popup=page.locator('#globalSearchPopup');
+ await input.tap();await input.fill(player.currentName);
+ await expect(popup).toBeVisible();
+ const option=page.locator('#globalSearchResults [role="option"]').filter({has:page.locator('strong',{hasText:player.currentName})}).first();
+ await expect(option).toBeVisible();
+ // Emulate the browser ordering which caused the real-device defect:
+ // the focused input blurs after touch starts, but before activation.
+ await option.evaluate(el=>el.addEventListener('pointerdown',()=>document.getElementById('globalSearch').blur(),{once:true}));
+ await option.tap();
+ await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#player/'+encodeURIComponent(player.id));
+ await expect(page.locator('#app h1')).toHaveText(player.currentName);
+ await expect(popup).toBeHidden();
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  for(const route of ['dashboard','players','events','signals','compare','player/'+encodeURIComponent(player.id)]){
+   await page.goto('/?lang=en#'+route);
+   await expect(page.locator('#app h1')).toBeVisible();
+   const geometry=await page.evaluate(async()=>{
+    window.scrollTo({left:500,top:0,behavior:'instant'});
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    const root=document.documentElement;
+    const result={overflow:root.scrollWidth-root.clientWidth,x:window.scrollX,viewport:visualViewport?.width||innerWidth,layout:root.clientWidth};
+    window.scrollTo({left:0,top:0,behavior:'instant'});return result;
+   });
+   expect(geometry.overflow,route+' at '+width).toBeLessThanOrEqual(1);
+   expect(Math.abs(geometry.x),route+' root horizontal scroll').toBeLessThanOrEqual(1);
+   expect(Math.abs(geometry.viewport-geometry.layout),route+' viewport scale').toBeLessThanOrEqual(1);
+  }
+ }
+ await input.tap();await input.fill(player.currentName);await expect(popup).toBeVisible();
+ await expect(input).toHaveCSS('font-size','16px');
+ await page.locator('#app h1').tap();await expect(popup).toBeHidden();
+});
