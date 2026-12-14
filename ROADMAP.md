@@ -2,6 +2,34 @@
 
 Approved direction: 11 December 2026. Baseline: main `ca0fc2e` (merged #233), fourth provisional audit 9.6/10. This roadmap owns future work; AUDIT owns dated findings and verified evidence, DESIGN owns visual standards, METHODOLOGY owns calculation rules, README owns current functionality and operations.
 
+## Kingdom 3662 Performance Hub — future architecture, 14 December 2026
+
+**Planning direction only.** Complete and stabilize the AM release first. Do not implement the future hub as part of the current rollout. This section preserves the architectural discussion independently of chat history.
+
+### Architecture and decision criteria
+
+- Preserve the existing responsive, accessible, five-language public UI, design system, analytical contracts, stable assessment IDs, sharing links and release validation. AM, KvK and kingdom development can evolve as distinct analytical domains; do not combine fundamentally different measures into one Overall score by default.
+- File-based imports and static hosting remain sufficient for periodic reporting. Relational complexity, dated ownership/operation history and auditability are the reasons to consider a database, not current record volume.
+- For a controlled single-writer import/processing pipeline, evaluate private SQLite with reproducible exports to GitHub Pages. For a shared authenticated administration portal, evaluate Django with PostgreSQL first: built-in authentication, permissions, migrations, administration and transactional writes. FastAPI with a custom portal is an alternative if API-centric workflows justify the additional interface work. No stack, hosting provider or budget is committed before requirements and source review.
+- Keep the public site static initially. A private relational data platform and authenticated administrative service can generate explicitly approved, versioned static exports; the public website need not have direct database or private API access. Consider a dynamic public backend only if justified by live data, accounts, protected content or latency.
+- Shared relational model: players/operators, physical characters, name observations, ownership and role periods, individual/joint operation periods, membership observations, events and source snapshots, raw AM results, KvK observations and interval results, qualification evidence, versioned assessment identities and methodology, publication snapshots and audit events. Enforce temporal and relational integrity. Character accumulated counters do not automatically belong to the current operator; derive interval performance only where attribution is supported. Preserve unresolved evidence rather than infer identity from a name.
+- Separate raw imports, qualified private data, calculated analytical views and minimal approved public exports. Later split the public monolithic data payload by domain and load only what a route needs. A database must not be copied to the public repository. Review current public source files and Git history exposure before migration; private evidence, governor IDs, requests and credentials belong in controlled storage.
+
+### Administration workspace
+
+Prioritize data imports (Excel/KvK exports, schema checks, duplicate detection, preview), identity management (names and physical characters), ownership/role/operation periods, qualification queue, event/requirement settings, versioned methodology, scoring-impact review, publication/rollback, audit log, administrators/reviewers and privacy requests. Reuse the public design vocabulary with an operational layout. Administrators edit source or qualified relationships, not calculated scores. Require authenticated least-privilege roles, recorded author/time/reason/evidence, draft vs published states, transactional validation, explicit approval, protected audit history, secure backups and recovery tests.
+
+Data releases should no longer need ordinary software PRs: upload -> validate -> review conflicts -> preview data and scoring differences -> approve -> controlled export/deploy -> verify. Git and CI remain for software changes and reproducible release checks. No automatically inferred transfers, no silent merging of ambiguous identities, no direct exposure of the database or private evidence, no automatic consequential community decisions. Determine controller responsibilities, lawful basis, retention and access arrangements before expanding private or public processing.
+
+### Proposed sequence
+
+1. Stabilize approved AM and its automatic import path.
+2. Review actual KvK and kingdom source formats, cadence, metrics, access, attribution rules and user tasks; design the relational schema and migration/rollback plan.
+3. Build a minimal private data platform, import engine and priority administration workflows. Evaluate SQLite versus PostgreSQL using concrete concurrent-write, hosting and access requirements; prefer Django/PostgreSQL if multi-admin operation is required from day one. Prove historical AM parity and stable IDs before migration.
+4. Implement independent KvK analytics and kingdom development, then integrate them into the Performance Hub with a common identity foundation and existing public UX.
+5. Expand administration and hosting only as operational requirements justify. No permanent infrastructure commitment until costs, security, backups, maintenance ownership and privacy are reviewed.
+
+
 ## Internationalization rollout — approved 13 December 2026
 
 Foundation: local en/de/es/fr/pl catalogs, shared locale selector, optional remembering, browser fallback, shared shell, primary route/section headings, Dashboard labels and display formatting. Legal pages consume the same selection; all five draft legal language versions are prepared in PR #316 and require review before publication. Next: translate all route content, tooltips, dynamic classifications, filter choices, chart/ARIA labels, methodology and error messages; migrate numeric display independently of canonical sorting; review native terminology, full locale coverage and long-string layouts. Localize approved Option H character-family component from the outset. Do not remove the partial-translation notice until the release criteria are met. Review new browser storage and legal disclosures before release.

@@ -11,6 +11,8 @@ on:
       - 'ownership-release.json'
       - 'hybrid-release.json'
       - 'scripts/stage-hybrid-release.cjs'
+      - 'scripts/append-hybrid-release.cjs'
+      - 'approved-hybrid-source.js'
       - 'scripts/review-hybrid.cjs'
       - 'scripts/prepare-hybrid-assessments.cjs'
       - 'scripts/hybrid-assessment-identity.cjs'
@@ -95,7 +97,7 @@ jobs:
             node scripts/ownership-release.cjs apply data.js ownership-release.json "$RUNNER_TEMP/ownership-site-data.js"
           fi
           if test -f hybrid-release.json; then
-            node scripts/stage-hybrid-release.cjs "$RUNNER_TEMP/ownership-site-data.js" hybrid-release.json "$RUNNER_TEMP/hybrid-site-data.js"
+            node scripts/append-hybrid-release.cjs "$RUNNER_TEMP/ownership-site-data.js" hybrid-release.json "$RUNNER_TEMP/hybrid-site-data.js"
             mv "$RUNNER_TEMP/hybrid-site-data.js" "$RUNNER_TEMP/ownership-site-data.js"
           fi
       - name: Commit regenerated data.js to the repository
