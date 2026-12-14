@@ -3311,7 +3311,7 @@ test('localized controls remain translated after toggles filters and comparison 
   await page.goto('/?lang='+lang+'#event/'+encodeURIComponent(ids.events.at(-1)));
   await expectText('.compare-entry','Compare event');
   const reward=await page.evaluate(()=>window.ALLIANCE_DATA.events.at(-1).reward);
-  if(reward)await expectText('.event-reward-copy strong',reward);
+  if(reward){const expected=await page.evaluate(key=>uiText(key),reward);await expect(page.locator('.event-reward-copy strong')).toHaveText(expected);}
   await expectText('[data-requirement-period="below"]','Below requirement');
   await page.locator('[data-requirement-period="below"]').click();
   await expectText('[data-requirement-period="all"]','All players');
