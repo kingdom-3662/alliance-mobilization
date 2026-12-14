@@ -17,7 +17,7 @@ function playerPeriodStats(player,period){
  return row;
 }
 function sortedPlayers(query=''){
- return rankPlayerDirectory(D.players.map(p=>playerPeriodStats(p,playersPeriod)),query,playersCategoryFilter,currentPlayersSort());
+ return rankPlayerDirectory(D.players.map(p=>playerPeriodStats(p,playersPeriod)),query,playersCategoryFilter,currentPlayersSort(),profileSearchNames);
 }
 function playerTableRow(p){
  const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
