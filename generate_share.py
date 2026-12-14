@@ -13,6 +13,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 from PIL import Image, ImageDraw, ImageFont
+from svgelements import Path as SVGPath
+import xml.etree.ElementTree as ET
 
 SITE = "https://kingdom-3662.github.io/alliance-mobilization/"
 SITE_NAME = "Alliance Mobilization · Kingdom 3662"
@@ -33,6 +35,7 @@ BACKGROUND = palette_color("bg")
 UI_PRIMARY = palette_color("ui-primary")
 UI_SECONDARY = palette_color("ui-secondary")
 BORDER = palette_color("line")
+RECESSED = palette_color("surface-recessed")
 RELIABILITY = palette_color("performance-reliability")
 SUBJECT_A = palette_color("compare-subject-a")
 SUBJECT_B = palette_color("compare-subject-b")
@@ -45,7 +48,13 @@ CARDS = {
     "dashboard": ("Alliance Mobilization", "Alliance performance and latest results", "Alliance intelligence"),
     "events": ("Alliance events", "Event history and collective performance", "Alliance intelligence"),
     "players": ("Player directory", "Explore individual performance and classifications", "Player intelligence"),
-    "player": ("Player profile", "Performance assessment and recorded results", "Player intelligence"),
+    "player": ("Player profile", "Explore the performance assessment", "Player intelligence"),
+    "player-main": ("Main character", "Performance assessment and event history", "Player profile"),
+    "player-secondary": ("Secondary character", "Performance assessment and event history", "Player profile"),
+    "player-farm": ("Farm character", "Explore this character’s performance profile", "Player profile"),
+    "player-team": ("Joint profile", "Jointly operated main character", "Player profile"),
+    "player-history": ("Historical profile", "Earlier performance and character context", "Player profile"),
+    "player-unknown": ("Player profile", "Explore the recorded identity context", "Player intelligence"),
     "event": ("Event results", "Alliance outcome and player contributions", "Alliance intelligence"),
     "signals": ("Performance signals", "Performance changes and attention priorities", "Performance intelligence"),
     "compare-players": ("Compare players", "Compare two or three players", "Performance intelligence"),
@@ -133,6 +142,91 @@ def generate_icons(output):
         brand_icon(size, rounded).save(directory / name, optimize=True)
 
 
+# Read the exact JSON-shaped path table used by the site header.
+def profile_icon_geometry():
+    source = (Path(__file__).parent / "players.js").read_text(encoding="utf-8")
+    role = source.split("function profileRoleSymbol(a){", 1)[1]
+    shapes, _ = json.JSONDecoder().raw_decode(role.split("const paths=", 1)[1].lstrip())
+    if set(shapes) != {"main", "secondary", "farm", "team", "history", "unknown"}:
+        raise ValueError("Unexpected profile icon vocabulary")
+    return shapes
+
+
+def draw_profile_symbol(image, key, center):
+    # Rasterize the same Lucide line geometry at 4x resolution.
+    size, scale = 192, 4
+    icon = Image.new("RGBA", (size * scale, size * scale))
+    draw = ImageDraw.Draw(icon)
+    draw.ellipse((0, 0, size * scale - 1, size * scale - 1), fill=RECESSED, outline=BORDER, width=2 * scale)
+    glyph = 96 * scale
+    origin = (size * scale - glyph) / 2
+    unit = glyph / 24
+    width = round(unit * 2)
+    radius = width / 2
+
+    def point(x, y):
+        return (origin + x * unit, origin + y * unit)
+
+    def stroke(points):
+        if len(points) < 2:
+            return
+        draw.line(points, fill=UI_PRIMARY, width=width, joint="curve")
+        for x, y in (points[0], points[-1]):
+            draw.ellipse((x-radius, y-radius, x+radius, y+radius), fill=UI_PRIMARY)
+
+    root = ET.fromstring("<svg>" + profile_icon_geometry()[key] + "</svg>")
+    for element in root:
+        a = element.attrib
+        if element.tag == "path":
+            points = []
+            for segment in SVGPath(a["d"]):
+                if type(segment).__name__ == "Move":
+                    stroke(points)
+                    points = []
+                    continue
+                samples = [segment.point(i / 48) for i in range(49)]
+                points.extend(point(z.x, z.y) for z in samples)
+            stroke(points)
+        elif element.tag == "line":
+            stroke([point(float(a["x1"]), float(a["y1"])), point(float(a["x2"]), float(a["y2"]))])
+        elif element.tag == "polyline":
+            values = [float(v) for v in re.split(r"[\s,]+", a["points"].strip())]
+            stroke([point(x, y) for x, y in zip(values[::2], values[1::2])])
+        elif element.tag == "circle":
+            x, y = point(float(a["cx"]), float(a["cy"]))
+            r = float(a["r"]) * unit
+            draw.ellipse((x-r-radius, y-r-radius, x+r+radius, y+r+radius), outline=UI_PRIMARY, width=width)
+        else:
+            raise ValueError("Unsupported role icon element: " + element.tag)
+    icon = icon.resize((size, size), Image.Resampling.LANCZOS)
+    image.paste(icon, (center[0]-size//2, center[1]-size//2), icon)
+
+
+def assessment_preview(assessment):
+    role, period, operation = (assessment.get(k) for k in ("role", "period", "operation"))
+    label = str(assessment["label"])
+    if period == "historical":
+        label = re.sub(r" \(historical\)$", "", label)
+    kind = ("history" if period == "historical" else
+            "team" if role == "main" and operation == "joint" else
+            role if role in {"main", "secondary", "farm"} else "unknown")
+    title = ("Historical profile" if period == "historical" else
+             "Joint profile" if operation == "joint" else "Player profile")
+    context = {"main": "Main character", "secondary": "Secondary character",
+               "farm": "Farm character"}.get(role, "Character role not established")
+    details = [context]
+    if period == "historical":
+        details.append("Former team profile" if operation == "joint" else
+                       "Former individual profile" if operation == "individual" else "Earlier assessment context")
+    elif operation == "joint":
+        details.append("Jointly operated")
+    if operation == "unqualified" or period == "unqualified":
+        details.append("Character context not fully established")
+    details.append("No recorded results" if assessment.get("profileId") is None else
+                   "Alliance Mobilization performance and event history")
+    return title + " · " + label, " · ".join(details) + ".", "player-" + kind
+
+
 def draw_card(key, destination):
     """Fixed 1200×630 PNG using the canonical shield and exact brand colors."""
     title, subtitle, category = CARDS[key]
@@ -180,26 +274,28 @@ def draw_card(key, destination):
                 d.rectangle((xx-12,yy-12,xx+12,yy+12), outline=color, width=4)
             else:
                 d.line([(xx,yy-15),(xx+15,yy),(xx,yy+15),(xx-15,yy),(xx,yy-15)], fill=color, width=4, joint="curve")
+    elif key.startswith("player-"):
+        draw_profile_symbol(im, key.removeprefix("player-"), (x, y))
     elif key in ("events", "event"):
-        d.rounded_rectangle((912, 282, 1052, 415), radius=12, outline=BRAND_PRIMARY, width=5)
-        d.line((912, 317, 1052, 317), fill=BRAND_PRIMARY, width=5)
+        d.rounded_rectangle((912, 282, 1052, 415), radius=12, outline=UI_PRIMARY, width=5)
+        d.line((912, 317, 1052, 317), fill=UI_PRIMARY, width=5)
         for xx in (944, 1020):
-            d.line((xx, 267, xx, 299), fill=BRAND_PRIMARY, width=6)
+            d.line((xx, 267, xx, 299), fill=UI_PRIMARY, width=6)
         for xx in (944, 982, 1020):
             for yy in (345, 379):
-                d.ellipse((xx-5, yy-5, xx+5, yy+5), fill=BRAND_PRIMARY)
+                d.ellipse((xx-5, yy-5, xx+5, yy+5), fill=UI_PRIMARY)
     elif key in ("player", "players"):
-        d.ellipse((950, 265, 1014, 329), outline=BRAND_PRIMARY, width=5)
-        d.arc((909, 337, 1055, 446), 180, 360, fill=BRAND_PRIMARY, width=5)
-        d.line((909, 392, 909, 411), fill=BRAND_PRIMARY, width=5)
-        d.line((1055, 392, 1055, 411), fill=BRAND_PRIMARY, width=5)
-        d.line((909, 411, 1055, 411), fill=BRAND_PRIMARY, width=5)
+        d.ellipse((950, 265, 1014, 329), outline=UI_PRIMARY, width=5)
+        d.arc((909, 337, 1055, 446), 180, 360, fill=UI_PRIMARY, width=5)
+        d.line((909, 392, 909, 411), fill=UI_PRIMARY, width=5)
+        d.line((1055, 392, 1055, 411), fill=UI_PRIMARY, width=5)
+        d.line((909, 411, 1055, 411), fill=UI_PRIMARY, width=5)
     elif key == "signals":
-        d.line([(879,346),(914,346),(939,291),(969,404),(1002,316),(1021,346),(1084,346)], fill=BRAND_PRIMARY, width=5, joint="curve")
+        d.line([(879,346),(914,346),(939,291),(969,404),(1002,316),(1021,346),(1084,346)], fill=UI_PRIMARY, width=5, joint="curve")
     else:
         for xx, yy in ((905,367),(946,331),(987,350),(1028,285)):
-            d.line((xx, 418, xx, yy), fill=BRAND_PRIMARY, width=5)
-            d.ellipse((xx-8,yy-8,xx+8,yy+8), fill=BRAND_PRIMARY)
+            d.line((xx, 418, xx, yy), fill=UI_PRIMARY, width=5)
+            d.ellipse((xx-8,yy-8,xx+8,yy+8), fill=UI_PRIMARY)
         d.line((884,418,1080,418), fill=UI_SECONDARY, width=3)
     d.line((76, 516, 1124, 516), fill=BORDER, width=2)
     d.text((76, 544), "ALLIANCE MOBILIZATION", font=font(23, True), fill=BRAND_PRIMARY)
@@ -266,7 +362,7 @@ location.replace(target.href);
 <p style="color:{BRAND_PRIMARY}">Kingdom 3662 · Alliance Mobilization</p>
 <h1>{escape(title)}</h1>
 <p>{escape(description)}</p>
-<p><a id="open-analysis" style="color:{SUBJECT_B}" href="{escape(fallback)}">Open analysis</a></p>
+<p><a id="open-analysis" style="color:{UI_PRIMARY}" href="{escape(fallback)}">Open analysis</a></p>
 <noscript><p>JavaScript is required for the interactive analysis.{" Comparison selections require JavaScript; the fallback opens the comparison workspace." if mode else ""}</p></noscript>
 <script>{script}</script>
 </body>
@@ -300,9 +396,9 @@ def main():
         if len(assessments) != len(registry["assessments"]):
             raise ValueError("Duplicate assessment identity")
         for identity, a in assessments.items():
-            page("player/" + identity.encode("utf-8").hex(), "Player profile · " + a["label"],
-                 "Performance assessment and recorded Alliance Mobilization results.",
-                 "player", "#player/" + quote(identity, safe=""))
+            title, description, card = assessment_preview(a)
+            page("player/" + identity.encode("utf-8").hex(), title, description,
+                 card, "#player/" + quote(identity, safe=""))
         for identity, targets in registry["legacyRoutes"].items():
             if identity in assessments or not targets or any(t not in assessments for t in targets):
                 raise ValueError("Invalid legacy assessment route")

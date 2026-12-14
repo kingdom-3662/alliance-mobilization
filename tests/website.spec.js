@@ -2537,7 +2537,7 @@ test('Share metadata: root, page-specific routes, exact player and event names a
  const data=await page.evaluate(()=>{
   const d=window.ALLIANCE_DATA;
   const p=d.players.find(p=>/[^\x00-\x7F]/.test(String(p.id)))||d.players[0],e=d.events.at(-1);
-  return {player:{id:String(p.id),name:p.currentName},event:{id:String(e.id),name:e.name}};
+  const a=d.assessmentRegistry?.assessments.find(a=>a.profileId===p.id);return {player:{id:String(p.id),name:p.currentName,shareTitle:(a?.period==='historical'?'Historical profile':a?.operation==='joint'?'Joint profile':'Player profile')+' · '+p.currentName},event:{id:String(e.id),name:e.name}};
  });
  const root=await readShareMetadata(page,request,'/');
  expect(root.title).toBe('Alliance Mobilization · Kingdom 3662');
@@ -2549,7 +2549,7 @@ test('Share metadata: root, page-specific routes, exact player and event names a
   ['events','Events','Alliance events','events'],
   ['players','Players','Player directory','players'],
   ['signals','Signals','Performance signals','signals'],
-  ['player/'+encodeURIComponent(publicPlayerId),data.player.name,'Player profile · '+data.player.name,'player/'+hex(publicPlayerId)],
+  ['player/'+encodeURIComponent(publicPlayerId),data.player.name,data.player.shareTitle,'player/'+hex(publicPlayerId)],
   ['event/'+encodeURIComponent(data.event.id),data.event.name,data.event.name+' · Event results','event/'+hex(data.event.id)]
  ];
  for(const [route,heading,title,relative] of routes){
@@ -3651,4 +3651,23 @@ test('shared page actions and C3 relationship layout are consistent',async({page
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
  await page.goto('/?lang=en#compare');await expect(page.locator('.page-action-row #compareCopy')).toBeDisabled();
+});
+
+
+test('Share metadata: all qualified role cards use current identity context',async({page,request})=>{
+ await page.goto('/?lang=en#players');
+ const cases=await page.evaluate(()=>{const seen=new Map();for(const a of D.assessmentRegistry.assessments){
+  const kind=a.period==='historical'?'history':a.operation==='joint'&&a.role==='main'?'team':['main','secondary','farm'].includes(a.role)?a.role:'unknown';
+  const key=[kind,a.period,a.operation,a.profileId===null].join(':');
+  if(!seen.has(key))seen.set(key,{...a,kind});
+ }return [...seen.values()]});
+ expect(new Set(cases.map(a=>a.kind)).size).toBeGreaterThanOrEqual(5);
+ for(const a of cases){
+  const id=Buffer.from(a.id,'utf8').toString('hex'),meta=await readShareMetadata(page,request,'/share/player/'+id+'/');
+  const label=a.period==='historical'?a.label.replace(/ \(historical\)$/,''):a.label;
+  expect(meta.title).toBe((a.period==='historical'?'Historical profile':a.operation==='joint'?'Joint profile':'Player profile')+' · '+label);
+  expect(new URL(meta.image).pathname).toContain('/player-'+a.kind+'.png');
+  expect(meta.description).toContain(a.profileId===null?'No recorded results':'Alliance Mobilization performance and event history');
+  await checkShareCard(request,meta);
+ }
 });

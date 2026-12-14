@@ -1085,3 +1085,6 @@ The approved registry intentionally includes both physical keys in the continuou
 
 ### PR #378/#379 reconciliation
 Both original branches passed validation independently. Preserve the exact upstream icons, header/overview/timeline current-name links and both navigation tests. The historical Related performance profiles section now applies the same unique current-character resolver as the header. Keep one upstream license file. Combined tree requires its own CI validation.
+
+### Role-aware sharing candidate
+Inspect current CSS and the share generator; replace outdated neutral/gold icon treatment with actual header role geometry and current semantic palette. Add representative published assessment metadata and PNG checks while retaining generic legacy recovery and parameter-preserving comparison navigation. English static previews remain a limitation. CI, rendered artifact inspection and live Discord cache behavior are not yet verified.
