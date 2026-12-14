@@ -236,7 +236,8 @@ function assessmentRouteCandidates(id,data=D){
  return registry.legacyRoutes[key].map(id=>registry.assessments.find(a=>a.id===id)).filter(Boolean).sort((a,b)=>Number(b.period==='current')-Number(a.period==='current')||a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
 }
 function assessmentPublicId(p,data=D){
- return data.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id)?.id||String(p.id);
+ const id=String(typeof p==='object'?p.id:p);
+ return data.assessmentRegistry?.assessments?.find(a=>a.profileId===id)?.id||id;
 }
 function assessmentRouteChoice(candidates,href){
  return '<ul class="search-result-list">'+candidates.map(a=>'<li><a class="search-result-link" href="'+esc(href(a.id))+'"><span class="global-search-identity"><strong><bdi>'+esc(a.label)+'</bdi></strong>'+assessmentMetadataInline(a)+'</span>'+signalMetricIcon('chevronRight')+'</a></li>').join('')+'</ul>';
@@ -496,7 +497,10 @@ function pageShareUrl(){
   url.search=query.toString();return url.href;
  }
  if(h.startsWith('player/')){
-  const p=playerById(h.slice(7));if(p)return new URL('share/player/'+shareIdentity(p.id)+'/',location.href).href;
+  let key;try{key=decodeURIComponent(h.slice(7))}catch{return null}
+  const candidates=assessmentRouteCandidates(key);
+  if(candidates?.length)return new URL('share/player/'+shareIdentity(candidates.length===1?candidates[0].id:key)+'/',location.href).href;
+  const p=playerById(h.slice(7));if(p)return new URL('share/player/'+shareIdentity(assessmentPublicId(p))+'/',location.href).href;
  }
  if(h.startsWith('event/')){
   const e=eventById(h.slice(6));if(e)return new URL('share/event/'+shareIdentity(e.id)+'/',location.href).href;
@@ -527,6 +531,7 @@ app.addEventListener('click',e=>{
 // Compare workspace functions are defined in compare.js; interaction and route lifecycle remain here.
 function updateCompare(patch,focus){
  const s={...compareState(),...patch};
+ s.unresolvedRoutes={...s.unresolvedRoutes};for(const side of compareSides)if(Object.hasOwn(patch,side))delete s.unresolvedRoutes[side];
  const seen=new Set();for(const side of compareSides){if(s[side]&&seen.has(s[side]))s[side]='';if(s[side])seen.add(s[side]);}
  if(s.c)s.third=true;
  const keepAnalysis=s.mode==='events'&&!!app.querySelector('.compare-quality-details[open]')&&!('mode' in patch);
@@ -663,8 +668,9 @@ document.addEventListener('click',e=>{
 // Search every canonical identity, independently of the directory's filters.
 const globalSearch=document.getElementById('globalSearch'),globalSearchPopup=document.getElementById('globalSearchPopup'),globalSearchResults=document.getElementById('globalSearchResults'),globalSearchStatus=document.getElementById('globalSearchStatus');
 let globalSearchMatches=[],globalSearchActive=-1;
-function governorSearchMatches(query){
- return D.players.flatMap(player=>{
+function governorSearchMatches(query,includeEmpty=true){
+ const empty=includeEmpty?(D.assessmentRegistry?.assessments||[]).filter(a=>a.profileId===null).map(a=>({id:a.id,currentName:a.label,names:[a.label],events:[]})):[];
+ return [...D.players,...empty].flatMap(player=>{
   const match=profileNameSearchMatch(player,query);
   return match?[{player,...match}]:[];
  }).sort((a,b)=>a.score-b.score||assessmentSearchPriority(a.player)-assessmentSearchPriority(b.player)||a.player.currentName.localeCompare(b.player.currentName)||String(a.player.id).localeCompare(String(b.player.id)));
