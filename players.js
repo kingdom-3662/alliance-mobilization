@@ -475,7 +475,8 @@ function profileIdentity(player,data=D){
  const previousNames=[...new Set(ownHistory.filter(h=>h.kind==='previous_name').map(h=>h.name))].filter(n=>n!==currentName);
  const observedNames=[...new Set([...(player.names||[]),...(player.events||[]).map(r=>r.displayName).filter(Boolean)])].filter(n=>n!==currentName&&!previousNames.includes(n));
  const searchNames=[...new Set([currentName,...previousNames,...observedNames])];
- return {family,selected,currentName,previousNames,observedNames,ownHistory,searchNames};
+ const assessment=data.assessmentRegistry?.assessments?.find(a=>a.profileId===player.id);
+ return {family,selected,currentName,previousNames,observedNames,ownHistory,searchNames,assessment};
 }
 const profileIdentitySearchCache=new WeakMap();
 function profileSearchNames(player,data=D){
@@ -531,12 +532,13 @@ function profileNameSearchMatch(player,query,data=D){
 }
 function profileMatchesQuery(player,query){return !String(query).trim()||profileNameSearchMatch(player,query)!==null;}
 function profileIdentityOverview(identity){
- const {selected,currentName,previousNames,observedNames,ownHistory}=identity;
+ const {selected,currentName,previousNames,observedNames,ownHistory,assessment}=identity;
  const roles={main:'Main character',secondary:'Secondary character',farm:'Farm',unknown:'Unknown role'};
  const line=(label,content)=>'<div class="identity-detail-row"><span class="muted">'+esc(label)+'</span><div class="identity-detail-value">'+content+'</div></div>';
  const names=items=>items.map(n=>'<bdi>'+esc(n)+'</bdi>').join('');
  const changes=ownHistory.filter(h=>h.kind!=='previous_name').sort((a,b)=>(b.from||b.until||'').localeCompare(a.from||a.until||''));
- return '<section class="profile-identity-overview"><h3>'+esc(uiText('Profile character'))+'</h3><div class="profile-identity-subject">'+(selected?'<span class="muted">'+esc(uiText(roles[selected.role]))+'</span>':'')+'<strong><bdi>'+esc(currentName)+'</bdi></strong>'+
+ return '<section class="profile-identity-overview"><h3>'+esc(uiText('Profile character'))+'</h3><div class="profile-identity-subject">'+(selected?'<span class="muted">'+esc(uiText(roles[assessment?.role]||roles[selected.role]))+'</span>':'')+'<strong><bdi>'+esc(currentName)+'</bdi></strong>'+
+ (selected&&(selected.relationshipStatus||'current')==='current'&&selected.name!==currentName?line(uiText('Current character'),'<bdi>'+esc(selected.name)+'</bdi>'):'')+
  (selected?.relationshipStatus==='confirmed'?'<span class="character-family-status identity-ownership-exception">'+esc(uiText('Current ownership not established'))+'</span>':'')+
  (previousNames.length?line(uiText('Previous name'),names(previousNames)):'')+
  (observedNames.length?line(uiText('Historical AM names'),names(observedNames)):'')+
