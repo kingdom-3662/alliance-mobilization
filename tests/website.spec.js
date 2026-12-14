@@ -2975,18 +2975,18 @@ test('progression outcome uses adjacent displayed observations and reverses plac
 });
 
 
-test('global footer uses adaptive branding and aligned event provenance',async({page})=>{
+test('global footer uses adaptive branding and aligned community identity',async({page})=>{
  for(const theme of ['dark','light']){
   for(const route of ['dashboard','events','players','signals','compare']){
    await page.goto('/#'+route);await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
    const footer=page.locator('.site-footer');
    await expect(footer).toHaveCount(1);
    await expect(footer.locator('.site-footer-brand')).toContainText('Kingdom 3662');
-   await expect(footer.locator('.site-footer-brand')).toContainText('Alliance Mobilization');
-   await expect(footer.locator('.site-footer-data')).toContainText('Latest recorded event');
-   await expect(footer.locator('#footerUpdated')).toHaveText(await page.evaluate(()=>D.updatedFromWorkbook||'No recorded event'));
+   await expect(footer.locator('.site-footer-brand')).toContainText('Built for our community.');
+   await expect(footer.locator('.site-footer-data,#footerUpdated')).toHaveCount(0);
+   await expect(footer.locator('.site-footer-links a')).toHaveCount(2);
    await expect(footer).not.toContainText('alliance-mobilization.xlsx');
-   const geometry=await footer.evaluate(el=>{const inner=el.querySelector('.site-footer-inner'),main=document.querySelector('main'),brand=el.querySelector('.site-footer-brand'),data=el.querySelector('.site-footer-data'),s=getComputedStyle(main),m=main.getBoundingClientRect(),b=brand.getBoundingClientRect(),d=data.getBoundingClientRect(),i=getComputedStyle(inner),r=inner.getBoundingClientRect();return {left:Math.abs(b.left-m.left-parseFloat(s.paddingLeft)),right:Math.abs(r.right-parseFloat(i.paddingRight)-m.right+parseFloat(s.paddingRight)),stacked:d.top>=b.bottom,small:innerWidth<=600,mark:getComputedStyle(el.querySelector('.site-footer-mark'),'::before').backgroundColor,headerMark:getComputedStyle(document.querySelector('.topbar .brand-mark'),'::before').backgroundColor}});
+   const geometry=await footer.evaluate(el=>{const inner=el.querySelector('.site-footer-inner'),main=document.querySelector('main'),brand=el.querySelector('.site-footer-brand'),data=el.querySelector('.site-footer-legal'),s=getComputedStyle(main),m=main.getBoundingClientRect(),b=brand.getBoundingClientRect(),d=data.getBoundingClientRect(),i=getComputedStyle(inner),r=inner.getBoundingClientRect();return {left:Math.abs(b.left-m.left-parseFloat(s.paddingLeft)),right:Math.abs(r.right-parseFloat(i.paddingRight)-m.right+parseFloat(s.paddingRight)),stacked:d.top>=b.bottom,small:innerWidth<=680,mark:getComputedStyle(el.querySelector('.site-footer-mark'),'::before').backgroundColor,headerMark:getComputedStyle(document.querySelector('.topbar .brand-mark'),'::before').backgroundColor}});
    expect(geometry.left).toBeLessThanOrEqual(2);expect(geometry.right).toBeLessThanOrEqual(2);
    expect(geometry.stacked).toBe(geometry.small);
    expect(geometry.mark).toBe(geometry.headerMark);
@@ -3004,7 +3004,7 @@ test('Dashboard introduction describes the recorded event scope',async({page})=>
  await expect(scope.locator('svg')).toHaveCount(1);
  await expect(scope.locator('svg')).toHaveAttribute('aria-hidden','true');
  await expect(scope).not.toContainText('latest:');
- await expect(page.locator('#footerUpdated')).toHaveText(await page.evaluate(()=>D.updatedFromWorkbook||'No recorded event'));
+ await expect(page.locator('#footerUpdated')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
 
@@ -3756,6 +3756,67 @@ test('Legal notice and privacy visual coverage in five languages and both appear
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
     await page.screenshot({path:testInfo.outputPath(name+'-'+theme+'-'+locale+'.png'),fullPage:true,animations:'disabled'});
    }
+  }
+ }
+});
+
+// Regression: compare actions use the same surface; approved K must be an actual layout, not merely present markup.
+test('approved heading geometry, neutral copy action and compact footer',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ await page.goto('/?lang=en#players');
+ const data=await page.evaluate(()=>{const a=D.assessmentRegistry.assessments,p=x=>D.players.find(y=>y.id===x.profileId),m=x=>profileHeaderModel(x,p(x),D);return {simple:a.find(x=>x.period==='current'&&x.role==='main'&&x.operation==='individual'&&x.profileId!==null).id,farm:a.find(x=>x.period==='current'&&x.operation==='individual'&&x.role==='farm'&&x.profileId!==null&&m(x).mainLink).id,secondary:a.find(x=>x.period==='current'&&x.operation==='individual'&&x.role==='secondary'&&x.profileId!==null&&m(x).mainLink).id,previous:a.find(x=>x.period==='historical'&&x.profileId!==null&&m(x).related.length).id,joint:a.find(x=>x.period==='current'&&x.operation==='joint'&&x.profileId!==null&&m(x).team)?.id,compare:D.players.slice(0,2).map(p=>assessmentPublicId(p))}});
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  let normal;
+  for(const route of ['dashboard','players','events','signals','search?q=Ares','compare','compare?'+new URLSearchParams({mode:'players',a:data.compare[0],b:data.compare[1]})]){
+   await page.goto('/?lang=en#'+route);
+   const button=page.locator('.page-share-action>.page-action-copy');await expect(button).toBeVisible();await page.mouse.move(0,0);
+   const style=await button.evaluate(el=>{const s=getComputedStyle(el),b=el.getBoundingClientRect(),h=document.querySelector('#app h1').getBoundingClientRect();return {background:s.backgroundColor,border:s.borderColor,width:b.width,height:b.height,center:Math.abs((b.top+b.bottom-h.top-h.bottom)/2)}});
+   if(!normal)normal={background:style.background,border:style.border};
+   expect(style.background).toBe(normal.background);expect(style.border).toBe(normal.border);expect(style.width).toBeCloseTo(44,0);expect(style.height).toBeCloseTo(44,0);expect(style.center).toBeLessThanOrEqual(2);
+   if(route==='compare')await expect(button).toBeDisabled();
+   if(route.startsWith('compare?'))await expect(button).toBeEnabled();
+  }
+  for(const [kind,id] of Object.entries({main:data.simple,farm:data.farm,secondary:data.secondary,previous:data.previous,joint:data.joint})){
+   if(!id)continue;
+   await page.goto('/?lang=en#player/'+encodeURIComponent(id));
+   const header=page.locator('.player-profile-header');await expect(header.locator('h1')).toBeVisible();
+   const geometry=await header.evaluate(el=>{const b=x=>x?.getBoundingClientRect(),h=b(el.querySelector('h1')),role=b(el.querySelector('.profile-assessment-context')),main=b(el.querySelector('.profile-main-link')),strip=b(el.querySelector('.profile-identity-strip')),identity=b(el.querySelector('.profile-identity-heading')),icon=b(el.querySelector('.profile-identity-heading>.profile-role-symbol'));return {hLeft:h.left,roleBottom:role?.bottom,mainLeft:main?.left,mainTop:main?.top,stripLeft:strip?.left,stripRight:strip?.right,stripTop:strip?.top,identityLeft:identity.left,identityRight:identity.right,iconBottom:icon.bottom,mainCount:el.querySelectorAll('.profile-main-link').length,stripCount:el.querySelectorAll('.profile-identity-strip').length}});
+   if(kind==='main'){expect(geometry.mainCount).toBe(0);expect(geometry.stripCount).toBe(0)}
+   if(kind==='farm'||kind==='secondary'){expect(geometry.stripCount).toBe(0);expect(Math.abs(geometry.mainLeft-geometry.hLeft)).toBeLessThanOrEqual(2);expect(geometry.mainTop).toBeGreaterThanOrEqual(geometry.roleBottom-1)}
+   if(kind==='previous'||kind==='joint'){expect(geometry.stripCount).toBe(1);expect(Math.abs(geometry.stripLeft-geometry.identityLeft)).toBeLessThanOrEqual(2);expect(Math.abs(geometry.stripRight-geometry.identityRight)).toBeLessThanOrEqual(2);expect(geometry.stripTop).toBeGreaterThanOrEqual(geometry.iconBottom-1)}
+   await header.screenshot({path:testInfo.outputPath('corrected-header-'+theme+'-'+kind+'.png'),animations:'disabled'});
+  }
+  await page.goto('/?lang=en#dashboard');
+  const footer=page.locator('.site-footer');const bounds=await footer.boundingBox();
+  expect(bounds.height).toBeLessThanOrEqual((await page.evaluate(()=>innerWidth))<=680?165:112);
+  for(const link of await footer.locator('.site-footer-links a').all()){await expect(link).toBeVisible();expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);}
+  await footer.screenshot({path:testInfo.outputPath('compact-footer-'+theme+'.png'),animations:'disabled'});
+ }
+});
+
+test('F8 footer aligns shield and community typography with legal links in every locale',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const lang of ['en','de','es','fr','pl']){
+   await page.goto('/?lang='+lang+'#dashboard');
+   const footer=page.locator('.site-footer');
+   await expect(footer.locator('.site-footer-community')).toHaveText(await page.evaluate(()=>uiText('Built for our community.')));
+   await expect(footer.locator('.site-footer-data,#footerUpdated')).toHaveCount(0);
+   const layout=await footer.evaluate(el=>{
+    const rect=s=>el.querySelector(s).getBoundingClientRect();
+    const textRect=s=>{const r=document.createRange();r.selectNodeContents(el.querySelector(s));return r.getBoundingClientRect()};
+    const title=rect('.site-footer-name'),community=rect('.site-footer-community'),logo=rect('.site-footer-mark'),brand=rect('.site-footer-brand'),legal=rect('.site-footer-legal');
+    const line=textRect('.site-footer-community'),links=[...el.querySelectorAll('.site-footer-links a')];
+    const c=getComputedStyle(el.querySelector('.site-footer-community'));
+    return {small:innerWidth<=680,stacked:legal.top>=brand.bottom-1,logoCenter:Math.abs((logo.top+logo.bottom-title.top-community.bottom)/2),titleAxis:Math.abs(title.left-community.left),legalIndent:Math.abs(legal.left-title.left),legalAxes:links.map(a=>{const r=document.createRange();r.selectNodeContents(a);return Math.abs(r.getBoundingClientRect().bottom-line.bottom)}),sameBottom:links.every(a=>{const s=getComputedStyle(a);return s.fontSize===c.fontSize&&s.lineHeight===c.lineHeight&&s.fontWeight===c.fontWeight}),overflow:document.documentElement.scrollWidth-innerWidth,targets:links.map(a=>a.getBoundingClientRect().height)};
+   });
+   expect(layout.stacked).toBe(layout.small);expect(layout.logoCenter).toBeLessThanOrEqual(1);expect(layout.titleAxis).toBeLessThanOrEqual(1);expect(layout.sameBottom).toBe(true);expect(layout.overflow).toBeLessThanOrEqual(2);
+   if(!layout.small)expect(layout.legalAxes.every(v=>v<=2)).toBe(true);
+   else expect(layout.legalIndent).toBeLessThanOrEqual(2);
+   expect(layout.targets).toHaveLength(2);expect(layout.targets.every(h=>h>=44)).toBe(true);
+   await footer.screenshot({path:testInfo.outputPath('F8-footer-'+theme+'-'+lang+'.png'),animations:'disabled'});
   }
  }
 });
