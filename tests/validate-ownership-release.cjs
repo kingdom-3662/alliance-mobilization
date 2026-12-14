@@ -128,6 +128,11 @@ if(fs.existsSync(releasePath)){
    }
    for(const name of qualification.protectedNames)assert.ok(dec.rows.some(r=>r.displayName===name));
    assert.ok(!dec.rows.some(r=>r.displayName==='・ Ares ・'));
+   for(const [wrong,right] of Object.entries(qualification.transcriptionCorrections||{})){
+    assert.ok(!dec.rows.some(r=>r.displayName===wrong));
+    const p=appended.players.find(p=>p.id===right);assert.ok(p&&p.currentName===right);assert.ok(!p.names.includes(wrong));
+    assert.ok(!appended.players.some(p=>p.id===wrong));
+   }
   }else assert.deepEqual(appended.characterFamilies,actual.characterFamilies);
   assert.deepEqual(appended.profileRedirects,actual.profileRedirects);
   assert.deepEqual(appended.retiredProfileIds,actual.retiredProfileIds);
@@ -145,7 +150,7 @@ if(fs.existsSync(releasePath)){
   for(const e of appended.events.slice(actual.events.length)){
    const raw=current.events.find(x=>x.id===e.id);
    assert.equal(e.rows.length,raw.rows.length);
-   e.rows.forEach((r,i)=>{const a=e.id===qualification.eventId?qualification.assignments[raw.rows[i].displayName]:null;const expected=a?.kind==='transcription'?{...raw.rows[i],name:a.name,displayName:a.name}:raw.rows[i];assert.deepEqual({...r,playerId:raw.rows[i].playerId},expected);});
+   e.rows.forEach((r,i)=>{const a=e.id===qualification.eventId?qualification.assignments[raw.rows[i].displayName]:null;const correction=e.id===qualification.eventId?qualification.transcriptionCorrections?.[raw.rows[i].displayName]:null;const label=correction||(a?.kind==='transcription'?a.name:null);const expected=label?{...raw.rows[i],name:label,displayName:label}:raw.rows[i];assert.deepEqual({...r,playerId:raw.rows[i].playerId},expected);});
   }
   // A two-sided, keyed transfer with unambiguous old/current names must
   // preserve the former name on every card showing the current character.
