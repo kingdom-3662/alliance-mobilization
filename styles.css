@@ -3430,7 +3430,8 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 @media(max-width:480px){.participation-year-summary.disclosure-row{grid-template-columns:42px minmax(0,1fr) auto auto 20px;gap:var(--space-xs)}.participation-controls .participation-legend{flex-basis:100%}.participation-controls .participation-expand-all{margin-left:0}}
 /* Refined Option H: role-led layout, explicit relationship status and six-row disclosure. */
 .profile-character-family{padding:var(--card-padding);margin-block:var(--space-lg);min-width:0}
-.profile-character-family>.disclosure-row{padding:0}
+.profile-character-family>.disclosure-row{display:flex;align-items:center;min-height:48px;padding:var(--space-xs) 0}
+.profile-character-family>.disclosure-row>.disclosure-heading{min-height:44px}
 .profile-character-family>.character-family-content{padding-top:var(--space-section);gap:var(--space-section)}
 .character-family-content{display:grid;gap:var(--space-md);padding-top:var(--space-sm);min-width:0}
 .character-family-pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--space-section);align-items:start;min-width:0}
