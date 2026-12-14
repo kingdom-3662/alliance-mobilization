@@ -724,5 +724,9 @@
   "Historical: {count}": "Personajes anteriores: {count}",
   "Active teams: {count}": "Equipos activos: {count}",
   "Changes: {count}": "Cambios: {count}",
-  "Helmet": "Casco"
+  "Helmet": "Casco",
+  "Character identity": "Identidad del personaje",
+  "Historical AM names": "Nombres históricos de AM",
+  "Historical AM names: {count}": "Nombres históricos de AM: {count}",
+  "Family history": "Historial familiar"
 }

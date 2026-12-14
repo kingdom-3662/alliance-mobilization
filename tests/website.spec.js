@@ -1525,7 +1525,7 @@ test('shared in-page navigation focuses every section without changing route or 
  const routes=[
   ['dashboard',3],['events',5],['players',2],
   ['signals',data.hasSignals?3:0],
-  ['player/'+encodeURIComponent(data.playerId),4],
+  ['player/'+encodeURIComponent(data.playerId),5],
   ['event/'+encodeURIComponent(data.eventId),5]
  ];
  const output=path.join('screenshots',testInfo.project.name);
@@ -3202,11 +3202,11 @@ test('participation disclosure uses standard icons and compact legend; Option H 
   const source={players:D.players,characterFamilies:{schemaVersion:1,publicationApproved:true,profiles:{[String(player.id)]:family}}};
   D.characterFamilies={...source.characterFamilies,publicationApproved:false};
   route();
-  const blocked=document.querySelectorAll('#app .profile-character-family').length;
+  const blocked=document.querySelectorAll('#app .identity-family-section').length;
   const malformed=structuredClone(source);malformed.characterFamilies.profiles[String(player.id)].characters.push(characters[0]);
   D.characterFamilies=malformed.characterFamilies;
   route();
-  const invalid=document.querySelectorAll('#app .profile-character-family').length;
+  const invalid=document.querySelectorAll('#app .identity-family-section').length;
   D.characterFamilies=source.characterFamilies;
   route();
   const card=document.querySelector('#app .profile-character-family');
@@ -3254,7 +3254,7 @@ test('participation disclosure uses standard icons and compact legend; Option H 
  await expect(jointRow).toBeVisible();
  await expect(jointRow.getByText('Governor ID',{exact:false})).toHaveCount(0);
  await expect(farmGroup.getByText('Fictional jointly operated farm',{exact:true})).toHaveCount(0);
- const history=card.locator('.character-family-disclosure').filter({has:page.getByText('Character history',{exact:true})});
+ const history=card.locator('.character-family-disclosure').filter({has:page.getByText('Family history',{exact:true})});
  await history.locator('summary').first().click();
  await expect(history.locator('table.character-family-history-table').getByRole('columnheader',{name:'Date',exact:true})).toBeVisible();
  await expect(history.getByText('Operation changed',{exact:true})).toBeVisible();
@@ -3378,9 +3378,9 @@ test('real released character families are translated in all five locales and sh
  test.setTimeout(120000);
  for(const lang of ['en','de','es','fr','pl']){
   await page.goto('/?lang='+lang+'#player/AndziaCAV');
-  const card=page.locator('.profile-character-family'),t=await page.evaluate(()=>({family:uiText('Character family'),main:uiText('Main and secondary characters'),farms:uiText('Farm characters'),count:uiMessage('Characters: {count}',{count:uiNumber(45)}),unknown:uiText('Current ownership not established'),more:uiMessage('More characters ({first}–{last})',{first:uiNumber(7),last:uiNumber(43)}),historical:uiText('Historical relationships'),history:uiText('Character history')}));
+  const card=page.locator('.profile-character-family'),t=await page.evaluate(()=>({family:uiText('Character identity'),main:uiText('Main and secondary characters'),farms:uiText('Farm characters'),count:uiMessage('Characters: {count}',{count:uiNumber(45)}),unknown:uiText('Current ownership not established'),more:uiMessage('More characters ({first}–{last})',{first:uiNumber(7),last:uiNumber(43)}),historical:uiText('Historical relationships'),history:uiText('Family history')}));
   await expect(card.locator('.disclosure-title').first()).toHaveText(t.family);
-  await expect(card.locator('.disclosure-meta').first()).toHaveText(t.count);
+  await expect(card.locator('.disclosure-meta').first()).toContainText(t.count);
   await card.locator('summary').first().press('Enter');
   await expect(card.getByRole('heading',{name:t.main,exact:true})).toBeVisible();
   await expect(card.getByRole('heading',{name:t.farms,exact:true})).toBeVisible();
@@ -3402,4 +3402,56 @@ test('real released character families are translated in all five locales and sh
   await expect(card.locator('.character-family-history-table')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
+});
+
+
+test('unified identity retains physical history and separate scoring profiles',async({page})=>{
+ await page.goto('/?lang=en#player/3Andzia3');
+ const card=page.locator('.profile-character-identity');
+ await expect(card).toHaveCount(1);
+ await expect(page.locator('.detail-head')).not.toContainText('No recorded name changes');
+ await expect(page.locator('.profile-name-history')).toHaveCount(0);
+ await expect(card.locator('summary').first()).toContainText('Character identity');
+ await card.locator('summary').first().click();
+ const overview=card.locator('.profile-identity-overview');
+ await expect(overview).toContainText('3Andzia3');
+ await expect(overview).toContainText('świoniu farm');
+ await expect(overview).toContainText('Acquired from swioniu');
+ const names=await page.evaluate(()=>{
+  const p=D.players.find(p=>p.id==='3Andzia3'),i=profileIdentity(p),other=D.players.find(p=>p.id==='乂Andzia3乂');
+  return {former:i.previousNames,search:governorSearchMatches('świoniu farm').map(x=>x.player.id),directory:sortedPlayers('świoniu farm').map(x=>x.id),other:profileIdentity(other).previousNames,distinct:p.id!==other.id};
+ });
+ expect(names.former).toContain('świoniu farm');expect(names.search).toContain('3Andzia3');expect(names.directory).toContain('3Andzia3');expect(names.other).not.toContain('świoniu farm');expect(names.distinct).toBe(true);
+ const fallback=await page.evaluate(()=>{const p=D.players.find(p=>!approvedCharacterFamily(p)&&p.names?.some(n=>n!==p.currentName));return p?{id:p.id,names:profileIdentity(p).observedNames}:null});
+ if(fallback){await page.goto('/?lang=en#player/'+encodeURIComponent(fallback.id));await card.locator('summary').first().click();for(const n of fallback.names)await expect(card.locator('.profile-identity-overview')).toContainText(n);}
+ await page.goto('/?lang=en#player/3Andzia3');
+ await page.locator('.in-page-navigation').getByText('Character identity',{exact:true}).click();
+ await expect(card.locator('summary').first()).toBeVisible();
+});
+
+
+test('Unicode-aware identity search preserves exact names and distinct profiles',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const checks=await page.evaluate(()=>{
+  const pairs=[['swioniu','świoniu'],['Veto','Vɛƭơ'],['Wiedzmin','WiedźmiN'],['Symphony','Symphоny'],['Fireball','Firebаll'],['VTG','V T G'],['Lodz','Łódź'],['SEMİHBZ14','SEMiHBZ14']];
+  const folds=pairs.map(([a,b])=>({a,b,equal:foldPlayerSearchName(a)===foldPlayerSearchName(b)}));
+  const names=['swioniu','świoniu','Veto','Vɛƭơ','Andzia3','3Andzia3','乂Andzia3乂','świoniu farm'];
+  const searches=names.map(q=>({q,global:governorSearchMatches(q).map(m=>({id:m.player.id,name:m.player.currentName,former:m.former})),directory:sortedPlayers(q).map(p=>p.id)}));
+  return {folds,searches};
+ });
+ for(const pair of checks.folds)expect(pair.equal,pair.a+' / '+pair.b).toBe(true);
+ for(const entry of checks.searches)expect([...entry.directory].sort(),entry.q).toEqual(entry.global.map(m=>m.id).sort());
+ const get=q=>checks.searches.find(s=>s.q===q).global;
+ expect(get('swioniu').map(p=>p.name)).toContain('świoniu');
+ expect(get('Veto').map(p=>p.name)).toContain('Vɛƭơ');
+ expect(get('Veto').find(p=>p.name==='Vɛƭơ').former).toBeNull();
+ expect(get('Vɛƭơ')[0].name).toBe('Vɛƭơ');
+ expect(get('Andzia3').map(p=>p.id)).toEqual(expect.arrayContaining(['3Andzia3','乂Andzia3乂']));
+ expect(get('3Andzia3')[0].id).toBe('3Andzia3');
+ expect(get('乂Andzia3乂')[0].id).toBe('乂Andzia3乂');
+ await page.locator('#globalSearch').fill('Veto');
+ await expect(page.locator('#globalSearchResults')).toContainText('Vɛƭơ');
+ await page.goto('/?lang=en#compare');
+ await page.locator('#compare-a').fill('Veto');
+ await expect(page.locator('#compare-a-options')).toContainText('Vɛƭơ');
 });

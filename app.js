@@ -628,11 +628,9 @@ document.addEventListener('click',e=>{
 const globalSearch=document.getElementById('globalSearch'),globalSearchPopup=document.getElementById('globalSearchPopup'),globalSearchResults=document.getElementById('globalSearchResults'),globalSearchStatus=document.getElementById('globalSearchStatus');
 let globalSearchMatches=[],globalSearchActive=-1,pendingGlobalQuery=null;
 function governorSearchMatches(query){
- const q=query.trim().toLowerCase();if(!q)return [];
- return D.players.flatMap(p=>{
-  const name=String(p.currentName),current=name.toLowerCase(),former=(p.names||[]).filter(n=>n!==name).find(n=>String(n).toLowerCase().includes(q));
-  const score=current===q?0:current.startsWith(q)?1:current.includes(q)?2:former?3:4;
-  return score===4?[]:[{player:p,former:score===3?former:null,score}];
+ return D.players.flatMap(player=>{
+  const match=profileNameSearchMatch(player,query);
+  return match?[{player,...match}]:[];
  }).sort((a,b)=>a.score-b.score||a.player.currentName.localeCompare(b.player.currentName)||String(a.player.id).localeCompare(String(b.player.id)));
 }
 function closeGlobalSearch(){
