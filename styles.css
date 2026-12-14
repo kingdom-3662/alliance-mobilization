@@ -3605,3 +3605,7 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .player-profile-header .profile-related-link:hover{background:var(--ui-selected);border-color:var(--ui-focus)}
 .player-profile-header .profile-related-link:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 @media(max-width:480px){.player-profile-header .profile-current-links{grid-template-columns:1fr}}
+
+.profile-main-link{display:flex;align-items:center;gap:var(--space-sm) var(--space-md);flex-wrap:wrap;font-size:var(--type-support);min-width:0}
+.profile-main-link a{display:inline-flex;align-items:center;gap:var(--space-sm);min-height:44px;min-width:24px;max-width:100%;overflow-wrap:anywhere}
+.profile-main-link a bdi{min-width:0;overflow-wrap:anywhere}
