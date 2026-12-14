@@ -554,16 +554,28 @@ function familyDate(value){
  const date=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
  return date.toISOString().slice(0,10)===value?new Intl.DateTimeFormat(uiLanguage(),{dateStyle:'medium',timeZone:'UTC'}).format(date):'';
 }
+// Physical history is a navigation projection, never a second scoring population.
+function relatedAssessmentHistory(assessment,data=D){
+ if(!assessment||!Array.isArray(assessment.characterKeys)||!assessment.characterKeys.length)return [];
+ const keys=new Set(assessment.characterKeys);
+ return (data.assessmentRegistry?.assessments||[]).filter(a=>a.id!==assessment.id&&Array.isArray(a.characterKeys)&&a.characterKeys.some(k=>keys.has(k))).sort((a,b)=>Number(b.period==='current')-Number(a.period==='current')||a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
+}
+function assessmentHistorySection(assessment,data=D){
+ const related=relatedAssessmentHistory(assessment,data);
+ if(!related.length)return '';
+ return '<section class="character-family-group"><div class="character-family-group-heading"><h3>'+esc(uiText('Related assessments'))+'</h3></div>'+assessmentRouteChoice(related,id=>'#player/'+encodeURIComponent(id))+'</section>';
+}
 function profileCharacterFamily(player,data=D){
  const projection=profileIdentity(player,data),family=projection.family;
  const nameCount=projection.previousNames.length+projection.observedNames.length;
  const nameSummary=[projection.previousNames.length?uiMessage(projection.previousNames.length===1?'{count} former name':'{count} former names',{count:uiNumber(projection.previousNames.length)}):'',projection.observedNames.length?uiMessage('Historical AM names: {count}',{count:uiNumber(projection.observedNames.length)}):''].filter(Boolean).join(' · ')||uiText('No recorded name changes');
  const overview=profileIdentityOverview(projection);
+ const assessmentHistory=assessmentHistorySection(data.assessmentRegistry?.assessments?.find(a=>a.profileId===player.id),data);
  const wrap=(summary,content)=>'<details class="card profile-character-family profile-character-identity" aria-labelledby="profileCharacterFamilyHeading"><summary class="disclosure-row"><h2 class="disclosure-heading" id="profileCharacterFamilyHeading">'+signalMetricIcon('users','disclosure-icon')+'<span class="disclosure-copy"><span class="disclosure-title">'+esc(uiText('Character identity'))+'</span><span class="disclosure-meta">'+esc(summary)+'</span></span>'+signalMetricIcon('chevronDown','disclosure-chevron')+'</h2></summary><div class="character-family-content">'+content+'</div></details>';
- if(!family)return wrap(nameSummary,overview);
+ if(!family)return wrap(nameSummary,overview+assessmentHistory);
  const roleLabels={main:'Main character',secondary:'Secondary character',farm:'Farm',unknown:'Unknown role'};
  const role=c=>esc(uiText(roleLabels[c.role]));
- const name=c=>c.profileId!=null&&String(c.profileId)!==String(player.id)?'<a class="player-link" href="#player/'+encodeURIComponent(c.profileId)+'"><bdi>'+esc(c.name)+'</bdi></a>':'<bdi>'+esc(c.name)+'</bdi>';
+ const name=c=>{const target=data.assessmentRegistry?.assessments?.find(a=>a.profileId===c.profileId&&a.profileId!==null);return c.profileId!=null&&String(c.profileId)!==String(player.id)?'<a class="player-link" href="#player/'+encodeURIComponent(target?.id||c.profileId)+'"><bdi>'+esc(c.name)+'</bdi></a>':'<bdi>'+esc(c.name)+'</bdi>';};
  const key=c=>c.characterKey||c.governorId;
  const status=c=>c.relationshipStatus||'current';
  const selected=c=>projection.selected&&key(c)===key(projection.selected);
@@ -612,7 +624,7 @@ function profileCharacterFamily(player,data=D){
  const formerTeams=(family.teams||[]).filter(t=>t.status==='former'||t.dissolved);
  const familyContent=roleLayout(individual)+activeTeams.map(teamContent).join('')+group('Historical relationships',list(historical,'role'),historical.length)+formerTeams.map(teamContent).join('');
  const content=overview+(family.characters.length>1||activeTeams.length||formerTeams.length||!projection.selected?'<div class="identity-family-section"><h3>'+esc(uiText('Character family'))+'</h3>'+familyContent+'</div>':'')+(history?familyDisclosure('Family history',uiMessage('Changes: {count}',{count:count(orderedHistory.length)}),history,'history','character-family-history'):'')+'<p class="muted character-family-note">'+esc(uiText('Character scores remain separate.'))+'</p>';
- return wrap(summaryParts.join(' · '),content);
+ return wrap(summaryParts.join(' · '),content+assessmentHistory);
 }
 
 // Assessment context is explicit release metadata, never inferred from names or activity.
