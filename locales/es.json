@@ -737,5 +737,9 @@
   "Unqualified role": "Rol sin confirmar",
   "Unqualified operation": "Gestión sin confirmar",
   "Historical assessment": "Evaluación histórica",
-  "Unqualified period": "Periodo sin confirmar"
+  "Unqualified period": "Periodo sin confirmar",
+  "Assessment scope": "Alcance de evaluación",
+  "Current assessments": "Evaluaciones actuales",
+  "Historical assessments": "Evaluaciones históricas",
+  "All assessments": "Todas las evaluaciones"
 }
