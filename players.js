@@ -598,7 +598,7 @@ function profileCharacterFamily(player,data=D){
 
 // Assessment context is explicit release metadata, never inferred from names or activity.
 function profileAssessmentContext(p){
- const a=data.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id);
+ const a=D.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id);
  if(!a)return '';
  const roles={main:'Main character',farm:'Farm character',secondary:'Secondary character',unqualified:'Unqualified role'};
  const parts=[roles[a.role]||roles.unqualified];
