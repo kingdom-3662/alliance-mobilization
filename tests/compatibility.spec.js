@@ -1167,6 +1167,49 @@ test('language disclosure is keyboard accessible and localized without changing 
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
 
+test('language changes preserve reading position, nested disclosure state and character search',async({page})=>{
+ test.setTimeout(90000);
+ await page.goto('/?lang=en#players');
+ await page.goto('/?lang=en#player/'+encodeURIComponent(await publicAssessmentId(page,'AndziaCAV')));
+ const card=page.locator('.profile-character-identity'),summary=card.locator(':scope > summary');
+ await summary.click();
+ const more=card.locator('.character-family-more').first(),search=card.locator('.identity-character-search').first();
+ await more.locator(':scope > summary').click();await expect(more).toHaveAttribute('open','');
+ // Preserve both explicitly closed years and open nested family batches.
+ const year=page.locator('.participation-year').first();
+ if(await year.evaluate(el=>el.open))await year.locator(':scope > summary').click();
+ await expect(year).not.toHaveAttribute('open','');
+ await search.fill('AndziaARCHmini9');
+ const expectedRows=await card.locator('tr[data-identity-search-name]:not([hidden])').count();
+ expect(expectedRows).toBeGreaterThan(0);
+ const control=page.locator('#languageControl');
+ const anchor=card.locator('#profileCharacterFamilyHeading');
+ const position=await anchor.evaluate(el=>{
+  const sticky=Math.max(document.querySelector('.topbar').getBoundingClientRect().bottom,document.querySelector('#app > .in-page-navigation').getBoundingClientRect().bottom);
+  window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-sticky-8,behavior:'instant'});
+  return {top:el.getBoundingClientRect().top,y:window.scrollY,hash:location.hash};
+ });
+ expect(position.y).toBeGreaterThan(100);
+ for(const lang of ['de','es','fr','pl','en']){
+  await control.locator('summary').click();
+  await control.locator('input[value="'+lang+'"]').check();
+  await expect(page.locator('html')).toHaveAttribute('lang',lang);
+  await expect(card).toHaveAttribute('open','');
+  await expect(more).toHaveAttribute('open','');
+  await expect(year).not.toHaveAttribute('open','');
+  await expect(search).toHaveValue('AndziaARCHmini9');
+  await expect(card.locator('tr[data-identity-search-name]:not([hidden])')).toHaveCount(expectedRows);
+  await expect(summary.locator('.disclosure-title')).toHaveText(await page.evaluate(()=>uiText('Characters & history')));
+  await expect.poll(()=>anchor.evaluate(el=>Math.abs(el.getBoundingClientRect().top-position.top))).toBeLessThanOrEqual(32);
+  expect(await page.evaluate(()=>location.hash)).toBe(position.hash);
+  expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(100);
+ }
+ await search.fill('');await expect(more).toHaveAttribute('open','');
+ await more.locator(':scope > summary').click();
+ await control.locator('summary').click();await control.locator('input[value="de"]').check();
+ await expect(more).not.toHaveAttribute('open','');
+});
+
 test('optional appearance storage can be withdrawn; pagination stays in memory',async({page})=>{
  await page.emulateMedia({colorScheme:'light'});await page.goto('/?lang=en#players');
  const control=page.locator('#appearanceControl');
