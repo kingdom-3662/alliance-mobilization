@@ -143,3 +143,8 @@ Rechecked public references: GitHub Pages documentation confirms visitor IP logg
 | Final five-language texts | Updated drafts ready for review, not final approved notices. Preserve draft markers and deployment gate. Confirm final wording, approval, then staged rendering and production verification. |
 
 Private-source migration remains deferred, not waived. Do not conflate field publication approval or a green CI result with a final legal determination. No private evidence or contact values belong in this PR.
+
+
+## Operator final approval — 14 December 2026
+
+The operator explicitly confirmed that all legal decisions and the final notices are approved from their perspective and requested completion of the consolidated release following PR #376. This supersedes the earlier outstanding operator-approval status; do not repeat the operating-policy questionnaire. It does not independently establish legal compliance, hosting contract facts, delivery of contact email, private notification evidence, or completed suppression checks. Reconcile all five actual notice texts, avoid unsupported factual claims, keep contact values secret-only, and validate staging before enabling public pages. The separate private-source migration remains deferred. Record deployment and operational evidence only after verification.

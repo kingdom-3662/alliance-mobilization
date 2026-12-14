@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "confirmedOn": "2026-12-14",
+  "scope": "physical-character name continuity only",
+  "mappings": [
+    {
+      "formerName": "ms2 F1",
+      "confirmedName": "Aresf0"
+    },
+    {
+      "formerName": "ms2 F2",
+      "confirmedName": "ms2 F2"
+    },
+    {
+      "formerName": "ms2 F3",
+      "confirmedName": "Aresafarma1"
+    },
+    {
+      "formerName": "ms2 F4",
+      "confirmedName": "Aresfffa2"
+    },
+    {
+      "formerName": "ms2 F5",
+      "confirmedName": "Aresfffa3"
+    },
+    {
+      "formerName": "ms2 F6",
+      "confirmedName": "Aresfafa"
+    },
+    {
+      "formerName": "ms2 F7",
+      "confirmedName": "AresfffQ"
+    },
+    {
+      "formerName": "ms2 F8",
+      "confirmedName": "Aresfar3"
+    }
+  ]
+}

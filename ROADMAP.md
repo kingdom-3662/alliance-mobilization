@@ -48,6 +48,10 @@ Legal pages are an explicit remaining release workstream, not a deferred future 
 4. Finalize Legal notice and Privacy policy in English, German, Spanish, French and Polish. Confirm contact configuration through the existing secret-only check; validate direct links, language switching, long-text layout, accessibility, storage/network behavior and staged production output. Obtain explicit final notice approval before removing draft markers or the deployment safeguard. Do not publish unfinished notices or private evidence.
 5. Verify the production legal pages and close or explicitly document any unresolved release requirements. Package C consolidates final data, design, localization, accessibility, runtime and documentation audit after the legal package; retain open manual verification tasks. Include language switching view continuity: preserve reading position, nested open/closed disclosures, current filters and table scroll; language changes must not navigate or reset the view. The legal publication and deferred private-source migration remain distinct; no repository visibility change or destructive history rewrite is authorized.
 
+## Consolidated final AM release — PR #377
+
+PR #376 passed CI 49341933162 and merged at `6a462bd`. The C3 responsive profile header and shared page actions are the approved baseline. The operator confirmed final legal approval on 14 December 2026; no repeat general questionnaire. Consolidate remaining identity name-continuity reconciliation, notice publication preparation, and final verification in this PR. Keep private operational evidence out of the public repository. Do not equate approval with independent legal certification or invent hosting facts. The ms2 confirmation is recorded in `ms2-farm-qualification.json`; exact physical keys, historical score separation and undated name history must be verified before activation. Preserve the existing release fingerprints and append-only contract. Complete the production and manual checks only on actual evidence; the future Performance Hub and private-source migration remain separate.
+
 ## Development cycle
 
 | Phase | Status | Exit criteria |
