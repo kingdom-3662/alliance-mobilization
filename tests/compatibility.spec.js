@@ -1200,7 +1200,7 @@ test('language changes preserve reading position, nested disclosure state and ch
   await expect(search).toHaveValue('AndziaARCHmini9');
   await expect(card.locator('tr[data-identity-search-name]:not([hidden])')).toHaveCount(expectedRows);
   await expect(summary.locator('.disclosure-title')).toHaveText(await page.evaluate(()=>uiText('Characters & history')));
-  await expect.poll(()=>anchor.evaluate(el=>Math.abs(el.getBoundingClientRect().top-position.top))).toBeLessThanOrEqual(32);
+  await expect.poll(()=>anchor.evaluate((el,top)=>Math.abs(el.getBoundingClientRect().top-top),position.top)).toBeLessThanOrEqual(32);
   expect(await page.evaluate(()=>location.hash)).toBe(position.hash);
   expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(100);
  }
