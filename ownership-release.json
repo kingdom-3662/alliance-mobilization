@@ -4229,6 +4229,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-9d2f0aab3edd9ab304da7820e41a22a4"
@@ -4553,6 +4558,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -4879,6 +4889,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-9b4dc94ccfbccf8ff132159e19b6548d"
@@ -5204,6 +5219,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-18b3bb553325e1f8ac025af5d6930c85"
@@ -5528,6 +5548,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -6075,6 +6100,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-537f6c114f496da7f1224349bf9b8ecc"
@@ -6099,21 +6129,24 @@
           "name": "AresF2",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "AresF2"
+          "profileId": "AresF2",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "name": "Ares f",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "Ares f"
+          "profileId": "Ares f",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "name": "AresFf3",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "AresFf3"
+          "profileId": "AresFf3",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-a659f44b9703c2e6416029c03e6c72cd",
@@ -6186,21 +6219,24 @@
           "name": "AresF2",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "Ares f",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
@@ -6559,6 +6595,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -7894,6 +7935,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-b942071e789fc1d28be312cd7c671954"
@@ -8160,25 +8206,28 @@
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "name": "świoniu v1",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "name": "świoniu v2",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "name": "świoniu v3",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-364208624d0f65387c550aefb9c21d9e",
-          "name": "swioniu vs",
+          "name": "FarmFarm",
           "role": "farm",
-          "relationshipStatus": "historical",
+          "relationshipStatus": "confirmed",
           "profileId": "swioniu vs"
         }
       ],
@@ -8208,21 +8257,24 @@
           "name": "świoniu v1",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "świoniu v2",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "świoniu v3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "previous_name",
@@ -8243,6 +8295,16 @@
           "kind": "previous_name",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu vs",
+          "characterKey": "character-364208624d0f65387c550aefb9c21d9e"
         }
       ],
       "currentCharacterKey": "character-d7d07162a8ea1d4471e76457ebab6d0a"
@@ -8642,6 +8704,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-c4ae4cb16d3585295ed5ab5f0f3f098c"
@@ -8666,21 +8733,24 @@
           "name": "AresF2",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "AresF2"
+          "profileId": "AresF2",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "name": "Ares f",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "Ares f"
+          "profileId": "Ares f",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "name": "AresFf3",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "AresFf3"
+          "profileId": "AresFf3",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-a659f44b9703c2e6416029c03e6c72cd",
@@ -8753,21 +8823,24 @@
           "name": "AresF2",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "Ares f",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
@@ -9401,6 +9474,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-d9e1416d7fa5601a586cdb9548740306"
@@ -9804,6 +9882,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-192d74aebcb241fa60327155f0f8d066"
@@ -9829,25 +9912,28 @@
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "name": "świoniu v1",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "name": "świoniu v2",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "name": "świoniu v3",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-364208624d0f65387c550aefb9c21d9e",
-          "name": "swioniu vs",
+          "name": "FarmFarm",
           "role": "farm",
-          "relationshipStatus": "historical",
+          "relationshipStatus": "confirmed",
           "profileId": "swioniu vs"
         }
       ],
@@ -9877,21 +9963,24 @@
           "name": "świoniu v1",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "świoniu v2",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "świoniu v3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "previous_name",
@@ -9912,8 +10001,19 @@
           "kind": "previous_name",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu vs",
+          "characterKey": "character-364208624d0f65387c550aefb9c21d9e"
         }
-      ]
+      ],
+      "currentCharacterKey": "character-36929d1708ab57c414394fa1d6f82f79"
     },
     "Mariusz 42": {
       "characters": [
@@ -10602,6 +10702,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-748fb4cf66e6f3a3ebf0fc83810be31a"
@@ -11130,6 +11235,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -11912,6 +12022,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -12800,6 +12915,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-f5b02695bc52f24656dbfa77b0d045d6"
@@ -13143,6 +13263,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-9e579134a8c06660440cc8e5195e13ce"
@@ -13362,25 +13487,28 @@
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "name": "świoniu v1",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "name": "świoniu v2",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "name": "świoniu v3",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-364208624d0f65387c550aefb9c21d9e",
-          "name": "swioniu vs",
+          "name": "FarmFarm",
           "role": "farm",
-          "relationshipStatus": "historical",
+          "relationshipStatus": "confirmed",
           "profileId": "swioniu vs"
         }
       ],
@@ -13410,21 +13538,24 @@
           "name": "świoniu v1",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "świoniu v2",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "świoniu v3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "previous_name",
@@ -13445,6 +13576,16 @@
           "kind": "previous_name",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu vs",
+          "characterKey": "character-364208624d0f65387c550aefb9c21d9e"
         }
       ],
       "currentCharacterKey": "character-36929d1708ab57c414394fa1d6f82f79"
@@ -13769,6 +13910,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -14095,6 +14241,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-882b1638d9019775b5797c326bb44ab4"
@@ -14419,6 +14570,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -14745,6 +14901,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-820242d3ac917ef85fda0ae669979a9b"
@@ -15069,6 +15230,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -15420,6 +15586,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -15877,6 +16048,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-f2aaf176c3b25a889c9674d87b42262d"
@@ -16201,6 +16377,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -16598,6 +16779,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-5780a0d551c2dd8c4c5938647fa4f3cb"
@@ -16922,6 +17108,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -17274,6 +17465,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-77cbc81f341ead8918050816903c63b8"
@@ -17598,6 +17794,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -18055,6 +18256,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-92ae165727ce2a2e11120800756f8848"
@@ -18379,6 +18585,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -18705,6 +18916,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-fcb31f044e17c847e10f20dc06cd8e8f"
@@ -19029,6 +19245,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -19470,6 +19691,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -20010,6 +20236,11 @@
         {
           "kind": "previous_name",
           "name": "świoniu farm",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
@@ -21162,6 +21393,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-3ba2ffe090fa6d92b293d4885bba6177"
@@ -21487,6 +21723,11 @@
           "kind": "previous_name",
           "name": "świoniu farm",
           "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
         }
       ],
       "currentCharacterKey": "character-d5b49b3153a34104c04544c784ac4822"
@@ -21537,21 +21778,24 @@
           "name": "AresF2",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "AresF2"
+          "profileId": "AresF2",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "name": "Ares f",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "Ares f"
+          "profileId": "Ares f",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "name": "AresFf3",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "AresFf3"
+          "profileId": "AresFf3",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-a659f44b9703c2e6416029c03e6c72cd",
@@ -21624,21 +21868,24 @@
           "name": "AresF2",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "Ares f",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
@@ -22044,21 +22291,24 @@
           "name": "AresF2",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "AresF2"
+          "profileId": "AresF2",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "name": "Ares f",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "Ares f"
+          "profileId": "Ares f",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "name": "AresFf3",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "AresFf3"
+          "profileId": "AresFf3",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-a659f44b9703c2e6416029c03e6c72cd",
@@ -22131,21 +22381,24 @@
           "name": "AresF2",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "Ares f",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
@@ -22205,21 +22458,24 @@
           "name": "AresF2",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "AresF2"
+          "profileId": "AresF2",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "name": "Ares f",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "Ares f"
+          "profileId": "Ares f",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "name": "AresFf3",
           "role": "farm",
           "relationshipStatus": "historical",
-          "profileId": "AresFf3"
+          "profileId": "AresFf3",
+          "until": "2026-08-08"
         },
         {
           "characterKey": "character-a659f44b9703c2e6416029c03e6c72cd",
@@ -22292,21 +22548,24 @@
           "name": "AresF2",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "Ares f",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "to",
-          "counterparty": "świoniu"
+          "counterparty": "świoniu",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
@@ -22603,25 +22862,28 @@
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "name": "świoniu v1",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "name": "świoniu v2",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "name": "świoniu v3",
           "role": "farm",
-          "relationshipStatus": "current"
+          "relationshipStatus": "current",
+          "from": "2026-08-08"
         },
         {
           "characterKey": "character-364208624d0f65387c550aefb9c21d9e",
-          "name": "swioniu vs",
+          "name": "FarmFarm",
           "role": "farm",
-          "relationshipStatus": "historical",
+          "relationshipStatus": "confirmed",
           "profileId": "swioniu vs"
         }
       ],
@@ -22651,21 +22913,24 @@
           "name": "świoniu v1",
           "characterKey": "character-20cac47e8435737e12fcc590ab9579bd",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "świoniu v2",
           "characterKey": "character-dd0ab185f28b87d906af0c5d06f7c5a4",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "transferred",
           "name": "świoniu v3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801",
           "direction": "from",
-          "counterparty": "Ares"
+          "counterparty": "Ares",
+          "from": "2026-08-08"
         },
         {
           "kind": "previous_name",
@@ -22686,6 +22951,16 @@
           "kind": "previous_name",
           "name": "AresFf3",
           "characterKey": "character-8ef9da6620e2312f5e511c8ae6332801"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu",
+          "characterKey": "character-36929d1708ab57c414394fa1d6f82f79"
+        },
+        {
+          "kind": "previous_name",
+          "name": "swioniu vs",
+          "characterKey": "character-364208624d0f65387c550aefb9c21d9e"
         }
       ],
       "currentCharacterKey": "character-364208624d0f65387c550aefb9c21d9e"
