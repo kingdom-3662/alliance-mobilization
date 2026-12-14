@@ -7,6 +7,23 @@ const requirementPercentLabel=score=>score.percent===null?'Not rated':score.perc
 let playerSort={col:2,dir:'desc'};
 let playersPeriod='all';
 let playersCategoryFilter='all';
+let playersAssessmentScope='current';
+const assessmentDirectoryEnabled=()=>D.assessmentRegistry?.schemaVersion===1&&Array.isArray(D.assessmentRegistry.assessments);
+function assessmentDirectoryMatches(p){
+ if(!assessmentDirectoryEnabled()||playersAssessmentScope==='all')return true;
+ const a=D.assessmentRegistry.assessments.find(a=>a.profileId===p.id);
+ return playersAssessmentScope==='historical'?a?.period==='historical':a?.period!=='historical';
+}
+function setPlayersAssessmentScope(next){
+ if(!assessmentDirectoryEnabled()||!['current','historical','all'].includes(next)||next===playersAssessmentScope)return;
+ playersAssessmentScope=next;playerPageState='0';
+ filterPlayersLive(document.getElementById('playerFilter')?.value||'');
+ document.querySelectorAll('.players-assessment-scope [data-scope]').forEach(b=>{const active=b.dataset.scope===next;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+}
+function playersAssessmentScopeControl(){
+ if(!assessmentDirectoryEnabled())return '';
+ return '<div class="players-assessment-scope watchlist-filters" role="group" aria-label="'+esc(uiText('Assessment scope'))+'">'+[['current','Current assessments'],['historical','Historical assessments'],['all','All assessments']].map(([key,label])=>'<button type="button" class="watchlist-filter'+(playersAssessmentScope===key?' active':'')+'" data-scope="'+key+'" aria-pressed="'+(playersAssessmentScope===key)+'" onclick="setPlayersAssessmentScope(\''+key+'\')">'+esc(uiText(label))+'</button>').join('')+'</div>';
+}
 let playerRecentSort={col:2,dir:'desc'};
 const currentPlayersSort=()=>playersPeriod==='recent'?playerRecentSort:playerSort;
 function playerPeriodStats(player,period){
@@ -17,7 +34,7 @@ function playerPeriodStats(player,period){
  return row;
 }
 function sortedPlayers(query=''){
- return rankPlayerDirectory(D.players.map(p=>playerPeriodStats(p,playersPeriod)),'',playersCategoryFilter,currentPlayersSort()).filter(p=>profileMatchesQuery(p,query));
+ return rankPlayerDirectory(D.players.map(p=>playerPeriodStats(p,playersPeriod)),'',playersCategoryFilter,currentPlayersSort()).filter(p=>assessmentDirectoryMatches(p)&&profileMatchesQuery(p,query));
 }
 function playerTableRow(p){
  const score=p.requirementScore,display=v=>Number.isFinite(v)?v.toFixed(1):'—';
@@ -30,10 +47,11 @@ function setPlayerListingPage(page){
 }
 function clearPlayerListingFilters(){
  const input=document.getElementById('playerFilter');if(input)input.value='';
+ if(assessmentDirectoryEnabled()&&playersAssessmentScope!=='current')setPlayersAssessmentScope('current');
  setPlayersCategoryFilter('all');input?.focus({preventScroll:true});
 }
 function playerListingCount(list){
- const total=playersPeriod==='recent'?recentPerformancePlayers().length:D.players.length;
+ const total=(playersPeriod==='recent'?recentPerformancePlayers().map(entry=>entry.player):D.players).filter(assessmentDirectoryMatches).length;
  return list.length+' of '+total+' matching players';
 }
 
@@ -215,7 +233,8 @@ function playersView(query=''){
  ${performanceMixChart(entries,playersPeriod)}
  <section class="card table-card players-period-table-card shared-listing" aria-labelledby="playersListingHeading"><div class="table-head watchlist-table-head"><div><h3 id="playersListingHeading" class="semantic-heading">${signalMetricIcon("results")}${esc(uiText('Player directory'))}</h3><span id="playersListingScope" class="muted">${playersCategoryFilter==='all'?esc(uiText(recent?'Recent players':'All players')):esc(uiText(performanceLabels[playersCategoryFilter]))} · ${esc(uiText(recent?'Last 3 events':'All-time'))}</span></div>
  </div>
- <div class="listing-toolbar">${listingSearch('playerFilter',query,"playerPageState='0';filterPlayersLive(this.value)",'Search player directory')}<button type="button" class="watchlist-filter listing-reset" id="playersListingReset" onclick="clearPlayerListingFilters()" ${!query.trim()&&playersCategoryFilter==='all'?'disabled':''} data-ui-text="Clear filters">Clear filters</button><span class="muted listing-count" id="playersListingCount" aria-live="polite">${playerListingCount(list)}</span></div>
+ ${playersAssessmentScopeControl()}
+ <div class="listing-toolbar">${listingSearch('playerFilter',query,"playerPageState='0';filterPlayersLive(this.value)",'Search player directory')}<button type="button" class="watchlist-filter listing-reset" id="playersListingReset" onclick="clearPlayerListingFilters()" ${!query.trim()&&playersCategoryFilter==='all'&&(!assessmentDirectoryEnabled()||playersAssessmentScope==='current')?'disabled':''} data-ui-text="Clear filters">Clear filters</button><span class="muted listing-count" id="playersListingCount" aria-live="polite">${playerListingCount(list)}</span></div>
  ${mobileListingStart('directory','directory-listing-scroll','Scrollable player directory')}<table id="playersTable"><thead><tr>${playersTableHeading()}</tr></thead><tbody id="playersTbody">${playersListRows(list,page,size)}</tbody></table></div>${listingFooter('playersPageInfo','playersPagination','Player directory pages',listingPageInfo(page,size,list.length),playerPagination(page,pages))}</section></section>`;
  updatePlayerSortHeaders();
  bindReviewScrollHints();

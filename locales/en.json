@@ -737,5 +737,9 @@
   "Unqualified role": "Unqualified role",
   "Unqualified operation": "Unqualified operation",
   "Historical assessment": "Historical assessment",
-  "Unqualified period": "Unqualified period"
+  "Unqualified period": "Unqualified period",
+  "Assessment scope": "Assessment scope",
+  "Current assessments": "Current assessments",
+  "Historical assessments": "Historical assessments",
+  "All assessments": "All assessments"
 }
