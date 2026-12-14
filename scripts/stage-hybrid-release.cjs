@@ -47,6 +47,10 @@ function projectFamilies(base,candidate,registry,lineage){
     const matches=(currentByKey.get(c.characterKey)||[]).filter(x=>x.role===c.role);
     // A current character with no recorded results is deliberately unlinked.
     if(matches.length===1&&matches[0].profileId!==null)c.profileId=matches[0].profileId;
+    else if(!matches.length&&oldId!==undefined){
+     const unresolved=(successors.get(oldId)||[]).filter(x=>x.period==='unqualified'&&x.characterKeys.includes(c.characterKey));
+     if(unresolved.length===1)c.profileId=unresolved[0].profileId;
+    }
    }else if(oldId!==undefined){
     const matches=(successors.get(oldId)||[]).filter(x=>x.characterKeys.includes(c.characterKey));
     const preferred=matches.filter(x=>x.period===status&&x.role===c.role);
