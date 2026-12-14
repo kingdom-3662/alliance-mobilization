@@ -16,7 +16,7 @@ Current public source has 10 events, 1,330 raw rows and 334 legacy profiles befo
 | --- | --- |
 | świoniu | Main continuity: 6 original + 4 new main results = 10 / 25,390 points. Farm: 2 / 4,810. Original physical character's same-owner history: 8 / 20,930. Later Andzia ownership separate. Four Ares transfers dated 8 Aug 2026. |
 | ANS / Urbisa | ANS main candidate: 4 old + 6 new main results = 10 / 19,550. Old main's subsequent farm results: 6 / 11,050. Urbisa: 4 / 17,430 separately. Exact role/transfer boundary requires event evidence. |
-| Ares / ms2 | Audit physical-character assignments behind legacy Ares name chain, both operators' main histories and all eight transferred farms. June and July Aresツ zero rows (ranks 118 and 134) have includeInPlayerStats=false. Leadership confirmed 14 December 2026 that Ares still operated this former main in both events, as a secondary from acquisition of the new main until transfer to świoniu on 8 August 2026. Treat both as candidate included results of a separate Ares secondary-role assessment, never as additional main results. The legacy collision rationale is superseded; propose removing these exact exclusions only after full impact review and explicit release approval. Exact start of secondary role is not yet dated. No inference of any other row or ownership period. |
+| Ares / ms2 | Audit physical-character assignments behind legacy Ares name chain, both operators' main histories and all eight transferred farms. June and July Aresツ zero rows (ranks 118 and 134) have includeInPlayerStats=false. Leadership confirmed 14 December 2026 that Ares still operated this former main in both events, as a secondary from acquisition of the new main until transfer to świoniu on 8 August 2026. Treat both as candidate included results of a separate Ares secondary-role assessment, never as additional main results. The legacy collision rationale is superseded; propose removing these exact exclusions only after full impact review and explicit release approval. Secondary role started 1 June 2026, the confirmed acquisition date of the former ms2 main. Former ms2 farms were acquired together on that date. No inference of any other row or ownership period. |
 | MonkeyDbroutch / Zoro | Main candidate for MonkeyDbroutch: 2 former + 5 subsequent results = 7 / 16,790. Zoro's prior owner and any prior main history remain separate; check role/event boundaries. |
 | KaRa92 / Monkey D・Aby | Candidate main: February 920 + June 2,080 + July 4,450 = 3 / 7,450. MiniKaRa92 subsequent farm rows separate; former Aby results separate. Qualify gaps and role boundary. |
 | Andzia | 3Andzia3 ownership and event attribution separate from former operator. |
@@ -34,3 +34,11 @@ The counts above are exact-name raw-row reconciliations, not an approved score s
 5. Present unresolved qualifications and actual scoring impact to leadership. Explicit approval required before production changes; validation and deployment are separate gates.
 
 Privacy architecture remains deferred. Legal publication remains separate. No populated private inputs or reports may be committed.
+
+## Leadership qualification — 14 December 2026
+
+- August świoniu main (1,860 points) and farm (2,850 points) attribution explicitly confirmed despite transfer during event.
+- Ares acquired former ms2 main and transferred farms together on 1 June 2026; original main secondary from then until 8 August transfer. June/July zero rows remain candidate reinstatements only.
+- MonkeyDbroutch September, November, December 2026 outside assessment. KaRa92 March eligible/missed; August, September, December outside; November unanswered, leave uncertain.
+- ArthurDayne/Veto histories separate. Symphony joint operation methodology pending discussion; distinguish team establishment, character-specific operation start and event responsibility.
+- Mandatory Excel checkpoint: explicitly instruct operator to remove exactly the two Ares scoring exceptions only after final impact approval and coordinated release readiness. No production changes authorized.
