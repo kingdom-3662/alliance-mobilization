@@ -732,5 +732,10 @@
   "Search results": "Résultats de recherche",
   "Entry share": "Part des entrées",
   "Point share": "Part des points",
-  "Entry share counts all recorded account entries in each attainment group. Point share measures the proportion of reconstructed valid points contributed by each group. 100% is the event minimum.": "La part des entrées indique la proportion de tous les enregistrements de personnages dans chaque groupe d’atteinte. La part des points indique la proportion des points valides reconstitués apportée par chaque groupe. 100 % correspond au minimum requis pour l’événement."
+  "Entry share counts all recorded account entries in each attainment group. Point share measures the proportion of reconstructed valid points contributed by each group. 100% is the event minimum.": "La part des entrées indique la proportion de tous les enregistrements de personnages dans chaque groupe d’atteinte. La part des points indique la proportion des points valides reconstitués apportée par chaque groupe. 100 % correspond au minimum requis pour l’événement.",
+  "Farm character": "Personnage de ferme",
+  "Unqualified role": "Rôle non confirmé",
+  "Unqualified operation": "Gestion non confirmée",
+  "Historical assessment": "Évaluation historique",
+  "Unqualified period": "Période non confirmée"
 }
