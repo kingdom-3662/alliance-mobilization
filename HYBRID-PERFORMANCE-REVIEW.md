@@ -39,6 +39,6 @@ Privacy architecture remains deferred. Legal publication remains separate. No po
 
 - August świoniu main (1,860 points) and farm (2,850 points) attribution explicitly confirmed despite transfer during event.
 - Ares acquired former ms2 main and transferred farms together on 1 June 2026; original main secondary from then until 8 August transfer. June/July zero rows remain candidate reinstatements only.
-- MonkeyDbroutch September, November, December 2026 outside assessment. KaRa92 March eligible/missed; August, September, December outside; November unanswered, leave uncertain.
+- MonkeyDbroutch September, November, December 2026 outside assessment. KaRa92 March eligible/missed; August, September, November and December outside assessment (November explicitly confirmed in follow-up).
 - ArthurDayne/Veto histories separate. Symphony joint operation methodology pending discussion; distinguish team establishment, character-specific operation start and event responsibility.
 - Mandatory Excel checkpoint: explicitly instruct operator to remove exactly the two Ares scoring exceptions only after final impact approval and coordinated release readiness. No production changes authorized.
