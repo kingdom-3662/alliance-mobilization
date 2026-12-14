@@ -2,7 +2,7 @@
 
 ## 14 December 2026 — post-release visual and search refinement (PR #382)
 
-Implemented approved B+C grouped search and scoped full results, G responsive Compare panel, K adaptive profile relationships, integrated primary page actions, accurate profile terminology and localization. Retained exact IDs and matching, original performance populations and calculations. Added regression expectations and legal-page captures across both themes and five languages. Desktop layout-shift root cause and manual contrast review remain investigations; no unsupported performance or legal-compliance claims. CI and rendered review pending.
+Implemented approved B+C grouped search and scoped full results, G responsive Compare panel, K adaptive profile relationships, integrated primary page actions, accurate profile terminology and localization. Retained exact IDs and matching, original performance populations and calculations. Added regression expectations and legal-page captures across both themes and five languages. Desktop layout-shift root cause and manual contrast review remain investigations; no unsupported performance or legal-compliance claims. Initial Chromium preflight on run 49372620005 failed the Fireball regression because grouped result rows omitted former individual profile context. Restore individual/joint previous-profile metadata in the shared row, while retaining exact names and grouped presentation. Revalidation and rendered review pending.
 
 ## 14 December 2026 — cleanup, Compare open state and legal publication candidate
 

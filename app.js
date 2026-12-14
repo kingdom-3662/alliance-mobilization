@@ -701,7 +701,9 @@ function identityMatchGroups(matches, getPlayer=x=>x.player){
 function identityResultContent(player,former=null){
  const a=assessmentForPlayer(player),role=({main:'Main character',farm:'Farm character',secondary:'Secondary character'})[a?.role]||'Character role not established';
  const detail=[uiText(role)];
- if(a?.operation==='joint')detail.push(uiText('Jointly operated'));
+ // A group identifies the period; a previous row must also preserve the operation context.
+ if(a?.period==='historical')detail.push(uiText(a.operation==='individual'?'Previous individual performance profile':a.operation==='joint'?'Previous joint performance profile':'Previous assessment'));
+ else if(a?.operation==='joint')detail.push(uiText('Jointly operated'));
  if(a?.operation==='unqualified')detail.push(uiText('Unqualified operation'));
  if(a?.profileId===null)detail.push(uiText('No recorded results'));
  return '<span class="identity-result-symbol">'+profileRoleSymbol(a)+'</span><span class="global-search-identity"><strong><bdi>'+esc(profileDisplayName(player))+'</bdi></strong><small>'+esc(detail.join(' · '))+'</small>'+(former?'<small>'+esc(uiText('Matched former name:'))+' <bdi>'+esc(former)+'</bdi></small>':'')+'</span>';
