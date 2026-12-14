@@ -57,7 +57,7 @@ function buildPerformanceSignals(data){
   if(prior.count!==3)continue;
   const last=historicalProfileMetrics(player,{...data,events:[latestEvent],participationEvents:data.events},benchmarks,{fixedWindow:true,minimumQuests:5});
   const record=records(player,latestEvent);
-  const missing=!record&&!recordedLatest.has(String(player.id))&&(!reviewedParticipationProfile(data,player.id)||last.window>0);
+  const missing=!record&&!recordedLatest.has(String(player.id))&&last.window>0;
   if(!last.count&&!missing)continue;
   const metrics=Object.fromEntries(signalMetrics.map(m=>[m.key,signalCompare(m,prior.comparable[m.key],missing&&m.key!=='participation'?null:last.comparable[m.key])]));
   const alerts=[];
@@ -149,11 +149,14 @@ function assessParticipation(player,data,options={}){
   return {event,result,eligible,excluded};
  });
  const first=rows.findIndex(x=>x.eligible);
+ const fullEvents=data.participationEvents||data.events;
+ const cutoff=!reviewed&&data.legacyAssessmentWindowEnd?.[String(player.id)],cutoffIndex=cutoff?fullEvents.findIndex(e=>String(e.id)===cutoff):-1;
  const items=rows.map((row,index)=>{
   const {event,result,eligible,excluded}=row;
   const evidence=reviewed?data.eventMembership.profiles[String(player.id)][String(event.id)]:null;
   let status='uncertain',assessed=false,detail=evidence;
   if(eligible){status='recorded';assessed=true}
+  else if(!reviewed&&cutoffIndex>=0&&fullEvents.findIndex(e=>String(e.id)===String(event.id))>cutoffIndex){status='outside_ownership';detail='outside_ownership'}
   else if(!reviewed){
    assessed=Boolean(options.fixedWindow||first>=0&&index>=first);
    status=excluded?'excluded':result?'invalid':assessed?'legacy_missed':'before_assessment';
