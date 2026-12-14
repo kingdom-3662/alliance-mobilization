@@ -3548,3 +3548,12 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 .profile-assessment-explanation{font-size:var(--type-support);margin:var(--space-sm) 0 0;max-width:70ch}
 .profile-current-links{display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-md);align-items:baseline;margin-top:var(--space-sm);font-size:var(--type-support)}
 .profile-current-links a{overflow-wrap:anywhere}
+
+/* Names are distinct from ownership, team changes and assessment context. */
+.identity-name-history{display:grid;gap:var(--space-sm);min-width:0}
+.identity-name-history>h4{margin:0;font-size:var(--type-support);color:var(--muted)}
+.identity-name-list{list-style:none;padding:0;margin:0;display:grid;gap:var(--space-sm);min-width:0}
+.identity-name-list>li{display:grid;gap:var(--space-xs);overflow-wrap:anywhere;min-width:0}
+.identity-name-list>li .muted{font-size:var(--type-support)}
+.identity-former-name{padding-inline-start:var(--space-sm);border-inline-start:2px solid var(--line)}
+.identity-history-current-name{display:block;font-size:var(--type-support);overflow-wrap:anywhere}
