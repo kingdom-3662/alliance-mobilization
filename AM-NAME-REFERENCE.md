@@ -96,6 +96,7 @@ The following earlier screenshot-chat rules were supplied by leadership and reco
 | `weHaslie` | `ᵂᴱHaslie` |
 | `weMissAV` | `ᵂᴱMissAV` |
 | `wlMrChess` | `ᵂᴵMrChess` |
+| `Mr Chess` | `亗Mr Chess亗` (confirmed mobile rendering; exact whole-name match only) |
 | `IT¿drigo` | `ᴵTᶻdrigo亗` |
 | `ArekPL` | `Arekᴾᴸ` |
 | `KTFIGHTIER` | `ᴷᵀFIGHTIER` |
@@ -174,7 +175,7 @@ Use these new names as transcription candidates on screenshots following the ren
 | --- | --- |
 | `・ Ares ・` | `・Ares・` |
 
-Leadership confirmed the two extra spaces are a transcription error. Match the entire name only. The December screenshot name `Mr Chess` is correct as observed, and is a genuine subsequent name of the character previously observed as `ᵂᴵMrChess` and `亗Mr Chess亗`; do not restore decorative glyphs automatically. The names `SEMiHBZ14` and `SEMİHBZ14` represent distinct characters and both occur in December. Preserve both. `FIGHTIERメ62` remains the approved spelling; absence of an exact historical native candidate is not a correction. The current farm spellings `Symphоny F1` and `Symphоny F2` use Cyrillic о and are confirmed continuations of the existing AM farm profiles. Preserve historical event-date spellings. `Symphony F4` (Latin o) is the confirmed former Donna3 character. `Vɛƭơ` is a new operator of the former St ArthurDayne character: never merge their scoring histories. No further spelling correction is implied by family qualification.
+Leadership confirmed the two extra spaces are a transcription error. Match the entire name only. Leadership confirmed on 14 December 2026 that `Mr Chess` is the mobile rendering of the desktop character name `亗Mr Chess亗`, not a separate rename. For this exact full-name observation, transcribe `亗Mr Chess亗` in November, December and subsequent screenshots while preserving `ᵂᴵMrChess` as the genuine former name. Do not apply this correction to `MrCHESS`, `MrCHESS2`, `MrChess5`, `MrCHESS6` or `Chess Farma`. The names `SEMiHBZ14` and `SEMİHBZ14` represent distinct characters and both occur in December. Preserve both. `FIGHTIERメ62` remains the approved spelling; absence of an exact historical native candidate is not a correction. The current farm spellings `Symphоny F1` and `Symphоny F2` use Cyrillic о and are confirmed continuations of the existing AM farm profiles. Preserve historical event-date spellings. `Symphony F4` (Latin o) is the confirmed former Donna3 character. `Vɛƭơ` is a new operator of the former St ArthurDayne character: never merge their scoring histories. No further spelling correction is implied by family qualification.
 
 | Previously misread | Corrected transcription |
 | --- | --- |
