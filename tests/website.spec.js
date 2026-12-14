@@ -2462,7 +2462,7 @@ test('Comparison picker: former names, keyboard navigation, cancel and clear',as
  const former=await page.evaluate(()=>{
   for(const p of D.players){
    const alias=(p.names||[]).find(n=>n&&n!==p.currentName&&!p.currentName.toLowerCase().includes(n.toLowerCase()));
-   if(alias)return {id:String(p.id),name:p.currentName,alias};
+   if(alias)return {id:String(p.id),name:profileDisplayName(p),alias};
   }
   return null;
  });
@@ -3670,4 +3670,27 @@ test('Share metadata: all qualified role cards use current identity context',asy
   expect(meta.description).toContain(a.profileId===null?'No recorded results':'Alliance Mobilization performance and event history');
   await checkShareCard(request,meta);
  }
+});
+
+
+test('Comparison picker: Fireball names omit technical historical suffix everywhere',async({page})=>{
+ await page.goto('/?lang=en#compare');
+ const field=page.locator('#compare-a');
+ await field.fill('Fireball');
+ const expected=await page.evaluate(()=>D.assessmentRegistry.assessments.filter(a=>a.period==='historical'&&/^Fireball F[12] \(historical\)$/.test(a.label)&&a.profileId!==null).map(a=>({id:a.id,profileId:a.profileId,name:a.label.replace(/ \(historical\)$/,'')})));
+ expect(expected.length).toBe(2);
+ for(const a of expected){
+  const option=page.locator('#compare-a-options [data-compare-option]').filter({has:page.locator('strong',{hasText:new RegExp('^'+a.name+'$')})});
+  await expect(option).toHaveCount(1);await expect(option).not.toContainText('(historical)');
+  await expect(option).toContainText('Former individual profile');
+  await option.click();await expect(field).toHaveValue(a.name);
+  await expect(field).toHaveAttribute('data-compare-id',a.profileId);
+  await field.fill('Fireball');
+ }
+ const second=await page.evaluate(()=>D.players.find(p=>p.id!==compareState().a)?.id);
+ await page.goto('/?lang=en#compare?'+new URLSearchParams({mode:'players',a:expected[0].id,b:second}));
+ await expect(page.locator('#compareResults')).toBeVisible();
+ await expect(page.locator('#compare-a')).toHaveValue(expected[0].name);
+ await expect(page.locator('.compare-player-summary.a h3')).toHaveText(expected[0].name);
+ await expect(page.locator('#compareResults')).not.toContainText('Fireball F1 (historical)');
 });

@@ -1088,3 +1088,6 @@ Both original branches passed validation independently. Preserve the exact upstr
 
 ### Role-aware sharing candidate
 Inspect current CSS and the share generator; replace outdated neutral/gold icon treatment with actual header role geometry and current semantic palette. Add representative published assessment metadata and PNG checks while retaining generic legacy recovery and parameter-preserving comparison navigation. English static previews remain a limitation. CI, rendered artifact inspection and live Discord cache behavior are not yet verified.
+
+### Compare display-name follow-up
+The Compare picker, selected inputs, radar labels and summary used raw analytical currentName instead of the shared assessment-aware display adapter. Use profileDisplayName consistently without mutating registry labels, exact IDs, history or scores. Test both Fireball farm assessments for clean names and the localized former-profile label, including selected input and summary. New commit also requests CI for the sharing candidate; prior draft/retarget had no recorded run.
