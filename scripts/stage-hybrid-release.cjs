@@ -9,11 +9,30 @@ const requireThat=(ok,message)=>{if(!ok)throw Error(message);};
 const exact=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 function projectFamilies(base,candidate,registry,lineage){
  const old=base.characterFamilies?.profiles||{},profiles=Object.create(null),byProfile=new Map(registry.assessments.filter(a=>a.profileId!==null).map(a=>[a.profileId,a]));
+ // Relationship records describe the approved character/operator context, not
+ // the assessment period of the page displaying them. Resolve links by exact
+ // opaque character key, role and relationship status, never by display name.
+ const currentByKey=new Map();
+ for(const a of registry.assessments)if(a.period==='current')for(const key of a.characterKeys){
+  if(!currentByKey.has(key))currentByKey.set(key,[]);
+  currentByKey.get(key).push(a);
+ }
  const groups=new Map(lineage.map(g=>[g.id,g.sourceProfileIds]));
  const successors=new Map();
  for(const a of byProfile.values())for(const id of groups.get(a.profileId)||[a.profileId]){if(!successors.has(id))successors.set(id,[]);successors.get(id).push(a);}
  for(const p of candidate.players){
-  const a=byProfile.get(p.id),source=old[p.id]||(groups.get(p.id)||[]).map(id=>old[id]).find(Boolean);
+  const a=byProfile.get(p.id);
+  let source=old[p.id]||(groups.get(p.id)||[]).map(id=>old[id]).find(Boolean);
+  // A previous individual assessment of a currently joint character may
+  // have no old profile of its own. Use only its exact approved current
+  // team counterpart, when unambiguous. Do not copy unrelated families.
+  if(!source&&a.period==='historical'&&a.characterKeys.length===1){
+   const key=a.characterKeys[0],joint=(currentByKey.get(key)||[]).filter(x=>x.operation==='joint'&&x.profileId!==null);
+   if(joint.length===1){
+    const f=old[joint[0].profileId];
+    if(f?.teams?.some(t=>t.status==='current'&&!t.dissolved&&t.jointCharacters?.includes(key)))source=f;
+   }
+  }
   if(!source)continue;
   const family=JSON.parse(JSON.stringify(source));
   delete family.currentGovernorId;
@@ -21,15 +40,27 @@ function projectFamilies(base,candidate,registry,lineage){
   if(!selected)selected=family.characters.find(c=>a.characterKeys.includes(c.characterKey)&&c.name===a.label)||family.characters.find(c=>a.characterKeys.includes(c.characterKey)&&c.relationshipStatus==='current')||family.characters.find(c=>a.characterKeys.includes(c.characterKey));
   for(const c of family.characters){
    delete c.governorId;
-   if(Object.hasOwn(c,'profileId')){
-    const matches=(successors.get(c.profileId)||[]).filter(x=>x.characterKeys.includes(c.characterKey));
-    const preferred=matches.filter(x=>x.period===c.relationshipStatus&&x.role===c.role);
-    delete c.profileId;
-    if(preferred.length===1)c.profileId=preferred[0].profileId;else if(matches.length===1)c.profileId=matches[0].profileId;
+   const status=c.relationshipStatus||'current';
+   const oldId=c.profileId;
+   delete c.profileId;
+   if(status==='current'){
+    const matches=(currentByKey.get(c.characterKey)||[]).filter(x=>x.role===c.role);
+    // A current character with no recorded results is deliberately unlinked.
+    if(matches.length===1&&matches[0].profileId!==null)c.profileId=matches[0].profileId;
+   }else if(oldId!==undefined){
+    const matches=(successors.get(oldId)||[]).filter(x=>x.characterKeys.includes(c.characterKey));
+    const preferred=matches.filter(x=>x.period===status&&x.role===c.role);
+    if(preferred.length===1)c.profileId=preferred[0].profileId;
+    else if(status==='confirmed'&&matches.length===1)c.profileId=matches[0].profileId;
    }
   }
   for(const h of family.history||[])delete h.governorId;
-  if(selected){family.currentCharacterKey=selected.characterKey;selected.profileId=p.id;if(a.role!=='unqualified')selected.role=a.role;if(a.period==='historical'){selected.relationshipStatus='historical';selected.name=a.label;delete selected.from;}}
+  // Selection identifies the physical character under discussion, not its
+  // current operator or role. Keep all approved relationship facts intact.
+  if(selected){
+   family.currentCharacterKey=selected.characterKey;
+   if((selected.relationshipStatus||'current')==='historical'&&a.period==='historical'&&a.role===selected.role)selected.profileId=p.id;
+  }
   else delete family.currentCharacterKey;
   profiles[p.id]=family;
  }
