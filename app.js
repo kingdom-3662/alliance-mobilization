@@ -699,7 +699,7 @@ globalSearchResults.addEventListener('pointerdown',e=>{
  if(!e.target.closest('[data-global-option]'))return;
  cancelGlobalSearchBlur();globalSearchPointer=e.pointerId;
  if(e.pointerType==='mouse')e.preventDefault();
-});
+},true);
 document.addEventListener('pointerup',finishGlobalSearchPointer);
 document.addEventListener('pointercancel',finishGlobalSearchPointer);
 globalSearchResults.addEventListener('click',e=>{
