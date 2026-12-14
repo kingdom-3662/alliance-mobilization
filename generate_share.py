@@ -292,27 +292,46 @@ def main():
     for key in ("dashboard", "events", "players", "signals"):
         title, description, _ = CARDS[key]
         page(key, title, description, key, "#" + key)
-    for player in data["players"]:
-        identity = str(player["id"])
-        page("player/" + identity.encode("utf-8").hex(), "Player profile · " + player["currentName"],
-             "Individual performance assessment, development and recorded Alliance Mobilization results.",
-             "player", "#player/" + quote(identity, safe=""))
-    # Old share pages survive approved same-owner redirects; retired/split
-    # profiles receive neutral recovery metadata, never another owner's name.
-    membership = data.get("eventMembership", {})
-    if membership.get("schemaVersion") == 2 and membership.get("publicationApproved") is True and membership.get("scoringApproved") is True:
-        current_ids = {str(p["id"]) for p in data["players"]}
-        aliases = data.get("profileRedirects", {})
-        retired = data.get("retiredProfileIds", [])
-        for identity in sorted(set(aliases) | set(retired)):
-            if identity in current_ids:
-                raise ValueError("Legacy share ID conflicts with an active profile")
-            target = aliases.get(identity)
-            if target is not None and (identity in retired or target not in current_ids):
-                raise ValueError("Invalid legacy share redirect")
+    registry = data.get("assessmentRegistry")
+    if registry is not None:
+        if registry.get("schemaVersion") != 1:
+            raise ValueError("Invalid assessment registry")
+        assessments = {a["id"]: a for a in registry["assessments"]}
+        if len(assessments) != len(registry["assessments"]):
+            raise ValueError("Duplicate assessment identity")
+        for identity, a in assessments.items():
+            page("player/" + identity.encode("utf-8").hex(), "Player profile · " + a["label"],
+                 "Performance assessment and recorded Alliance Mobilization results.",
+                 "player", "#player/" + quote(identity, safe=""))
+        for identity, targets in registry["legacyRoutes"].items():
+            if identity in assessments or not targets or any(t not in assessments for t in targets):
+                raise ValueError("Invalid legacy assessment route")
+            target = targets[0] if len(targets) == 1 else identity
             page("player/" + identity.encode("utf-8").hex(), "Player profile",
-                 "This historical link may require selecting a profile again.",
-                 "player", "#player/" + quote(target if target is not None else identity, safe=""))
+                 "This historical link may require selecting an assessment.",
+                 "player", "#player/" + quote(target, safe=""))
+    else:
+        for player in data["players"]:
+            identity = str(player["id"])
+            page("player/" + identity.encode("utf-8").hex(), "Player profile · " + player["currentName"],
+                 "Individual performance assessment, development and recorded Alliance Mobilization results.",
+                 "player", "#player/" + quote(identity, safe=""))
+        # Old share pages survive approved same-owner redirects; retired/split
+        # profiles receive neutral recovery metadata, never another owner's name.
+        membership = data.get("eventMembership", {})
+        if membership.get("schemaVersion") == 2 and membership.get("publicationApproved") is True and membership.get("scoringApproved") is True:
+            current_ids = {str(p["id"]) for p in data["players"]}
+            aliases = data.get("profileRedirects", {})
+            retired = data.get("retiredProfileIds", [])
+            for identity in sorted(set(aliases) | set(retired)):
+                if identity in current_ids:
+                    raise ValueError("Legacy share ID conflicts with an active profile")
+                target = aliases.get(identity)
+                if target is not None and (identity in retired or target not in current_ids):
+                    raise ValueError("Invalid legacy share redirect")
+                page("player/" + identity.encode("utf-8").hex(), "Player profile",
+                     "This historical link may require selecting a profile again.",
+                     "player", "#player/" + quote(target if target is not None else identity, safe=""))
     for event in data["events"]:
         identity = str(event["id"])
         page("event/" + identity.encode("utf-8").hex(), event["name"] + " · Event results",
