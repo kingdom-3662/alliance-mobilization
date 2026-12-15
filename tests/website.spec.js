@@ -3328,7 +3328,7 @@ test('localized controls remain translated after toggles filters and comparison 
   await checkTable();
   await page.goto('/?lang='+lang+'#events');
   await expectText('[data-development-mode="placement"]','Alliance placement');
-  await expect(page.locator('.event-history [data-event-history-sort="1"]')).toHaveText(await page.evaluate(()=>uiText('Alliance rank')+'↕'));
+  await expect(page.locator('.event-history [data-event-history-sort="1"]')).toHaveText(await page.evaluate(()=>uiText('Alliance rank')));
   await page.locator('[data-development-mode="placement"]').click();
   await expectText('[data-development-mode="points"]','Alliance points');
   await expectText('.alliance-development-comparison .kpi-label','Placement change');
@@ -3917,5 +3917,46 @@ test('player directory scope toggle stays compact and single-row across locales'
   expect(geometry.count).toBe(3);expect(geometry.singleRow).toBe(true);expect(geometry.fits).toBe(true);expect(geometry.inset).toBe(true);expect(geometry.compact).toBe(true);expect(geometry.overflow).toBeLessThanOrEqual(2);
   if(testInfo.project.use.viewport.width>900)expect(geometry.width).toBeLessThan(geometry.cardWidth*.8);
   await scope.locator('[data-scope="all"]').click();await expect(scope.locator('[data-scope="all"]')).toHaveAttribute('aria-pressed','true');
+ }
+});
+
+
+test('all sortable tables use canonical directional SVG indicators',async({page})=>{
+ test.setTimeout(120000);
+ await page.goto('/?lang=en#dashboard');
+ const ids=await page.evaluate(()=>({event:D.events.at(-1).id,player:assessmentPublicId(D.players[0])}));
+ const routes=[['dashboard','#dashboardTopTable','dashboard'],['events','.event-history table','events'],['event/'+encodeURIComponent(ids.event),'#eventPlayersTable','results'],['players','#playersTable','directory'],['player/'+encodeURIComponent(ids.player),'#playerEventsTable','profile'],['signals','.signal-matrix table',null]];
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const [route,selector,listing] of routes){
+   await page.goto('/?lang=en#'+route);
+   if(listing)await enableFullMobileTable(page,listing);
+   const table=page.locator(selector);
+   await expect(table).toBeVisible();
+   const headers=table.locator('th[aria-sort]');
+   expect(await headers.count()).toBeGreaterThan(0);
+   const canonical=await page.evaluate(()=>{const t=document.createElement('template');t.innerHTML=tableSortIcon();return t.content.firstElementChild.outerHTML});
+   for(const header of await headers.all()){
+    const icon=header.locator('svg.sort-icon');
+    await expect(icon).toHaveCount(1);
+    expect(await icon.evaluate(el=>el.outerHTML)).toBe(canonical);
+    if(await header.isVisible()){
+     await expect(icon).toHaveCSS('width','12px');await expect(icon).toHaveCSS('height','12px');
+    }
+    const state=await header.getAttribute('aria-sort');
+    for(const [path,shown] of [['sort-up',state==='none'],['sort-down',state==='none'],['sort-single-up',state==='ascending'],['sort-single-down',state==='descending']]){
+     await expect(icon.locator('.'+path)).toHaveCSS('display',shown?'inline':'none');
+    }
+   }
+   const target=headers.filter({has:page.locator('button:visible')}).first();
+   await target.locator('button').click();
+   const first=await target.getAttribute('aria-sort');
+   expect(['ascending','descending']).toContain(first);
+   await expect(target.locator(first==='ascending'?'.sort-single-up':'.sort-single-down')).toHaveCSS('display','inline');
+   await target.locator('button').click();
+   const second=first==='ascending'?'descending':'ascending';
+   await expect(target).toHaveAttribute('aria-sort',second);
+   await expect(target.locator(second==='ascending'?'.sort-single-up':'.sort-single-down')).toHaveCSS('display','inline');
+  }
  }
 });
