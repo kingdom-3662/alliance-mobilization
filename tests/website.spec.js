@@ -3903,3 +3903,19 @@ test('legal documents share F8 footer, responsive navigation and appearance',asy
   }
  }
 });
+
+
+test('player directory scope toggle stays compact and single-row across locales',async({page},testInfo)=>{
+ for(const lang of ['en','de','es','fr','pl']){
+  await page.goto('/?lang='+lang+'#players');
+  const scope=page.locator('.players-assessment-scope');
+  await expect(scope).toBeVisible();
+  const geometry=await scope.evaluate(el=>{
+   const r=el.getBoundingClientRect(),card=el.closest('.table-card').getBoundingClientRect(),buttons=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+   return {count:buttons.length,singleRow:buttons.every(b=>Math.abs(b.top-buttons[0].top)<=1&&Math.abs(b.bottom-buttons[0].bottom)<=1),fits:buttons.every(b=>b.left>=r.left&&b.right<=r.right+1),inset:r.left>=card.left+8&&r.right<=card.right-8,compact:card.width-r.width>=24,width:r.width,cardWidth:card.width,overflow:document.documentElement.scrollWidth-innerWidth};
+  });
+  expect(geometry.count).toBe(3);expect(geometry.singleRow).toBe(true);expect(geometry.fits).toBe(true);expect(geometry.inset).toBe(true);expect(geometry.compact).toBe(true);expect(geometry.overflow).toBeLessThanOrEqual(2);
+  if(testInfo.project.use.viewport.width>900)expect(geometry.width).toBeLessThan(geometry.cardWidth*.8);
+  await scope.locator('[data-scope="all"]').click();await expect(scope.locator('[data-scope="all"]')).toHaveAttribute('aria-pressed','true');
+ }
+});
