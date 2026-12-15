@@ -720,6 +720,9 @@ function searchResultsRoute(query,scope='all'){
  return '#search?'+q.toString();
 }
 function submitPlayerSearch(query,scope='all'){
+ // A touch keyboard's Enter submits text, not a keyboard navigation action.
+ // Keep the heading focused for announcements without a pointer-route outline.
+ if(matchMedia('(pointer:coarse)').matches&&document.activeElement?.matches('#globalSearch,#searchResultsQuery'))routeInputModality='programmatic';
  const destination=searchResultsRoute(query,scope);
  closeGlobalSearch();
  if(location.hash===destination){searchResultsView(String(query).trim(),scope);window.scrollTo(0,0);focusRouteHeading()}
@@ -781,7 +784,7 @@ function finishSearchGesture(id,x,y,cancelled=false){
  globalSearchGesture=null;
  const hit=searchOptionAt(document.elementFromPoint(x,y));
  const tapped=!cancelled&&!g.moved&&Math.hypot(x-g.x,y-g.y)<=10&&Math.abs(globalSearchPopup.scrollTop-g.scrollTop)<=2&&hit&&Number(hit.dataset.globalOption)===g.index&&!globalSearchPopup.hidden;
- if(tapped){globalSearch.blur();chooseGlobalSearch(g.index);return true;}
+ if(tapped){routeInputModality='pointer';globalSearch.blur();chooseGlobalSearch(g.index);return true;}
  return false;
 }
 // Touch events are the primary mobile path (including Safari). Keep pointer

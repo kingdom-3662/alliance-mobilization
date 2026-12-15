@@ -3739,7 +3739,20 @@ test('Search workspace groups distinct assessment routes and preserves scope in 
  const ids=await results.evaluateAll(links=>links.map(a=>a.getAttribute('href')));
  expect(new Set(ids).size).toBe(ids.length);
  await expect(page.locator('.search-results-group').first()).toBeVisible();
+ // Exercise both optional scope counts even when the real dataset has no unqualified matches.
+ if(await page.evaluate(()=>matchMedia('(max-width:680px)').matches)){
+  const layout=await page.locator('.search-results-scopes').evaluate(el=>{
+   const hadFour=el.children.length===4;
+   if(!hadFour)el.append(el.lastElementChild.cloneNode(true));
+   const boxes=[...el.children].map(a=>a.getBoundingClientRect());
+   const columns=getComputedStyle(el).gridTemplateColumns.split(' ').length;
+   if(!hadFour)el.lastElementChild.remove();
+   return {columns,equal:boxes.every(b=>Math.abs(b.width-boxes[0].width)<1&&b.height>=44),rows:Math.abs(boxes[0].top-boxes[1].top)<1&&boxes[2].top>boxes[0].top&&Math.abs(boxes[2].top-boxes[3].top)<1};
+  });
+  expect(layout).toEqual({columns:2,equal:true,rows:true});
+ }
  await page.locator('.search-results-scopes').getByRole('link',{name:'Previous profiles',exact:true}).click();
+ await expect(page.locator('#app h1')).toHaveCSS('outline-style','none');
  await expect(page).toHaveURL(/scope=historical/);
  await expect(page.locator('.search-results-scopes [aria-current="true"]')).toHaveText('Previous profiles');
  const previous=await results.evaluateAll(links=>links.map(a=>a.getAttribute('href')));
