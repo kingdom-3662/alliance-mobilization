@@ -62,6 +62,7 @@ const signalMetricIcons={
  radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 5M12 3v2M3 12h2M19 12h2M12 19v2"/>',
  database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
+ arrowLeft:'<path d="m12 19-7-7 7-7M5 12h14"/>',
  chevronDown:'<path d="m6 9 6 6 6-6"/>',
  chevronRight:'<path d="m9 6 6 6-6 6"/>',
  results:'<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>',
@@ -136,3 +137,19 @@ function uiMetricEvidence(evidence){
 
 // Canonical sortable table indicator; aria-sort selects the visible paths in CSS.
 function tableSortIcon(){return '<svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="sort-up" d="M5 12V3M2 6l3-3 3 3"/><path class="sort-down" d="M11 4v9m-3-3 3 3 3-3"/><path class="sort-single-up" d="M8 13V3M4 7l4-4 4 4"/><path class="sort-single-down" d="M8 3v10m-4-4 4 4 4-4"/></svg>'}
+
+// Shared header enhancement. Static markup remains usable without scripts.
+function closeMobileMenu(){document.querySelector('.topbar')?.classList.remove('menu-open');document.getElementById('mobileMenuButton')?.setAttribute('aria-expanded','false')}
+function initializeSharedNavigation(){
+ const header=document.querySelector('.topbar'),button=document.getElementById('mobileMenuButton');
+ if(!header||!button||header.dataset.navigationInitialized)return;
+ header.dataset.navigationInitialized='true';
+ const keys={dashboard:'dashboard',events:'calendar',players:'users',signals:'signal',compare:'compare'};
+ header.querySelectorAll('.nav-btn').forEach(link=>{const key=keys[link.dataset.view];if(key)link.insertAdjacentHTML('afterbegin',signalMetricIcon(key))});
+ header.querySelector('.search-wrap')?.insertAdjacentHTML('afterbegin',signalMetricIcon('search','search-icon'));
+ button.addEventListener('click',()=>button.setAttribute('aria-expanded',String(header.classList.toggle('menu-open'))));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('menu-open')){closeMobileMenu();button.focus()}});
+ document.addEventListener('click',e=>{if(header.classList.contains('menu-open')&&!header.contains(e.target))closeMobileMenu()});
+}
+// Preserve compact status mark geometry in both rows and their legend.
+function requirementStatusIcon(below){return '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">'+(below?'<path d="m4 4 8 8m0-8-8 8"/>':'<path d="m3 8 3 3 7-7"/>')+'</svg>'}

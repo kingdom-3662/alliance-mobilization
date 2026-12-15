@@ -211,7 +211,7 @@ function jumpToSection(id){
  scheduleSectionNavigation();
 }
 function listingSearch(id,query,handler,label){
- return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(uiText(label))+'" placeholder="Search players…" data-ui-placeholder="Search players…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
+ return '<div class="listing-search">'+signalMetricIcon('search')+'<input id="'+id+'" type="search" aria-label="'+esc(uiText(label))+'" data-ui-label="'+esc(label)+'" placeholder="Search players…" data-ui-placeholder="Search players…" value="'+esc(query)+'" oninput="'+esc(handler)+'"></div>';
 }
 function listingFooter(infoId,paginationId,label,info,buttons){
  return '<div class="listing-footer"><span class="muted" id="'+infoId+'">'+esc(info)+'</span><div class="pagination" id="'+paginationId+'" role="navigation" aria-label="'+esc(uiText(label))+'">'+buttons+'</div></div>';
@@ -454,14 +454,14 @@ function routeBackLabel(key){
 function detailBackButton(fallback){
  const target=routeTrailPosition>0?routeTrail[routeTrailPosition-1]:fallback;
  const label=esc(uiMessage('Back to {page}',{page:uiText(routeBackLabel(target))}));
- return '<button type="button" class="back detail-back" aria-label="'+label+'" onclick="goBack(\''+fallback+'\')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7M5 12h14"/></svg><span class="detail-back-long">'+label+'</span><span class="detail-back-short" aria-hidden="true">'+esc(uiText('Back'))+'</span></button>';
+ return '<button type="button" class="back detail-back" aria-label="'+label+'" onclick="goBack(\''+fallback+'\')">'+signalMetricIcon('arrowLeft','detail-back-icon')+'<span class="detail-back-long">'+label+'</span><span class="detail-back-short" aria-hidden="true">'+esc(uiText('Back'))+'</span></button>';
 }
 function goBack(fallback){
  saveRouteState();
  if(routeTrailPosition>0)history.back();
  else location.hash=fallback;
 }
-function closeMobileMenu(){document.querySelector('.topbar')?.classList.remove('menu-open');document.getElementById('mobileMenuButton')?.setAttribute('aria-expanded','false')}
+
 function setPageTitle(label){document.title=uiText(label)+' · '+uiText('Alliance Mobilization')+' · Kingdom 3662';}
 function missingRoute(kind,destination){
  nav(destination);
@@ -653,31 +653,14 @@ function route(){
  // Chart nodes were just replaced by view rendering; observe the fresh SVGs.
  requestAnimationFrame(bindSvgChartMarkers);
 }
-// Enhance the static navigation and search with the shared icon registry.
-const navigationIcons={dashboard:'dashboard',events:'calendar',players:'users',signals:'signal',compare:'compare'};
-document.querySelectorAll('.nav-btn').forEach(button=>{
- const key=navigationIcons[button.dataset.view];
- if(key)button.insertAdjacentHTML('afterbegin',signalMetricIcon(key));
-});
-document.querySelector('.search-wrap')?.insertAdjacentHTML('afterbegin',signalMetricIcon('search','search-icon'));
+// Shared shell plus application-only same-route navigation behavior.
+initializeSharedNavigation();
 document.querySelectorAll('.nav-btn').forEach(link=>link.addEventListener('click',e=>{
  // Let native links handle navigation, including modified clicks and new tabs.
  if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  closeMobileMenu();
  if(location.hash===link.hash){e.preventDefault();window.scrollTo(0,0);focusRouteHeading();}
 }));
-document.getElementById('mobileMenuButton')?.addEventListener('click',()=>{
- const open=document.querySelector('.topbar').classList.toggle('menu-open');
- document.getElementById('mobileMenuButton').setAttribute('aria-expanded',String(open));
-});
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&document.querySelector('.topbar')?.classList.contains('menu-open')){
-  closeMobileMenu();document.getElementById('mobileMenuButton')?.focus();
- }
-});
-document.addEventListener('click',e=>{
- if(document.querySelector('.topbar')?.classList.contains('menu-open')&&!e.target.closest('.topbar'))closeMobileMenu();
-});
 // Search every canonical identity, independently of the directory's filters.
 const globalSearch=document.getElementById('globalSearch'),globalSearchPopup=document.getElementById('globalSearchPopup'),globalSearchResults=document.getElementById('globalSearchResults'),globalSearchStatus=document.getElementById('globalSearchStatus');
 let globalSearchMatches=[],globalSearchActive=-1;

@@ -91,7 +91,7 @@
     <span data-language-mount></span>
   </header>
   <main id="legalContent" class="legal-content" tabindex="-1">
-    <div class="page-action-row"><a class="detail-back legal-back" href="index.html#dashboard" data-locale-link="index.html#dashboard" aria-label="Dashboard" data-ui-label="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span data-ui-text="Dashboard">Dashboard</span></a></div>
+    <div class="page-action-row"><a class="detail-back legal-back" href="index.html#dashboard" data-locale-link="index.html#dashboard" aria-label="Dashboard" data-ui-label="Dashboard"><svg class="detail-back-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7M5 12h14"/></svg><span data-ui-text="Dashboard">Dashboard</span></a></div>
     <div class="eyebrow">Kingdom 3662 · Alliance Mobilization</div>
     <h1 data-ui-text="Legal notice" data-legal-title="Legal notice">Legal notice / Impressum</h1>
     <p class="legal-fallback" id="legalLanguageFallback" data-ui-text="This legal document is not yet available in your selected language. English is shown instead." hidden>This legal document is not yet available in your selected language. English is shown instead.</p>
@@ -150,16 +150,6 @@
     </div>
   </footer>
   <script src="shared-ui.js?v=__ASSET_VERSION__"></script>
-  <script>
-    (()=>{
-      const header=document.querySelector('.topbar'),button=document.getElementById('mobileMenuButton');
-      const keys={dashboard:'dashboard',events:'calendar',players:'users',signals:'signal',compare:'compare'};
-      header.querySelectorAll('.nav-btn').forEach(link=>link.insertAdjacentHTML('afterbegin',signalMetricIcon(keys[link.dataset.view])));
-      const close=()=>{header.classList.remove('menu-open');button.setAttribute('aria-expanded','false')};
-      button.addEventListener('click',()=>button.setAttribute('aria-expanded',String(header.classList.toggle('menu-open'))));
-      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('menu-open')){close();button.focus()}});
-      document.addEventListener('click',e=>{if(!header.contains(e.target))close()});
-    })();
-  </script>
+  <script>initializeSharedNavigation();</script>
 </body>
 </html>

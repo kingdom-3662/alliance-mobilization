@@ -1510,3 +1510,45 @@ test('quality follow-up: identity and footer label contrast, former help and mob
   await page.locator('#compare-a').press('Escape');await expect(page.locator('.compare-search-popup:visible')).toHaveCount(0);
  }
 });
+
+
+test('shared component integrity: canonical icons, listing searches and static shell',async({page})=>{
+ test.setTimeout(120000);
+ await page.goto('/?lang=en#dashboard');
+ const ids=await page.evaluate(()=>({event:D.events.at(-1).id,player:assessmentPublicId(D.players[0])}));
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const [route,selector,key] of [
+   ['dashboard','.section-action-chevron','chevronRight'],
+   ['event/'+encodeURIComponent(ids.event),'.disclosure-chevron','chevronDown'],
+   ['players','.classification-filter-chevron','chevronRight'],
+   ['player/'+encodeURIComponent(ids.player),'.disclosure-chevron','chevronDown'],
+   ['signals','.attention-chevron','chevronRight']
+  ]){
+   await page.goto('/?lang=en#'+route);
+   const icons=page.locator(selector);
+   expect(await icons.count(),route).toBeGreaterThan(0);
+   const result=await icons.evaluateAll((nodes,key)=>nodes.map(el=>el.innerHTML===(()=>{const template=document.createElement('template');template.innerHTML=signalMetricIcon(key);return template.content.firstElementChild.innerHTML;})()&&el.getAttribute('viewBox')==='0 0 24 24'&&el.getAttribute('aria-hidden')==='true'&&el.getAttribute('focusable')==='false'),key);
+   expect(result.every(Boolean),route).toBe(true);
+  }
+  for(const [route,id] of [['players','playerFilter'],['signals','signalQuery'],['event/'+encodeURIComponent(ids.event),'eventPlayerSearch']]){
+   await page.goto('/?lang=en#'+route);
+   const input=page.locator('#'+id);await expect(input).toBeVisible();
+   await expect(input).toHaveAttribute('type','search');
+   await expect(input).toHaveAttribute('data-ui-placeholder','Search players…');
+   await expect(input).toHaveAttribute('aria-label',/Search/);
+   await expect(page.locator('.listing-search').filter({has:input}).locator('svg')).toHaveCount(1);
+  }
+  const back=await page.locator('.detail-back-icon').first().evaluate(el=>el.innerHTML);
+  for(const route of ['legal.html','privacy.html']){
+   await page.goto('/'+route+'?lang=en');
+   await expect(page.locator('.topbar')).toHaveAttribute('data-navigation-initialized','true');
+   await expect(page.locator('.topbar .nav-btn svg')).toHaveCount(5);
+   await expect(page.locator('#globalSearch')).toHaveCount(0);
+   await expect(page.locator('.legal-back svg')).toHaveCount(1);
+   expect(await page.locator('.legal-back svg').evaluate(el=>el.innerHTML)).toBe(back);
+   await expect(page.locator('.site-footer-links [aria-current="page"]')).toHaveCount(1);
+   expect(await page.evaluate(()=>typeof window.ALLIANCE_DATA)).toBe('undefined');
+  }
+ }
+});

@@ -3917,12 +3917,12 @@ test('player directory scope toggle stays compact and single-row across locales'
   for(const button of await scope.locator('button').all()){
    const labels=await button.evaluate(el=>{
     const first=el.querySelector('.scope-label-first'),rest=el.querySelector('.scope-label-rest'),a=first.getBoundingClientRect(),b=rest.getBoundingClientRect(),r=el.getBoundingClientRect();
-    const range=document.createRange();range.selectNodeContents(rest);const text=range.getBoundingClientRect();
-    return {mobile:innerWidth<=680,first:first.textContent,rest:rest.textContent,full:el.textContent.trim(),firstDisplay:getComputedStyle(first).display,restDisplay:getComputedStyle(rest).display,below:b.top>=a.bottom-1,fits:text.left>=r.left-1&&text.right<=r.right+1};
+    const rects=[first,rest].map(node=>{const range=document.createRange();range.selectNodeContents(node);return range.getBoundingClientRect()});const style=getComputedStyle(el),padding=innerWidth<=360?8:12;const textFits=rects.every(text=>text.left>=r.left+padding-1&&text.right<=r.right-padding+1);
+    return {mobile:innerWidth<=680,first:first.textContent,rest:rest.textContent,full:el.textContent.trim(),firstDisplay:getComputedStyle(first).display,restDisplay:getComputedStyle(rest).display,below:b.top>=a.bottom-1,fits:textFits,paddingLeft:parseFloat(style.paddingLeft),paddingRight:parseFloat(style.paddingRight),expectedPadding:padding};
    });
    expect(labels.first).not.toMatch(/\s/);expect(labels.first+' '+labels.rest).toBe(labels.full);
    expect(labels.firstDisplay).toBe(labels.mobile?'block':'inline');expect(labels.restDisplay).toBe(labels.mobile?'block':'inline');
-   if(labels.mobile){expect(labels.below).toBe(true);expect(labels.fits).toBe(true);}
+   if(labels.mobile){expect(labels.below).toBe(true);expect(labels.fits).toBe(true);expect(labels.paddingLeft).toBe(labels.expectedPadding);expect(labels.paddingRight).toBe(labels.expectedPadding);}
   }
   expect(geometry.count).toBe(3);expect(geometry.singleRow).toBe(true);expect(geometry.fits).toBe(true);expect(geometry.inset).toBe(true);expect(geometry.compact).toBe(true);expect(geometry.overflow).toBeLessThanOrEqual(2);
   if(testInfo.project.use.viewport.width>900)expect(geometry.width).toBeLessThan(geometry.cardWidth*.8);
