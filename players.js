@@ -166,7 +166,7 @@ function playerRows(p){const order=new Map(D.events.map((e,i)=>[e.name,i]));retu
 function profilePeriodClassification(player,period){
  const t=classificationTransition(player),recent=period==='recent',category=recent?t.to:t.from,score=recent?t.recent:t.historical;
  const title=recent?'Last 3 events':'All-time';
- return '<button type="button" class="profile-classification-title requirement-score-'+category+'" '+chartTooltipAttributes(uiText(title)+' · '+uiText('Classification'),uiText(performanceLabels[category]),assessmentInterpretationHelp()+' '+uiText(classificationMethod)+' · '+uiText('Average requirement attainment:')+' '+(Number.isFinite(score?.percent)?performancePercent(score.percent):uiText('Unavailable'))+' · '+uiMessage('{count} eligible results.',{count:score?.count||0}))+'>'+classificationLabel(category)+''+signalMetricIcon('info','profile-classification-info')+'</button>';
+ return '<button type="button" class="profile-classification-title requirement-score-'+category+'" '+chartTooltipAttributes(uiText(title)+' · '+uiText('Classification'),uiText(performanceLabels[category]),assessmentInterpretationHelp()+' '+uiText(classificationMethod)+' · '+uiText('Average requirement attainment:')+' '+(Number.isFinite(score?.percent)?performancePercent(score.percent):uiText('Unavailable'))+' · '+uiMessage('{count} eligible results.',{count:score?.count||0}))+'>'+classificationLabel(category)+signalMetricIcon('info','profile-classification-info')+'</button>';
 }
 
 /* One classification distribution per selected assessment period. */
