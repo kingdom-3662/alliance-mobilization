@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+require('./shared-shell.cjs').syncShell();
 const cli = require.resolve('@playwright/test/cli');
 const smoke = 'appearance: system default|all current routes render without runtime errors|responsive visual foundations';
 const targeted = {
