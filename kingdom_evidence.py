@@ -232,7 +232,7 @@ def main():
              f"- Identity register review items: {len(result['identityRegister']['review'])}",
              "- Unique name candidates are not verified identity assignments.",
              "- No identity or score changes are applied by this import.",
-             "- Download kingdom-evidence-review from this run to review the detailed evidence."]
+             "- Detailed evidence is restricted to authorized private review; do not upload from public CI."]
     import os
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as handle:
@@ -240,7 +240,7 @@ def main():
     for line in summary:
         print(line)
     if os.environ.get("GITHUB_ACTIONS") and (result["nameConflicts"] or review["ambiguous"] or review["unmatched"] or result["identityRegister"]["review"]):
-        print("::warning title=Kingdom evidence needs review::Unresolved name candidates or shared names; see run summary and review artifact.")
+        print("::warning title=Kingdom evidence needs review::Unresolved name candidates or shared names; see aggregate run summary and arrange authorized private review.")
     print("Kingdom evidence:",len(sources),"sources,",len(result["characters"]),"characters,",
           len(result["mobilizationCandidates"]),"AM candidate rows")
 
