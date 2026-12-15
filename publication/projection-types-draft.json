@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "publicationEnabled": false,
+  "types": {
+    "kingdom": [
+      "number"
+    ],
+    "averagePPQ": [
+      "number"
+    ],
+    "events": [
+      "array"
+    ],
+    "events.[]": [
+      "object"
+    ],
+    "events.[].id": [
+      "string"
+    ],
+    "events.[].name": [
+      "string"
+    ],
+    "events.[].start": [
+      "string"
+    ],
+    "events.[].end": [
+      "string"
+    ],
+    "events.[].alliancePoints": [
+      "number"
+    ],
+    "events.[].allianceRank": [
+      "string"
+    ],
+    "events.[].level": [
+      "number"
+    ],
+    "events.[].reward": [
+      "string"
+    ],
+    "events.[].minimumPoints": [
+      "number"
+    ],
+    "events.[].averagePPQ": [
+      "number"
+    ],
+    "events.[].rows": [
+      "array"
+    ],
+    "events.[].rows.[]": [
+      "object"
+    ],
+    "events.[].rows.[].rank": [
+      "number"
+    ],
+    "events.[].rows.[].points": [
+      "number"
+    ],
+    "events.[].rows.[].started": [
+      "number"
+    ],
+    "events.[].rows.[].completed": [
+      "number"
+    ],
+    "events.[].rows.[].ppq": [
+      "number"
+    ],
+    "players": [
+      "array"
+    ],
+    "players.[]": [
+      "object"
+    ],
+    "players.[].events": [
+      "array"
+    ],
+    "players.[].events.[]": [
+      "object"
+    ],
+    "players.[].events.[].eventId": [
+      "string"
+    ],
+    "players.[].events.[].event": [
+      "string"
+    ],
+    "players.[].events.[].rank": [
+      "number"
+    ],
+    "players.[].events.[].points": [
+      "number"
+    ],
+    "players.[].events.[].started": [
+      "number"
+    ],
+    "players.[].events.[].completed": [
+      "number"
+    ],
+    "players.[].events.[].ppq": [
+      "number"
+    ],
+    "players.[].averagePoints": [
+      "number"
+    ],
+    "players.[].eventsParticipated": [
+      "number"
+    ],
+    "players.[].bestRank": [
+      "number",
+      "null"
+    ],
+    "players.[].averagePPQ": [
+      "number"
+    ],
+    "events.[].rows.[].name": [
+      "string"
+    ],
+    "events.[].rows.[].displayName": [
+      "string"
+    ],
+    "events.[].rows.[].playerId": [
+      "string"
+    ],
+    "events.[].topPlayer": [
+      "string"
+    ],
+    "events.[].topPlayerId": [
+      "string"
+    ],
+    "players.[].id": [
+      "string"
+    ],
+    "players.[].currentName": [
+      "string"
+    ],
+    "players.[].names": [
+      "array"
+    ],
+    "players.[].names.[]": [
+      "string"
+    ],
+    "players.[].nameHistory": [
+      "array"
+    ],
+    "players.[].nameHistory.[]": [
+      "string"
+    ],
+    "players.[].events.[].displayName": [
+      "string"
+    ],
+    "profileRedirects": [
+      "object"
+    ],
+    "profileRedirects.*": [
+      "string"
+    ],
+    "retiredProfileIds": [
+      "array"
+    ],
+    "assessmentRegistry": [
+      "object"
+    ],
+    "assessmentRegistry.schemaVersion": [
+      "number"
+    ],
+    "assessmentRegistry.assessments": [
+      "array"
+    ],
+    "assessmentRegistry.assessments.[]": [
+      "object"
+    ],
+    "assessmentRegistry.assessments.[].id": [
+      "string"
+    ],
+    "assessmentRegistry.assessments.[].label": [
+      "string"
+    ],
+    "assessmentRegistry.assessments.[].role": [
+      "string"
+    ],
+    "assessmentRegistry.assessments.[].operation": [
+      "string"
+    ],
+    "assessmentRegistry.assessments.[].period": [
+      "string"
+    ],
+    "assessmentRegistry.assessments.[].characterKeys": [
+      "array"
+    ],
+    "assessmentRegistry.assessments.[].characterKeys.[]": [
+      "string"
+    ],
+    "assessmentRegistry.assessments.[].profileId": [
+      "string",
+      "null"
+    ],
+    "assessmentRegistry.legacyRoutes": [
+      "object"
+    ],
+    "assessmentRegistry.legacyRoutes.*": [
+      "array"
+    ],
+    "assessmentRegistry.legacyRoutes.*.[]": [
+      "string"
+    ],
+    "characterFamilies": [
+      "object"
+    ],
+    "characterFamilies.schemaVersion": [
+      "number"
+    ],
+    "characterFamilies.publicationApproved": [
+      "boolean"
+    ],
+    "characterFamilies.profiles": [
+      "object"
+    ],
+    "characterFamilies.profiles.*": [
+      "object"
+    ],
+    "characterFamilies.profiles.*.currentCharacterKey": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.characters": [
+      "array"
+    ],
+    "characterFamilies.profiles.*.characters.[]": [
+      "object"
+    ],
+    "characterFamilies.profiles.*.characters.[].characterKey": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.characters.[].name": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.characters.[].role": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.characters.[].profileId": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.characters.[].relationshipStatus": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.characters.[].from": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.characters.[].until": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.history": [
+      "array"
+    ],
+    "characterFamilies.profiles.*.history.[]": [
+      "object"
+    ],
+    "characterFamilies.profiles.*.history.[].kind": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.history.[].name": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.history.[].characterKey": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.history.[].direction": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.history.[].counterparty": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.history.[].operation": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.history.[].from": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.history.[].until": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.teams": [
+      "array"
+    ],
+    "characterFamilies.profiles.*.teams.[]": [
+      "object"
+    ],
+    "characterFamilies.profiles.*.teams.[].name": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.teams.[].status": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.teams.[].operation": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.teams.[].members": [
+      "array"
+    ],
+    "characterFamilies.profiles.*.teams.[].members.[]": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.teams.[].jointCharacters": [
+      "array"
+    ],
+    "characterFamilies.profiles.*.teams.[].jointCharacters.[]": [
+      "string"
+    ],
+    "characterFamilies.profiles.*.teams.[].established": [
+      "string"
+    ],
+    "events.[].rows.[].includeInPlayerStats": [
+      "boolean"
+    ],
+    "eventMembership": [
+      "object"
+    ],
+    "eventMembership.schemaVersion": [
+      "number"
+    ],
+    "eventMembership.publicationApproved": [
+      "boolean"
+    ],
+    "eventMembership.scoringApproved": [
+      "boolean"
+    ],
+    "eventMembership.profiles": [
+      "object"
+    ],
+    "eventMembership.profiles.*": [
+      "object",
+      "string"
+    ],
+    "eventMembership.profiles.*.*": [
+      "string"
+    ],
+    "legacyAssessmentWindowEnd": [
+      "object"
+    ],
+    "legacyAssessmentWindowEnd.*": [
+      "string"
+    ]
+  }
+}

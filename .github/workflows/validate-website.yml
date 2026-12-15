@@ -61,29 +61,20 @@ jobs:
           node --check data.js
           node --check playwright.config.js
           for file in tests/*.js tests/*.cjs; do node --check "$file"; done
-          python -m py_compile build.py generate_share.py scripts/probe-production-delivery.py
+          python -m py_compile generate_share.py scripts/probe-production-delivery.py scripts/check_delivery.py scripts/audit_export_fields.py scripts/check_projection_integrity.py
           python -m unittest discover -s tests -p test_production_delivery.py
           python -m unittest discover -s tests -p test_legal_contacts.py
           python -m json.tool manifest.webmanifest > /dev/null
           python -m json.tool package.json > /dev/null
-      - name: Regenerate and validate data and share previews
+      - name: Validate committed projection and generate share previews
         run: |
           python -m pip install -r requirements.txt
-          python build.py
-          python -m unittest discover -s tests -p 'test_kingdom_*.py'
-          python kingdom_evidence.py
+          python scripts/check_delivery.py
           node --check data.js
           node tests/validate-data.cjs
           node tests/validate-analytics.cjs
-          node tests/validate-ownership-review.cjs
-          node tests/validate-ownership-release.cjs
-          node tests/validate-hybrid-identity.cjs
-          node tests/validate-hybrid-allocation.cjs
-          node tests/validate-hybrid-crosswalk.cjs
-          node tests/validate-hybrid-runner.cjs
-          node tests/validate-hybrid-append.cjs
           python generate_share.py --version "$(git rev-parse HEAD)"
-      # Evidence is generated and validated locally only; never upload it from public CI.
+      # Source, identity, ownership and hybrid tests are mandatory in private processing.
       - name: Self-test analytical parity gate
         run: node tests/validate-analytical-parity.cjs
       - name: Require same-input analytical parity
@@ -94,21 +85,6 @@ jobs:
           # Explicitly fetch the PR base, including its tree, after shallow checkout.
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           node tests/check-analytical-parity.cjs "$BASE_SHA"
-      - name: Stage explicitly approved ownership release for browser tests
-        run: |
-          if test -f ownership-release.json; then
-            node scripts/ownership-release.cjs apply data.js ownership-release.json reviewed-data.js
-            mv reviewed-data.js data.js
-            if test -f hybrid-release.json; then
-              node scripts/append-hybrid-release.cjs data.js hybrid-release.json hybrid-data.js
-              mv hybrid-data.js data.js
-              # Exercise the actual approved populated candidate, not merely the legacy baseline.
-              node tests/validate-analytics.cjs
-            fi
-            node tests/validate-data.cjs
-            rm -rf share/
-            python generate_share.py --version "$(git rev-parse HEAD)"
-          fi
       - name: Cache npm downloads
         uses: actions/cache@v4
         with:
