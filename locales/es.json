@@ -822,5 +822,6 @@
   "Each performance profile is counted once.": "Cada perfil de rendimiento se cuenta una vez.",
   "Select {subject}": "Seleccionar {subject}",
   "Close": "Cerrar",
-  "Back": "Volver"
+  "Back": "Volver",
+  "Unqualified profiles (short)": "Contexto sin confirmar"
 }

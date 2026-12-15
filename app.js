@@ -728,6 +728,12 @@ function submitPlayerSearch(query,scope='all'){
  if(location.hash===destination){searchResultsView(String(query).trim(),scope);window.scrollTo(0,0);focusRouteHeading()}
  else location.hash=destination;
 }
+// Shared scope labels: keep the complete localized accessible name, with a
+// first-word break for both directory and search controls on narrow screens.
+function assessmentScopeLabel(label){
+ const text=uiText(label==='Unqualified profiles'?'Unqualified profiles (short)':label),split=text.search(/\s/u);
+ return '<span class="scope-label">'+(split<0?esc(text):'<span class="scope-label-first">'+esc(text.slice(0,split))+'</span> <span class="scope-label-rest">'+esc(text.slice(split).trim())+'</span>')+'</span>';
+}
 function searchResultsView(query,scope='all'){
  nav('search');
  const all=governorSearchMatches(query),groups=identityMatchGroups(all),valid=['current','historical','unqualified'];
@@ -735,7 +741,7 @@ function searchResultsView(query,scope='all'){
  const shown=groups.filter(g=>scope==='all'||g.key===scope),matches=shown.flatMap(g=>g.items);
  const rows=shown.map(g=>'<section class="search-results-group" aria-label="'+esc(uiText(g.label))+'"><h2 class="search-group-title">'+identityResultGroupHeading(g.label,g.items.length)+'</h2><ul class="search-result-list">'+g.items.map(({player,former})=>'<li><a class="search-result-link identity-result-row" href="#player/'+encodeURIComponent(assessmentPublicId(player))+'">'+identityResultContent(player,former)+signalMetricIcon('chevronRight')+'</a></li>').join('')+'</ul></section>').join('');
  const scopes=[['all','All profiles'],['current','Current profiles'],['historical','Previous profiles'],['unqualified','Unqualified profiles']];
- const filters=scopes.filter(([key])=>key!=='unqualified'||groups.some(g=>g.key===key)||scope===key).map(([key,label])=>'<a class="watchlist-filter'+(scope===key?' active':'')+'" '+(scope===key?'aria-current="true"':'')+' href="'+esc(searchResultsRoute(query,key))+'">'+esc(uiText(label))+'</a>').join('');
+ const filters=scopes.filter(([key])=>key!=='unqualified'||groups.some(g=>g.key===key)||scope===key).map(([key,label])=>'<a class="watchlist-filter'+(scope===key?' active':'')+'" '+(scope===key?'aria-current="true"':'')+' aria-label="'+esc(uiText(label))+'" href="'+esc(searchResultsRoute(query,key))+'">'+assessmentScopeLabel(label)+'</a>').join('');
  app.innerHTML='<section class="hero"><div><div class="eyebrow">'+esc(uiText('Player index'))+'</div><h1>'+esc(uiText('Search results'))+'</h1><p class="sub">'+esc(uiMessage('Matching profiles for “{query}”',{query}))+'</p></div>'+pageShareAction()+'</section>'+
  '<section class="card search-results-card" aria-label="'+esc(uiText('Search results'))+'"><form id="searchResultsForm" class="search-results-form"><label class="search-results-label" for="searchResultsQuery">'+esc(uiText('Search players'))+'</label><input id="searchResultsQuery" type="search" value="'+esc(query)+'" placeholder="'+esc(uiText('Search…'))+'"><button type="submit" class="watchlist-filter">'+signalMetricIcon('search')+' '+esc(uiText('Search players'))+'</button></form><div class="watchlist-filters search-results-scopes" role="group" aria-label="'+esc(uiText('Assessment scope'))+'">'+filters+'</div><p class="muted" id="searchResultsCount" role="status">'+esc(matches.length?uiMessage('{count} matching profiles',{count:uiNumber(matches.length)}):uiText('No matching profiles'))+'</p>'+
  (matches.length?rows:'<p class="muted">'+esc(uiText('No matching profiles. Try a different name or clear the filters.'))+'</p>')+

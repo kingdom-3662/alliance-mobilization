@@ -22,11 +22,7 @@ function setPlayersAssessmentScope(next){
 }
 function playersAssessmentScopeControl(){
  if(!assessmentDirectoryEnabled())return '';
- const scopeLabel=label=>{
-  const text=uiText(label),split=text.search(/\s/u);
-  return split<0?esc(text):'<span class="scope-label-first">'+esc(text.slice(0,split))+'</span> <span class="scope-label-rest">'+esc(text.slice(split).trim())+'</span>';
- };
- return '<div class="players-assessment-scope watchlist-filters" role="group" aria-label="'+esc(uiText('Assessment scope'))+'">'+[['current','Current profiles'],['historical','Previous profiles'],['all','All profiles']].map(([key,label])=>'<button type="button" class="watchlist-filter'+(playersAssessmentScope===key?' active':'')+'" data-scope="'+key+'" aria-pressed="'+(playersAssessmentScope===key)+'" onclick="setPlayersAssessmentScope(\''+key+'\')">'+scopeLabel(label)+'</button>').join('')+'</div>';
+ return '<div class="players-assessment-scope watchlist-filters" role="group" aria-label="'+esc(uiText('Assessment scope'))+'">'+[['current','Current profiles'],['historical','Previous profiles'],['all','All profiles']].map(([key,label])=>'<button type="button" class="watchlist-filter'+(playersAssessmentScope===key?' active':'')+'" data-scope="'+key+'" aria-pressed="'+(playersAssessmentScope===key)+'" onclick="setPlayersAssessmentScope(\''+key+'\')">'+assessmentScopeLabel(label)+'</button>').join('')+'</div>';
 }
 let playerRecentSort={col:2,dir:'desc'};
 const currentPlayersSort=()=>playersPeriod==='recent'?playerRecentSort:playerSort;

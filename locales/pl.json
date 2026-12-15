@@ -822,5 +822,6 @@
   "Each performance profile is counted once.": "Każdy profil wyników jest liczony jeden raz.",
   "Select {subject}": "Wybierz {subject}",
   "Close": "Zamknij",
-  "Back": "Wstecz"
+  "Back": "Wstecz",
+  "Unqualified profiles (short)": "Nieustalony kontekst"
 }
