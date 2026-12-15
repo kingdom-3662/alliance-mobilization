@@ -3739,7 +3739,8 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 @media(max-width:680px){
  .search-results-scopes.watchlist-filters:has(>a:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
  :is(.players-assessment-scope,.search-results-scopes) .scope-label-first,:is(.players-assessment-scope,.search-results-scopes) .scope-label-rest{display:block;white-space:nowrap}
- @media(max-width:360px){:is(.players-assessment-scope,.search-results-scopes)>.watchlist-filter{font-size:11px;padding-inline:var(--space-sm)}}
+ @media(max-width:420px){:is(.players-assessment-scope,.search-results-scopes)>.watchlist-filter{font-size:var(--type-chart-axis)}}
+ @media(max-width:360px){:is(.players-assessment-scope,.search-results-scopes)>.watchlist-filter{padding-inline:var(--space-sm)}}
 }
 .search-group-title{margin:0;border-bottom:1px solid var(--line)}
 .search-group-title .identity-result-group-heading{padding-inline:0;color:var(--ui-primary)}
