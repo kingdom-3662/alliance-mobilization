@@ -35,6 +35,8 @@ character-family or team data without joint review of necessity and safeguards.
 Changes to processing and responsibilities require joint review. No automatic
 consequential decisions; any community response requires independent human review.
 
+**Operational status (15 December 2026):** the source separation and initial minimized AM cutover are deployed. The existing allocation of responsibilities and outstanding substantive review are unchanged; each future publication requires review of the exact candidate. See [PRIVACY-REVIEW](PRIVACY-REVIEW.md). No individual requests or contact values belong in this repository.
+
 ## Preliminary balancing assessment
 
 | Processing | Interest and proposed basis | Necessity and safeguards / remaining review |

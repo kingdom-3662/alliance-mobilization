@@ -1,6 +1,13 @@
 # Website audit and improvement record
 
-## Current status
+## Current status — 15 December 2026
+
+- Public PR #391: eight quality gates passed ([validation](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/49650458859)); approved minimized dataset deployed at commit `1c6dccded460904bb79f0a70b4d65c34f7ce5c89` ([deployment](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/49651721151)). Ten source files were removed from public main after verified private backup. Historical Git exposure remains unresolved; no history rewrite.
+- Public PR #393: eight quality gates passed ([validation](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/49657729536)); mobile Search scope layout and touch-heading focus fix deployed at `85a4e0b51dcb24698f832ee17551845f26f18550` ([deployment](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/49659370374)). Physical-device confirmation remains open.
+- Recurring AM delivery is active privately, requiring exact-candidate review before public data-only PRs. Initial KvK intake is validated privately; there is no KvK public analytics release. First real monthly delivery and actual runner-minute savings remain unmeasured.
+- PR #394 proposes removal of retired public source-only tooling and documentation corrections; do not mark its validation or deployment passed until confirmed.
+
+## Historical measured baseline — 14 December 2026
 
 14 December 2026, deployed main `79ad44dd` (PR #384). [Validation run](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/49386847950): eight required jobs passed. [Deployment](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/49392038310), [delivery](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/49392342843) and [browser privacy](https://github.com/kingdom-3662/alliance-mobilization/actions/runs/49392343065) passed.
 
@@ -16,7 +23,7 @@
 | Privacy | Latest isolated deployed Chromium scenario passed | Public source exposure, field-specific legal assessment, hosting/transfer/log retention, private operational evidence |
 | Maintainability | Shared analytical engine; repeated profile CSS overrides and dated docs | Consolidate known overrides and current guidance |
 
-## PR #385 — consolidated quality package
+## Historical PR #385 — consolidated quality package
 
 Implements the approved UX refinements, compact localized Back (full accessible destination), mobile Compare visual sheet with one native input/listbox, relationship label hierarchy and contextual help, targeted contrast/keyboard/touch checks, bounded cold-layout-shift attribution, startup shell space reservation and targeted CSS cleanup. Documentation is reorganized around current authority; prior audit and roadmap remain available via immutable links. The privacy probe uses the existing bounded CI installer.
 

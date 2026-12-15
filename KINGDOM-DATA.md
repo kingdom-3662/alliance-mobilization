@@ -1,18 +1,20 @@
 # Kingdom evidence foundation (schema v1)
 
+**Current scope (15 December 2026):** the original KvK workbook was imported and validated privately: seven worksheets (KvK 5–8), with 2,125 rows and 814 distinct character IDs. Total Campaign and Passes & KL remain separate reporting populations. No public KvK analytics or automated KvK delivery is enabled; monthly roster onboarding remains separate. The importer and source tests below are available at the [pinned historical processing revision](https://github.com/kingdom-3662/alliance-mobilization/tree/b4dda3172a84766fd4cf203affa942b5e35530cc), not public main. The former public workbook rebuild and evidence artifact workflow described in historical sections is retired. Never upload source workbooks, physical IDs or generated evidence to public main or public CI. The approved AM projection is consumed directly; see [README](README.md).
+
 ## Scope
 
-Review-only sidecar for improving Alliance Mobilization data qualification. Preserve all legacy identities, links, event records, scoring exceptions and analytical fingerprints. No KvK UI, alliance-membership tracking, ownership inference or revised scoring in this phase.
+Historical review-only sidecar for improving Alliance Mobilization data qualification. Preserve all legacy identities, links, event records, scoring exceptions and analytical fingerprints. No KvK UI, alliance-membership tracking, ownership inference or revised scoring in this phase.
 
 ## Inputs and provenance
 
-- `kvk-kingdom-stats.xlsx` at repository root: campaign sheets named `KVK<n> 3662 (Total Campaign)` or `KVK<n> 3662 (Passes & KL)`; campaign metadata in B3:C10; character headers in row 12; ID B and name C, including the historical Chracter-Name spelling. Ignore the explicit Average footer, not malformed character rows. Preserve named metric columns, raw cached values and metadata separately by reporting scope. Original workbook is authoritative for formula definitions, auxiliary tables and formatting.
+- `kvk-kingdom-stats.xlsx` (private operational import; formerly public repository root): campaign sheets named `KVK<n> 3662 (Total Campaign)` or `KVK<n> 3662 (Passes & KL)`; campaign metadata in B3:C10; character headers in row 12; ID B and name C, including the historical Chracter-Name spelling. Ignore the explicit Average footer, not malformed character rows. Preserve named metric columns, raw cached values and metadata separately by reporting scope. Original workbook is authoritative for formula definitions, auxiliary tables and formatting.
 - Total Campaign: complete population of 3662 at campaign end, regardless of alliance/activity; positive and negative observations are supported at that date.
 - Passes & KL: registered cohort, measurements collected at selected fight dates; registered characters who leave before King's Land ends remain included. No confirmed end-of-KL snapshot date or negative membership inference. Keep campaign range and registration evidence; do not pretend a fixed observation date 2.5 weeks earlier. Metrics overlap Total Campaign and must never be added together.
 - Monthly input is optional. Provisional adapter `kingdom-monthly.xlsx`: one complete population per sheet, ISO date sheet name (YYYY-MM-DD), A1 Character-ID, B1 Character-Name, optional named metric columns. Actual monthly export format and completeness must be inspected before adoption. Use actual dates, not month labels. No requirement for data before June 2026.
 - Existing generated `data.js`: read-only exact-name candidate matching against original event display names, including excluded scoring rows; candidate is not verified identity.
 
-## Canonical evidence output
+## Historical canonical evidence output
 
 `python build.py` followed by `python kingdom_evidence.py` regenerates `kingdom-evidence.json` when at least one source workbook is present. Optional paths: --campaigns, --monthly, --am-data, --output. No input is a supported legacy build state. Explicitly malformed inputs fail validation. Output is ignored by Git and not included in Pages artifacts. Workbooks remain raw source; file hash, sheet and row retain provenance. The source loader uses the existing openpyxl build dependency.
 
@@ -22,11 +24,11 @@ Schema v1 contains sources (metadata, reporting scope, snapshot date where suppo
 
 Review exact-name candidates, unmatched names, historical aliases and ownership cases with leadership. Resolve the now-supported identity register and temporal ownership assertions; implement stable public player links and legacy redirects only after separate approval. An AM result can strengthen membership evidence only after its character identity is reconciled. Add monthly data via a dedicated adapter if actual format differs. Evaluate event-level membership uncertainty, coverage, old/new scoring in parallel; only adopt changes after methodology approval. Preserve both KvK reporting scopes for future performance modules, without building their UI now.
 
-## Tests
+## Historical source tests
 
 `python -m unittest discover -s tests -p 'test_kingdom_*.py'` covers campaign format, footer, optional monthly format and narrower transition windows, duplicate IDs, same-day contradictory populations, registration not being a snapshot, multiple observed transitions, and candidate ambiguity. CI runs tests and optional import alongside existing analytical parity. The real workbook was successfully imported and full validation passed in run 49022297652; PR #308 is merged.
 
-## Persistent identity decisions
+## Historical persistent identity decisions
 
 `kingdom-identity.json` is the version-controlled decision register, independently validated by `kingdom_identity.py`. Stable opaque player IDs and relationship IDs are assigned once; names are labels, not identifiers. One player may control many characters simultaneously. Each relationship stores an optional exact Character ID, observed name, role (main/farm/secondary/unknown), from/until dates and provenance. Known dates use half-open intervals [from, until); null means unknown, not unlimited ownership. Conflicting bounded ownership or role assignments fail validation; missing IDs/dates and IDs not observed in the source are review items. Undated name assertions are not resolved automatically, even if an exact name candidate exists. Roles may change over time. Existing AM subjects, results, scoring, links and UI remain unchanged. The register is reapplied on every rebuild and review evidence is included in the non-published Actions artifact. Initial leadership-confirmed farm relationships for LanweiiF/LanweiiiF and Symphony are recorded without guessing IDs/dates. No combined player scores or KvK interface.
 

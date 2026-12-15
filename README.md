@@ -25,6 +25,14 @@ The historical workbook builder, evidence and ownership/hybrid processing script
 
 The application loads committed `data.js`; calculations use `analytics.js`, rendering uses the shared shell and route modules. Static share output is generated, not a separately edited dataset.
 
+## Automated website validation
+
+Preserve the eight public quality gates described in [CONTRIBUTING](CONTRIBUTING.md#validation). Validate exact PR head and verify deployment separately; no raw workbook rebuild in public CI.
+
+## Documentation maintenance
+
+Maintain current rules in DESIGN, METHODOLOGY, CONTRIBUTING and this README. Record dated implementation and verification evidence in AUDIT; historical review documents are not current operating instructions. Keep terminology and links synchronized, and retain prior decisions in Git history. Do not alter scoring or publication scope through documentation edits.
+
 ## Documentation
 
 | Reference | Purpose |

@@ -1,6 +1,6 @@
 # Hybrid performance methodology — review proposal
 
-Status: review only, 14 December 2026. Leadership selected the hybrid model and retention of the existing main-and-farm ranking population. No production activation is authorized. This proposal does not supersede METHODOLOGY.md.
+Historical review record, 14 December 2026. Leadership selected the hybrid model and existing main-and-farm ranking population. The approved R07 hybrid release is now in production; the subsequent minimized cutover did not change its methodology. This proposal preserves its original review-stage decisions, not current release authorization. [METHODOLOGY.md](METHODOLOGY.md) is the authoritative scoring reference.
 
 ## Data model and invariants
 - Preserve every raw account result and its exact observed name, rank, points, started/completed counts and event ID. Distinguish physical character, operator, ownership interval, role interval and analytical profile.
