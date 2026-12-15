@@ -320,6 +320,8 @@ Allocate columns explicitly with a colgroup: Player 15%, six metrics 9% each, Pe
 
 ### Sort indicator readability
 
+All sortable table headers use the canonical `tableSortIcon()` renderer in `shared-ui.js`: 12 × 12 CSS pixels, dual arrows for inactive sorting, single directional arrow for ascending/descending. Never substitute Unicode glyphs or route-specific icon artwork. Preserve neutral text colors, accessible `aria-sort`, and native sort buttons. The Player directory scope control uses a compact three-column segmented layout with contained gutters; all three segments remain on one row, with localized text wrapping inside a segment if needed.
+
 Inactive table sort glyphs use the opaque secondary text color, rather than reducing opacity; active ascending/descending glyphs use the primary text role and directional shape. Preserve aria-sort and existing sorting behavior. Verify computed graphical contrast of at least 3:1 against the actual opaque header surface, including pseudo-element paint.
 
 ### Horizontal keyboard focus reveal
