@@ -3534,7 +3534,8 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 
 .players-assessment-scope.watchlist-filters{display:inline-grid;grid-template-columns:repeat(3,minmax(0,1fr));width:fit-content;max-width:calc(100% - 2 * var(--space-md));gap:var(--space-xs);margin:0 var(--space-md) var(--space-sm)}
 @media(max-width:680px){
- .players-assessment-scope>.watchlist-filter{min-height:44px;padding-inline:var(--space-md);overflow-wrap:anywhere}
+ .players-assessment-scope>.watchlist-filter{min-height:44px;min-width:0;padding-inline:var(--space-md);overflow-wrap:normal}
+ .players-assessment-scope.watchlist-filters{grid-template-columns:repeat(3,minmax(0,max-content))}
  .players-assessment-scope .scope-label-first,.players-assessment-scope .scope-label-rest{display:block;white-space:nowrap}
  @media(max-width:360px){.players-assessment-scope>.watchlist-filter{font-size:11px;padding-inline:var(--space-sm)}}
 }
