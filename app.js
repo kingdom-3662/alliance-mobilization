@@ -35,7 +35,6 @@ function sortTable(tableId,col,type,options={}){
   table.dataset.sortCol=col; table.dataset.sortDir=direction;
   updateTableSortHeaders(table,col,direction);
 }
-function tableSortIcon(){return '<svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="sort-up" d="M5 12V3M2 6l3-3 3 3"/><path class="sort-down" d="M11 4v9m-3-3 3 3 3-3"/><path class="sort-single-up" d="M8 13V3M4 7l4-4 4 4"/><path class="sort-single-down" d="M8 3v10m-4-4 4 4 4-4"/></svg>'}
 function sortHead(label,table,col,type="text"){
  const alignRight=(table==="dashboardTopTable" && col===5) || (table==="playersTable" && col===7) || (type==="number" && label!=="#" && !(label==="Rank" && table==="eventPlayersTable") && !(label==="Event" && table==="playerEventsTable"));
  const sortIcon=tableSortIcon();
