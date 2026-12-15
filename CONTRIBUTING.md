@@ -1,5 +1,7 @@
 # Contributing and validation
 
+**Production boundary (15 December 2026):** this public repository consumes only the approved minimized projection. Source workbooks, ownership and hybrid release tooling are processed privately using the pinned [historical implementation](https://github.com/kingdom-3662/alliance-mobilization/tree/b4dda3172a84766fd4cf203affa942b5e35530cc). Do not upload workbooks or run the retired public builder. Current production instructions in README supersede any older release notes.
+
 ## Before changing code
 
 1. Identify affected components, data contracts, semantic tokens, interaction states, assets, tests and documentation.
@@ -13,7 +15,7 @@
 
 - Local full browser suite: `npm test`. Performance: `npm run test:performance` (serial).
 - Staged suite: `npm run test:staged`. Set `VALIDATION_CHANGED_FILES` to newline-separated repository-relative changed paths to prioritize relevant tests. Without it, the universal smoke tests run first.
-- CI checks source syntax and manifests, rebuilds and validates data and share previews once, and verifies that the five browser projects cover every non-performance test/project identity exactly once. Each independent browser job downloads the verified build, installs its required browser, and runs its staged suite with `VALIDATION_PROJECT`. Enumeration verifies the targeted and remaining stages partition that project's tests. An empty remainder is valid; a targeted failure stops that project's remainder, never substitutes for successful full validation. Local `npm run test:staged` remains available for all projects.
+- CI checks source syntax and manifests, validates the committed data and generates share previews once, and verifies that the five browser projects cover every non-performance test/project identity exactly once. Each independent browser job downloads the verified build, installs its required browser, and runs its staged suite with `VALIDATION_PROJECT`. Enumeration verifies the targeted and remaining stages partition that project's tests. An empty remainder is valid; a targeted failure stops that project's remainder, never substitutes for successful full validation. Local `npm run test:staged` remains available for all projects.
 - Retain all five browser projects, existing accessibility gates, diagnostics and the separate serial performance run on an isolated runner. The aggregate `Website validation` check fails unless build, all browser jobs and performance succeed; skipped or cancelled jobs cannot satisfy it. Upload accessibility, screenshots and Playwright diagnostics per project. No automatic retries for failed assertions. Superseded runs are cancelled.
 - Caches accelerate dependency/browser downloads, not test results. A cache miss must still perform the complete installation.
 - On failure, identify the exact rule/assertion and cause; fix the defect or demonstrably stale expectation. Never weaken a quality gate merely to pass. Retain the failed evidence in AUDIT and record the successful rerun and merge as separate facts.

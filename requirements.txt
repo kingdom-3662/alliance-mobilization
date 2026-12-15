@@ -1,3 +1,2 @@
-openpyxl>=3.1,<4
 Pillow>=11,<13
 svgelements>=1.9.6,<2

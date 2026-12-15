@@ -1,6 +1,6 @@
 """Build crawler-readable share pages and branded PNG previews.
 
-Run after build.py. Deploy the output's share/ directory with the SPA.
+Generate from the committed, approved data.js. Deploy the output's share/ directory with the SPA.
 The share HTML is intentionally static: it has useful metadata before any
 JavaScript runs. Browser navigation is a same-site redirect to the existing
 hash route. Comparison query strings are forwarded, not evaluated as HTML.
