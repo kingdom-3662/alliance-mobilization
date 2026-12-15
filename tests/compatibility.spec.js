@@ -1552,3 +1552,33 @@ test('shared component integrity: canonical icons, listing searches and static s
   }
  }
 });
+
+test('mobile search workspace: balanced scopes and unboxed accessible heading',async({page},testInfo)=>{
+ test.skip(!['mobile','webkit-mobile'].includes(testInfo.project.name),'Mobile layout only');
+ for(const [theme,locale] of [['dark','en'],['light','de'],['dark','es'],['light','fr'],['dark','pl']]){
+  await page.emulateMedia({colorScheme:theme});
+  // Explicit unqualified scope always includes all four choices, even if the
+  // queried dataset has no unqualified results.
+  await page.goto('/?lang='+locale+'#search?q=Ares&scope=unqualified');
+  const scope=page.locator('.search-results-scopes'),links=scope.locator('a');
+  await expect(links).toHaveCount(4);
+  const boxes=await links.evaluateAll(items=>items.map(a=>{const b=a.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height};}));
+  expect(Math.abs(boxes[0].y-boxes[1].y)).toBeLessThan(2);
+  expect(Math.abs(boxes[2].y-boxes[3].y)).toBeLessThan(2);
+  expect(boxes[2].y).toBeGreaterThan(boxes[0].y);
+  expect(Math.abs(boxes[0].w-boxes[1].w)).toBeLessThan(2);
+  expect(Math.abs(boxes[0].w-boxes[2].w)).toBeLessThan(2);
+  expect(boxes.every(b=>b.h>=44&&b.x>=0&&b.x+b.w<=page.viewportSize().width+1)).toBe(true);
+  await links.first().tap();
+  const heading=page.locator('#app h1');
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS('outline-style','none');
+  await expect(scope.locator('[aria-current="true"]')).toHaveCount(1);
+  const input=page.locator('#searchResultsQuery');
+  await input.press('Enter');
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS('outline-style','none');
+  await expect(heading).toHaveCSS('text-decoration-line','underline');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ }
+});
