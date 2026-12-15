@@ -1528,7 +1528,7 @@ test('shared component integrity: canonical icons, listing searches and static s
    await page.goto('/?lang=en#'+route);
    const icons=page.locator(selector);
    expect(await icons.count(),route).toBeGreaterThan(0);
-   const result=await icons.evaluateAll((nodes,key)=>nodes.map(el=>el.innerHTML===signalMetricIcons[key]&&el.getAttribute('viewBox')==='0 0 24 24'&&el.getAttribute('aria-hidden')==='true'&&el.getAttribute('focusable')==='false'),key);
+   const result=await icons.evaluateAll((nodes,key)=>nodes.map(el=>el.innerHTML===(()=>{const template=document.createElement('template');template.innerHTML=signalMetricIcon(key);return template.content.firstElementChild.innerHTML;})()&&el.getAttribute('viewBox')==='0 0 24 24'&&el.getAttribute('aria-hidden')==='true'&&el.getAttribute('focusable')==='false'),key);
    expect(result.every(Boolean),route).toBe(true);
   }
   for(const [route,id] of [['players','playerFilter'],['signals','signalQuery'],['event/'+encodeURIComponent(ids.event),'eventPlayerSearch']]){
