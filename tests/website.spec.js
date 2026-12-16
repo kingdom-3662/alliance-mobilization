@@ -3591,7 +3591,7 @@ test('identity rules and adaptive profile header cover all released assessment c
   const registry=D.assessmentRegistry.assessments,seen=new Map(),failures=[];
   for(const a of registry){
    const p=D.players.find(x=>x.id===a.profileId)||null,m=profileHeaderModel(a,p,D);
-   const kind=[a.role,a.operation,a.period,a.profileId===null?'empty':'recorded'].join('/');
+   const kind=[a.role,a.operation,a.period,a.profileId===null?'empty':'recorded',m.mainLink?'main-link':'',m.previous?(m.currentCharacter?(m.currentCharacter.profileId===null?'empty-link':m.currentCharacter.operation):m.physical?'static-name':'no-name'):'',m.operatorUnknown&&!m.uncertain?'unknown-operator':''].join('/');
    if(!seen.has(kind))seen.set(kind,{id:a.id,kind,role:m.role,status:m.status,uncertain:m.uncertain,empty:m.empty,team:m.team,mainLink:m.mainLink?.id||null});
    if(m.previous!==(a.period==='historical')||m.empty!==(a.profileId===null)||m.uncertain!==(a.role==='unqualified'||a.operation==='unqualified'||a.period==='unqualified'))failures.push(a.id);
    if(m.related.some(x=>x.period!=='current'||!x.characterKeys.some(k=>a.characterKeys.includes(k))))failures.push(a.id+' related');
@@ -3623,8 +3623,9 @@ test('identity rules and adaptive profile header cover all released assessment c
   if(example.role)await expect(header.locator('.profile-assessment-context')).toContainText(example.role);
   if(example.status)await expect(header.locator('.profile-assessment-context')).toContainText(await page.evaluate(key=>uiText(key),example.status));
   if(example.uncertain)await expect(header.locator('.profile-assessment-context')).toContainText('Character context not fully established');
-  if(example.team)await expect(header.locator('.profile-header-team')).toContainText(example.team);
-  if(example.mainLink)await expect(header.locator('.profile-main-link a')).toHaveAttribute('href','#player/'+example.mainLink);
+  await expect(header.locator('.profile-header-team')).toHaveCount(0);
+  await expect(header.locator('.profile-role-symbol')).toHaveCount(1);
+  if(example.mainLink){await expect(header.locator('.profile-main-link a')).toHaveAttribute('href','#player/'+example.mainLink);await expect(header.locator('.profile-main-link small')).toHaveText(example.team?'Team’s main character':'Related main character');}
   if(example.empty)await expect(page.getByText('No recorded results for this assessment.',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
  }
@@ -3818,8 +3819,8 @@ test('approved heading geometry, neutral copy action and compact footer',async({
    const header=page.locator('.player-profile-header');await expect(header.locator('h1')).toBeVisible();
    const geometry=await header.evaluate(el=>{const b=x=>x?.getBoundingClientRect(),h=b(el.querySelector('h1')),role=b(el.querySelector('.profile-assessment-context')),main=b(el.querySelector('.profile-main-link')),strip=b(el.querySelector('.profile-identity-relations')),identity=b(el.querySelector('.profile-identity-heading')),icon=b(el.querySelector('.profile-identity-heading>.profile-role-symbol'));return {hLeft:h.left,roleBottom:role?.bottom,mainLeft:main?.left,mainTop:main?.top,stripLeft:strip?.left,stripRight:strip?.right,stripTop:strip?.top,identityLeft:identity.left,identityRight:identity.right,iconBottom:icon.bottom,mainCount:el.querySelectorAll('.profile-main-link').length,stripCount:el.querySelectorAll('.profile-identity-relations').length,legacyStripCount:el.querySelectorAll('.profile-identity-strip').length,helpCount:el.querySelectorAll('.profile-context-help').length}});
    if(kind==='main'){expect(geometry.mainCount).toBe(0);expect(geometry.stripCount).toBe(0)}
-   if(kind==='farm'||kind==='secondary'){expect(geometry.stripCount).toBe(1);expect(Math.abs(geometry.mainLeft-geometry.hLeft)).toBeLessThanOrEqual(2);expect(geometry.mainTop).toBeGreaterThanOrEqual(geometry.roleBottom-1)}
-   if(kind==='previous'||kind==='joint'){expect(geometry.stripCount).toBe(1);expect(Math.abs(geometry.stripLeft-geometry.hLeft)).toBeLessThanOrEqual(2);expect(geometry.stripRight).toBeLessThanOrEqual(geometry.identityRight+1);expect(geometry.stripTop).toBeGreaterThanOrEqual(geometry.roleBottom-1)}
+   if(kind==='farm'||kind==='secondary'||kind==='previous'){expect(geometry.stripCount).toBe(1);expect(geometry.stripRight).toBeLessThanOrEqual(geometry.identityRight+1);if(await page.evaluate(()=>innerWidth<=680)){expect(Math.abs(geometry.stripLeft-geometry.hLeft)).toBeLessThanOrEqual(2);expect(geometry.stripTop).toBeGreaterThanOrEqual(geometry.roleBottom+11)}else{expect(geometry.stripLeft).toBeGreaterThan(geometry.hLeft+16);expect(geometry.stripTop).toBeLessThan(geometry.roleBottom)}}
+   if(kind==='joint')expect(geometry.stripCount).toBe(0);
    expect(geometry.legacyStripCount).toBe(0);expect(geometry.helpCount).toBe(kind==='previous'?1:0);
    await header.screenshot({path:testInfo.outputPath('corrected-header-'+theme+'-'+kind+'.png'),animations:'disabled'});
   }
@@ -3870,7 +3871,7 @@ test('Adaptive T keeps Fireball current relationship inline and preserves contex
   const header=page.locator('.player-profile-header'),relation=header.locator('.profile-header-current-name a'),help=header.locator('.profile-context-help');
   await expect(header.locator('.profile-identity-strip')).toHaveCount(0);await expect(header.locator('.profile-related-link')).toHaveCount(1);await expect(relation.locator('bdi')).toHaveText(data.name);await expect(relation).toHaveAttribute('href','#player/'+encodeURIComponent(data.current));await expect(header.locator('.profile-relation-note')).toHaveText('Jointly operated');await expect(help).toBeVisible();
   const geometry=await header.evaluate(el=>{const b=s=>el.querySelector(s).getBoundingClientRect();return {axis:Math.abs(b('h1').left-b('.profile-identity-relations').left),linkHeight:b('.profile-related-link').height,linkWidth:b('.profile-related-link').width,available:b('.profile-identity-copy').width,overflow:document.documentElement.scrollWidth-innerWidth}});
-  expect(geometry.axis).toBeLessThanOrEqual(2);expect(geometry.linkHeight).toBeGreaterThanOrEqual(44);expect(geometry.linkWidth).toBeLessThanOrEqual(geometry.available+1);expect(geometry.overflow).toBeLessThanOrEqual(2);
+  if(await page.evaluate(()=>innerWidth<=680))expect(geometry.axis).toBeLessThanOrEqual(2);else expect(geometry.axis).toBeGreaterThan(16);expect(geometry.linkHeight).toBeGreaterThanOrEqual(44);expect(geometry.linkWidth).toBeLessThanOrEqual(geometry.available+1);expect(geometry.overflow).toBeLessThanOrEqual(2);
   await header.screenshot({path:testInfo.outputPath('adaptive-T-fireball-'+theme+'.png'),animations:'disabled'});
   await expect(relation.locator('.profile-relation-note')).toHaveText('Jointly operated');
   await help.focus();await expect(help).toBeFocused();await expect(page.locator('.chart-hover-tooltip')).toBeVisible();await expect(page.locator('.chart-tip-detail')).toContainText('earlier assessment context');await help.press('Escape');await expect(page.locator('.chart-hover-tooltip')).toBeHidden();
@@ -3878,6 +3879,52 @@ test('Adaptive T keeps Fireball current relationship inline and preserves contex
  }
 });
 
+test('profile period segments split equally and historical farm relationship keeps its label and chevron',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ await page.goto('/?lang=en#players');
+ const data=await page.evaluate(()=>{const a=D.assessmentRegistry.assessments.find(x=>x.profileId==='review-fireball-f1');const p=D.players.find(x=>x.id===a?.profileId),m=a&&profileHeaderModel(a,p,D);return {id:a?.id,current:m?.currentCharacter?.id,name:m?.physical}});
+ expect(data.id).toBeTruthy();expect(data.current).toBeTruthy();
+ const header=page.locator('.player-profile-header'),relation=header.locator('.profile-header-current-name a'),period=page.locator('#profilePeriodOverview .watchlist-filters');
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const lang of ['en','de','es','fr','pl']){
+   await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(data.id));
+   await expect(relation.locator('bdi')).toHaveText(data.name);
+   await expect(relation).toHaveAttribute('href','#player/'+encodeURIComponent(data.current));
+   await expect(relation.locator('.profile-relation-note')).toBeVisible();
+   const layout=await relation.evaluate(el=>{const b=x=>x.getBoundingClientRect(),name=b(el.querySelector('strong')),label=b(el.querySelector('small')),note=b(el.querySelector('.profile-relation-note')),arrow=b(el.querySelector('.identity-person-chevron')),link=b(el),header=el.closest('.player-profile-header'),help=header.querySelector('.profile-context-help'),slot=header.querySelector('.profile-context-help-slot');return {height:link.height,labelBottom:label.bottom,nameTop:name.top,axis:Math.abs(label.left-name.left),noteAxis:Math.abs(note.left-name.left),arrowGap:arrow.left-name.right,arrowCenter:(arrow.top+arrow.bottom)/2,nameCenter:(name.top+name.bottom)/2,meta:[header.querySelector('.profile-assessment-context'),el.querySelector('small'),el.querySelector('.profile-relation-note')].map(x=>getComputedStyle(x).lineHeight),helpSize:[b(help).width,b(help).height],helpGap:parseFloat(getComputedStyle(slot).marginInlineStart),symbols:header.querySelectorAll('.profile-role-symbol').length,overflow:document.documentElement.scrollWidth-innerWidth}});
+   expect(layout.height).toBeGreaterThanOrEqual(44);expect(layout.labelBottom).toBeLessThanOrEqual(layout.nameTop+1);expect(layout.axis).toBeLessThanOrEqual(1);expect(layout.noteAxis).toBeLessThanOrEqual(1);expect(layout.arrowGap).toBeCloseTo(4,0);expect(Math.abs(layout.arrowCenter-layout.nameCenter)).toBeLessThanOrEqual(2);expect(layout.meta).toEqual(['18px','18px','18px']);expect(layout.helpSize).toEqual([44,44]);expect(layout.helpGap).toBe(4);expect(layout.symbols).toBe(1);expect(layout.overflow).toBeLessThanOrEqual(2);
+   for(const choice of ['all','recent']){
+    await period.locator('[data-profile-period="'+choice+'"]').click();
+    await expect(period.locator('[data-profile-period="'+choice+'"]')).toHaveAttribute('aria-pressed','true');
+    const boxes=await period.locator('button').evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect();return {width:b.width,top:b.top,height:b.height}}));
+    expect(boxes).toHaveLength(2);expect(Math.abs(boxes[0].width-boxes[1].width)).toBeLessThanOrEqual(1);expect(Math.abs(boxes[0].top-boxes[1].top)).toBeLessThanOrEqual(1);expect(boxes.every(b=>b.height>=44)).toBe(true);
+   }
+   await period.locator('[data-profile-period="all"]').click();
+   await header.screenshot({path:testInfo.outputPath('profile-farm-header-'+theme+'-'+lang+'.png'),animations:'disabled'});
+   if(lang==='en')await period.screenshot({path:testInfo.outputPath('profile-period-equal-'+theme+'.png'),animations:'disabled'});
+  }
+ }
+});
+
+test('context suffixes are display metadata only when recorded names confirm it',async({page})=>{
+ await page.goto('/?lang=en#players');
+ const audit=await page.evaluate(()=>{
+  const names=D.assessmentRegistry.assessments.filter(a=>/ \((historical|main|secondary|farm)\)$/.test(a.label)).map(a=>({id:a.id,label:a.label,display:assessmentDisplayName(a),raw:D.players.find(p=>p.id===a.profileId)?.events.map(r=>r.displayName)}));
+  const fixture={id:'fixture',label:'Literal (secondary)',role:'secondary',period:'historical',profileId:'fixture'};
+  const literal=assessmentDisplayName(fixture,'',{players:[{id:'fixture',events:[{displayName:'Literal (secondary)'}]}]});
+  return {names,literal};
+ });
+ expect(audit.names.length).toBeGreaterThanOrEqual(6);expect(audit.literal).toBe('Literal (secondary)');
+ for(const a of audit.names){if(a.raw.includes(a.label)){expect(a.display).toBe(a.label);continue}if(a.display!==a.label)expect(a.raw).toContain(a.display);await page.goto('/?lang=en#player/'+encodeURIComponent(a.id));await expect(page.locator('.player-profile-header h1')).toHaveText(a.display)}
+ await page.goto('/?lang=en#players');
+ const ares=await page.evaluate(()=>D.assessmentRegistry.assessments.find(a=>a.profileId==='review-ares-secondary').id);
+ await page.goto('/?lang=en#player/'+encodeURIComponent(ares));
+ await expect(page.locator('.player-profile-header h1')).toHaveText('Aresツ');
+ await expect(page.locator('.profile-assessment-context')).toContainText('Secondary character');
+ await expect(page.locator('.profile-header-current-name a bdi')).toHaveText('świoniu');
+});
+ 
 test('mobile comparison sheet preserves focus, selection and explicit dismissal',async({page},testInfo)=>{
  test.skip(testInfo.project.use.viewport.width>680,'Mobile sheet only');
  await page.goto('/?lang=en#compare');

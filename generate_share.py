@@ -202,11 +202,17 @@ def draw_profile_symbol(image, key, center):
     image.paste(icon, (center[0]-size//2, center[1]-size//2), icon)
 
 
-def assessment_preview(assessment):
+def assessment_preview(assessment, observed_names=()):
     role, period, operation = (assessment.get(k) for k in ("role", "period", "operation"))
     label = str(assessment["label"])
     if period == "historical":
-        label = re.sub(r" \(historical\)$", "", label)
+        suffixes = [" (historical)"] + ([f" ({role})"] if role in {"main", "secondary", "farm"} else [])
+        for suffix in suffixes:
+            if label.endswith(suffix):
+                base = label[:-len(suffix)]
+                if base in observed_names and label not in observed_names:
+                    label = base
+                break
     kind = ("history" if period == "historical" else
             "team" if role == "main" and operation == "joint" else
             role if role in {"main", "secondary", "farm"} else "unknown")
@@ -395,8 +401,11 @@ def main():
         assessments = {a["id"]: a for a in registry["assessments"]}
         if len(assessments) != len(registry["assessments"]):
             raise ValueError("Duplicate assessment identity")
+        players_by_id = {p["id"]: p for p in data["players"]}
         for identity, a in assessments.items():
-            title, description, card = assessment_preview(a)
+            player = players_by_id.get(a.get("profileId"), {})
+            observed = {r.get("displayName") or r.get("name") for r in player.get("events", [])}
+            title, description, card = assessment_preview(a, observed)
             page("player/" + identity.encode("utf-8").hex(), title, description,
                  card, "#player/" + quote(identity, safe=""))
         for identity, targets in registry["legacyRoutes"].items():

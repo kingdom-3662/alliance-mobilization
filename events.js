@@ -248,7 +248,7 @@ function eventResultsState(){
 // Keep the full sorted data only for the current event; DOM contains the selected page.
 let eventResultsModel=null;
 function eventResultRow({r,p,below,names}){
-  const note=p&&p.currentName!==r.name?' <span class="current-name-note">now: '+esc(p.currentName)+'</span>':'';
+  const note=p&&profileDisplayName(p)!==r.name?' <span class="current-name-note">now: '+esc(profileDisplayName(p))+'</span>':'';
   const status=uiText(below?'Below requirement':'Requirement met');
   const mark='<span class="event-requirement-indicator '+(below?'unmet':'met')+'" role="img" aria-label="'+status+'" title="'+status+'">'+requirementStatusIcon(below)+'</span>';
   const points='<span class="event-points-value">'+mark+fmt(r.points)+'</span>';
