@@ -8,7 +8,7 @@ const cli = require.resolve('@playwright/test/cli');
 const smoke = 'appearance: system default|all current routes render without runtime errors|responsive visual foundations';
 const targeted = {
   appearance: 'accessible search, keyboard navigation|premium polish:|accessibility baseline: WCAG|light appearance: route reflow',
-  layout: 'shared analytical components|Dashboard section navigation|final QA: extended viewport|mobile priority listings',
+  layout: 'shared analytical components|Dashboard section navigation|final QA: extended viewport|mobile priority listings|full-width segmented controls',
   charts: 'analytical clarity:|Compare workspace:|Compare events:|Optional third',
   navigation: 'clean primary navigation|shared in-page navigation|accessible search, keyboard navigation|Comparison picker:',
   data: 'event results search|shared performance summary|consolidated Events|analytical clarity:',
