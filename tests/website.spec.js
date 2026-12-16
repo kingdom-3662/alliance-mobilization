@@ -3426,8 +3426,25 @@ test('real released character families are translated in all five locales and sh
   await expect(card.locator('.character-family-name-table tbody tr').last()).toBeVisible();
   await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(await publicAssessmentId(page,'㋡MonkeyDbroutch')));
   await card.locator('summary').first().press('Enter');
-  await expect(card.locator('.character-family-exception')).toHaveCount(8);
-  await expect(card.locator('.character-family-exception').first()).toHaveText(t.unknown);
+  // R08 recorded these eight relationships with uncertain current ownership.
+  // R09 explicitly qualifies them. Verify each rendered relationship against
+  // its assessment; do not retain a stale count of unknown-operator warnings.
+  const broutchFarms=['Broutch Tractor','MiniMugiBroutch','Broutchi paysan','MiniBroutch','Broutchi BN','Broutchi Mugi','Minibroutchi','MiniBroutchifrm'];
+  const expectedFarms=await page.evaluate(names=>names.map(name=>{
+   const a=D.assessmentRegistry.assessments.find(a=>a.profileId===name);
+   if(!a)throw Error('Missing reviewed farm assessment');
+   return {name,qualified:a.role==='farm'&&a.operation==='individual'&&a.period==='current'};
+  }),broutchFarms);
+  const unknownCount=expectedFarms.filter(f=>!f.qualified).length;
+  await expect(card.locator('.character-family-exception')).toHaveCount(unknownCount);
+  for(const farm of expectedFarms){
+   const row=card.locator('.character-family-name-table tbody tr').filter({has:page.locator('.character-family-identity strong').getByText(farm.name,{exact:true})});
+   await expect(row).toHaveCount(1);
+   await expect(row).toHaveAttribute('data-relationship-status',farm.qualified?'current':'confirmed');
+   const warning=row.locator('.character-family-exception');
+   await expect(warning).toHaveCount(farm.qualified?0:1);
+   if(!farm.qualified)await expect(warning).toHaveText(t.unknown);
+  }
   await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(await publicAssessmentId(page,'świoniu')));
   await card.locator('summary').first().press('Enter');
   await expect(card.getByRole('heading',{name:t.historical,exact:true})).toBeVisible();
