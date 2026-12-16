@@ -184,3 +184,11 @@ Leadership confirmed the two extra spaces are a transcription error. Match the e
 | `Vɛfɗ` | `Vɛƭơ` |
 
 Confirmed by leadership on 14 December 2026. Preserve exact Unicode: V (U+0056), ɛ (U+025B), ƭ (U+01AD), ơ (U+01A1). This is a transcription correction, not a genuine previous name; the former operator was St ArthurDayne and scoring must remain separate.
+
+## Confirmed Aviski transcription correction — 16 December 2026
+
+| Previously misread | Corrected transcription |
+| --- | --- |
+| `メAviski` | `ᴱᴼメAviski` |
+
+Leadership confirmed that the unprefixed AM spelling is a transcription error, not a genuine historical rename. Correct the November 2025 rank 32 and January 2026 rank 103 AM names; March 2026 rank 63 is already correct. Use exact Unicode U+1D31 U+1D3C U+30E1 followed by `Aviski`, with no spaces. Match the complete name only. The official KvK spelling supports the correction. Preserve every result value, quest count, rank and event attribution; the source correction and corresponding profile consolidation require the separate private historical correction review. Do not treat other missing prefixes, similar names or genuine historical aliases as approved replacements.
