@@ -41,16 +41,6 @@ jobs:
           node --check shared-ui.js
           node --check chart-ui.js
           node --check analytics.js
-          node --check scripts/review-participation.cjs
-          node --check scripts/review-ownership.cjs
-          node --check scripts/review-hybrid.cjs
-          node --check scripts/hybrid-assessment-identity.cjs
-          node --check scripts/prepare-hybrid-assessments.cjs
-          node --check scripts/reconcile-hybrid-assessments.cjs
-          node --check scripts/run-hybrid-reconciliation.cjs
-          node --check scripts/stage-hybrid-release.cjs
-          node --check scripts/append-hybrid-release.cjs
-          node --check scripts/ownership-release.cjs
           node --check scripts/probe-production-privacy.cjs
           node --check app.js
           node --check compare.js

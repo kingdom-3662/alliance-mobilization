@@ -3760,6 +3760,24 @@ test('Search workspace groups distinct assessment routes and preserves scope in 
  await page.reload();await expect(page.locator('.search-results-scopes [aria-current="true"]')).toHaveText('Previous profiles');
  await page.locator('.search-results-scopes').getByRole('link',{name:'All profiles',exact:true}).click();
  await expect(results).toHaveCount(ids.length);
+ if(await page.evaluate(()=>matchMedia('(max-width:680px)').matches)){
+  for(const lang of ['en','de','es','fr','pl']){
+   await page.goto('/?lang='+lang+'#search?q=Ares&scope=unqualified');
+   const control=page.locator('.search-results-scopes');
+   await expect(control.locator('a')).toHaveCount(4);
+   const layout=await control.evaluate(el=>{
+    const rect=el.getBoundingClientRect(),card=el.parentElement.getBoundingClientRect(),items=[...el.querySelectorAll('a')],boxes=items.map(a=>a.getBoundingClientRect());
+    const labels=items.map(a=>{
+     const first=a.querySelector('.scope-label-first'),rest=a.querySelector('.scope-label-rest'),r=a.getBoundingClientRect(),style=getComputedStyle(a);
+     const ranges=[first,rest].map(node=>{const range=document.createRange();range.selectNodeContents(node);return range.getBoundingClientRect()});
+     return ranges[1].top>=ranges[0].bottom-1&&ranges.every(b=>b.left>=r.left+parseFloat(style.paddingLeft)-1&&b.right<=r.right-parseFloat(style.paddingRight)+1)&&getComputedStyle(first).display==='block'&&getComputedStyle(rest).display==='block';
+    });
+    const form=el.previousElementSibling.getBoundingClientRect();
+    return {stretched:Math.abs(rect.left-form.left)<=1&&Math.abs(rect.right-form.right)<=1,labels:labels.every(Boolean),equal:boxes.every(b=>Math.abs(b.width-boxes[0].width)<=1&&b.height>=44),rows:Math.abs(boxes[0].top-boxes[1].top)<=1&&boxes[2].top>boxes[0].top&&Math.abs(boxes[2].top-boxes[3].top)<=1,overflow:document.documentElement.scrollWidth-innerWidth};
+   });
+   expect(layout.stretched).toBe(true);expect(layout.labels).toBe(true);expect(layout.equal).toBe(true);expect(layout.rows).toBe(true);expect(layout.overflow).toBeLessThanOrEqual(2);
+  }
+ }
 });
 test('Legal notice and privacy visual coverage in five languages and both appearances',async({page},testInfo)=>{
  test.setTimeout(120000);
@@ -3918,14 +3936,14 @@ test('legal documents share F8 footer, responsive navigation and appearance',asy
 });
 
 
-test('player directory scope toggle stays compact and single-row across locales',async({page},testInfo)=>{
+test('player directory scope toggle stretches evenly and stays single-row across locales',async({page},testInfo)=>{
  for(const lang of ['en','de','es','fr','pl']){
   await page.goto('/?lang='+lang+'#players');
   const scope=page.locator('.players-assessment-scope');
   await expect(scope).toBeVisible();
   const geometry=await scope.evaluate(el=>{
    const r=el.getBoundingClientRect(),card=el.closest('.table-card').getBoundingClientRect(),buttons=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
-   return {count:buttons.length,singleRow:buttons.every(b=>Math.abs(b.top-buttons[0].top)<=1&&Math.abs(b.bottom-buttons[0].bottom)<=1),fits:buttons.every(b=>b.left>=r.left&&b.right<=r.right+1),inset:r.left>=card.left+8&&r.right<=card.right-8,compact:card.width-r.width>=24,width:r.width,cardWidth:card.width,overflow:document.documentElement.scrollWidth-innerWidth};
+   return {count:buttons.length,singleRow:buttons.every(b=>Math.abs(b.top-buttons[0].top)<=1&&Math.abs(b.bottom-buttons[0].bottom)<=1),fits:buttons.every(b=>b.left>=r.left&&b.right<=r.right+1),inset:r.left>=card.left+8&&r.right<=card.right-8,stretched:Math.abs(r.left-card.left-(card.right-r.right))<=2&&Math.abs(card.width-r.width-2*parseFloat(getComputedStyle(el).marginLeft))<=3,equal:buttons.every(b=>Math.abs(b.width-buttons[0].width)<=1),overflow:document.documentElement.scrollWidth-innerWidth};
   });
   for(const button of await scope.locator('button').all()){
    const labels=await button.evaluate(el=>{
@@ -3937,8 +3955,7 @@ test('player directory scope toggle stays compact and single-row across locales'
    expect(labels.firstDisplay).toBe(labels.mobile?'block':'inline');expect(labels.restDisplay).toBe(labels.mobile?'block':'inline');
    if(labels.mobile){expect(labels.below).toBe(true);expect(labels.fits).toBe(true);expect(labels.paddingLeft).toBe(labels.expectedPadding);expect(labels.paddingRight).toBe(labels.expectedPadding);}
   }
-  expect(geometry.count).toBe(3);expect(geometry.singleRow).toBe(true);expect(geometry.fits).toBe(true);expect(geometry.inset).toBe(true);expect(geometry.compact).toBe(true);expect(geometry.overflow).toBeLessThanOrEqual(2);
-  if(testInfo.project.use.viewport.width>900)expect(geometry.width).toBeLessThan(geometry.cardWidth*.8);
+  expect(geometry.count).toBe(3);expect(geometry.singleRow).toBe(true);expect(geometry.fits).toBe(true);expect(geometry.inset).toBe(true);expect(geometry.stretched).toBe(true);expect(geometry.equal).toBe(true);expect(geometry.overflow).toBeLessThanOrEqual(2);
   await scope.locator('[data-scope="all"]').click();await expect(scope.locator('[data-scope="all"]')).toHaveAttribute('aria-pressed','true');
  }
 });

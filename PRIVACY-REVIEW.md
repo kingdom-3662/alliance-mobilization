@@ -1,6 +1,17 @@
 # Privacy and legal review · Release checklist
 
-Status: both notices published at operator request; latest deployed browser technical scenario passed 14 December 2026. Substantive privacy requirements remain open. Historical dated entries below are not current publication instructions. Not legal advice, not a completed compliance assessment. Do not put personal contact details, private qualification evidence, or individual requests in this public checklist. The operator/controller must approve the actual notices and procedures before release.
+**Current status — 15 December 2026.** Both five-language notices are published. The approved minimized AM dataset is deployed following public PR #391. Raw source workbooks, the identity register and the other backed-up source inputs were removed from the current public main branch; source processing and controlled review now take place privately. Earlier repository revisions and external copies may remain accessible. Historical exposure and any remediation remain separately reviewable. This is a technical status update, not a finding of legal compliance.
+
+## Current outstanding evidence
+
+- Retain the approved purposes, joint-controller allocation, annual identifiable-data retention review, known-minor and rights-request review, notification procedure, and explicit preference remembrance rules. Review each new candidate before publication; an earlier approval is not blanket authorization for future datasets.
+- Confirm applicable hosting/processor terms, transfer safeguards and actual log-retention criteria; assess lawful basis, field-specific necessity, balancing, storage-access treatment, actual notice delivery and rights handling. Keep sensitive operational evidence privately; no contact values or individual case records in public Git.
+- Assess historical Git/artifact exposure and any necessary remediation. Do not equate removal from main with erasure of history or copies. Confirm serviceable contact details and five-language notice wording with the controllers. Technical CI does not establish legal compliance.
+- The current operational release boundary is described in [README](README.md) and [quality and privacy plan](QUALITY-AND-PRIVACY-PLAN.md). The latest documented browser privacy evidence is bounded to the tested scenario and date.
+
+## Historical decision and verification records
+
+The dated sections below are preserved as historical evidence. Statements referring to draft holds, pre-cutover public files, or unimplemented publication are not current instructions. Current policy and outstanding evidence above take precedence over obsolete implementation status.
 
 ## Confirmed working requirements (13 December 2026)
 

@@ -1,14 +1,13 @@
 # Development roadmap · Alliance Mobilization
 
-**Current baseline: PR #384, 14 December 2026.** The site is live, both legal pages are published, all eight required CI jobs and production delivery/privacy probes passed. Legal and data-governance evidence remains open; publication is not certification.
+**Current baseline: 15 December 2026.** Initial minimized AM cutover and mobile Search-results corrections are deployed. Recurring private delivery is active, with explicit per-candidate approval. All eight public quality gates remain mandatory. Legal and operational evidence remains open; publication is not certification.
 
-## Current quality consolidation — PR #385
+## Current priorities
 
-- Preserve F8, Adaptive T, focal Compare palette, all seven analytical fingerprints, approved identity boundaries and existing historical source snapshots.
-- Integrate mobile comparison sheet, short visual Back, relation metadata and targeted accessibility checks. Verify actual screenshots, all five locales and full browser matrix before merge.
-- Reserve initial language-control/main geometry and collect bounded layout-shift attribution. Investigate remaining CLS evidence rather than claim field improvement from local samples.
-- Consolidate superseded CSS sizes and authoritative docs. No unrelated rewrite.
-- [Privacy and source separation plan](QUALITY-AND-PRIVACY-PLAN.md): prepare controlled migration, field-specific assessment and private operational evidence; no destructive or visibility action without separate reviewed authorization.
+- Operate the first real recurring AM update using the existing private workbook, validation and manual delivery procedure; verify write permissions, release outcome and actual runner-minute consumption.
+- Initial KvK workbook import is validated privately. Preserve separate Total Campaign and Passes & KL populations; no public KvK module or monthly roster automation is yet approved.
+- Retire obsolete source tooling and migration copies; keep current operational documentation authoritative. Preserve approved methodology, identity boundaries, stable links and the existing design system. Avoid broad refactors without demonstrated need.
+- Physical-device, assistive-technology and native-language acceptance, historical exposure and unresolved privacy evidence remain open. See [AUDIT](AUDIT.md) and [QUALITY-AND-PRIVACY-PLAN](QUALITY-AND-PRIVACY-PLAN.md).
 
 ## Kingdom 3662 Performance Hub — future architecture, 14 December 2026
 
@@ -21,7 +20,7 @@
 - For a controlled single-writer import/processing pipeline, evaluate private SQLite with reproducible exports to GitHub Pages. For a shared authenticated administration portal, evaluate Django with PostgreSQL first: built-in authentication, permissions, migrations, administration and transactional writes. FastAPI with a custom portal is an alternative if API-centric workflows justify the additional interface work. No stack, hosting provider or budget is committed before requirements and source review.
 - Keep the public site static initially. A private relational data platform and authenticated administrative service can generate explicitly approved, versioned static exports; the public website need not have direct database or private API access. Consider a dynamic public backend only if justified by live data, accounts, protected content or latency.
 - Shared relational model: players/operators, physical characters, name observations, ownership and role periods, individual/joint operation periods, membership observations, events and source snapshots, raw AM results, KvK observations and interval results, qualification evidence, versioned assessment identities and methodology, publication snapshots and audit events. Enforce temporal and relational integrity. Character accumulated counters do not automatically belong to the current operator; derive interval performance only where attribution is supported. Preserve unresolved evidence rather than infer identity from a name.
-- Separate raw imports, qualified private data, calculated analytical views and minimal approved public exports. Later split the public monolithic data payload by domain and load only what a route needs. A database must not be copied to the public repository. Review current public source files and Git history exposure before migration; private evidence, governor IDs, requests and credentials belong in controlled storage.
+- Separate raw imports, qualified private data, calculated analytical views and minimal approved public exports. Later split the public monolithic data payload by domain and load only what a route needs. A database must not be copied to the public repository. Review remaining public Git history exposure before any further migration; private evidence, governor IDs, requests and credentials belong in controlled storage.
 
 ### Administration workspace
 
@@ -31,7 +30,7 @@ Data releases should no longer need ordinary software PRs: upload -> validate ->
 
 ### Proposed sequence
 
-1. Stabilize approved AM and its automatic import path.
+1. Stabilize approved AM and its manually authorized recurring import and delivery path.
 2. Review actual KvK and kingdom source formats, cadence, metrics, access, attribution rules and user tasks; design the relational schema and migration/rollback plan.
 3. Build a minimal private data platform, import engine and priority administration workflows. Evaluate SQLite versus PostgreSQL using concrete concurrent-write, hosting and access requirements; prefer Django/PostgreSQL if multi-admin operation is required from day one. Prove historical AM parity and stable IDs before migration.
 4. Implement independent KvK analytics and kingdom development, then integrate them into the Performance Hub with a common identity foundation and existing public UX.
@@ -39,7 +38,7 @@ Data releases should no longer need ordinary software PRs: upload -> validate ->
 
 ## Outstanding manual verification
 
-Physical devices, actual assistive technology, user task observations, contrast of complex/overlapping marks and field performance remain open. See [current audit](AUDIT.md#current-status).
+Physical devices, actual assistive technology, user task observations, contrast of complex/overlapping marks and field performance remain open. See [current audit](AUDIT.md#current-status--15-december-2026).
 
 ### Manual acceptance protocol
 

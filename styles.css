@@ -3533,14 +3533,6 @@ details[open]>summary .participation-chevron{transform:rotate(180deg)}
 
 .profile-assessment-context{margin:var(--space-xs) 0 0;font-size:var(--type-support);overflow-wrap:anywhere}
 
-.players-assessment-scope.watchlist-filters{display:inline-grid;grid-template-columns:repeat(3,minmax(0,1fr));width:fit-content;max-width:calc(100% - 2 * var(--space-md));gap:var(--space-xs);margin:0 var(--space-md) var(--space-sm)}
-@media(max-width:680px){
- .players-assessment-scope>.watchlist-filter{min-height:44px;min-width:0;padding-inline:var(--space-md);overflow-wrap:normal}
- .players-assessment-scope.watchlist-filters{grid-template-columns:repeat(3,minmax(0,max-content))}
- .players-assessment-scope .scope-label-first,.players-assessment-scope .scope-label-rest{display:block;white-space:nowrap}
- @media(max-width:360px){.players-assessment-scope>.watchlist-filter{font-size:11px;padding-inline:var(--space-sm)}}
-}
-
 .assessment-context-inline{display:block;font-size:var(--type-support);font-weight:400;line-height:1.4;overflow-wrap:anywhere;white-space:normal}
 
 .compare-ambiguity{min-width:0;margin-top:var(--space-sm);overflow-wrap:anywhere}
@@ -3740,12 +3732,15 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .identity-result-row>svg{width:16px;height:16px;flex:none;color:var(--ui-secondary)}
 .search-results-card{max-width:100%;gap:var(--space-lg)}
 .search-results-form input{font-size:16px}
-.search-results-scopes.watchlist-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-xs);width:100%;box-sizing:border-box}
+:is(.players-assessment-scope,.search-results-scopes).watchlist-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-xs);width:100%;box-sizing:border-box}
+.players-assessment-scope.watchlist-filters{width:calc(100% - 2 * var(--space-md));max-width:calc(100% - 2 * var(--space-md));margin:0 var(--space-md) var(--space-sm)}
 .search-results-scopes.watchlist-filters:has(>a:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
-.search-results-scopes>.watchlist-filter{display:flex;align-items:center;justify-content:center;min-height:44px;padding-inline:var(--space-md);text-decoration:none;overflow-wrap:anywhere}
+:is(.players-assessment-scope,.search-results-scopes)>.watchlist-filter{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;padding-inline:var(--space-md);text-decoration:none;overflow-wrap:anywhere}
 @media(max-width:680px){
  .search-results-scopes.watchlist-filters:has(>a:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
- .search-results-scopes>.watchlist-filter{padding-inline:var(--space-sm)}
+ :is(.players-assessment-scope,.search-results-scopes) .scope-label-first,:is(.players-assessment-scope,.search-results-scopes) .scope-label-rest{display:block;white-space:nowrap}
+ @media(max-width:420px){:is(.players-assessment-scope,.search-results-scopes)>.watchlist-filter{font-size:var(--type-chart-axis)}}
+ @media(max-width:360px){:is(.players-assessment-scope,.search-results-scopes)>.watchlist-filter{padding-inline:var(--space-sm)}}
 }
 .search-group-title{margin:0;border-bottom:1px solid var(--line)}
 .search-group-title .identity-result-group-heading{padding-inline:0;color:var(--ui-primary)}

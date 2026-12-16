@@ -1,5 +1,7 @@
 # Alliance Mobilization screenshot name reference
 
+**Operational location (15 December 2026):** the authoritative AM and KvK source workbooks now reside in restricted private storage. References below to the workbook on public main describe earlier observations. Continue to consult this exact transcription reference before each AM screenshot evaluation; do not infer identity or alter historical names from the storage change.
+
 Use the following leadership-approved transcription corrections when the screenshot is visually consistent with the listed character. Preserve Unicode code points, capitalization, diacritics and spacing. This is a transcription reference, not a global alias map or an ownership assignment. Never automatically substitute a genuine historical rename, a similar farm, or a different character. Flag uncertain screenshot readings. The native in-game KvK exports are authoritative for exact spellings at their observed dates. AM screenshots establish the event result and visible historical name; distinguish actual renames from transcription mistakes. Compare the screenshot with the current AM workbook and historical Character ID observations.
 
 | Previously misread | Corrected transcription |

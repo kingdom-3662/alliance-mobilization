@@ -1,5 +1,7 @@
 # Private identity workbook migration (phase 1)
 
+**Historical implementation record.** The approved ownership and hybrid releases are deployed; source processing and workbook imports now take place privately. The commands below refer to the [pinned historical source](https://github.com/kingdom-3662/alliance-mobilization/tree/b4dda3172a84766fd4cf203affa942b5e35530cc), not public main. Do not copy identity evidence, workbooks or qualification records into public Git. See [README](README.md) for current operating boundaries and [METHODOLOGY](METHODOLOGY.md) for current scoring rules. Preserve the dated decisions as historical evidence.
+
 The central identity workbook is intended to become the manually maintained
 authority for identity information. AM event sheets and Scoring exceptions
 remain independent. The live character-based scoring algorithm, existing AM
