@@ -745,6 +745,7 @@ td.num .requirement-score{vertical-align:middle}
 .watchlist-table-head :is(h2,h3){margin-bottom:3px}
 /* Shared segmented control: neutral graphite, no status or accent colouring. */
 .watchlist-filters{
+ --segment-basis:auto;
  display:inline-flex;align-items:stretch;flex-wrap:wrap;gap:4px;
  max-width:100%;min-width:0;padding:4px;border:1px solid var(--line);
  border-radius:10px;background:var(--bg);
@@ -759,8 +760,8 @@ td.num .requirement-score{vertical-align:middle}
  background:rgba(var(--surface-tint-rgb),.055);color:var(--text);
 }
 .watchlist-filters > .watchlist-filter{
- flex:1 1 auto;min-width:0;border-color:transparent;background:transparent;
- text-align:center;white-space:normal;
+ flex:1 1 var(--segment-basis);min-width:0;border-color:transparent;background:transparent;
+ text-align:center;white-space:normal;overflow-wrap:anywhere;
 }
 .watchlist-filters > .watchlist-filter.active,
 .watchlist-filters > .watchlist-filter[aria-pressed="true"]{
@@ -811,7 +812,8 @@ td.num .requirement-score{vertical-align:middle}
  .watchlist-summary-card .watchlist-summary-label{font-size:12px}
  .watchlist-summary-card small{font-size:10px;line-height:1.35}
  .watchlist-table-head{align-items:flex-start}
- .watchlist-filters{width:100%}
+ /* Full-width segments divide available space, never label-dependent space. */
+ .watchlist-filters{width:100%;--segment-basis:0px;flex-wrap:nowrap}
 }
 @media(max-width:370px){
  .watchlist-summary{grid-template-columns:1fr}
@@ -2171,7 +2173,7 @@ main{padding-top:var(--space-major)}
  .mobile-listing-toolbar{display:grid;gap:6px;padding:8px 14px 10px}
  .mobile-listing-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
  .mobile-listing-caption{font-size:12px;font-weight:600}
- .mobile-listing-options.watchlist-filters{width:auto;display:inline-flex;flex:0 1 auto;gap:3px}
+ .mobile-listing-options.watchlist-filters{width:auto;--segment-basis:auto;display:inline-flex;flex:0 1 auto;flex-wrap:wrap;gap:3px}
  .mobile-listing-options>.mobile-listing-toggle{min-height:44px;min-width:76px;font-size:12px;padding:8px 10px;white-space:nowrap}
  .mobile-listing-description{font-size:12px;margin:0;line-height:1.4}
  .mobile-listing-toolbar:has([data-listing-mode="compact"][aria-pressed="true"])+.listing-scroll-hint{display:none}
@@ -2928,7 +2930,7 @@ html[data-appearance="dark"] .appearance-control>summary>.appearance-dark{displa
 .dashboard-assessment-scope{border-bottom:1px solid var(--line);padding-bottom:var(--space-sm);gap:var(--space-sm)}
 .dashboard-assessment-scope>span{font-size:var(--type-support)}
 @media(max-width:680px){
- .dashboard-assessment-scope .watchlist-filters{width:auto;max-width:100%}
+ .dashboard-assessment-scope .watchlist-filters{width:auto;max-width:100%;--segment-basis:auto;flex-wrap:wrap}
  .dashboard-section-heading>.section-action{min-height:44px}
 }
 

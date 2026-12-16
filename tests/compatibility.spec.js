@@ -1552,3 +1552,85 @@ test('shared component integrity: canonical icons, listing searches and static s
   }
  }
 });
+
+// Shared full-width segmented controls: audit all live route families, not
+// only the player profile. Keep the intentional compact controls intrinsic.
+test('full-width segmented controls divide space equally across routes and locales',async({page},testInfo)=>{
+ test.setTimeout(180000);
+ await page.goto('/?lang=en#players');
+ const ids=await page.evaluate(()=>({
+  player:D.assessmentRegistry.assessments.find(a=>a.profileId!==null&&a.role==='main'&&a.period==='current').id,
+  second:D.assessmentRegistry.assessments.filter(a=>a.profileId!==null&&a.role==='main'&&a.period==='current')[1].id,
+  events:D.events.slice(-2).map(e=>e.id)
+ }));
+ const routes=[
+  ['dashboard','.dashboard-assessment-scope .watchlist-filters'],
+  ['players','.players-assessment-scope'],
+  ['player/'+encodeURIComponent(ids.player),'#profilePeriodOverview .watchlist-filters'],
+  ['events','[aria-label] .watchlist-filters, .watchlist-filters'],
+  ['event/'+encodeURIComponent(ids.events[1]),'.event-results-head .watchlist-filters'],
+  ['compare?'+new URLSearchParams({mode:'players',a:ids.player,b:ids.second}),'.compare-period-control .watchlist-filters'],
+  ['compare?'+new URLSearchParams({mode:'events',a:ids.events[0],b:ids.events[1]}),'.compare-evidence-chart .watchlist-filters'],
+  ['search?q=Ares','.search-results-scopes']
+ ];
+ const widthsSeen=new Set();
+ const audit=async(lang,theme)=>{
+  for(const [route,required] of routes){
+   await page.goto('/?lang='+lang+'#'+route);
+   // Open the real disclosure before measuring its controls.
+   if(route.startsWith('compare?mode=events')){
+    const disclosure=page.locator('.compare-quality-details');
+    if(!await disclosure.evaluate(el=>el.open))await disclosure.locator('summary').click();
+    await expect(disclosure).toHaveAttribute('open','');
+   }
+   await expect(page.locator(required).first(),route+' expected segmented control').toBeVisible();
+   await page.evaluate(()=>document.fonts.ready);
+   const report=await page.locator('.watchlist-filters').evaluateAll(groups=>groups.flatMap(el=>{
+    const rect=el.getBoundingClientRect();
+    if(!rect.width||!rect.height)return [];
+    const cs=getComputedStyle(el),parent=el.parentElement,p=getComputedStyle(parent),pr=parent.getBoundingClientRect();
+    const available=pr.width-parseFloat(p.paddingLeft)-parseFloat(p.paddingRight)-parseFloat(p.borderLeftWidth)-parseFloat(p.borderRightWidth);
+    const directory=el.classList.contains('players-assessment-scope');
+    const width=rect.width+(directory?parseFloat(cs.marginLeft)+parseFloat(cs.marginRight):0);
+    const compact=el.matches('.mobile-listing-options,.dashboard-assessment-scope .watchlist-filters');
+    // A compact desktop comparison period wrapper is itself content-sized.
+    const intrinsicWrapper=el.closest('.compare-period-control')&&innerWidth>680;
+    const full=!compact&&!intrinsicWrapper&&Math.abs(width-available)<=2;
+    const segments=[...el.querySelectorAll(':scope > .watchlist-filter')].map(b=>{
+     const r=b.getBoundingClientRect(),s=getComputedStyle(b);
+     return {width:r.width,top:r.top,height:r.height,overflow:b.scrollWidth-b.clientWidth,
+       start:parseFloat(s.paddingInlineStart),end:parseFloat(s.paddingInlineEnd)};
+    });
+    return [{name:el.getAttribute('aria-label')||el.getAttribute('aria-labelledby')||el.className,
+      classes:el.className,full,compact,basis:cs.getPropertyValue('--segment-basis').trim(),
+      width:rect.width,available,segments}];
+   }));
+   expect(report.length,route).toBeGreaterThan(0);
+   for(const g of report){
+    const context=[testInfo.project.name,innerWidthLabel(page),lang,theme,route,g.name].join(' / ');
+    if(g.compact)expect(g.basis,context+' compact sizing').toBe('auto');
+    if(!g.full||g.segments.length<2)continue;
+    widthsSeen.add(route.split('?')[0]);
+    const widths=g.segments.map(x=>x.width);
+    expect(Math.max(...widths)-Math.min(...widths),context+' equal segment width').toBeLessThanOrEqual(1);
+    expect(g.segments.every(x=>x.overflow<=1),context+' labels fit').toBe(true);
+    expect(g.segments.every(x=>Math.abs(x.start-x.end)<=1),context+' symmetric segment padding').toBe(true);
+   }
+   if(route==='players'){
+    const period=report.find(g=>g.classes.includes('players-period-toggle'));
+    const scope=report.find(g=>g.classes.includes('players-assessment-scope'));
+    expect(scope?.full,lang+' directory is full width').toBe(true);
+    if(page.viewportSize().width<=680)expect(period?.full,lang+' Players period is full width').toBe(true);
+   }
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),route+' page overflow').toBeLessThanOrEqual(2);
+  }
+ };
+ function innerWidthLabel(page){return page.viewportSize()?.width||'default'}
+ const narrow=page.viewportSize().width<=680;
+ for(const lang of ['en','de','es','fr','pl'])await audit(lang,'default');
+ // Test the opposite appearance without repeating the full locale matrix.
+ await page.emulateMedia({colorScheme:'light'});
+ await audit('en','light');
+ if(narrow)expect(widthsSeen.size).toBeGreaterThanOrEqual(6);
+ else expect(widthsSeen.has('players')&&widthsSeen.has('search')).toBe(true);
+});
