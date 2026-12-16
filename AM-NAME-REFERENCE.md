@@ -192,3 +192,21 @@ Confirmed by leadership on 14 December 2026. Preserve exact Unicode: V (U+0056),
 | `メAviski` | `ᴱᴼメAviski` |
 
 Leadership confirmed that the unprefixed AM spelling is a transcription error, not a genuine historical rename. Correct the November 2025 rank 32 and January 2026 rank 103 AM names; March 2026 rank 63 is already correct. Use exact Unicode U+1D31 U+1D3C U+30E1 followed by `Aviski`, with no spaces. Match the complete name only. The official KvK spelling supports the correction. Preserve every result value, quest count, rank and event attribution; the source correction and corresponding profile consolidation require the separate private historical correction review. Do not treat other missing prefixes, similar names or genuine historical aliases as approved replacements.
+
+## Native spelling and unresolved historical variants — 16 December 2026
+
+The following exact strings are transcription evidence, not new global replacement rules. Preserve event-date names and flag an ambiguous screenshot for leadership review.
+
+| Exact spelling | Evidence / screenshot instruction |
+| --- | --- |
+| `Szuwar64` | Official KvK 6–8 and July–November monthly exports; use when the screenshot is consistent. |
+| `ˢᵖ Szuwar64` | February and March 2026 AM spelling; same character and operator confirmed. Whether the superscript prefix was real or a transcription error remains under review. Do not remove it retrospectively without approval. |
+| `P HTn`, `BloodSweat` | Confirmed name progression of the main character; preserve the historical spelling applicable to the event. |
+| `P HTn1`, `BloodSweat1` | Official farm name progression; `P HTn1` has no space before 1. |
+| `P HTn 1` | March 2026 AM spelling; confirmed farm of P HTn, but physical match to `P HTn1` not yet confirmed. Do not automatically remove the space. |
+| `P HTn 2`, `Br Uta` | Official name progression of a separate character; preserve the space before 2. Subsequent ownership and role not established. Do not merge with Farm 1. |
+| `benimaru`, `1ESCANOR` | Official KvK spellings for the same character; the latter begins with digit 1 and has no D. Preserve genuine historical names. |
+| `1escandor` | November 2025 AM spelling; plausible link to `benimaru` / `1ESCANOR`, but not yet confirmed as a transcription error or historical alias. Flag for review, do not automatically replace. |
+| `benimarufarm` | Confirmed farm relationship; retain as a separate character, not an alias of the main. |
+
+For all of these cases, do not infer a character's ownership or merge records merely from shared name components. The reference will be revised if leadership confirms further transcription corrections.
