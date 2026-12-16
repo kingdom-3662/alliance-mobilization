@@ -1577,6 +1577,12 @@ test('full-width segmented controls divide space equally across routes and local
  const audit=async(lang,theme)=>{
   for(const [route,required] of routes){
    await page.goto('/?lang='+lang+'#'+route);
+   // Open the real disclosure before measuring its controls.
+   if(route.startsWith('compare?mode=events')){
+    const disclosure=page.locator('.compare-quality-details');
+    if(!await disclosure.evaluate(el=>el.open))await disclosure.locator('summary').click();
+    await expect(disclosure).toHaveAttribute('open','');
+   }
    await expect(page.locator(required).first(),route+' expected segmented control').toBeVisible();
    await page.evaluate(()=>document.fonts.ready);
    const report=await page.locator('.watchlist-filters').evaluateAll(groups=>groups.flatMap(el=>{
