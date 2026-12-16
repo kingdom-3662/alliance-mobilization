@@ -3592,12 +3592,18 @@ test('identity rules and adaptive profile header cover all released assessment c
   for(const a of registry){
    const p=D.players.find(x=>x.id===a.profileId)||null,m=profileHeaderModel(a,p,D);
    const kind=[a.role,a.operation,a.period,a.profileId===null?'empty':'recorded',m.mainLink?'main-link':'',m.previous?(m.currentCharacter?(m.currentCharacter.profileId===null?'empty-link':m.currentCharacter.operation):m.physical?'static-name':'no-name'):'',m.operatorUnknown&&!m.uncertain?'unknown-operator':''].join('/');
-   if(!seen.has(kind))seen.set(kind,{id:a.id,kind,role:m.role,status:m.status,uncertain:m.uncertain,empty:m.empty,team:m.team,mainLink:m.mainLink?.id||null});
+   if(!seen.has(kind))seen.set(kind,{id:a.id,kind,role:m.role,status:m.status,uncertain:m.uncertain,uncertainties:m.uncertainties,empty:m.empty,team:m.team,mainLink:m.mainLink?.id||null});
    if(m.previous!==(a.period==='historical')||m.empty!==(a.profileId===null)||m.uncertain!==(a.role==='unqualified'||a.operation==='unqualified'||a.period==='unqualified'))failures.push(a.id);
    if(m.related.some(x=>x.period!=='current'||!x.characterKeys.some(k=>a.characterKeys.includes(k))))failures.push(a.id+' related');
    if(m.mainLink&&(m.mainLink.role!=='main'||m.mainLink.period!=='current'||m.mainLink.operation!==a.operation||a.period!=='current'||!['farm','secondary'].includes(a.role)))failures.push(a.id+' main link');
    if(m.team&&(a.operation!=='joint'||a.period!=='current'))failures.push(a.id+' team');
    if(p){const identity=profileIdentity(p,D),key=identity.selected?.characterKey||identity.selected?.governorId;if(key&&identity.physicalName!==identityCurrentCharacter(identity.selected,D))failures.push(a.id+' name');}
+  }
+  // Every uncertainty combination must name exactly the missing dimensions.
+  for(let mask=0;mask<8;mask++){
+   const a={role:mask&1?'unqualified':'farm',operation:mask&2?'unqualified':'individual',period:mask&4?'unqualified':'current'};
+   const expected=[mask&1?'Character role not established':null,mask&2?'Operating arrangement not established':null,mask&4?'Assessment period not established':null].filter(Boolean);
+   if(JSON.stringify(assessmentUncertaintyLabels(a))!==JSON.stringify(expected))failures.push('uncertainty combination '+mask);
   }
   // These names and IDs do not occur in the production data. This fixture
   // proves that new relationships use the same exact-key evidence rules.
@@ -3622,7 +3628,9 @@ test('identity rules and adaptive profile header cover all released assessment c
   await expect(header.locator('h1')).toBeVisible();
   if(example.role)await expect(header.locator('.profile-assessment-context')).toContainText(example.role);
   if(example.status)await expect(header.locator('.profile-assessment-context')).toContainText(await page.evaluate(key=>uiText(key),example.status));
-  if(example.uncertain)await expect(header.locator('.profile-assessment-context')).toContainText('Character context not fully established');
+  for(const key of example.uncertainties)await expect(header.locator('.profile-assessment-context')).toContainText(await page.evaluate(k=>uiText(k),key));
+  await expect(header.locator('.profile-assessment-context')).not.toContainText('Character context not fully established');
+  if(example.uncertain&&!example.empty)await expect(header.locator('.profile-assessment-explanation').filter({hasText:'Recorded results remain available.'})).toBeVisible();
   await expect(header.locator('.profile-header-team')).toHaveCount(0);
   await expect(header.locator('.profile-role-symbol')).toHaveCount(1);
   if(example.mainLink){await expect(header.locator('.profile-main-link a')).toHaveAttribute('href','#player/'+example.mainLink);await expect(header.locator('.profile-main-link small')).toHaveText(example.team?'Team’s main character':'Related main character');}

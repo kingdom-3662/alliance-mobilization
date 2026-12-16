@@ -825,5 +825,8 @@
   "Back": "Volver",
   "Unqualified profiles (short)": "Contexto sin confirmar",
   "Team main character": "Personaje principal del equipo",
-  "Current profile of this character": "Perfil actual de este personaje"
+  "Current profile of this character": "Perfil actual de este personaje",
+  "Operating arrangement not established": "Modalidad de gestión sin establecer",
+  "Assessment period not established": "Periodo de evaluación sin establecer",
+  "Recorded results remain available.": "Los resultados registrados siguen disponibles."
 }
