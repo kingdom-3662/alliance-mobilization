@@ -1310,6 +1310,10 @@ tr[class*="performance-row-"]:is(:hover,:focus-within){background:rgba(var(--neu
 .profile-period-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .profile-period-header h2{margin:0 0 var(--space-xs);font-size:var(--type-section)}
 .profile-period-header .muted{font-size:12px}
+/* Period selection is a balanced two-segment control, not a content-width split. */
+.profile-period-overview .profile-period-header>.watchlist-filters{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box}
+.profile-period-overview .profile-period-header>.watchlist-filters>.watchlist-filter{display:flex;align-items:center;justify-content:center;min-height:44px;overflow-wrap:anywhere}
+@media(max-width:680px){.profile-period-overview .profile-period-header>.watchlist-filters{width:100%}}
 .profile-period-classification{margin:0 0 16px}
 .profile-period-classification .profile-classification-title{display:inline-flex;align-items:center;gap:8px;font-size:17px}
 .profile-score-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;gap:0}
@@ -3763,12 +3767,15 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
 .player-profile-header .profile-current-links{max-width:100%;display:grid;justify-items:start;gap:var(--space-xs);margin:0;min-width:0}
 .player-profile-header .profile-header-current-name{display:block;margin:0;min-width:0;max-width:100%}
 .player-profile-header .profile-main-link,.player-profile-header .profile-relation-item{display:flex;align-items:center;gap:0;flex-wrap:wrap;min-width:0;max-width:100%}
-.player-profile-header .profile-main-link a,.player-profile-header .profile-related-link,.player-profile-header .profile-relation-static,.player-profile-header .profile-header-team{display:inline-flex;align-items:center;justify-content:flex-start;gap:var(--space-sm);flex-wrap:wrap;min-height:44px;min-width:0;max-width:100%;padding:0;margin:0;box-sizing:border-box;border:0;border-radius:var(--control-radius,8px);background:transparent;text-decoration:none}
-.player-profile-header .profile-main-link a>bdi,.player-profile-header .profile-relation-copy strong{font-size:var(--type-subheading);font-weight:650;color:var(--ui-primary);overflow-wrap:anywhere}
+.player-profile-header .profile-main-link a,.player-profile-header .profile-related-link,.player-profile-header .profile-relation-static,.player-profile-header .profile-header-team{display:inline-grid;grid-template-columns:20px minmax(0,1fr);align-items:center;justify-content:start;gap:var(--space-sm);min-height:44px;min-width:0;max-width:100%;padding:var(--space-xs) 0;margin:0;box-sizing:border-box;border:0;border-radius:var(--control-radius,8px);background:transparent;text-decoration:none}
+.player-profile-header .profile-main-link a,.player-profile-header .profile-related-link{grid-template-columns:20px minmax(0,1fr) 16px}
+.player-profile-header .profile-identity-relations a>.identity-person-chevron{align-self:center;justify-self:end;color:var(--ui-secondary)}
+.player-profile-header .profile-relation-copy>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.player-profile-header .profile-relation-copy strong{font-size:var(--type-subheading);font-weight:650;color:var(--ui-primary);overflow-wrap:anywhere}
 .player-profile-header .profile-main-link a>.profile-role-symbol,.player-profile-header .profile-relation-symbol,.player-profile-header .profile-relation-symbol .profile-role-symbol{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border-radius:0;background:transparent;color:var(--ui-secondary)}
 .player-profile-header .profile-main-link a>.profile-role-symbol svg,.player-profile-header .profile-relation-symbol svg{width:18px;height:18px;stroke-width:1.75}
 .player-profile-header .profile-relation-copy{display:inline-flex;align-items:baseline;gap:var(--space-sm);flex-wrap:wrap;min-width:0;max-width:100%;line-height:1.5;overflow-wrap:anywhere}
-.player-profile-header .profile-relation-copy small,.player-profile-header .profile-main-link a>span.muted{font-size:var(--type-support);font-weight:400}
+.player-profile-header .profile-relation-copy small{font-size:var(--type-support);font-weight:400}
 .player-profile-header .profile-relation-note{font-size:var(--type-support);font-weight:400;line-height:1.5;margin:0}
 .player-profile-header .profile-related-link:is(:hover,:focus-visible),.player-profile-header .profile-main-link a:is(:hover,:focus-visible){text-decoration:none;background:var(--ui-selected)}
 .player-profile-header .profile-related-link:focus-visible,.player-profile-header .profile-main-link a:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
@@ -3777,7 +3784,9 @@ html[data-locale-transition]{overflow-anchor:none;scroll-behavior:auto!important
  .player-profile-header .profile-identity-heading>.profile-role-symbol{width:56px;height:56px}
  .player-profile-header .profile-identity-heading>.profile-role-symbol svg{width:30px;height:30px}
  .player-profile-header .profile-main-link a,.player-profile-header .profile-related-link,.player-profile-header .profile-relation-copy{gap:var(--space-xs)}
- .player-profile-header .profile-relation-note{flex-basis:100%}
+ .player-profile-header .profile-relation-copy small{flex:0 0 100%}
+ .player-profile-header .profile-relation-copy{column-gap:var(--space-sm);row-gap:0}
+ .player-profile-header .profile-identity-heading{padding-block-end:var(--space-sm)}
 }
 /* F8: identical secondary text baseline. A 40px identity block is centered
    against a 44px link box; 20px top padding offsets its label by 10px.

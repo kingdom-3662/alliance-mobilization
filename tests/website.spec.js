@@ -3878,6 +3878,34 @@ test('Adaptive T keeps Fireball current relationship inline and preserves contex
  }
 });
 
+test('profile period segments split equally and historical farm relationship never orphans its icons',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ await page.goto('/?lang=en#players');
+ const data=await page.evaluate(()=>{const a=D.assessmentRegistry.assessments.find(x=>x.profileId==='review-fireball-f1');const p=D.players.find(x=>x.id===a?.profileId),m=a&&profileHeaderModel(a,p,D);return {id:a?.id,current:m?.currentCharacter?.id,name:m?.physical}});
+ expect(data.id).toBeTruthy();expect(data.current).toBeTruthy();
+ const header=page.locator('.player-profile-header'),relation=header.locator('.profile-header-current-name a'),period=page.locator('#profilePeriodOverview .watchlist-filters');
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const lang of ['en','de','es','fr','pl']){
+   await page.goto('/?lang='+lang+'#player/'+encodeURIComponent(data.id));
+   await expect(relation.locator('bdi')).toHaveText(data.name);
+   await expect(relation).toHaveAttribute('href','#player/'+encodeURIComponent(data.current));
+   await expect(relation.locator('.profile-relation-note')).toBeVisible();
+   const layout=await relation.evaluate(el=>{const b=x=>x.getBoundingClientRect(),icon=b(el.firstElementChild),copy=b(el.querySelector('.profile-relation-copy')),arrow=b(el.lastElementChild),link=b(el);return {width:link.width,height:link.height,iconRight:icon.right,copyLeft:copy.left,copyRight:copy.right,arrowLeft:arrow.left,iconCenter:(icon.top+icon.bottom)/2,arrowCenter:(arrow.top+arrow.bottom)/2,copyCenter:(copy.top+copy.bottom)/2,overflow:document.documentElement.scrollWidth-innerWidth}});
+   expect(layout.height).toBeGreaterThanOrEqual(44);expect(layout.iconRight).toBeLessThanOrEqual(layout.copyLeft+1);expect(layout.copyRight).toBeLessThanOrEqual(layout.arrowLeft+1);expect(Math.abs(layout.iconCenter-layout.copyCenter)).toBeLessThanOrEqual(2);expect(Math.abs(layout.arrowCenter-layout.copyCenter)).toBeLessThanOrEqual(2);expect(layout.overflow).toBeLessThanOrEqual(2);
+   for(const choice of ['all','recent']){
+    await period.locator('[data-profile-period="'+choice+'"]').click();
+    await expect(period.locator('[data-profile-period="'+choice+'"]')).toHaveAttribute('aria-pressed','true');
+    const boxes=await period.locator('button').evaluateAll(nodes=>nodes.map(el=>{const b=el.getBoundingClientRect();return {width:b.width,top:b.top,height:b.height}}));
+    expect(boxes).toHaveLength(2);expect(Math.abs(boxes[0].width-boxes[1].width)).toBeLessThanOrEqual(1);expect(Math.abs(boxes[0].top-boxes[1].top)).toBeLessThanOrEqual(1);expect(boxes.every(b=>b.height>=44)).toBe(true);
+   }
+   await period.locator('[data-profile-period="all"]').click();
+   await header.screenshot({path:testInfo.outputPath('profile-farm-header-'+theme+'-'+lang+'.png'),animations:'disabled'});
+   if(lang==='en')await period.screenshot({path:testInfo.outputPath('profile-period-equal-'+theme+'.png'),animations:'disabled'});
+  }
+ }
+});
+
 test('mobile comparison sheet preserves focus, selection and explicit dismissal',async({page},testInfo)=>{
  test.skip(testInfo.project.use.viewport.width>680,'Mobile sheet only');
  await page.goto('/?lang=en#compare');
