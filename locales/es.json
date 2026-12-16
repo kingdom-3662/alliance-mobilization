@@ -823,5 +823,7 @@
   "Select {subject}": "Seleccionar {subject}",
   "Close": "Cerrar",
   "Back": "Volver",
-  "Unqualified profiles (short)": "Contexto sin confirmar"
+  "Unqualified profiles (short)": "Contexto sin confirmar",
+  "Team main character": "Personaje principal del equipo",
+  "Current profile of this character": "Perfil actual de este personaje"
 }

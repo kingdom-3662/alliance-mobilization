@@ -823,5 +823,7 @@
   "Select {subject}": "{subject} auswählen",
   "Close": "Schließen",
   "Back": "Zurück",
-  "Unqualified profiles (short)": "Ungeklärte Profile"
+  "Unqualified profiles (short)": "Ungeklärte Profile",
+  "Team main character": "Hauptcharakter des Teams",
+  "Current profile of this character": "Aktuelles Profil dieses Charakters"
 }

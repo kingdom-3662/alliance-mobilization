@@ -487,7 +487,7 @@ function identityEvidence(data=D){
  }
  for(const assessment of registry?.assessments||[]){
   if(assessment.period!=='historical'||assessment.characterKeys?.length!==1||assessment.profileId===null)continue;
-  const name=assessmentDisplayName(assessment),player=byPlayer.get(assessment.profileId);
+  const name=assessmentDisplayName(assessment,'',data),player=byPlayer.get(assessment.profileId);
   if(player?.events?.some(r=>r.displayName===name||r.name===name))add(previous,assessment.characterKeys[0],name);
  }
  const index={current,former,previous,teams,registry,players};identityEvidenceCache.set(source,index);return index;
@@ -549,12 +549,12 @@ function profileIdentity(player,data=D){
  const selected=family?.characters.find(c=>key(c)===(family.currentCharacterKey||family.currentGovernorId))||family?.characters.find(c=>String(c.profileId)===String(player.id))||null;
  const selectedKey=selected?key(selected):null;
  const ownHistory=selectedKey?[...(family.history||[]).filter(h=>(h.characterKey||h.governorId)===selectedKey&&h.kind!=='previous_name'),...reviewedCharacterNameRecords(selected,family,data)]:[];
- const currentName=String(player.currentName);
+ const assessment=data.assessmentRegistry?.assessments?.find(a=>a.profileId===player.id);
+ const rawName=String(player.currentName),currentName=assessment?.label===rawName?assessmentDisplayName(assessment,rawName,data):rawName;
  const physicalName=identityCurrentCharacter(selected,data);
  const previousNames=[...new Set(ownHistory.filter(h=>h.kind==='previous_name').map(h=>h.name))].filter(n=>n!==(physicalName||selected?.name));
- const observedNames=[...new Set([...(player.names||[]),...(player.events||[]).map(r=>r.displayName).filter(Boolean)])].filter(n=>n!==currentName&&!previousNames.includes(n));
- const searchNames=[...new Set([currentName,...previousNames,...observedNames])];
- const assessment=data.assessmentRegistry?.assessments?.find(a=>a.profileId===player.id);
+ const observedNames=[...new Set([...(player.names||[]),...(player.events||[]).map(r=>r.displayName).filter(Boolean)])].filter(n=>n!==currentName&&n!==rawName&&!previousNames.includes(n));
+ const searchNames=[...new Set([currentName,rawName,...previousNames,...observedNames])];
  return {family,selected,currentName,physicalName,previousNames,observedNames,ownHistory,searchNames,assessment};
 }
 const profileIdentitySearchCache=new WeakMap();
@@ -598,9 +598,10 @@ function playerNameMatchRank(name,query,foldedQuery){
 }
 function profileNameSearchMatch(player,query,data=D){
  const q=String(query).trim();if(!q)return null;
- const foldedQuery=foldPlayerSearchName(q),current=String(player.currentName);
- const currentRank=playerNameMatchRank(current,q,foldedQuery);
- if(currentRank!==null)return {score:currentRank,former:null};
+ const foldedQuery=foldPlayerSearchName(q),current=String(player.currentName),a=data.assessmentRegistry?.assessments?.find(x=>x.profileId===player.id||x.id===player.id);
+ const display=a?.label===current?assessmentDisplayName(a,current,data):current;
+ const currentRank=[playerNameMatchRank(display,q,foldedQuery),playerNameMatchRank(current,q,foldedQuery)].filter(x=>x!==null);
+ if(currentRank.length)return {score:Math.min(...currentRank),former:null};
  let best=null;
  for(const name of profileSearchNames(player,data)){
   if(name===current)continue;
@@ -729,7 +730,7 @@ function characterNameAssessment(character,name,data=D,explicitProfileId=null){
  const key=character?.characterKey||character?.governorId;
  const registry=data.assessmentRegistry;
  if(!registry||!key||!name)return null;
- const matches=registry.assessments.filter(a=>a.characterKeys?.includes(key)&&assessmentDisplayName(a)===name);
+ const matches=registry.assessments.filter(a=>a.characterKeys?.includes(key)&&assessmentDisplayName(a,'',data)===name);
  if(explicitProfileId!==null){
   const explicit=matches.filter(a=>a.profileId===explicitProfileId);
   if(explicit.length===1)return explicit[0];
@@ -884,10 +885,17 @@ function profileCharacterFamily(player,data=D){
 
 // Assessment context is explicit release metadata, never inferred from names or activity.
 function assessmentForPlayer(p){return D.assessmentRegistry?.assessments?.find(a=>a.profileId===p.id||a.id===p.id);}
-// The generated historical suffix is assessment metadata, not a governor name.
-function assessmentDisplayName(a,fallback=''){
+// Strip only a generated context suffix corroborated by the actual recorded names.
+// Keep literal in-game suffixes, source labels, IDs and legacy route aliases intact.
+function assessmentDisplayName(a,fallback='',data=D){
  const label=String(a?.label??fallback);
- return a?.period==='historical'&&label===String(a.label)?label.replace(/ \(historical\)$/,''):label;
+ if(a?.period!=='historical')return label;
+ const suffixes=[' (historical)',...(['main','secondary','farm'].includes(a.role)?[' ('+a.role+')']:[])];
+ const suffix=suffixes.find(x=>label.endsWith(x));
+ if(!suffix)return label;
+ const base=label.slice(0,-suffix.length),player=data.players?.find(p=>p.id===a.profileId);
+ const observed=new Set((player?.events||[]).map(r=>r.displayName||r.name).filter(Boolean));
+ return observed.has(base)&&!observed.has(label)?base:label;
 }
 function profileDisplayName(p){
  const a=assessmentForPlayer(p);
@@ -955,31 +963,34 @@ function profileRoleSymbol(a){
 function profileIdentityHeading(name,p,a=assessmentForPlayer(p)){
  return '<div class="profile-identity-heading">'+profileRoleSymbol(a)+'<div class="profile-identity-copy"><h1><bdi>'+esc(name)+'</bdi></h1>'+profileAssessmentContext(p,a)+'</div></div>';
 }
-// Adaptive T: one compact inline relationship per qualified destination.
-// No full-width strip, no invented ownership and no duplicate current link.
+// Adaptive C: context first, one title axis on narrow screens, a compact
+// relationship column on larger screens. Only the primary role glyph remains.
+function profileRelationCopy(label,name,linked,note=null){
+ return '<span class="profile-relation-copy"><small class="muted">'+esc(uiText(label))+'</small><span class="profile-relation-name"><strong><bdi>'+esc(name)+'</bdi></strong>'+(linked?signalMetricIcon('chevronRight','identity-person-chevron'):'')+'</span>'+(note?'<span class="profile-relation-note muted">'+esc(uiText(note))+'</span>':'')+'</span>';
+}
 function profileHeaderRelationRow(label,name,assessment,physical=false){
  const note=assessment?.profileId===null?'No recorded results':assessment?.operation==='joint'?'Jointly operated':assessment?.operation==='unqualified'?'Character context not fully established':null;
- const copy='<span class="profile-relation-copy"><small class="muted">'+esc(uiText(label))+'</small><strong><bdi>'+esc(name)+'</bdi></strong>'+(note?'<span class="profile-relation-note muted">'+esc(uiText(note))+'</span>':'')+'</span>';
- const icon='<span class="profile-relation-symbol">'+(assessment?profileRoleSymbol(assessment):signalMetricIcon('arrowRight'))+'</span>';
- const content=assessment?'<a class="player-link profile-related-link'+(physical?' current-character-name-link profile-current-name-link':'')+'" href="#player/'+encodeURIComponent(assessment.id)+'">'+icon+copy+signalMetricIcon('chevronRight','identity-person-chevron')+'</a>':'<div class="profile-relation-static">'+icon+copy+'</div>';
+ const copy=profileRelationCopy(label,name,!!assessment,note);
+ const content=assessment?'<a class="player-link profile-related-link'+(physical?' current-character-name-link profile-current-name-link':'')+'" href="#player/'+encodeURIComponent(assessment.id)+'">'+copy+'</a>':'<div class="profile-relation-static">'+copy+'</div>';
  return '<div class="profile-relation-item">'+content+'</div>';
 }
 function profileAssessmentContext(p,a=assessmentForPlayer(p),data=D){
  if(!a)return '';
- const m=profileHeaderModel(a,p,data),parts=[m.role,m.status].filter(Boolean);
- if(m.uncertain)parts.push('Character context not fully established');
- const previousInfo=m.previous?'<button type="button" class="profile-signals-info pp-info profile-context-help" '+chartTooltipAttributes(uiText(m.status||'Previous assessment'),'',uiText('This profile shows an earlier assessment context, not whether the player is still active.'))+'>'+signalMetricIcon('info')+'</button>':'';
- const context=parts.length?'<div class="profile-context-line"><p class="profile-assessment-context muted">'+parts.map(t=>esc(uiText(t))).join(' <span class="profile-context-separator" aria-hidden="true">·</span> ')+'</p>'+previousInfo+'</div>':'';
- const main=m.mainLink?'<div class="profile-main-link"><a class="player-link" href="#player/'+encodeURIComponent(m.mainLink.id)+'">'+profileRoleSymbol(m.mainLink)+'<span class="profile-relation-copy"><small class="muted">'+esc(uiText(m.mainLink.operation==='joint'?'Team profile':'Main character'))+'</small><strong><bdi>'+esc(assessmentDisplayName(m.mainLink))+'</bdi></strong></span>'+signalMetricIcon('chevronRight','identity-person-chevron')+'</a></div>':'';
+ const m=profileHeaderModel(a,p,data);
+ const help=m.previous?'<span class="profile-context-help-slot"><button type="button" class="profile-signals-info pp-info profile-context-help" '+chartTooltipAttributes(uiText(m.status||'Previous assessment'),'',uiText('This profile shows an earlier assessment context, not whether the player is still active.'))+'>'+signalMetricIcon('info')+'</button></span>':'';
+ const status=m.status?uiText(m.status):'';
+ const statusCopy=help&&status?esc(status.slice(0,status.lastIndexOf(' ')+1))+'<span class="profile-context-tail">'+esc(status.slice(status.lastIndexOf(' ')+1))+help+'</span>':esc(status);
+ const parts=[m.role?esc(uiText(m.role)):'',statusCopy,m.uncertain?esc(uiText('Character context not fully established')):'',m.empty?esc(uiText('No recorded results')):''].filter(Boolean);
+ const context=parts.length?'<div class="profile-context-line"><p class="profile-assessment-context muted">'+parts.map(t=>'<span class="profile-context-part">'+t+'</span>').join('')+'</p></div>':'';
+ const main=m.mainLink?'<div class="profile-main-link"><a class="player-link" href="#player/'+encodeURIComponent(m.mainLink.id)+'">'+profileRelationCopy(m.mainLink.operation==='joint'?'Team main character':'Related main character',assessmentDisplayName(m.mainLink,'',data),true)+'</a></div>':'';
  const uncertain=m.uncertain?'<p class="profile-assessment-explanation muted">'+esc(uiText('Recorded results remain available. Some identity or operating-period details are not yet established.'))+'</p>':'';
  const unknown=m.operatorUnknown&&!m.uncertain?'<p class="profile-assessment-explanation muted">'+esc(uiText('Current operator unknown'))+'</p>':'';
- const team=m.team?'<div class="profile-header-team"><span class="profile-relation-symbol">'+signalMetricIcon('users','profile-context-icon')+'</span><span class="profile-relation-copy"><span>'+esc(uiMessage('Team: {name}',{name:m.team}))+'</span></span></div>':'';
- const hasPhysical=m.previous&&m.physical&&m.physical!==assessmentDisplayName(a);
+ const hasPhysical=m.previous&&m.physical&&m.physical!==assessmentDisplayName(a,'',data);
  const sameDestination=hasPhysical&&m.currentCharacter&&m.related.length===1&&m.related[0].id===m.currentCharacter.id;
  const physical=hasPhysical?'<div class="profile-header-current-name">'+profileHeaderRelationRow('Current character name',m.physical,m.currentCharacter,true)+'</div>':'';
- const related=sameDestination?'':m.related.map(x=>profileHeaderRelationRow('Current related profiles',assessmentDisplayName(x),x)).join('');
+ const related=sameDestination?'':m.related.map(x=>profileHeaderRelationRow('Current profile of this character',assessmentDisplayName(x,'',data),x)).join('');
  const links=physical||related?'<div class="profile-current-links">'+physical+related+'</div>':'';
- const relations=main||team||links?'<div class="profile-identity-relations profile-identity-inline">'+main+links+team+'</div>':'';
+ const relations=main||links?'<div class="profile-identity-relations profile-identity-inline">'+main+links+'</div>':'';
  return '<div class="profile-identity-context"><div class="profile-context-copy">'+context+uncertain+unknown+'</div>'+relations+'</div>';
 }
 function assessmentMetadataInline(a){

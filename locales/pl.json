@@ -823,5 +823,7 @@
   "Select {subject}": "Wybierz {subject}",
   "Close": "Zamknij",
   "Back": "Wstecz",
-  "Unqualified profiles (short)": "Nieustalony kontekst"
+  "Unqualified profiles (short)": "Nieustalony kontekst",
+  "Team main character": "Główna postać zespołu",
+  "Current profile of this character": "Aktualny profil tej postaci"
 }

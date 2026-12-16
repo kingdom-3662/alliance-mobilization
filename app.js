@@ -616,7 +616,7 @@ app.addEventListener('click',async e=>{
   button.setAttribute('aria-pressed',String(!shown));
   button.innerHTML=signalMetricIcon(shown?'eyeOff':'attention')+'<span>'+esc(uiText(shown?'Hidden':'Shown'))+'</span>';
   const state=compareState(),a=compareSubject(state.mode,state.a),b=compareSubject(state.mode,state.b),c=compareSubject(state.mode,state.c);
-  const subject={a,b,c}[side];if(subject)button.setAttribute('aria-label',uiMessage(shown?'Show {name} on radar':'Hide {name} on radar',{name:subject.currentName}));
+  const subject={a,b,c}[side];if(subject)button.setAttribute('aria-label',uiMessage(shown?'Show {name} on radar':'Hide {name} on radar',{name:profileDisplayName(subject)}));
   const players=[a,b,...(c?[c]:[])],visible=[...card.querySelectorAll('[data-compare-series-toggle][aria-pressed="true"]')].map(control=>control.dataset.compareSeriesToggle);
   resetChartTooltip();
   card.querySelector('.compare-radar').outerHTML=compareRadar(players.map(p=>profileSelectedPeriod(p,state.period)),a,b,c,visible);
