@@ -184,3 +184,29 @@ Leadership confirmed the two extra spaces are a transcription error. Match the e
 | `Vɛfɗ` | `Vɛƭơ` |
 
 Confirmed by leadership on 14 December 2026. Preserve exact Unicode: V (U+0056), ɛ (U+025B), ƭ (U+01AD), ơ (U+01A1). This is a transcription correction, not a genuine previous name; the former operator was St ArthurDayne and scoring must remain separate.
+
+## Confirmed Aviski transcription correction — 16 December 2026
+
+| Previously misread | Corrected transcription |
+| --- | --- |
+| `メAviski` | `ᴱᴼメAviski` |
+
+Leadership confirmed that the unprefixed AM spelling is a transcription error, not a genuine historical rename. Correct the November 2025 rank 32 and January 2026 rank 103 AM names; March 2026 rank 63 is already correct. Use exact Unicode U+1D31 U+1D3C U+30E1 followed by `Aviski`, with no spaces. Match the complete name only. The official KvK spelling supports the correction. Preserve every result value, quest count, rank and event attribution; the source correction and corresponding profile consolidation require the separate private historical correction review. Do not treat other missing prefixes, similar names or genuine historical aliases as approved replacements.
+
+## Native spelling and confirmed historical variants — 16 December 2026
+
+The following exact strings are transcription evidence, not new global replacement rules. Preserve event-date names and flag an ambiguous screenshot for leadership review.
+
+| Exact spelling | Evidence / screenshot instruction |
+| --- | --- |
+| `Szuwar64` | Official KvK 6–8 and July–November monthly exports; use when the screenshot is consistent. |
+| `ˢᵖ Szuwar64` | February and March 2026 AM spelling; same character and operator confirmed. Leadership confirmed the superscript prefix was genuine. Preserve both historical AM entries and use the exact event-date name. |
+| `P HTn`, `BloodSweat` | Confirmed name progression of the main character; preserve the historical spelling applicable to the event. |
+| `P HTn1`, `BloodSweat1` | Official farm name progression; `P HTn1` has no space before 1. |
+| `P HTn 1` | Confirmed transcription error in March 2026 rank 130. Correct to `P HTn1` (one space after P, none before 1); match the entire name only. The farm later used `BloodSweat1`. |
+| `P HTn 2`, `Br Uta` | Official name progression of a separate character; preserve the space before 2. Confirmed same farm and operator throughout both names. Do not merge with Farm 1. |
+| `benimaru`, `1ESCANOR` | Official KvK spellings for the same character; the latter begins with digit 1 and has no D. Preserve genuine historical names. |
+| `1escandor` | Leadership confirmed this is a genuine former name of the same character and operator as `benimaru` and `1ESCANOR`. Preserve the lowercase letters and the D in the historical November 2025 AM entry; do not normalize it to `1ESCANOR`. |
+| `benimarufarm` | Confirmed farm relationship; retain as a separate character, not an alias of the main. |
+
+For all of these cases, do not infer a character's ownership or merge records merely from shared name components. The confirmed `P HTn 1` → `P HTn1` rule is an exact whole-name transcription correction; never apply it to `P HTn 2` or other numbered farms.
