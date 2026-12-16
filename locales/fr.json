@@ -825,5 +825,8 @@
   "Back": "Retour",
   "Unqualified profiles (short)": "Contexte non établi",
   "Team main character": "Personnage principal de l’équipe",
-  "Current profile of this character": "Profil actuel de ce personnage"
+  "Current profile of this character": "Profil actuel de ce personnage",
+  "Operating arrangement not established": "Mode de gestion non établi",
+  "Assessment period not established": "Période d’évaluation non établie",
+  "Recorded results remain available.": "Les résultats enregistrés restent disponibles."
 }

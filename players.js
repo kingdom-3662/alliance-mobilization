@@ -907,20 +907,26 @@ function assessmentSearchPriority(p){
 function assessmentContextText(p){
  return assessmentMetadataText(assessmentForPlayer(p));
 }
+function assessmentUncertaintyLabels(a){
+ if(!a)return [];
+ return [a.role==='unqualified'?'Character role not established':null,
+  a.operation==='unqualified'?'Operating arrangement not established':null,
+  a.period==='unqualified'?'Assessment period not established':null].filter(Boolean);
+}
 function assessmentMetadataText(a){
  if(!a)return '';
  const roles={main:'Main character',farm:'Farm character',secondary:'Secondary character',unqualified:'Character role not established'};
  const parts=[roles[a.role]||roles.unqualified];
  if(a.operation==='joint')parts.push('Jointly operated');
- if(a.operation==='unqualified')parts.push('Unqualified operation');
+ if(a.operation==='unqualified')parts.push('Operating arrangement not established');
  if(a.period==='historical')parts.push(a.operation==='individual'?'Previous individual performance profile':a.operation==='joint'?'Previous joint performance profile':'Previous assessment');
- if(a.period==='unqualified')parts.push('Unqualified period');
+ if(a.period==='unqualified')parts.push('Assessment period not established');
  return parts.map(t=>uiText(t)).join(' · ');
 }
 // Header semantics follow the assessment, not the physical character's
 // present role. No special-case layout for a particular player or team.
 function profileHeaderModel(a,p=null,data=D){
- const previous=a?.period==='historical',uncertain=!!a&&(a.role==='unqualified'||a.operation==='unqualified'||a.period==='unqualified');
+ const previous=a?.period==='historical',uncertainties=assessmentUncertaintyLabels(a),uncertain=uncertainties.length>0;
  const role=({main:'Main character',farm:'Farm character',secondary:'Secondary character'})[a?.role]||null;
  const identity=p?profileIdentity(p,data):null;
  const physical=identity?.physicalName||null;
@@ -944,7 +950,7 @@ function profileHeaderModel(a,p=null,data=D){
   a?.operation==='joint'?'Jointly operated':null;
  const currentCharacter=previous?currentAssessmentForCharacter(identity?.selected,data,a.id):null;
  const related=currentCharacter?[currentCharacter]:[];
- return {role,status,previous,uncertain,team,mainLink,related,physical,character:identity?.selected,currentCharacter,operatorUnknown:identity?.selected?.relationshipStatus==='confirmed',empty:a?.profileId===null};
+ return {role,status,previous,uncertain,uncertainties,team,mainLink,related,physical,character:identity?.selected,currentCharacter,operatorUnknown:identity?.selected?.relationshipStatus==='confirmed',empty:a?.profileId===null};
 }
 // Neutral role symbol; never encodes performance, rank or ownership certainty.
 function profileRoleSymbol(a){
@@ -969,7 +975,7 @@ function profileRelationCopy(label,name,linked,note=null){
  return '<span class="profile-relation-copy"><small class="muted">'+esc(uiText(label))+'</small><span class="profile-relation-name"><strong><bdi>'+esc(name)+'</bdi></strong>'+(linked?signalMetricIcon('chevronRight','identity-person-chevron'):'')+'</span>'+(note?'<span class="profile-relation-note muted">'+esc(uiText(note))+'</span>':'')+'</span>';
 }
 function profileHeaderRelationRow(label,name,assessment,physical=false){
- const note=assessment?.profileId===null?'No recorded results':assessment?.operation==='joint'?'Jointly operated':assessment?.operation==='unqualified'?'Character context not fully established':null;
+ const note=assessment?.profileId===null?'No recorded results':assessment?.operation==='joint'?'Jointly operated':assessment?.operation==='unqualified'?'Operating arrangement not established':null;
  const copy=profileRelationCopy(label,name,!!assessment,note);
  const content=assessment?'<a class="player-link profile-related-link'+(physical?' current-character-name-link profile-current-name-link':'')+'" href="#player/'+encodeURIComponent(assessment.id)+'">'+copy+'</a>':'<div class="profile-relation-static">'+copy+'</div>';
  return '<div class="profile-relation-item">'+content+'</div>';
@@ -980,11 +986,11 @@ function profileAssessmentContext(p,a=assessmentForPlayer(p),data=D){
  const help=m.previous?'<span class="profile-context-help-slot"><button type="button" class="profile-signals-info pp-info profile-context-help" '+chartTooltipAttributes(uiText(m.status||'Previous assessment'),'',uiText('This profile shows an earlier assessment context, not whether the player is still active.'))+'>'+signalMetricIcon('info')+'</button></span>':'';
  const status=m.status?uiText(m.status):'';
  const statusCopy=help&&status?esc(status.slice(0,status.lastIndexOf(' ')+1))+'<span class="profile-context-tail">'+esc(status.slice(status.lastIndexOf(' ')+1))+help+'</span>':esc(status);
- const parts=[m.role?esc(uiText(m.role)):'',statusCopy,m.uncertain?esc(uiText('Character context not fully established')):'',m.empty?esc(uiText('No recorded results')):''].filter(Boolean);
+ const parts=[m.role?esc(uiText(m.role)):'',statusCopy,...m.uncertainties.map(key=>esc(uiText(key))),m.empty?esc(uiText('No recorded results')):''].filter(Boolean);
  const context=parts.length?'<div class="profile-context-line"><p class="profile-assessment-context muted">'+parts.map(t=>'<span class="profile-context-part">'+t+'</span>').join('')+'</p></div>':'';
  const main=m.mainLink?'<div class="profile-main-link"><a class="player-link" href="#player/'+encodeURIComponent(m.mainLink.id)+'">'+profileRelationCopy(m.mainLink.operation==='joint'?'Team main character':'Related main character',assessmentDisplayName(m.mainLink,'',data),true)+'</a></div>':'';
- const uncertain=m.uncertain?'<p class="profile-assessment-explanation muted">'+esc(uiText('Recorded results remain available. Some identity or operating-period details are not yet established.'))+'</p>':'';
- const unknown=m.operatorUnknown&&!m.uncertain?'<p class="profile-assessment-explanation muted">'+esc(uiText('Current operator unknown'))+'</p>':'';
+ const uncertain=m.uncertain&&!m.empty?'<p class="profile-assessment-explanation muted">'+esc(uiText('Recorded results remain available.'))+'</p>':'';
+ const unknown=m.operatorUnknown?'<p class="profile-assessment-explanation muted">'+esc(uiText('Current operator unknown'))+'</p>':'';
  const hasPhysical=m.previous&&m.physical&&m.physical!==assessmentDisplayName(a,'',data);
  const sameDestination=hasPhysical&&m.currentCharacter&&m.related.length===1&&m.related[0].id===m.currentCharacter.id;
  const physical=hasPhysical?'<div class="profile-header-current-name">'+profileHeaderRelationRow('Current character name',m.physical,m.currentCharacter,true)+'</div>':'';
